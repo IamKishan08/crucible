@@ -1,0 +1,309 @@
+FF...................................................................... [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+................................................................FFFFFFFF [ 23%]
+FFF..................................................................... [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+................................................sssssssssssssssssssss... [ 64%]
+...............ss....................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+...................s.................................................... [ 75%]
+...........................................F............................ [ 78%]
+........................................................................ [ 81%]
+.........FFFFFFFF....................................................... [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.......................                                                  [100%]
+=================================== FAILURES ===================================
+______________ test_interrupt_while_reporting_abort[prompt-None] _______________
+tests/test_abort_interrupt.py:107: in test_interrupt_while_reporting_abort
+    assert _exit_code(cli, stderr, monkeypatch) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_abort_interrupt.py:77: in _exit_code
+    cli.main([], "cli")
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1364: in make_context
+    self.parse_args(ctx, args)
+src/click/core.py:1375: in parse_args
+    _, args = param.handle_parse_result(ctx, opts, args)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2786: in handle_parse_result
+    value, source = self.consume_value(ctx, opts)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3678: in consume_value
+    value = self.prompt_for_value(ctx)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3542: in prompt_for_value
+    return prompt(
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+________________ test_interrupt_while_reporting_abort[prompt-1] ________________
+tests/test_abort_interrupt.py:107: in test_interrupt_while_reporting_abort
+    assert _exit_code(cli, stderr, monkeypatch) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_abort_interrupt.py:77: in _exit_code
+    cli.main([], "cli")
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1364: in make_context
+    self.parse_args(ctx, args)
+src/click/core.py:1375: in parse_args
+    _, args = param.handle_parse_result(ctx, opts, args)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2786: in handle_parse_result
+    value, source = self.consume_value(ctx, opts)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3678: in consume_value
+    value = self.prompt_for_value(ctx)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3542: in prompt_for_value
+    return prompt(
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+_____________________ test_req2_prompt_string_composition ______________________
+tests/test_crucible_result_prompts_log.py:75: in test_req2_prompt_string_composition
+    assert result.prompts == [
+E   AssertionError: assert [] == ['Name', 'Nam...aris]: ', ...]
+E     
+E     Right contains 7 more items, first extra item: 'Name'
+E     Use -v to get more diff
+_____________________ test_req3_confirm_string_composition _____________________
+tests/test_crucible_result_prompts_log.py:102: in test_req3_confirm_string_composition
+    assert result.prompts == [
+E   AssertionError: assert [] == ['Continue? [... 'Go [y/N]? ']
+E     
+E     Right contains 6 more items, first extra item: 'Continue? [y/N]: '
+E     Use -v to get more diff
+_________________ test_req4_repeated_prompts_and_confirmation __________________
+tests/test_crucible_result_prompts_log.py:127: in test_req4_repeated_prompts_and_confirmation
+    assert result.prompts == [
+E   AssertionError: assert [] == ['Age: ', 'Ag...[y/N]: ', ...]
+E     
+E     Right contains 12 more items, first extra item: 'Age: '
+E     Use -v to get more diff
+_______________ test_req5_hidden_and_stderr_prompts_in_one_list ________________
+tests/test_crucible_result_prompts_log.py:164: in test_req5_hidden_and_stderr_prompts_in_one_list
+    assert result.prompts == [
+E   AssertionError: assert [] == ['Secret: ', ...ation: ', ...]
+E     
+E     Right contains 8 more items, first extra item: 'Secret: '
+E     Use -v to get more diff
+____________________ test_req5_prompt_recorded_before_abort ____________________
+tests/test_crucible_result_prompts_log.py:188: in test_req5_prompt_recorded_before_abort
+    assert r.prompts == ["First: ", "Second: "]
+E   AssertionError: assert [] == ['First: ', 'Second: ']
+E     
+E     Right contains 2 more items, first extra item: 'First: '
+E     Use -v to get more diff
+___________________ test_req6_ansi_styling_depends_on_color ____________________
+tests/test_crucible_result_prompts_log.py:227: in test_req6_ansi_styling_depends_on_color
+    assert r.prompts == ["Name: ", "Go? [y/N]: "]
+E   AssertionError: assert [] == ['Name: ', 'Go? [y/N]: ']
+E     
+E     Right contains 2 more items, first extra item: 'Name: '
+E     Use -v to get more diff
+________________________ test_req7_option_prompt_forms _________________________
+tests/test_crucible_result_prompts_log.py:252: in test_req7_option_prompt_forms
+    assert r.prompts == ["User name: ", "Level [low]: ", "Force? [y/N]: "]
+E   AssertionError: assert [] == ['User name: ...rce? [y/N]: ']
+E     
+E     Right contains 3 more items, first extra item: 'User name: '
+E     Use -v to get more diff
+__________ test_req7_option_prompt_skipped_by_envvar_and_nested_order __________
+tests/test_crucible_result_prompts_log.py:269: in test_req7_option_prompt_skipped_by_envvar_and_nested_order
+    assert r.prompts == ["Token: ", "Name: "]
+E   AssertionError: assert [] == ['Token: ', 'Name: ']
+E     
+E     Right contains 2 more items, first extra item: 'Token: '
+E     Use -v to get more diff
+_________________ test_req8_resilient_parsing_records_nothing __________________
+tests/test_crucible_result_prompts_log.py:327: in test_req8_resilient_parsing_records_nothing
+    assert r.prompts == ["Name: "]
+E   AssertionError: assert [] == ['Name: ']
+E     
+E     Right contains one more item: 'Name: '
+E     Use -v to get more diff
+__________ test_req9_prompts_kept_on_exceptions_and_standalone_false ___________
+tests/test_crucible_result_prompts_log.py:340: in test_req9_prompts_kept_on_exceptions_and_standalone_false
+    assert r.prompts == ["Name: "]
+E   AssertionError: assert [] == ['Name: ']
+E     
+E     Right contains one more item: 'Name: '
+E     Use -v to get more diff
+___________________ test_req10_isolation_between_invocations ___________________
+tests/test_crucible_result_prompts_log.py:381: in test_req10_isolation_between_invocations
+    assert r1.prompts == ["Name: "]
+E   AssertionError: assert [] == ['Name: ']
+E     
+E     Right contains one more item: 'Name: '
+E     Use -v to get more diff
+_____________________ test_echo_writing_to_standard_error ______________________
+tests/test_utils/test_echo.py:108: in test_echo_writing_to_standard_error
+    click.prompt("Prompt to stdin")
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+___________________________ test_prompt_cast_default ___________________________
+tests/test_utils/test_prompt.py:12: in test_prompt_cast_default
+    value = click.prompt("value", default="100", type=int)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+_________________ test_prompt_default_round_trips_through_type _________________
+tests/test_utils/test_prompt.py:29: in test_prompt_default_round_trips_through_type
+    value = click.prompt("value", default=5, type=DoublingType())
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+____________________ test_prompt_default_validated_by_type _____________________
+tests/test_utils/test_prompt.py:38: in test_prompt_default_validated_by_type
+    value = click.prompt("value", default=100, type=click.IntRange(0, 10))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+______________________________ test_prompts_abort ______________________________
+tests/test_utils/test_prompt.py:51: in test_prompts_abort
+    click.prompt("Password", hide_input=True)
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+_________________ test_full_prompt_passed_to_readline[prompt] __________________
+tests/test_utils/test_prompt.py:83: in test_full_prompt_passed_to_readline
+    call()
+tests/test_utils/test_prompt.py:64: in <lambda>
+    (lambda: click.prompt("Name"), "Name: "),
+             ^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+______________ test_full_prompt_passed_to_readline[prompt-hidden] ______________
+tests/test_utils/test_prompt.py:83: in test_full_prompt_passed_to_readline
+    call()
+tests/test_utils/test_prompt.py:65: in <lambda>
+    (lambda: click.prompt("Pw", hide_input=True), "Pw: "),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+__________ test_full_prompt_passed_to_readline[prompt-custom-suffix] ___________
+tests/test_utils/test_prompt.py:83: in test_full_prompt_passed_to_readline
+    call()
+tests/test_utils/test_prompt.py:66: in <lambda>
+    (lambda: click.prompt("IP", prompt_suffix="."), "IP."),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:273: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:247: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+_________________ test_full_prompt_passed_to_readline[confirm] _________________
+tests/test_utils/test_prompt.py:83: in test_full_prompt_passed_to_readline
+    call()
+tests/test_utils/test_prompt.py:67: in <lambda>
+    (lambda: click.confirm("OK"), "OK [y/N]: "),
+             ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:340: in confirm
+    _record_prompt(prompt)
+src/click/termui.py:92: in _record_prompt
+    _prompt_recorder(text)
+E   TypeError: 'NoneType' object is not callable
+=========================== short test summary info ============================
+FAILED tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]
+FAILED tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]
+FAILED tests/test_crucible_result_prompts_log.py::test_req2_prompt_string_composition
+FAILED tests/test_crucible_result_prompts_log.py::test_req3_confirm_string_composition
+FAILED tests/test_crucible_result_prompts_log.py::test_req4_repeated_prompts_and_confirmation
+FAILED tests/test_crucible_result_prompts_log.py::test_req5_hidden_and_stderr_prompts_in_one_list
+FAILED tests/test_crucible_result_prompts_log.py::test_req5_prompt_recorded_before_abort
+FAILED tests/test_crucible_result_prompts_log.py::test_req6_ansi_styling_depends_on_color
+FAILED tests/test_crucible_result_prompts_log.py::test_req7_option_prompt_forms
+FAILED tests/test_crucible_result_prompts_log.py::test_req7_option_prompt_skipped_by_envvar_and_nested_order
+FAILED tests/test_crucible_result_prompts_log.py::test_req8_resilient_parsing_records_nothing
+FAILED tests/test_crucible_result_prompts_log.py::test_req9_prompts_kept_on_exceptions_and_standalone_false
+FAILED tests/test_crucible_result_prompts_log.py::test_req10_isolation_between_invocations
+FAILED tests/test_utils/test_echo.py::test_echo_writing_to_standard_error - T...
+FAILED tests/test_utils/test_prompt.py::test_prompt_cast_default - TypeError:...
+FAILED tests/test_utils/test_prompt.py::test_prompt_default_round_trips_through_type
+FAILED tests/test_utils/test_prompt.py::test_prompt_default_validated_by_type
+FAILED tests/test_utils/test_prompt.py::test_prompts_abort - TypeError: 'None...
+FAILED tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt]
+FAILED tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt-hidden]
+FAILED tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt-custom-suffix]
+FAILED tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[confirm]
+22 failed, 2424 passed, 24 skipped, 31000 deselected, 1 xfailed in 17.83s
+

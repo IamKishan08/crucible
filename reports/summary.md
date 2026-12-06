@@ -2,35 +2,35 @@
 
 - Tasks shipped: **5/5** (one per variation axis)
 - Official matrix: nop=0.0 on **5/5**, oracle=1.0 on **5/5**, oracle x3 stable on **5/5**
-- Mutation kill rate: **0.959** (70/73 mutants)
-- Decoys rejected: **15/15**
-- Unfair tests (spec-sufficiency): **0**
-- Variation Score: **0.842**
+- Mutation kill rate: **0.92** (69/75 mutants)
+- Decoys rejected: **12/12**
+- Unfair tests (spec-sufficiency): **2**
+- Variation Score: **0.86**
 - Manual interventions on generated tasks: **0**
-- Live LLM calls: 69 (reported CLI cost $8.63); replay needs 0.
+- Live LLM calls: 143 (reported CLI cost $23.79); replay needs 0.
 
 ## Per-task scorecard
 
 | Task | Axis | REQs | Tests | Patch lines | nop | oracle | oracle x3 | Mutation kill | Decoys rejected | Unfair tests | Trace cov. | Repairs | Blind solver | Difficulty |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| click-a-duration-paramtype | A | 7 | 8 | 123 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 0.933 | 3/3 | 0 | 1.0 | 0 | 1.0 | easy |
-| click-b-option-requires-excludes | B | 7 | 7 | 107 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 1.0 | 3/3 | 0 | 1.0 | 0 | 1.0 | easy |
-| click-c-group-prefix-matching | C | 8 | 8 | 38 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 0.933 | 3/3 | 0 | 1.0 | 0 | 0.875 | hard |
-| click-d-command-examples-section | D | 7 | 16 | 60 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 1.0 | 3/3 | 0 | 1.0 | 0 | 1.0 | easy |
-| click-e-result-prompts-log | E | 8 | 9 | 27 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 0.923 | 3/3 | 0 | 1.0 | 2 | 1.0 | easy |
+| click-a-duration-paramtype | A | 10 | 11 | 283 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 0.867 | 3/3 | 2 | 1.0 | 2 | 1.0 | easy |
+| click-b-option-requires-excludes | B | 10 | 11 | 184 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 0.867 | 1/1 | 0 | 1.0 | 0 | 0.0 | hard |
+| click-c-group-prefix-matching | C | 10 | 11 | 76 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 1.0 | 3/3 | 0 | 1.0 | 0 | 1.0 | easy |
+| click-d-command-examples-section | D | 10 | 10 | 215 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 1.0 | 2/2 | 0 | 1.0 | 0 | 0.0 | hard |
+| click-e-result-prompts-log | E | 10 | 12 | 53 | [0.0] | [1.0] | [1.0, 1.0, 1.0] | 0.867 | 3/3 | 0 | 1.0 | 0 | 1.0 | easy |
 
 ## Diversity (pairwise Jaccard)
 
 | A | B | files | symbols | requirements | similarity |
 |---|---|---|---|---|---|
-| click-a-duration-paramtype | click-b-option-requires-excludes | 0.0 | 0.0 | 0.153 | 0.051 |
-| click-a-duration-paramtype | click-c-group-prefix-matching | 0.0 | 0.0 | 0.132 | 0.044 |
-| click-a-duration-paramtype | click-d-command-examples-section | 0.0 | 0.0 | 0.11 | 0.037 |
-| click-a-duration-paramtype | click-e-result-prompts-log | 0.0 | 0.0 | 0.145 | 0.048 |
-| click-b-option-requires-excludes | click-c-group-prefix-matching | 1.0 | 0.0 | 0.235 | 0.412 |
-| click-b-option-requires-excludes | click-d-command-examples-section | 1.0 | 0.071 | 0.136 | 0.403 |
-| click-b-option-requires-excludes | click-e-result-prompts-log | 0.0 | 0.0 | 0.171 | 0.057 |
-| click-c-group-prefix-matching | click-d-command-examples-section | 1.0 | 0.167 | 0.131 | 0.433 |
-| click-c-group-prefix-matching | click-e-result-prompts-log | 0.0 | 0.0 | 0.165 | 0.055 |
-| click-d-command-examples-section | click-e-result-prompts-log | 0.0 | 0.0 | 0.107 | 0.036 |
+| click-a-duration-paramtype | click-b-option-requires-excludes | 0.5 | 0.071 | 0.187 | 0.253 |
+| click-a-duration-paramtype | click-c-group-prefix-matching | 0.25 | 0.0 | 0.102 | 0.117 |
+| click-a-duration-paramtype | click-d-command-examples-section | 0.4 | 0.0 | 0.219 | 0.206 |
+| click-a-duration-paramtype | click-e-result-prompts-log | 0.2 | 0.0 | 0.175 | 0.125 |
+| click-b-option-requires-excludes | click-c-group-prefix-matching | 0.5 | 0.0 | 0.137 | 0.212 |
+| click-b-option-requires-excludes | click-d-command-examples-section | 0.25 | 0.04 | 0.197 | 0.162 |
+| click-b-option-requires-excludes | click-e-result-prompts-log | 0.0 | 0.0 | 0.173 | 0.058 |
+| click-c-group-prefix-matching | click-d-command-examples-section | 0.333 | 0.0 | 0.137 | 0.157 |
+| click-c-group-prefix-matching | click-e-result-prompts-log | 0.0 | 0.0 | 0.126 | 0.042 |
+| click-d-command-examples-section | click-e-result-prompts-log | 0.0 | 0.0 | 0.207 | 0.069 |
 

@@ -1,177 +1,256 @@
-import inspect
 import re
 
-import pytest
-
 import click
+import pytest
 from click.testing import CliRunner
 
 
-def test_req1_signature_and_forwarding():
-    from click.core import CommandCollection
+def test_req1_examples_normalized_and_stored():
+    src = [
+        "{command_path} plain",
+        ("{command_path} a", "Desc A."),
+        ["{command_path} b", "  keep  spaces  "],
+        ("  {command_path} c  ", ""),
+        ("{command_path} d", "   \t "),
+        ("{command_path} e", None),
+    ]
+    cmd = click.Command("tool", examples=src)
+    assert isinstance(cmd.examples, list)
+    assert cmd.examples is not src
+    assert cmd.examples == [
+        ("{command_path} plain", None),
+        ("{command_path} a", "Desc A."),
+        ("{command_path} b", "  keep  spaces  "),
+        ("  {command_path} c  ", None),
+        ("{command_path} d", None),
+        ("{command_path} e", None),
+    ]
+    for entry in cmd.examples:
+        assert type(entry) is tuple
+        assert len(entry) == 2
 
-    sig = inspect.signature(click.Command.__init__)
-    names = list(sig.parameters)
-    assert "examples" in names
-    assert sig.parameters["examples"].default is None
-    assert names.index("examples") > names.index("deprecated")
+    # mutating the input afterwards has no effect
+    src.append("later")
+    src[0] = "changed"
+    assert cmd.examples[0] == ("{command_path} plain", None)
+    assert len(cmd.examples) == 6
 
-    # Omitted is equivalent to None
-    assert click.Command("x").examples == []
-    assert click.Command("x", examples=None).examples == []
+    # tuple input also accepted
+    t = click.Command("t", examples=("x", ("y", "Y.")))
+    assert t.examples == [("x", None), ("y", "Y.")]
 
-    g = click.Group("g", examples=["g run"])
-    assert g.examples == [("g run", None)]
+    # None / empty / default
+    assert click.Command("n").examples == []
+    assert click.Command("n", examples=None).examples == []
+    assert click.Command("n", examples=[]).examples == []
+    assert click.Command("n", examples=()).examples == []
+    assert isinstance(click.Command("n").examples, list)
+    a = click.Command("a")
+    b = click.Command("b")
+    assert a.examples is not b.examples
 
-    cc = CommandCollection("cc", sources=[g], examples=[("cc go", "Go.")])
-    assert cc.examples == [("cc go", "Go.")]
+    # Group and decorator forwarding
+    g = click.Group("g", examples=["{command_path} go"])
+    assert g.examples == [("{command_path} go", None)]
 
-    @click.command(examples=["tool a", ("tool b", "B")])
+    @click.group(examples=[("{command_path} x", "X.")])
+    def cli():
+        pass
+
+    @cli.command(examples=["{command_path} sub"])
+    def sub():
+        pass
+
+    @cli.group(examples=[["{command_path} inner", "I."]])
+    def inner():
+        pass
+
+    @click.command(examples=["{command_path} c"])
+    def single():
+        pass
+
+    assert cli.examples == [("{command_path} x", "X.")]
+    assert sub.examples == [("{command_path} sub", None)]
+    assert inner.examples == [("{command_path} inner", "I.")]
+    assert single.examples == [("{command_path} c", None)]
+
+
+def test_req2_invalid_examples_raise():
+    def check(bad, exc, msg):
+        with pytest.raises(exc) as ei:
+            click.Command("x", examples=bad)
+        assert str(ei.value) == msg
+
+    check("cli run", TypeError, "'examples' must be a list or tuple, not str.")
+    check(5, TypeError, "'examples' must be a list or tuple, not int.")
+    check({"a": "b"}, TypeError, "'examples' must be a list or tuple, not dict.")
+    check({"a"}, TypeError, "'examples' must be a list or tuple, not set.")
+
+    def bad_entry(i):
+        return (
+            f"Invalid example at index {i}: expected a string or a"
+            " (usage, description) tuple."
+        )
+
+    check([("a", "b", "c")], TypeError, bad_entry(0))
+    check(["ok", 3], TypeError, bad_entry(1))
+    check(["ok", "ok2", ("a",)], TypeError, bad_entry(2))
+    check([(3, "desc")], TypeError, bad_entry(0))
+    check(["ok", ("a", 3)], TypeError, bad_entry(1))
+    check(["ok", None], TypeError, bad_entry(1))
+    check([["a", "b", "c"]], TypeError, bad_entry(0))
+
+    check(["   "], ValueError, "Example usage must not be empty.")
+    check([""], ValueError, "Example usage must not be empty.")
+    check(["ok", ("  ", "desc")], ValueError, "Example usage must not be empty.")
+    check([["\t", None]], ValueError, "Example usage must not be empty.")
+
+    # first problem in order is reported
+    check(["ok", (" ", "d"), 3], ValueError, "Example usage must not be empty.")
+    check(["ok", 3, " "], TypeError, bad_entry(1))
+
+    # via decorator too
+    with pytest.raises(TypeError) as ei:
+
+        @click.command(examples="cli run")
+        def f():
+            pass
+
+    assert str(ei.value) == "'examples' must be a list or tuple, not str."
+
+
+def test_req3_deduplication():
+    cmd = click.Command(
+        "x",
+        examples=[
+            "x",
+            ("x", None),
+            ("x", "  "),
+            ("x", "A"),
+            ("y", None),
+            ("x", "B"),
+            ["x", "A"],
+            "x ",
+            ("x", ""),
+            "y",
+        ],
+    )
+    assert cmd.examples == [
+        ("x", None),
+        ("x", "A"),
+        ("y", None),
+        ("x", "B"),
+        ("x ", None),
+    ]
+
+
+def test_req4_example_decorator():
+    from click import example
+    from click.decorators import example as example2
+
+    assert example is example2
+
+    # eager validation
+    with pytest.raises(TypeError) as ei:
+        example(3)
+    assert str(ei.value) == "Example usage must be a string."
+    with pytest.raises(TypeError) as ei:
+        example(None)
+    assert str(ei.value) == "Example usage must be a string."
+    with pytest.raises(TypeError) as ei:
+        example("x", 3)
+    assert str(ei.value) == "Example description must be a string or None."
+    with pytest.raises(ValueError) as ei:
+        example("   ")
+    assert str(ei.value) == "Example usage must not be empty."
+    with pytest.raises(ValueError) as ei:
+        example("")
+    assert str(ei.value) == "Example usage must not be empty."
+
+    # spec example
+    @click.command(examples=["{command_path} a"])
+    @example("{command_path} b", "B.")
+    @example("{command_path} c")
+    @example("{command_path} a", "")
     def tool():
         pass
 
-    assert tool.examples == [("tool a", None), ("tool b", "B")]
+    assert tool.examples == [
+        ("{command_path} a", None),
+        ("{command_path} b", "B."),
+        ("{command_path} c", None),
+    ]
 
-    @click.group(examples=[("grp x", None)])
+    # top-to-bottom source order without examples= keyword, on a group
+    @click.group()
+    @example("first", "1")
+    @example("second")
+    @example("third", "  ")
+    @example("second", None)
     def grp():
         pass
 
-    assert isinstance(grp, click.Group)
-    assert grp.examples == [("grp x", None)]
+    assert grp.examples == [("first", "1"), ("second", None), ("third", None)]
+
+    # returns the same function
+    def fn():
+        pass
+
+    assert example("z")(fn) is fn
+
+    # applied to an existing Command
+    @example("{command_path} z", "Z.")
+    @click.command(examples=["a"])
+    def built():
+        pass
+
+    assert isinstance(built, click.Command)
+    assert built.examples == [("a", None), ("{command_path} z", "Z.")]
+    before = list(built.examples)
+    assert example("a")(built) is built
+    assert built.examples == before
+    assert example("a", "   ")(built) is built
+    assert built.examples == before
+    assert example("a", "New.")(built) is built
+    assert built.examples == before + [("a", "New.")]
+
+    # interleaving with params does not affect params
+    @click.command()
+    @click.option("--a")
+    @example("e1")
+    @click.argument("b")
+    @example("e2", "Two.")
+    @click.option("--c")
+    @example("e3")
+    def mixed(a, b, c):
+        pass
+
+    assert [p.name for p in mixed.params] == ["a", "b", "c"]
+    assert mixed.examples == [("e1", None), ("e2", "Two."), ("e3", None)]
+
+    @click.command()
+    @click.option("--a")
+    @click.argument("b")
+    @click.option("--c")
+    def plain(a, b, c):
+        pass
+
+    assert [p.name for p in plain.params] == ["a", "b", "c"]
 
 
-def test_req2_normalisation():
-    cmd = click.Command("x", examples=["a", ("b", "B"), ("c", "")])
-    assert cmd.examples == [("a", None), ("b", "B"), ("c", None)]
-    assert isinstance(cmd.examples, list)
-    for item in cmd.examples:
-        assert type(item) is tuple and len(item) == 2
-
-    # Empty sequences yield an empty list
-    assert click.Command("x", examples=[]).examples == []
-    assert click.Command("x", examples=()).examples == []
-
-    # A tuple as the outer sequence still yields a list; order preserved
-    cmd2 = click.Command(
-        "x", examples=(("z", None), "y", ("x", "X"), ("w", ""))
-    )
-    assert isinstance(cmd2.examples, list)
-    assert cmd2.examples == [("z", None), ("y", None), ("x", "X"), ("w", None)]
-
-
-@pytest.mark.parametrize(
-    "item",
-    [
-        42,
-        ["a", "b"],
-        ("a",),
-        ("a", "b", "c"),
-        (1, "b"),
-        ("a", 2),
-        None,
-        (),
-    ],
-)
-def test_req3_invalid_items_raise_type_error(item):
-    expected = (
-        f"Invalid example {item!r}: expected a string or a (usage, description) tuple."
-    )
-    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
-        click.Command("x", examples=["ok", item])
-
-
-def test_req3_valid_items_accepted_and_exact_message():
-    # (str, None) is valid
-    assert click.Command("x", examples=[("a", None)]).examples == [("a", None)]
-    with pytest.raises(TypeError) as excinfo:
-        click.Command("x", examples=[42])
-    assert str(excinfo.value) == (
-        "Invalid example 42: expected a string or a (usage, description) tuple."
-    )
-
-
-def test_req4_format_examples_direct():
-    from click.formatting import HelpFormatter
-
-    # Empty examples write nothing
-    cmd_empty = click.Command("e")
-    ctx = click.Context(cmd_empty, info_name="e")
-    f = HelpFormatter(width=60)
-    cmd_empty.format_examples(ctx, f)
-    assert f.getvalue() == ""
-
-    long_usage = "prog " + " ".join(["--option-number-%d value" % i for i in range(8)])
-    assert len(long_usage) > 60
-    cmd = click.Command(
-        "prog",
-        examples=[
-            "prog a",
-            ("prog b", "   Do B."),
-            (long_usage, None),
-            ("prog c", ""),
-        ],
-    )
-    ctx = click.Context(cmd, info_name="prog")
-    f = HelpFormatter(width=60)
-    f.write("X\n")
-    cmd.format_examples(ctx, f)
-    assert f.getvalue() == (
-        "X\n"
-        "\n"
-        "Examples:\n"
-        "  prog a\n"
-        "  prog b\n"
-        "    Do B.\n"
-        "  " + long_usage + "\n"
-        "  prog c\n"
-    )
-
-    # Respects the current indent of the formatter
-    f2 = HelpFormatter(width=60)
-    f2.write("X\n")
-    f2.indent()
-    cmd2 = click.Command("p", examples=[("p run", "Run it.")])
-    cmd2.format_examples(click.Context(cmd2, info_name="p"), f2)
-    assert f2.getvalue() == "X\n\n  Examples:\n    p run\n      Run it.\n"
-
-
-def test_req4_description_wrapped_to_width():
-    cmd = click.Command(
-        "copy",
-        examples=[
-            (
-                "copy src dst",
-                "Copy every file from the source directory to the destination,"
-                " replacing existing files.",
-            )
-        ],
-        context_settings={"terminal_width": 50},
-    )
-    ctx = click.Context(cmd, info_name="copy", terminal_width=50)
-    assert cmd.get_help(ctx) == (
-        "Usage: copy [OPTIONS]\n"
-        "\n"
-        "Options:\n"
-        "  --help  Show this message and exit.\n"
-        "\n"
-        "Examples:\n"
-        "  copy src dst\n"
-        "    Copy every file from the source directory to\n"
-        "    the destination, replacing existing files."
-    )
-
-
-def test_req5_command_placement_with_epilog_and_group():
+def test_req5_req6_examples_section_rendering():
     @click.command(
-        examples=["hello --count 3", ("hello --name Ann", "Greet Ann once.")],
         epilog="See docs.",
+        examples=[
+            ("{command_path} --name Ann", "Greet Ann politely."),
+            "{command_path} --help",
+        ],
     )
-    @click.option("--count", default=1, help="Number of greetings.")
     @click.option("--name", help="Who to greet.")
-    def hello(count, name):
+    def hello(name):
         """Say hello."""
 
-    result = CliRunner().invoke(hello, ["--help"], terminal_width=80)
+    result = CliRunner().invoke(hello, ["--help"])
     assert result.exit_code == 0
     assert result.output == (
         "Usage: hello [OPTIONS]\n"
@@ -179,123 +258,341 @@ def test_req5_command_placement_with_epilog_and_group():
         "  Say hello.\n"
         "\n"
         "Options:\n"
-        "  --count INTEGER  Number of greetings.\n"
-        "  --name TEXT      Who to greet.\n"
-        "  --help           Show this message and exit.\n"
+        "  --name TEXT  Who to greet.\n"
+        "  --help       Show this message and exit.\n"
         "\n"
         "Examples:\n"
-        "  hello --count 3\n"
         "  hello --name Ann\n"
-        "    Greet Ann once.\n"
+        "    Greet Ann politely.\n"
+        "  hello --help\n"
         "\n"
         "  See docs.\n"
     )
 
-    @click.group(examples=[("cli sync --dry-run", None)])
+    # other help paths
+    with click.Context(hello, info_name="hello") as ctx:
+        h1 = ctx.get_help()
+        h2 = hello.get_help(ctx)
+    assert h1 == h2
+    assert "Examples:\n  hello --name Ann\n    Greet Ann politely.\n" in h1
+
+    r = CliRunner().invoke(hello, ["--help"], standalone_mode=False)
+    assert "Examples:\n  hello --name Ann\n" in r.output
+
+    @click.command(no_args_is_help=True, examples=["{command_path} FILE"])
+    @click.argument("f")
+    def needs(f):
+        pass
+
+    r = CliRunner().invoke(needs, [])
+    assert "Examples:\n  needs FILE\n" in r.output
+
+    # group: after Commands, before epilog
+    @click.group(epilog="Epi text.", examples=["{command_path} sub"])
     def cli():
-        """Tool."""
+        pass
 
     @cli.command()
-    def sync():
-        """Sync files."""
+    def sub():
+        pass
 
-    result = CliRunner().invoke(cli, ["--help"])
-    assert result.exit_code == 0
+    out = CliRunner().invoke(cli, ["--help"]).output
+    i_opt = out.index("Options:")
+    i_cmd = out.index("Commands:")
+    i_ex = out.index("\nExamples:\n  cli sub\n")
+    i_epi = out.index("Epi text.")
+    assert i_opt < i_cmd < i_ex < i_epi
+    assert out.endswith("Examples:\n  cli sub\n\n  Epi text.\n")
+
+    # no output at all when empty
+    @click.command()
+    def empty():
+        pass
+
+    with click.Context(empty) as ctx:
+        formatter = ctx.make_formatter()
+        empty.format_examples(ctx, formatter)
+        assert formatter.getvalue() == ""
+
+    with click.Context(hello) as ctx:
+        formatter = ctx.make_formatter()
+        formatter.write("x\n")
+        hello.format_examples(ctx, formatter)
+        assert formatter.getvalue().startswith("x\n\nExamples:\n")
+
+
+def test_req6_width_and_no_usage_wrap():
+    long_usage = "{command_path} " + " ".join(f"--opt{i} value{i}" for i in range(12))
+
+    @click.group(context_settings={"terminal_width": 40})
+    def cli():
+        pass
+
+    @cli.command(
+        examples=[
+            (
+                "{command_path} /data",
+                "Process every file in the current directory and print a summary.",
+            )
+        ]
+    )
+    def sync():
+        pass
+
+    @cli.command(examples=[long_usage, ("{command_path} x", "Short.")])
+    def wide():
+        pass
+
+    result = CliRunner().invoke(cli, ["sync", "--help"])
     assert result.output == (
-        "Usage: cli [OPTIONS] COMMAND [ARGS]...\n"
-        "\n"
-        "  Tool.\n"
+        "Usage: cli sync [OPTIONS]\n"
         "\n"
         "Options:\n"
         "  --help  Show this message and exit.\n"
+        "\n"
+        "Examples:\n"
+        "  cli sync /data\n"
+        "    Process every file in the\n"
+        "    current directory and print a\n"
+        "    summary.\n"
+    )
+
+    out = CliRunner().invoke(cli, ["wide", "--help"]).output
+    expected_line = "  " + long_usage.replace("{command_path}", "cli wide") + "\n"
+    assert expected_line in out
+    # no blank line between consecutive examples
+    assert expected_line + "  cli wide x\n    Short.\n" in out
+
+    # terminal_width set directly via the command's own context_settings
+    @click.command(
+        context_settings={"terminal_width": 40},
+        examples=[
+            (
+                "{command_path} /data",
+                "Process every file in the current directory and print a summary.",
+            )
+        ],
+    )
+    def solo():
+        pass
+
+    out = CliRunner().invoke(solo, ["--help"]).output
+    assert out.endswith(
+        "Examples:\n"
+        "  solo /data\n"
+        "    Process every file in the\n"
+        "    current directory and print a\n"
+        "    summary.\n"
+    )
+
+
+def test_req7_command_path_substitution():
+    usage = "{command_path} {name} {} {{x}} {0} {command_path}"
+
+    @click.command(examples=[(usage, "Run {command_path} with {name}.")])
+    def tool():
+        pass
+
+    result = CliRunner().invoke(tool, ["--help"], prog_name="mytool")
+    assert result.exit_code == 0
+    assert "  mytool {name} {} {{x}} {0} mytool\n" in result.output
+    assert "    Run {command_path} with {name}.\n" in result.output
+
+    # raw usage kept
+    assert tool.examples == [(usage, "Run {command_path} with {name}.")]
+    with click.Context(tool) as ctx:
+        info = tool.to_info_dict(ctx)
+    assert info["examples"][0]["usage"] == usage
+
+    @click.group()
+    def cli():
+        pass
+
+    @cli.group()
+    def db():
+        pass
+
+    @db.command(examples=["{command_path} --all"])
+    def migrate():
+        pass
+
+    out = CliRunner().invoke(cli, ["db", "migrate", "--help"]).output
+    assert "Examples:\n  cli db migrate --all\n" in out
+    out = CliRunner().invoke(cli, ["db", "migrate", "--help"], prog_name="app").output
+    assert "Examples:\n  app db migrate --all\n" in out
+    assert migrate.examples == [("{command_path} --all", None)]
+
+
+def test_req8_show_examples_context_setting():
+    @click.command(examples=["{command_path} go"])
+    def cmd():
+        pass
+
+    assert click.Context(cmd).show_examples is True
+    assert click.Context(cmd, show_examples=False).show_examples is False
+    parent = click.Context(cmd, show_examples=False)
+    assert click.Context(cmd, parent=parent).show_examples is False
+    assert click.Context(cmd, parent=parent, show_examples=True).show_examples is True
+    parent_t = click.Context(cmd)
+    assert click.Context(cmd, parent=parent_t).show_examples is True
+
+    @click.group(context_settings={"show_examples": False}, examples=["{command_path} run"])
+    def cli():
+        pass
+
+    @cli.command(examples=["{command_path} --fast"])
+    def run():
+        pass
+
+    @cli.command(
+        context_settings={"show_examples": True}, examples=["{command_path} --on"]
+    )
+    def shown():
+        pass
+
+    out = CliRunner().invoke(cli, ["--help"]).output
+    assert "Examples:" not in out
+    assert not out.endswith("\n\n")
+    assert "Examples:" not in CliRunner().invoke(cli, ["run", "--help"]).output
+    assert "Examples:\n  cli shown --on\n" in CliRunner().invoke(
+        cli, ["shown", "--help"]
+    ).output
+
+    @click.command(
+        context_settings={"show_examples": False},
+        examples=["{command_path} a"],
+    )
+    def hidden():
+        pass
+
+    out = CliRunner().invoke(hidden, ["--help"]).output
+    assert out == (
+        "Usage: hidden [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n"
+    )
+    # data unaffected
+    assert hidden.examples == [("{command_path} a", None)]
+    with click.Context(hidden, show_examples=False) as ctx:
+        assert hidden.to_info_dict(ctx)["examples"] == [
+            {"usage": "{command_path} a", "description": None}
+        ]
+        formatter = ctx.make_formatter()
+        hidden.format_examples(ctx, formatter)
+        assert formatter.getvalue() == ""
+
+
+def test_req9_to_info_dict_examples():
+    @click.group(examples=[("{command_path} sub", "Run sub.")])
+    def cli():
+        pass
+
+    @cli.command(examples=["{command_path} a", ("{command_path} b", "  ")])
+    def sub():
+        pass
+
+    @cli.command()
+    def bare():
+        pass
+
+    with click.Context(cli) as ctx:
+        info = ctx.to_info_dict()
+    cmd_info = info["command"]
+    assert cmd_info["examples"] == [{"usage": "{command_path} sub", "description": "Run sub."}]
+    assert cmd_info["commands"]["sub"]["examples"] == [
+        {"usage": "{command_path} a", "description": None},
+        {"usage": "{command_path} b", "description": None},
+    ]
+    assert cmd_info["commands"]["bare"]["examples"] == []
+    for d in cmd_info["commands"]["sub"]["examples"]:
+        assert set(d) == {"usage", "description"}
+    # existing keys unchanged
+    for key in ("name", "params", "help", "epilog", "short_help", "hidden", "deprecated"):
+        assert key in cmd_info["commands"]["sub"]
+    assert cmd_info["commands"]["sub"]["name"] == "sub"
+
+    @click.command(examples=["{command_path} a"])
+    @click.example("{command_path} b", "B.")
+    @click.example("{command_path} c")
+    @click.example("{command_path} a", "")
+    def tool():
+        pass
+
+    with click.Context(tool) as ctx:
+        assert tool.to_info_dict(ctx)["examples"] == [
+            {"usage": "{command_path} a", "description": None},
+            {"usage": "{command_path} b", "description": "B."},
+            {"usage": "{command_path} c", "description": None},
+        ]
+
+
+def test_req10_existing_behaviour_unchanged():
+    def build(**kw):
+        @click.group(epilog="Bye.", **kw)
+        @click.option("--verbose", is_flag=True, help="Be loud.")
+        def cli(verbose):
+            """Top level tool."""
+
+        @cli.command(**kw)
+        @click.argument("src")
+        def sync(src):
+            """Sync files. More details here."""
+
+        return cli, sync
+
+    base_cli, base_sync = build()
+    none_cli, none_sync = build(examples=None)
+    empty_cli, empty_sync = build(examples=[])
+    ex_cli, ex_sync = build(examples=[("{command_path} x", "EXAMPLE_DESC")])
+
+    runner = CliRunner()
+    for args in (["--help"], ["sync", "--help"], [], ["sync"]):
+        base = runner.invoke(base_cli, args).output
+        assert runner.invoke(none_cli, args).output == base
+        assert runner.invoke(empty_cli, args).output == base
+
+    base_help = runner.invoke(base_cli, ["--help"]).output
+    assert "Examples" not in base_help
+    assert base_help == (
+        "Usage: cli [OPTIONS] COMMAND [ARGS]...\n"
+        "\n"
+        "  Top level tool.\n"
+        "\n"
+        "Options:\n"
+        "  --verbose  Be loud.\n"
+        "  --help     Show this message and exit.\n"
         "\n"
         "Commands:\n"
         "  sync  Sync files.\n"
         "\n"
-        "Examples:\n"
-        "  cli sync --dry-run\n"
+        "  Bye.\n"
     )
 
+    # examples don't leak into short help, usage, or commands listing
+    ex_help = runner.invoke(ex_cli, ["--help"]).output
+    assert ex_help.startswith("Usage: cli [OPTIONS] COMMAND [ARGS]...\n")
+    assert "Commands:\n  sync  Sync files.\n" in ex_help
+    assert ex_sync.get_short_help_str() == base_sync.get_short_help_str()
+    assert "EXAMPLE_DESC" not in ex_sync.get_short_help_str()
+    with click.Context(ex_sync, info_name="sync") as ctx:
+        assert ex_sync.get_usage(ctx) == "Usage: sync [OPTIONS] SRC"
 
-def test_req6_no_change_without_opt_in():
-    expected = (
-        "Usage: hello [OPTIONS]\n"
-        "\n"
-        "  Say hello.\n"
-        "\n"
-        "Options:\n"
-        "  --count INTEGER  Number of greetings.\n"
-        "  --help           Show this message and exit.\n"
-        "\n"
-        "  See docs.\n"
-    )
+    # usage errors don't show examples
+    err = runner.invoke(ex_cli, ["sync"])
+    assert err.exit_code == 2
+    assert "EXAMPLE_DESC" not in err.output
+    assert "Examples" not in err.output
 
-    def make(**kw):
-        @click.command("hello", epilog="See docs.", **kw)
-        @click.option("--count", default=1, help="Number of greetings.")
-        def hello(count):
-            """Say hello."""
-            click.echo(f"count={count}")
+    # parsing unaffected; resilient parsing works
+    res = runner.invoke(ex_cli, ["--verbose", "sync", "a"])
+    assert res.exit_code == 0
+    ctx = ex_sync.make_context("sync", [], resilient_parsing=True)
+    assert ctx.params == {"src": None}
 
-        return hello
+    # shell completion results unchanged
+    from click.shell_completion import ShellComplete
 
-    for kw in ({}, {"examples": None}, {"examples": []}, {"examples": ()}):
-        cmd = make(**kw)
-        result = CliRunner().invoke(cmd, ["--help"], terminal_width=80)
-        assert result.output == expected
-        ctx = click.Context(cmd, info_name="hello", terminal_width=80)
-        assert cmd.get_help(ctx) == expected.rstrip("\n")
-        info = cmd.to_info_dict(ctx)
-        assert "examples" not in info
-        assert info == make().to_info_dict(
-            click.Context(make(), info_name="hello", terminal_width=80)
-        )
+    def completions(cli, args, incomplete):
+        comp = ShellComplete(cli, {}, "cli", "_CLI_COMPLETE")
+        return [(c.type, c.value) for c in comp.get_completions(args, incomplete)]
 
-    # Examples never affect usage, short help, or parsing
-    plain = make()
-    withex = make(examples=["hello --count 2", ("hello", "Default.")])
-    pctx = click.Context(plain, info_name="hello")
-    wctx = click.Context(withex, info_name="hello")
-    assert withex.get_usage(wctx) == plain.get_usage(pctx)
-    assert withex.get_short_help_str() == plain.get_short_help_str()
-    r = CliRunner().invoke(withex, ["--count", "5"])
-    assert r.exit_code == 0
-    assert r.output == "count=5\n"
-
-
-def test_req7_per_command_scope_and_override():
-    @click.group(examples=["grp-only-example"])
-    def cli():
-        pass
-
-    @cli.command(examples=[("sub-only-example", "Sub description text.")])
-    def sub():
-        pass
-
-    runner = CliRunner()
-    group_out = runner.invoke(cli, ["--help"]).output
-    assert "grp-only-example" in group_out
-    assert "sub-only-example" not in group_out
-    assert "Sub description text." not in group_out
-
-    sub_out = runner.invoke(cli, ["sub", "--help"]).output
-    assert "sub-only-example" in sub_out
-    assert "Sub description text." in sub_out
-    assert "grp-only-example" not in sub_out
-
-    calls = []
-
-    class MyCommand(click.Command):
-        def format_examples(self, ctx, formatter):
-            calls.append(list(self.examples))
-            formatter.write("CUSTOM-EXAMPLES\n")
-
-    @click.command(cls=MyCommand, examples=["my run"], epilog="EPI")
-    def my():
-        pass
-
-    out = runner.invoke(my, ["--help"]).output
-    assert "CUSTOM-EXAMPLES" in out
-    assert "Examples:" not in out
-    assert out.index("--help") < out.index("CUSTOM-EXAMPLES") < out.index("EPI")
-    assert calls == [[("my run", None)]]
+    for args, inc in (([], ""), ([], "-"), ([], "s"), (["sync"], "-")):
+        assert completions(ex_cli, args, inc) == completions(base_cli, args, inc)

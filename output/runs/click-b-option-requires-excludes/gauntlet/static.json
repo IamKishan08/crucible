@@ -37,7 +37,8 @@
   "notes": {
     "leaks": [],
     "touched_files": [
-      "src/click/core.py"
+      "src/click/core.py",
+      "src/click/types.py"
     ]
   },
   "passed": true

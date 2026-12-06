@@ -1,0 +1,158 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...................................................................FFFF. [ 23%]
+F....................................................................... [ 26%]
+..........FFFF............FFF.F......................................... [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+..............................................sssssssssssssssssssss..... [ 64%]
+.............ss......................................................... [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.................s...................................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+__________________ test_req5_req6_examples_section_rendering ___________________
+tests/test_crucible_command_examples_section.py:255: in test_req5_req6_examples_section_rendering
+    assert result.output == (
+E   AssertionError: assert 'Usage: hello...  See docs.\n' == 'Usage: hello...  See docs.\n'
+E     
+E     Skipping 110 identical leading characters in diff, use -v to show
+E       nd exit.
+E       
+E     - Examples:
+E     -   hello --name Ann
+E     -     Greet Ann politely....
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+______________________ test_req6_width_and_no_usage_wrap _______________________
+tests/test_crucible_command_examples_section.py:347: in test_req6_width_and_no_usage_wrap
+    assert result.output == (
+E   AssertionError: assert 'Usage: cli s...e and exit.\n' == 'Usage: cli s...   summary.\n'
+E     
+E     Skipping 63 identical leading characters in diff, use -v to show
+E        and exit.
+E     - 
+E     - Examples:
+E     -   cli sync /data
+E     -     Process every file in the
+E     -     current directory and print a
+E     -     summary.
+_____________________ test_req7_command_path_substitution ______________________
+tests/test_crucible_command_examples_section.py:398: in test_req7_command_path_substitution
+    assert "  mytool {name} {} {{x}} {0} mytool\n" in result.output
+E   AssertionError: assert '  mytool {name} {} {{x}} {0} mytool\n' in 'Usage: mytool [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n'
+E    +  where 'Usage: mytool [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n' = <Result okay>.output
+___________________ test_req8_show_examples_context_setting ____________________
+tests/test_crucible_command_examples_section.py:457: in test_req8_show_examples_context_setting
+    assert "Examples:\n  cli shown --on\n" in CliRunner().invoke(
+E   AssertionError: assert 'Examples:\n  cli shown --on\n' in 'Usage: cli shown [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n'
+E    +  where 'Usage: cli shown [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n' = <Result okay>.output
+E    +    where <Result okay> = invoke(<Group cli>, ['shown', '--help'])
+E    +      where invoke = <click.testing.CliRunner object at 0x7709194edb80>.invoke
+E    +        where <click.testing.CliRunner object at 0x7709194edb80> = CliRunner()
+___________________ test_req10_existing_behaviour_unchanged ____________________
+tests/test_crucible_command_examples_section.py:553: in test_req10_existing_behaviour_unchanged
+    assert "Examples" not in base_help
+E   AssertionError: assert 'Examples' not in 'Usage: cli ...\n\n  Bye.\n'
+E     
+E     'Examples' is contained here:
+E       c files.
+E       
+E       Examples:
+E       
+E         Bye.
+___________________________ test_basic_functionality ___________________________
+tests/test_formatting.py:32: in test_basic_functionality
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: cli ...rapped.', ...] == ['Usage: cli ...rapped.', ...]
+E     
+E     Left contains 2 more items, first extra item: ''
+E     Use -v to get more diff
+______________________ test_wrapping_long_options_strings ______________________
+tests/test_formatting.py:78: in test_wrapping_long_options_strings
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: cli ...nd.', '', ...] == ['Usage: cli ...nd.', '', ...]
+E     
+E     Left contains 2 more items, first extra item: ''
+E     Use -v to get more diff
+_______________________ test_wrapping_long_command_name ________________________
+tests/test_formatting.py:113: in test_wrapping_long_command_name
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: cli ...nd.', '', ...] == ['Usage: cli ...nd.', '', ...]
+E     
+E     Left contains 2 more items, first extra item: ''
+E     Use -v to get more diff
+_______________________ test_formatting_empty_help_lines _______________________
+tests/test_formatting.py:136: in test_formatting_empty_help_lines
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: cli ..., '', '', ...] == ['Usage: cli ..., '', '', ...]
+E     
+E     Left contains 2 more items, first extra item: ''
+E     Use -v to get more diff
+_____________________ test_formatting_custom_type_metavar ______________________
+tests/test_formatting.py:327: in test_formatting_custom_type_metavar
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: foo ..., 'Examples:'] == ['Usage: foo ...ge and exit.']
+E     
+E     Left contains 2 more items, first extra item: ''
+E     Use -v to get more diff
+__________________________ test_truncating_docstring ___________________________
+tests/test_formatting.py:351: in test_truncating_docstring
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: cli ...rapped.', ...] == ['Usage: cli ...rapped.', ...]
+E     
+E     Left contains 2 more items, first extra item: ''
+E     Use -v to get more diff
+______________________ test_truncating_docstring_no_help _______________________
+tests/test_formatting.py:376: in test_truncating_docstring_no_help
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: cli ..., 'Examples:'] == ['Usage: cli ...ge and exit.']
+E     
+E     Left contains 2 more items, first extra item: ''
+E     Use -v to get more diff
+___________________________ test_global_show_default ___________________________
+tests/test_formatting.py:411: in test_global_show_default
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: cli ...it.', '', ...] == ['Usage: cli ...ge and exit.']
+E     
+E     Left contains 2 more items, first extra item: ''
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_crucible_command_examples_section.py::test_req5_req6_examples_section_rendering
+FAILED tests/test_crucible_command_examples_section.py::test_req6_width_and_no_usage_wrap
+FAILED tests/test_crucible_command_examples_section.py::test_req7_command_path_substitution
+FAILED tests/test_crucible_command_examples_section.py::test_req8_show_examples_context_setting
+FAILED tests/test_crucible_command_examples_section.py::test_req10_existing_behaviour_unchanged
+FAILED tests/test_formatting.py::test_basic_functionality - AssertionError: a...
+FAILED tests/test_formatting.py::test_wrapping_long_options_strings - Asserti...
+FAILED tests/test_formatting.py::test_wrapping_long_command_name - AssertionE...
+FAILED tests/test_formatting.py::test_formatting_empty_help_lines - Assertion...
+FAILED tests/test_formatting.py::test_formatting_custom_type_metavar - Assert...
+FAILED tests/test_formatting.py::test_truncating_docstring - AssertionError: ...
+FAILED tests/test_formatting.py::test_truncating_docstring_no_help - Assertio...
+FAILED tests/test_formatting.py::test_global_show_default - AssertionError: a...
+13 failed, 2431 passed, 24 skipped, 31000 deselected, 1 xfailed in 28.96s
+

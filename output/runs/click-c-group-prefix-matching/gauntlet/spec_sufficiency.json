@@ -1,150 +1,162 @@
 {
   "check": "spec_sufficiency",
-  "behaviours": 35,
-  "assertions": 75,
+  "behaviours": 38,
+  "assertions": 112,
   "unfair": [],
   "unfair_count": 0,
   "passed": true,
   "blind_behaviours": [
     {
       "id": "B1",
-      "text": "click.Group.__init__ accepts keyword parameter prefix_matching: bool = False, placed after result_callback and before **kwargs, and stores it as public instance attribute `prefix_matching`."
+      "text": "click.Group.__init__ accepts keyword parameter prefix_matching: bool = False (positioned after result_callback, before **kwargs) and stores it unchanged as public instance attribute `prefix_matching`; default is False."
     },
     {
       "id": "B2",
-      "text": "The default value of Group.prefix_matching is False."
+      "text": "@click.group(prefix_matching=True) and @parent.group(prefix_matching=True) work because kwargs are forwarded to the Group class."
     },
     {
       "id": "B3",
-      "text": "@click.group(prefix_matching=True) produces a Group whose .prefix_matching is True."
+      "text": "click.CommandCollection accepts prefix_matching via **kwargs; its prefix matching considers every name returned by its list_commands (its own commands plus all sources)."
     },
     {
       "id": "B4",
-      "text": "Group.group(..., prefix_matching=True) (nested group creation via parent.group()) accepts the keyword and sets .prefix_matching True on the new subgroup."
+      "text": "When prefix_matching is False, behaviour is identical to the base commit: error messages, resolve_command return values, help output and to_info_dict output are unchanged (a prefix such as 'sta' yields 'No such command')."
     },
     {
       "id": "B5",
-      "text": "click.CommandCollection(..., prefix_matching=True) accepts the keyword and sets .prefix_matching True."
+      "text": "Enabling prefix_matching does not change the group's own --help output in any way."
     },
     {
       "id": "B6",
-      "text": "With prefix_matching False (default), command resolution, error messages, help output and shell completion are unchanged; e.g. invoking `st` when only `status` exists exits with code 2 and last output line `Error: No such command 'st'.`."
+      "text": "With prefix_matching True, resolve_command resolves T=args[0] in order: (a) self.get_command(ctx, T); (b) if ctx.token_normalize_func is not None, self.get_command(ctx, token_normalize_func(T)); (c) prefix matching; it stops at the first step yielding a command."
     },
     {
       "id": "B7",
-      "text": "When prefix_matching is True, resolve_command first performs the existing exact lookup: self.get_command(ctx, cmd_name), then, if ctx.token_normalize_func is set, a retry with the normalized token."
+      "text": "An exact match (step a or b) always wins over a prefix match; e.g. with commands log and logs, 'log' runs log, and with status and stash, 'stat' runs status."
     },
     {
       "id": "B8",
-      "text": "Prefix matching is attempted only if both the exact lookup and the normalized retry return None."
+      "text": "Prefix matching (step c) is skipped, falling through to existing no-such-command handling, if T is the empty string or T starts with '-'."
     },
     {
       "id": "B9",
-      "text": "An exact match always wins over prefix matching: with commands `stat` and `status`, token `stat` runs `stat` and is not reported as ambiguous (output `stat`)."
+      "text": "For prefix matching, norm is ctx.token_normalize_func if set, otherwise the identity function; candidates are drawn from self.list_commands(ctx), with repeated names de-duplicated so each name is considered at most once."
     },
     {
       "id": "B10",
-      "text": "Prefix candidates are taken from self.list_commands(ctx); a candidate matches if its name starts with the token."
+      "text": "A name N is a candidate iff norm(N).startswith(norm(T)) and self.get_command(ctx, N) is not None and cmd.hidden is falsy."
     },
     {
       "id": "B11",
-      "text": "When ctx.token_normalize_func is set, the normalized token is used for the startswith comparison; otherwise the original token is used."
+      "text": "Hidden commands are never prefix-matched but remain invocable by their exact name."
     },
     {
       "id": "B12",
-      "text": "Candidate names from list_commands are compared as returned and are not normalized."
+      "text": "Deprecated commands are ordinary prefix-match candidates."
     },
     {
       "id": "B13",
-      "text": "A candidate is skipped if self.get_command(ctx, name) returns None."
+      "text": "Ambiguity is decided by distinct names: two names registered for the same Command object count as two candidates (and thus ambiguous)."
     },
     {
       "id": "B14",
-      "text": "A candidate is skipped if the command returned by get_command has hidden == True; hidden commands are therefore invocable only by their exact name and are not matched by prefix (and do not contribute to ambiguity)."
+      "text": "If at least one candidate satisfies norm(N) == norm(T), the candidate set is reduced to only those candidates (exact-after-normalization precedence, which may make an otherwise ambiguous token resolve)."
     },
     {
       "id": "B15",
-      "text": "An empty-string token never prefix-matches anything."
+      "text": "Exactly one candidate resolves to it; two or more raise the ambiguity error; zero falls to the existing no-match handling."
     },
     {
       "id": "B16",
-      "text": "If exactly one candidate matches, resolution succeeds and dispatches to that command."
+      "text": "On unique prefix resolution to N, resolve_command returns (N, cmd, args[1:]) where N is the full canonical name as returned by list_commands, not the typed prefix."
     },
     {
       "id": "B17",
-      "text": "On a unique prefix match, resolve_command returns the candidate's full registered name (not the typed prefix) as the first element of the returned tuple, the command as the second, and args[1:] unchanged as the third."
+      "text": "For a prefix-resolved command, the group context's ctx.invoked_subcommand equals the full name, the sub-context's info_name equals the full name, and its command_path ends with the full name (e.g. 'cli status')."
     },
     {
       "id": "B18",
-      "text": "On a unique prefix match, the subcommand context's info_name is the full command name; e.g. invoking `cli st` gives ctx.info_name == 'status' and ctx.command_path == 'cli status' (example output `running cli status`, exit code 0)."
+      "text": "Usage lines in help and errors of a prefix-resolved subcommand show the full name (e.g. `cli st --help` first line is 'Usage: cli status [OPTIONS]')."
     },
     {
       "id": "B19",
-      "text": "Usage lines and --help output of a prefix-resolved subcommand show the full command name."
+      "text": "Invoking a deprecated command via a prefix emits exactly the same deprecation output as invoking it by its full name."
     },
     {
       "id": "B20",
-      "text": "If two or more candidates match, resolution raises click.UsageError via ctx.fail(...), so the exception has ctx attached."
+      "text": "default_map applies using the canonical name: with default_map={'status': {'count': 5}}, `cli sta` gives --count the value 5 and ctx.get_parameter_source('count') is ParameterSource.DEFAULT_MAP."
     },
     {
       "id": "B21",
-      "text": "The ambiguity error message is exactly `Ambiguous command {token!r}. Could be: {names}.` where token is the original, un-normalized token as typed (repr formatting)."
+      "text": "With auto_envvar_prefix='APP' on the root, the sub-context's auto_envvar_prefix is 'APP_STATUS' when invoked as `cli sta`; --count is read from APP_STATUS_COUNT with source ParameterSource.ENVIRONMENT."
     },
     {
       "id": "B22",
-      "text": "In the ambiguity message, names are the matching command names ordered with sorted() (alphabetical) and joined with ', ', e.g. `Ambiguous command 'st'. Could be: start, status.`"
+      "text": "Values given on the command line still take precedence over default_map and envvar values for prefix-resolved commands."
     },
     {
       "id": "B23",
-      "text": "In standalone mode an ambiguous prefix exits with code 2 and writes to stderr: usage line (`Usage: cli [OPTIONS] COMMAND [ARGS]...`), `Try 'cli --help' for help.`, a blank line, then `Error: Ambiguous command 'st'. Could be: start, status.`."
+      "text": "When two or more candidates remain and ctx.resilient_parsing is False, resolve_command calls ctx.fail, raising click.UsageError whose ctx is the group's context."
     },
     {
       "id": "B24",
-      "text": "The ambiguity error is raised even when ctx.resilient_parsing is True."
+      "text": "The ambiguity message is exactly `Ambiguous command {T!r}. Could be: {names}.` where T is the original un-normalized token formatted with repr, and names are de-duplicated candidate names sorted with sorted() (case-sensitive code-point order) joined by ', ' \u2014 e.g. \"Ambiguous command 'st'. Could be: stash, status.\""
     },
     {
       "id": "B25",
-      "text": "If no candidate matches, behaviour is identical to the existing no-match path: `Error: No such command 'xyz'.` with the original token, with existing option-like-token handling and resilient_parsing handling unchanged."
+      "text": "In standalone mode an ambiguous token exits with code 2 and the output has the group's usage line, the \"Try 'cli --help' for help.\" hint, then 'Error: Ambiguous command 'st'. Could be: stash, status.'."
     },
     {
       "id": "B26",
-      "text": "prefix_matching is per-group and not inherited: a nested group uses only its own prefix_matching value, whether created via parent.group() or add_command."
+      "text": "With standalone_mode=False, the ambiguity UsageError propagates out of main(); e.format_message() gives the message and e.ctx.command is the group."
     },
     {
       "id": "B27",
-      "text": "Outer group with prefix_matching=True and inner group without: `cli db mig` resolves `db` by prefix at the outer level, but `mig` must match the inner group's commands exactly (otherwise No such command)."
+      "text": "When prefix matching yields zero candidates or is skipped, behaviour is exactly the base no-match behaviour: if not resilient and the token looks like an option, it is re-parsed against the group; otherwise UsageError 'No such command {T!r}.' using the original token."
     },
     {
       "id": "B28",
-      "text": "Outer group without prefix_matching and inner group with it: `cli database mig` resolves `mig` by prefix, but `cli dat mig` fails with `No such command 'dat'.`."
+      "text": "`cli xyz` fails with 'Error: No such command 'xyz'.' and `cli \"\"` fails with \"Error: No such command ''.\"."
     },
     {
       "id": "B29",
-      "text": "In chain=True groups, prefix matching applies to each subcommand token since each is resolved via resolve_command."
+      "text": "prefix_matching is never inherited: a subgroup of a prefix-matching group resolves its subcommands by exact name only unless itself created with prefix_matching=True; e.g. `cli rem add` succeeds (prints 'added') while `cli rem ad` exits 2 with 'Error: No such command 'ad'.'."
     },
     {
       "id": "B30",
-      "text": "For CommandCollection with prefix_matching=True, prefix matching applies to commands from all sources, since candidates come from list_commands."
+      "text": "In a chain=True, prefix_matching=True group every chained token is resolved independently with the full REQ-2/REQ-3 algorithm; commands run in command-line order (e.g. ['st','pul','pus'] prints status, pull, push)."
     },
     {
       "id": "B31",
-      "text": "The group's own --help output, its to_info_dict() output and shell completion results are not changed by the prefix_matching flag."
+      "text": "In a chained prefix-matching group, an ambiguous token anywhere in the chain raises the ambiguity error before any subcommand callback runs."
     },
     {
       "id": "B32",
-      "text": "Group.get_command remains exact-lookup only; calling it directly with a prefix returns None regardless of prefix_matching."
+      "text": "With ctx.resilient_parsing True and an ambiguous prefix, resolve_command does not raise and writes no output; it returns (None, None, args[1:]), same as an unknown command."
     },
     {
       "id": "B33",
-      "text": "No prefix matching applies to options or option names, no new Context attribute or context_settings key is added, and there is no fuzzy, additional case-insensitive, or 'did you mean' matching beyond token_normalize_func."
+      "text": "A uniquely matching prefix resolves normally during resilient parsing; shell completion for args ['sta'] with incomplete '--' yields the same values as for args ['status'] (e.g. status's --count option)."
     },
     {
       "id": "B34",
-      "text": "Group.resolve_command signature is unchanged: (ctx, args) -> tuple[str | None, Command | None, list[str]]."
+      "text": "With an ambiguous prefix earlier in the args, shell completion yields the same values as for an unknown command name in that position; completion never raises."
     },
     {
       "id": "B35",
-      "text": "Example: with commands `status` and `push` and prefix_matching=True, `cli st` exits 0 (unique match to status)."
+      "text": "Group.shell_complete's own listing of subcommand names is unchanged by prefix_matching."
+    },
+    {
+      "id": "B36",
+      "text": "Group.to_info_dict(ctx) includes 'prefix_matching': True only when the flag is enabled; when False the key is absent. This applies equally to CommandCollection and to nested entries under 'commands'."
+    },
+    {
+      "id": "B37",
+      "text": "Example behaviours: with status, stash, log, logs and prefix matching, ['stat'] outputs 'status!', ['log'] outputs 'log!', ['st'] exits 2 with output \"Usage: cli [OPTIONS] COMMAND [ARGS]...\\nTry 'cli --help' for help.\\n\\nError: Ambiguous command 'st'. Could be: stash, status.\"."
+    },
+    {
+      "id": "B38",
+      "text": "Example: for status command printing info_name|command_path|parent.invoked_subcommand|count, `cli sta` with default_map {'status': {'count': 5}} prints 'status|cli status|status|5'."
     }
   ],
   "round": 0

@@ -1,0 +1,11 @@
+{
+  "key": "cbc270ad1a2c27107357584b10ac1d93",
+  "role": "decoy",
+  "tag": "click-a-duration-paramtype:decoy-happy-path:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:41:38",
+  "agent_summary": "Happy-path decoy is in and the existing suite passes (2357 passed). The flaw is that `Duration` skips constructor validation, ignores `min_open`/`max_open`, and uses a single regex that accepts the out-of-order and repeated-unit strings it should reject. It also gives a generic \"is not a valid duration.\" message instead of the specific grammar errors.",
+  "cost_usd": 0.11070639999999998,
+  "num_turns": 9
+}

@@ -1,31 +1,38 @@
 {
   "check": "traceability",
-  "tests": 8,
-  "requirements": 8,
+  "tests": 11,
+  "requirements": 10,
   "matrix": {
     "REQ-1": [
-      "test_req1_flag_accepted_and_default_unchanged"
+      "test_req1_constructor_attribute_decorators_and_collection",
+      "test_req1_flag_off_unchanged_and_help_identical"
     ],
     "REQ-2": [
-      "test_req2_exact_match_wins_including_normalized"
+      "test_req2_exact_precedence_normalization_and_skips"
     ],
     "REQ-3": [
-      "test_req3_candidate_selection_rules"
+      "test_req3_candidate_collection_rules"
     ],
     "REQ-4": [
-      "test_req4_unique_prefix_uses_full_name_and_passes_args"
+      "test_req4_canonical_name_everywhere"
     ],
     "REQ-5": [
-      "test_req5_ambiguous_prefix_errors"
+      "test_req5_parameter_sources_default_map_and_envvar"
     ],
     "REQ-6": [
-      "test_req6_no_match_path_unchanged"
+      "test_req6_ambiguity_error"
     ],
     "REQ-7": [
-      "test_req7_not_inherited_by_nested_groups"
+      "test_req7_no_match_behaviour"
     ],
     "REQ-8": [
-      "test_req8_chain_collection_and_no_help_info_completion_changes"
+      "test_req8_nested_non_inheritance_and_chain"
+    ],
+    "REQ-9": [
+      "test_req9_resilient_parsing_and_shell_completion"
+    ],
+    "REQ-10": [
+      "test_req10_to_info_dict"
     ]
   },
   "uncovered_requirements": [],

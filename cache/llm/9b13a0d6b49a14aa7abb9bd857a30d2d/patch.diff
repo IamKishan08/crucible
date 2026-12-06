@@ -1,0 +1,32 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index b5380db..2c42ca1 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -3345,6 +3345,10 @@ class Option(Parameter):
+ 
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
++        .. versionchanged:: 8.6.0
++            Includes ``requires`` and ``excludes`` if the option declares
++            any constraints.
++
+         .. versionchanged:: 8.5.0
+             ``default`` and ``flag_value`` reflect the auto-derived values (``False``
+             for unset boolean-flag defaults, ``True`` for unset boolean-flag activation
+@@ -3362,9 +3366,14 @@ class Option(Parameter):
+             flag_value=self.flag_activation_value,
+             count=self.count,
+             hidden=self.hidden,
+-            requires=list(self.requires),
+-            excludes=list(self.excludes),
+         )
++
++        if self.requires or self.excludes:
++            info_dict.update(
++                requires=list(self.requires),
++                excludes=list(self.excludes),
++            )
++
+         return info_dict
+ 
+     def get_default(

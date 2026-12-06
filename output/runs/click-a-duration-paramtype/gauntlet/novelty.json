@@ -4,27 +4,110 @@
   "main_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
   "names": [
     "Duration",
-    "__init__",
+    "compactly",
+    "convert_type",
+    "defaults",
+    "defined",
     "duration",
-    "export",
+    "exported",
+    "format",
+    "get_help_extra",
+    "inferred",
+    "max_open",
+    "min_open",
+    "options",
     "param_type",
-    "subclass",
-    "to_info_dict"
+    "rendered",
+    "staticmethod",
+    "to_info_dict",
+    "typed"
   ],
   "hits": {
-    "__init__": [
-      "src/click/core.py:368: def __init__(",
-      "src/click/core.py:1059: def __init__(",
-      "src/click/core.py:1753: def __init__(",
-      "src/click/core.py:1766: super().__init__(name, **kwargs)",
-      "src/click/core.py:2182: def __init__(",
-      "src/click/core.py:2188: super().__init__(name, **kwargs)",
-      "src/click/core.py:2366: # `Parameter.type` is annotated in `__init__` to avoid confusing mypy",
-      "src/click/core.py:2397: def __init__("
+    "convert_type": [
+      "src/click/core.py:2428: self.type: types.ParamType[t.Any] = types.convert_type(type, default)",
+      "src/click/core.py:3292: guessed: types.ParamType[t.Any] = types.convert_type(None, flag_value)",
+      "src/click/termui.py:22: from .types import convert_type",
+      "src/click/termui.py:248: value_proc = convert_type(type, default)",
+      "src/click/types.py:411: convert_type(type(choice)).name.upper() for choice in self.choices",
+      "src/click/types.py:1244: self.types: cabc.Sequence[ParamType[t.Any]] = [convert_type(ty) for ty in types]",
+      "src/click/types.py:1301: # If the default is empty, return None so convert_type falls",
+      "src/click/types.py:1309: # Can't call convert_type recursively because that would"
     ],
-    "export": [
+    "defaults": [
+      "src/click/core.py:269: pages).  This defaults to 80 characters if",
+      "src/click/core.py:303: value is not set, it defaults to the value from the parent",
+      "src/click/core.py:316: The ``show_default`` parameter defaults to the value from the",
+      "src/click/core.py:413: #: A dictionary (-like object) with defaults for parameters.",
+      "src/click/core.py:895: will fill in defaults.",
+      "src/click/core.py:989: :param context_settings: an optional dictionary with defaults that are",
+      "src/click/core.py:1083: #: an optional dictionary with defaults passed to the context.",
+      "src/click/core.py:2647: defaults will not prevent showing help text."
+    ],
+    "defined": [
+      "src/click/core.py:3081: variable in case a prefix is defined on the",
+      "src/click/core.py:3446: raise TypeError(_(\"Name '{name}' defined twice\").format(name=name))",
+      "src/click/core.py:3488: \"No options defined but a name was passed ({name}).\"",
+      "src/click/formatting.py:41: handle paragraphs (defined by two empty lines).",
+      "src/click/shell_completion.py:320: \"\"\"The name of the shell function defined by the completion",
+      "src/click/shell_completion.py:347: \"\"\"Use the env vars defined by the shell script to return a",
+      "src/click/termui.py:859: r\"\"\"Edits the given text in the defined editor.  If an editor is given",
+      "src/click/types.py:207: into small chunks depending on the defined envvar list splitter."
+    ],
+    "exported": [
       "src/click/core.py:1773: #: The registered subcommands by their exported names.",
       "CHANGES.md:818: - Mark top-level names as exported so type checking understand imports"
+    ],
+    "format": [
+      "src/click/core.py:35: from .formatting import HelpFormatter",
+      "src/click/core.py:36: from .formatting import join_options",
+      "src/click/core.py:130: def _format_deprecated_label(deprecated: bool | str) -> str:",
+      "src/click/core.py:138: def _format_deprecated_suffix(deprecated: bool | str) -> str:",
+      "src/click/core.py:155: \"\"\"Context manager that attaches extra information to exceptions.\"\"\"",
+      "src/click/core.py:272: format things wider than 80 characters by",
+      "src/click/core.py:273: default.  In addition to that, formatters might",
+      "src/click/core.py:335: #: The formatter class to create with :meth:`make_formatter`."
+    ],
+    "get_help_extra": [
+      "src/click/core.py:3580: extra = self.get_help_extra(ctx)",
+      "src/click/core.py:3599: def get_help_extra(self, ctx: Context) -> types.OptionHelpExtra:",
+      "CHANGES.md:496: - Add `get_help_extra` method on `Option` to fetch the generated extra"
+    ],
+    "inferred": [
+      "src/click/core.py:2447: # was inferred rather than chosen.",
+      "src/click/core.py:3276: overrides it for flag and count options (which are inferred from ``flag_value``",
+      "src/click/parser.py:275: is not inferred (unlike with optparse) and needs to be explicitly",
+      "src/click/types.py:1331: type. If the type isn't provided, it can be inferred from a default",
+      "CHANGES.md:48: - Document which types are inferred from `default`, and what an unrecognized"
+    ],
+    "max_open": [
+      "src/click/types.py:599: max_open: bool",
+      "src/click/types.py:610: max_open: bool",
+      "src/click/types.py:618: max_open: bool = False,",
+      "src/click/types.py:624: self.max_open = max_open",
+      "src/click/types.py:632: \"max_open\": self.max_open,",
+      "src/click/types.py:649: operator.ge if self.max_open else operator.gt",
+      "src/click/types.py:657: return self._clamp(max, -1, self.max_open)",
+      "src/click/types.py:691: op = \"<\" if self.max_open else \"<=\""
+    ],
+    "min_open": [
+      "src/click/types.py:598: min_open: bool",
+      "src/click/types.py:609: min_open: bool",
+      "src/click/types.py:617: min_open: bool = False,",
+      "src/click/types.py:623: self.min_open = min_open",
+      "src/click/types.py:631: \"min_open\": self.min_open,",
+      "src/click/types.py:646: operator.le if self.min_open else operator.lt",
+      "src/click/types.py:654: return self._clamp(min, 1, self.min_open)",
+      "src/click/types.py:695: op = \">\" if self.min_open else \">=\""
+    ],
+    "options": [
+      "src/click/core.py:36: from .formatting import join_options",
+      "src/click/core.py:284: :param allow_interspersed_args: if this is set to `False` then options",
+      "src/click/core.py:287: :param ignore_unknown_options: instructs click to ignore options it does",
+      "src/click/core.py:294: normalize tokens (options, choices,",
+      "src/click/core.py:323: Added the ``color``, ``ignore_unknown_options``, and",
+      "src/click/core.py:355: ignore_unknown_options: bool",
+      "src/click/core.py:381: ignore_unknown_options: bool | None = None,",
+      "src/click/core.py:403: #: the collected prefixes of the command's options."
     ],
     "param_type": [
       "src/click/core.py:2340: param_type_name = \"parameter\"",
@@ -36,15 +119,18 @@
       "src/click/core.py:2953: param_type=self.param_type_name,",
       "src/click/core.py:3113: param_type_name = \"option\""
     ],
-    "subclass": [
-      "src/click/core.py:110: between ``__init_subclass__`` and the ``class`` statement that the",
-      "src/click/core.py:1680: def __subclasscheck__(cls, subclass: type) -> bool:",
-      "src/click/core.py:1681: return issubclass(subclass, cls.__bases__[0])",
-      "src/click/core.py:2176: This is a subclass of ``Group``. Commands are looked up first on this",
-      "src/click/core.py:2234: :class:`Option`\\s or :class:`Argument`\\s.  Other subclasses are currently",
-      "src/click/core.py:2383: def __init_subclass__(cls, **kwargs: t.Any) -> None:",
-      "src/click/core.py:2384: super().__init_subclass__(**kwargs)",
-      "src/click/core.py:2581: property, so an override in a subclass has no effect."
+    "rendered": [
+      "src/click/core.py:267: :param max_content_width: the maximum width for content rendered by",
+      "src/click/termui.py:464: up).  While iteration happens, this function will print a rendered",
+      "src/click/termui.py:467: will not be rendered if the file is not a terminal.",
+      "CHANGES.md:1603: - Label passed to `progressbar` is no longer rendered with",
+      "CHANGES.md:1648: - Fixed an issue that progress bars were not rendered when the context"
+    ],
+    "staticmethod": [
+      "src/click/core.py:2478: @staticmethod",
+      "src/click/shell_completion.py:394: @staticmethod",
+      "src/click/types.py:826: @staticmethod",
+      "src/click/_winconsole.py:162: @staticmethod"
     ],
     "to_info_dict": [
       "src/click/core.py:555: def to_info_dict(self) -> dict[str, t.Any]:",
@@ -55,8 +141,17 @@
       "src/click/core.py:1808: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
       "src/click/core.py:1809: info_dict = super().to_info_dict(ctx)",
       "src/click/core.py:1821: commands[name] = command.to_info_dict(sub_ctx)"
+    ],
+    "typed": [
+      "src/click/termui.py:210: Generically typed: the return type is narrowed by ``type``,",
+      "src/click/termui.py:267: # value_proc like typed input, so the annotation is only",
+      "src/click/termui.py:268: # accurate for typed input.",
+      "src/click/_termui_impl.py:906: # character is typed.",
+      "CHANGES.md:125: - `prompt()` is now generically typed and returns the type produced by",
+      "CHANGES.md:231: typed as `Context | None`, matching the runtime behavior.",
+      "CHANGES.md:534: is now also typed: `AnyStr` if `text` is passed, otherwise `None`."
     ]
   },
   "exists_upstream": false,
-  "reason": "Upstream Click's built-in parameter types are STRING, INT, FLOAT, BOOL, UUID, File, Path, Choice, IntRange, FloatRange, DateTime, and Tuple. There is no Duration type returning datetime.timedelta, and click.Duration is not exported from __init__.py. The grep hits shown are only generic matches for __init__, to_info_dict and similar names in core.py, and none of them relate to a Duration type."
+  "reason": "The grep hits show no Duration class or timedelta handling in upstream Click main. The hits for convert_type, min_open, max_open and to_info_dict belong to existing types such as IntRange and FloatRange. Nothing in them shows a Duration type, a timedelta mapping in convert_type, or compact timedelta rendering in get_help_extra or prompt. The hits for 'format', 'staticmethod' and 'exported' are generic word matches. The feature does not appear to exist upstream."
 }

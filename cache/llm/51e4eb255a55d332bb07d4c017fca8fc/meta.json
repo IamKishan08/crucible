@@ -1,0 +1,11 @@
+{
+  "key": "51e4eb255a55d332bb07d4c017fca8fc",
+  "role": "decoy",
+  "tag": "click-d-command-examples-section:decoy-happy-path:v2",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:56:23",
+  "agent_summary": "The decoy implements only the happy path. `examples` is never validated, so bad input raises no `TypeError` or `ValueError`. `to_info_dict()` also omits the `\"examples\"` key when a command has no examples, instead of returning `[]`. The existing suite passes (2357 passed, 101 skipped, 1 xfailed).",
+  "cost_usd": 0.14182949999999997,
+  "num_turns": 15
+}

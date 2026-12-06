@@ -1,0 +1,257 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..22b7d86 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1370,8 +1370,9 @@ class Command:
+ 
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
++        params = self.get_params(ctx)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        for param in iter_params_for_processing(param_order, params):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -1393,10 +1394,73 @@ class Command:
+                 ).format(args=" ".join(map(str, args)))
+             )
+ 
++        self._check_option_constraints(ctx, params)
++
+         ctx.args = args
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_option_constraints(
++        self, ctx: Context, params: cabc.Sequence[Parameter]
++    ) -> None:
++        """Check the ``requires`` and ``excludes`` constraints of the options of this
++        command. Only parameters given on the command line or in the environment count
++        as provided.
++
++        :meta private:
++        """
++        if ctx.resilient_parsing:
++            return
++
++        by_name: dict[str | None, Parameter] = {}
++
++        for param in params:
++            by_name.setdefault(param.name, param)
++
++        constrained = [
++            param
++            for param in params
++            if isinstance(param, Option) and (param.requires or param.excludes)
++        ]
++
++        for option in constrained:
++            for name in (*option.requires, *option.excludes):
++                if name not in by_name:
++                    raise TypeError(
++                        f"Option {option.name!r} references unknown parameter {name!r}."
++                    )
++
++        def is_provided(param: Parameter) -> bool:
++            return ctx.get_parameter_source(param.name) in (
++                ParameterSource.COMMANDLINE,
++                ParameterSource.ENVIRONMENT,
++            )
++
++        for option in constrained:
++            if not is_provided(option):
++                continue
++
++            display = _constraint_display_name(option)
++            missing = [
++                by_name[name]
++                for name in option.requires
++                if not is_provided(by_name[name])
++            ]
++
++            if missing:
++                names = ", ".join(f"'{_constraint_display_name(p)}'" for p in missing)
++                raise UsageError(f"Option '{display}' requires {names}.", ctx)
++
++            conflicts = [
++                by_name[name] for name in option.excludes if is_provided(by_name[name])
++            ]
++
++            if conflicts:
++                names = ", ".join(f"'{_constraint_display_name(p)}'" for p in conflicts)
++                raise UsageError(
++                    f"Option '{display}' cannot be used with {names}.", ctx
++                )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2206,6 +2270,25 @@ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+     return iter(value)
+ 
+ 
++def _constraint_display_name(param: Parameter) -> str:
++    """The name used to refer to a parameter in ``requires``/``excludes`` messages.
++
++    For an option, this is the first declared opt whose first two characters are the
++    same non-alphanumeric character, such as ``--user``; otherwise the first opt. For an
++    argument, this is its human readable name. Secondary opts are never used.
++    """
++    if isinstance(param, Option):
++        for opt in param.opts:
++            pair = opt[:2]
++
++            if len(pair) == 2 and pair[0] == pair[1] and not pair[0].isalnum():
++                return opt
++
++        return param.opts[0]
++
++    return param.human_readable_name
++
++
+ class Parameter(ABC):
+     r"""A parameter to a command comes in two versions: they are either
+     :class:`Option`\s or :class:`Argument`\s.  Other subclasses are currently
+@@ -2999,6 +3082,10 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        *,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
++        show_constraints: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3097,16 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        # Phase 0: constraints between parameters. Names are normalized here; the
++        # rules that depend on ``self.name`` are checked in :meth:`_validate`.
++        self.requires: tuple[str, ...] = self._normalize_constraint_names(
++            "requires", requires
++        )
++        self.excludes: tuple[str, ...] = self._normalize_constraint_names(
++            "excludes", excludes
++        )
++        self.show_constraints = show_constraints
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3175,6 +3272,32 @@ class Option(Parameter):
+             return self.flag_activation_value
+         return value
+ 
++    @staticmethod
++    def _normalize_constraint_names(
++        kw: str, names: str | cabc.Sequence[str] | None
++    ) -> tuple[str, ...]:
++        """Turn a ``requires`` or ``excludes`` argument into a de-duplicated tuple of
++        parameter names, keeping the first occurrence of each name.
++        """
++        if names is None:
++            return ()
++
++        if isinstance(names, str):
++            names = (names,)
++
++        normalized: dict[str, None] = {}
++
++        for item in names:
++            if not isinstance(item, str):
++                raise TypeError(
++                    f"'{kw}' must contain only parameter names (str),"
++                    f" got {type(item).__name__}."
++                )
++
++            normalized[item] = None
++
++        return tuple(normalized)
++
+     def _validate(self, prompt: bool | str, deprecated: bool | str) -> None:
+         """Raise :class:`TypeError` / :class:`ValueError` on illegal kwarg combinations.
+ 
+@@ -3196,6 +3319,16 @@ class Option(Parameter):
+                 raise TypeError("'count' is not valid with 'multiple'.")
+             if self.is_flag:
+                 raise TypeError("'count' is not valid with 'is_flag'.")
++        for name in (*self.requires, *self.excludes):
++            if name == self.name:
++                raise ValueError(
++                    f"Option {self.name!r} cannot require or exclude itself."
++                )
++        for name in self.requires:
++            if name in self.excludes:
++                raise ValueError(
++                    f"Option {self.name!r} cannot both require and exclude {name!r}."
++                )
+ 
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
+@@ -3216,6 +3349,8 @@ class Option(Parameter):
+             flag_value=self.flag_activation_value,
+             count=self.count,
+             hidden=self.hidden,
++            requires=list(self.requires),
++            excludes=list(self.excludes),
+         )
+         return info_dict
+ 
+@@ -3413,6 +3548,14 @@ class Option(Parameter):
+             extra_items.append(extra["range"])
+         if "required" in extra:
+             extra_items.append(_(extra["required"]))
++        if "requires" in extra:
++            extra_items.append(
++                _("requires: {names}").format(names=", ".join(extra["requires"]))
++            )
++        if "excludes" in extra:
++            extra_items.append(
++                _("excludes: {names}").format(names=", ".join(extra["excludes"]))
++            )
+ 
+         if extra_items:
+             extra_str = "; ".join(extra_items)
+@@ -3501,8 +3644,29 @@ class Option(Parameter):
+         if self.required:
+             extra["required"] = "required"
+ 
++        if self.show_constraints:
++            if self.requires:
++                extra["requires"] = self._constraint_display_names(ctx, self.requires)
++            if self.excludes:
++                extra["excludes"] = self._constraint_display_names(ctx, self.excludes)
++
+         return extra
+ 
++    @staticmethod
++    def _constraint_display_names(ctx: Context, names: cabc.Sequence[str]) -> list[str]:
++        """Display names of the parameters referenced by a constraint. Names that
++        cannot be resolved are shown as-is, so help rendering never fails.
++        """
++        by_name: dict[str | None, Parameter] = {}
++
++        for param in ctx.command.get_params(ctx):
++            by_name.setdefault(param.name, param)
++
++        return [
++            _constraint_display_name(by_name[name]) if name in by_name else name
++            for name in names
++        ]
++
+     def prompt_for_value(self, ctx: Context) -> t.Any:
+         """This is an alternative flow that can be activated in the full
+         value processing if a value does not exist.  It will prompt the
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..5c013b9 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,5 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++    requires: list[str]
++    excludes: list[str]

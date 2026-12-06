@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\tasks\\click-b-option-requires-excludes"
+    },
+    "trial_name": "click-b-option-requires-excludes__qyK8sN3",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-b-option-requires-excludes\\harbor\\nop\\2026-12-06__15-47-11",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2a085a03-d5ed-427c-976e-9f04eac3e556"
+}

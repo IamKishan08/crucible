@@ -4,8 +4,8 @@
       "round": 0,
       "traceability": true,
       "unfair": 0,
-      "kill_rate": 1.0,
-      "decoys_rejected": "3/3",
+      "kill_rate": 0.867,
+      "decoys_rejected": "1/1",
       "all_passed": true
     }
   ],
@@ -13,27 +13,62 @@
     {
       "step": "spec",
       "version": 1,
-      "reqs": 7,
-      "title": "Add declarative `requires` and `excludes` constraints to `click.Option`"
+      "reqs": 10,
+      "title": "Add declarative `requires` and `excludes` constraints between Click options"
     },
     {
       "step": "solution",
       "version": 1,
+      "ok": false,
+      "files": [
+        "src/click/core.py",
+        "src/click/types.py"
+      ],
+      "added": 175,
+      "removed": 0,
+      "changed": 175,
+      "p2p_failed": [
+        "tests/test_info_dict.py::test_command[Command]",
+        "tests/test_info_dict.py::test_command[Group]",
+        "tests/test_info_dict.py::test_command[Nested Group]",
+        "tests/test_info_dict.py::test_context",
+        "tests/test_info_dict.py::test_parameter[Flag Option]",
+        "tests/test_info_dict.py::test_parameter[Option]"
+      ]
+    },
+    {
+      "step": "solution",
+      "version": 2,
       "ok": true,
       "files": [
-        "src/click/core.py"
+        "src/click/core.py",
+        "src/click/types.py"
       ],
-      "added": 107,
+      "added": 184,
       "removed": 0,
-      "changed": 107,
+      "changed": 184,
       "p2p_failed": []
     },
     {
       "step": "tests",
       "version": 1,
-      "n": 7,
-      "failing_on_base": 7,
-      "passing_with_solution": 7,
+      "n": 11,
+      "failing_on_base": 11,
+      "passing_with_solution": 10,
+      "ok": false
+    },
+    {
+      "step": "tests-repair",
+      "version": 1,
+      "verdict": "fix_tests",
+      "reason": "The failing assertion is `out_dir.to_info_dict()[\"requires\"] == []` on an option with no constraints. REQ-10(a) says the keys should be `[]` when empty, but the spec's Constraints section also require"
+    },
+    {
+      "step": "tests",
+      "version": 2,
+      "n": 11,
+      "failing_on_base": 11,
+      "passing_with_solution": 11,
       "ok": true
     }
   ]

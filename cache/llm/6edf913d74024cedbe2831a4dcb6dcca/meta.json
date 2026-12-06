@@ -1,0 +1,11 @@
+{
+  "key": "6edf913d74024cedbe2831a4dcb6dcca",
+  "role": "solver",
+  "tag": "click-e-result-prompts-log:solver:a1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T16:08:18",
+  "agent_summary": "`CliRunner.invoke` now fills `Result.prompts` with every prompt `click.prompt` and `click.confirm` showed, in order. The existing suite passes (2357 passed, 101 skipped, 1 xfailed). I didn't run your example scripts or add tests for the new behaviour. My script to check the first example didn't run because of a shell restriction.\n\n- **Recording:** `src/click/termui.py` has a module-level recorder, and `_readline_prompt` appends the composed prompt before reading the answer. Both `prompt` and `confirm` go through that function, so one change covers retries, confirmation prompts and `err=True`. It also covers option prompts, and it records the prompt even when reading the answer then aborts.\n- **Styling:** with `color=False` the entry has ANSI sequences stripped. With `color=True` it keeps them.\n- **`Result`:** in `src/click/testing.py`, `prompts` is a new keyword-only constructor argument after `exc_info`. It defaults to a new empty list.\n- **`invoke`:** each call makes its own list and installs the recorder just before `cli.main`. A `finally` block restores the previous recorder, so it's torn down on every exit path, including `catch_exceptions=False`.\n- **Shell completion:** I didn't test it, but resilient parsing and shell completion should record nothing, because Click doesn't prompt in those cases.\n\nWhen `show_default` is a string, the entry is Click's existing composed form `[(text)]`, with parentheses. Your spec says `[<show_default>]`, without them. I kept Click's real output so the entry matches what the user saw.\n\nMy first edit script converted both files from LF to CRLF. I converted them back, and `git diff` now shows only the intended changes.",
+  "cost_usd": 0.1671705,
+  "num_turns": 16
+}

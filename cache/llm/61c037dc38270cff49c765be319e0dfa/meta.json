@@ -1,0 +1,11 @@
+{
+  "key": "61c037dc38270cff49c765be319e0dfa",
+  "role": "decoy",
+  "tag": "click-a-duration-paramtype:decoy-misread:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:38:17",
+  "agent_summary": "The flaw is in the open-max check in `Duration._check_bounds`. With `max_open=True` it uses `v > max` instead of `v >= max`, so a value equal to an open maximum is wrongly accepted (for example `60m` against `max=1h, max_open=True`). The existing suite passes (2357 passed), and the grammar-error examples match the spec.",
+  "cost_usd": 0.21206469999999997,
+  "num_turns": 22
+}

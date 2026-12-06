@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__15-50-31",
+    "jobs_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-b-option-requires-excludes\\harbor\\mutant_m01",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-b-option-requires-excludes\\mutant_tasks\\m01\\click-b-option-requires-excludes"
+        }
+    ]
+}

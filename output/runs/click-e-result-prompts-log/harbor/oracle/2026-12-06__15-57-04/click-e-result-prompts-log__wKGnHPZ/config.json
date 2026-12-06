@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\tasks\\click-e-result-prompts-log"
+    },
+    "trial_name": "click-e-result-prompts-log__wKGnHPZ",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-e-result-prompts-log\\harbor\\oracle\\2026-12-06__15-57-04",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "55f9de46-c4a8-4fe7-af2e-e3156a0734eb"
+}

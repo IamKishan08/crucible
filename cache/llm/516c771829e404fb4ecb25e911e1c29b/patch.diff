@@ -1,0 +1,140 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..be1ff36 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -33,6 +33,10 @@ V = t.TypeVar("V")
+ # functions to customize how they work.
+ visible_prompt_func: t.Callable[[str], str] = input
+ 
++# Called with each composed prompt string before it is shown. ``CliRunner``
++# sets this during ``invoke`` to populate ``Result.prompts``.
++_prompt_recorder: t.Callable[[str], None] | None = None
++
+ _ansi_colors = {
+     "black": 30,
+     "red": 31,
+@@ -82,6 +86,12 @@ def hidden_prompt_func(prompt: str) -> str:
+     return getpass.getpass(prompt)
+ 
+ 
++def _record_prompt(text: str) -> None:
++    """Pass a composed prompt to the active recorder, if any."""
++    if _prompt_recorder is not None:
++        _prompt_recorder(text)
++
++
+ def _readline_prompt(func: t.Callable[[str], str], text: str, err: bool) -> str:
+     """Call a prompt function, passing the full prompt so readline can
+     handle line editing and cursor positioning correctly.
+@@ -234,6 +244,7 @@ def prompt(
+ 
+     def prompt_func(text: str) -> str:
+         f = hidden_prompt_func if hide_input else visible_prompt_func
++        _record_prompt(text)
+         try:
+             return _readline_prompt(f, text, err)
+         except (KeyboardInterrupt, EOFError):
+@@ -326,6 +337,7 @@ def confirm(
+     )
+ 
+     while True:
++        _record_prompt(prompt)
+         try:
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+         except (KeyboardInterrupt, EOFError):
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..c27857a 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -241,6 +241,11 @@ class Result:
+     :param exception: The exception that happened if one did.
+     :param exc_info: Exception information (exception type, exception instance,
+         traceback type).
++    :param prompts: The prompts shown by :func:`~click.prompt` and
++        :func:`~click.confirm` during the invocation, in order.
++
++    .. versionchanged:: 8.6
++        Added ``prompts``.
+ 
+     .. versionchanged:: 8.2
+         ``stderr_bytes`` no longer optional, ``output_bytes`` introduced and
+@@ -258,6 +263,7 @@ class Result:
+     exit_code: int
+     exception: BaseException | None
+     exc_info: ExceptionInfo | None
++    prompts: list[str]
+ 
+     def __init__(
+         self,
+@@ -269,6 +275,8 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        *,
++        prompts: list[str] | None = None,
+     ) -> None:
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+@@ -278,6 +286,7 @@ class Result:
+         self.exit_code = exit_code
+         self.exception = exception
+         self.exc_info = exc_info
++        self.prompts = prompts if prompts is not None else []
+ 
+     @property
+     def output(self) -> str:
+@@ -623,6 +632,10 @@ class CliRunner:
+         :param color: whether the output should contain color codes. The
+                       application can still override this explicitly.
+ 
++        .. versionchanged:: 8.6
++            The result object has the ``prompts`` attribute listing the
++            prompts shown by :func:`~click.prompt` and :func:`~click.confirm`.
++
+         .. versionadded:: 8.2
+             The result object has the ``output_bytes`` attribute with
+             the mix of ``stdout_bytes`` and ``stderr_bytes``, as the user would
+@@ -662,7 +675,15 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
+-        with self.isolation(input=input, env=env, color=color) as outstreams:
++        prompts: list[str] = []
++
++        def record_prompt(text: str) -> None:
++            prompts.append(text if color else termui.unstyle(text))
++
++        with (
++            self._record_prompts(record_prompt),
++            self.isolation(input=input, env=env, color=color) as outstreams,
++        ):
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+             # while fd 1/2 are redirected to the capture tmpfile.
+@@ -735,8 +756,26 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            prompts=prompts,
+         )
+ 
++    @staticmethod
++    @contextlib.contextmanager
++    def _record_prompts(
++        recorder: t.Callable[[str], None],
++    ) -> cabc.Generator[None]:
++        """Install ``recorder`` to receive each prompt shown by
++        :func:`~click.prompt` and :func:`~click.confirm`, restoring the
++        previous recorder on exit.
++        """
++        old_recorder = termui._prompt_recorder
++        termui._prompt_recorder = recorder
++
++        try:
++            yield
++        finally:
++            termui._prompt_recorder = old_recorder
++
+     @contextlib.contextmanager
+     def isolated_filesystem(
+         self, temp_dir: str | os.PathLike[str] | None = None

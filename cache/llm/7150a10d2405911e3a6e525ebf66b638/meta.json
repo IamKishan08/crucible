@@ -1,0 +1,11 @@
+{
+  "key": "7150a10d2405911e3a6e525ebf66b638",
+  "role": "solution",
+  "tag": "click-d-command-examples-section:solution:v1",
+  "backend": "cli",
+  "model": "claude-opus-5-5",
+  "created": "2026-12-06T13:43:22",
+  "agent_summary": "Examples now show up in help: all four spec examples print the expected output, but 4 existing tests in `tests/test_info_dict.py` now fail. They compare `to_info_dict()` output for exact equality, so the `\"examples\": []` key that REQ-9 requires breaks them. The test-only fix is adding that key to their expected dicts, which I didn't do because I can't touch tests/. The other 2353 tests pass.\n\n1. `core.py`: `Command` takes `examples=` (validated, normalized and de-duplicated by new helpers), lists it in `to_info_dict()`, and renders it with a new `format_examples()` placed between options and epilog. `Context` gains the inheritable `show_examples` setting.\n2. `decorators.py`/`__init__.py`: new `click.example` decorator, exported from `click`. `@click.command`/`@click.group` put `examples=` entries first, then `@click.example` entries in top-to-bottom order.\n3. Descriptions don't use `formatter.write_text`, which wraps to the full width in this version and wouldn't match the spec's 40-column output. They call `wrap_text` with `max(width - indent, 11)`, and `HelpFormatter` is unchanged.\n\nRuff and mypy weren't run because ruff isn't installed and permission for mypy wasn't granted. Deleting my scratch script also needed approval, so it's still at `C:\\Users\\kishan\\AppData\\Local\\Temp\\claude\\C--Users-kishan-AppData-Local-Temp-crucible-wt-db5678bb-click-d-command-examples-section-sol1\\1ba9ee1a-66b3-4be4-aca9-6e483b0f42e5\\scratchpad\\try_examples.py`, outside the repo.",
+  "cost_usd": 0.9441833999999998,
+  "num_turns": 45
+}

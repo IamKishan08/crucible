@@ -1,0 +1,294 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..6b0afce 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2,6 +2,7 @@ from __future__ import annotations
+ 
+ import collections.abc as cabc
+ import enum
++from datetime import timedelta
+ import errno
+ import inspect
+ import os
+@@ -3466,6 +3467,17 @@ class Option(Parameter):
+         ):
+             if show_default_is_str:
+                 default_string = f"({self.show_default})"
++            elif isinstance(self.type, types.Duration) and isinstance(
++                default_value, timedelta
++            ):
++                default_string = types.Duration._display(default_value)
++            elif isinstance(self.type, types.Duration) and isinstance(
++                default_value, (list, tuple)
++            ):
++                default_string = ", ".join(
++                    types.Duration._display(d) if isinstance(d, timedelta) else str(d)
++                    for d in default_value
++                )
+             elif isinstance(default_value, (list, tuple)):
+                 default_string = ", ".join(str(d) for d in default_value)
+             elif isinstance(default_value, enum.Enum):
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..82a45e6 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -10,6 +10,7 @@ import sys
+ import typing as t
+ from contextlib import AbstractContextManager
+ from contextlib import redirect_stdout
++from datetime import timedelta
+ from gettext import gettext as _
+ 
+ from . import _compat
+@@ -20,6 +21,7 @@ from .exceptions import UsageError
+ from .globals import resolve_color_default
+ from .types import Choice
+ from .types import convert_type
++from .types import Duration
+ from .types import ParamType
+ from .utils import _LazyFile
+ from .utils import echo
+@@ -132,6 +134,9 @@ def _format_default(default: V) -> V | str:
+         if name is not None:
+             return str(name)
+ 
++    if isinstance(default, timedelta):
++        return Duration._display(default)
++
+     return default
+ 
+ 
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..f5b4035 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -9,6 +9,7 @@ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -1343,6 +1344,199 @@ def _guess_type(
+     return type(item)
+ 
+ 
++class Duration(ParamType[timedelta]):
++    """Parses compact durations such as ``1h30m`` into
++    :class:`datetime.timedelta`. Units ``w``, ``d``, ``h``, ``m`` and ``s``
++    may each appear at most once, in descending order.
++
++    :param min: Minimum allowed duration.
++    :param max: Maximum allowed duration.
++    :param min_open: The minimum is exclusive.
++    :param max_open: The maximum is exclusive.
++    """
++
++    name = "duration"
++
++    _UNIT_SECONDS: t.ClassVar[dict[str, int]] = {
++        "w": 604800,
++        "d": 86400,
++        "h": 3600,
++        "m": 60,
++        "s": 1,
++    }
++
++    def __init__(
++        self,
++        min: timedelta | None = None,
++        max: timedelta | None = None,
++        min_open: bool = False,
++        max_open: bool = False,
++    ) -> None:
++        if (min is not None and not isinstance(min, timedelta)) or (
++            max is not None and not isinstance(max, timedelta)
++        ):
++            raise TypeError("Duration bounds must be datetime.timedelta or None.")
++
++        zero = timedelta(0)
++
++        if (min is not None and min < zero) or (max is not None and max < zero):
++            raise ValueError("Duration bounds must not be negative.")
++
++        if min is not None and max is not None:
++            if min > max:
++                raise ValueError("min must not be greater than max.")
++
++            if min == max and (min_open or max_open):
++                raise ValueError("Duration range is empty.")
++
++        self.min = min
++        self.max = max
++        self.min_open = min_open
++        self.max_open = max_open
++
++    def to_info_dict(self) -> dict[str, t.Any]:
++        info_dict = super().to_info_dict()
++        info_dict.update(
++            min=None if self.min is None else self.min.total_seconds(),
++            max=None if self.max is None else self.max.total_seconds(),
++            min_open=self.min_open,
++            max_open=self.max_open,
++        )
++        return info_dict
++
++    @staticmethod
++    def format(value: timedelta) -> str:
++        """Format a non-negative timedelta as a compact string like
++        ``1m30s``. Microseconds are truncated.
++        """
++        if value < timedelta(0):
++            raise ValueError("Cannot format a negative duration.")
++
++        total = value.days * 86400 + value.seconds
++        parts = []
++
++        for unit, size in Duration._UNIT_SECONDS.items():
++            amount, total = divmod(total, size)
++
++            if amount:
++                parts.append(f"{amount}{unit}")
++
++        return "".join(parts) or "0s"
++
++    @staticmethod
++    def _display(value: timedelta) -> str:
++        if value >= timedelta(0):
++            return Duration.format(value)
++
++        return str(value)
++
++    def _check_bounds(
++        self, value: timedelta, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        shown = self._display(value)
++
++        if self.min is not None:
++            if not self.min_open and value < self.min:
++                self.fail(
++                    f"{shown} is shorter than the minimum of "
++                    f"{self.format(self.min)}.",
++                    param,
++                    ctx,
++                )
++
++            if self.min_open and value <= self.min:
++                self.fail(
++                    f"{shown} must be longer than {self.format(self.min)}.",
++                    param,
++                    ctx,
++                )
++
++        if self.max is not None:
++            if not self.max_open and value > self.max:
++                self.fail(
++                    f"{shown} is longer than the maximum of "
++                    f"{self.format(self.max)}.",
++                    param,
++                    ctx,
++                )
++
++            if self.max_open and value >= self.max:
++                self.fail(
++                    f"{shown} must be shorter than {self.format(self.max)}.",
++                    param,
++                    ctx,
++                )
++
++        return value
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return self._check_bounds(value, param, ctx)
++
++        if not isinstance(value, str):
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        s = value.strip()
++
++        if not s:
++            self.fail("Duration cannot be empty.", param, ctx)
++
++        prefix = f"{s!r} is not a valid duration:"
++        order = "wdhms"
++        digit_chars = "0123456789"
++        prev: str | None = None
++        amounts: dict[str, int] = {}
++        i = 0
++        n = len(s)
++
++        while i < n:
++            if s[i] not in digit_chars:
++                self.fail(f"{prefix} expected a number at position {i}.", param, ctx)
++
++            j = i
++
++            while j < n and s[j] in digit_chars:
++                j += 1
++
++            digits = s[i:j]
++
++            if j >= n:
++                self.fail(f"{prefix} missing unit after {digits!r}.", param, ctx)
++
++            u = s[j]
++
++            if u not in order:
++                self.fail(f"{prefix} unknown unit {u!r}.", param, ctx)
++
++            if u in amounts:
++                self.fail(f"{prefix} unit {u!r} repeated.", param, ctx)
++
++            if prev is not None and order.index(u) < order.index(prev):
++                self.fail(f"{prefix} unit {u!r} must come before {prev!r}.", param, ctx)
++
++            prev = u
++            amounts[u] = int(digits)
++            i = j + 1
++
++        try:
++            result = timedelta(
++                weeks=amounts.get("w", 0),
++                days=amounts.get("d", 0),
++                hours=amounts.get("h", 0),
++                minutes=amounts.get("m", 0),
++                seconds=amounts.get("s", 0),
++            )
++        except OverflowError:
++            self.fail(f"{prefix} value too large.", param, ctx)
++
++        return self._check_bounds(result, param, ctx)
++
++    def __repr__(self) -> str:
++        return "Duration()"
++
++
+ @t.overload
+ def convert_type(ty: None, default: None = None) -> StringParamType: ...
+ @t.overload
+@@ -1381,6 +1575,9 @@ def convert_type(
+     if guessed is bool:
+         return BOOL
+ 
++    if guessed is timedelta:
++        return Duration()
++
+     if is_guessed:
+         return STRING
+ 

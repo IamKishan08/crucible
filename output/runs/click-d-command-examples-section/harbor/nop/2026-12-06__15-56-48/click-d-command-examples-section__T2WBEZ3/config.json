@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\tasks\\click-d-command-examples-section"
+    },
+    "trial_name": "click-d-command-examples-section__T2WBEZ3",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-d-command-examples-section\\harbor\\nop\\2026-12-06__15-56-48",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ba297793-4da5-40fc-a473-c2f1f302c6d4"
+}

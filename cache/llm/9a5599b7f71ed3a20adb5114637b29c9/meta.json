@@ -1,0 +1,11 @@
+{
+  "key": "9a5599b7f71ed3a20adb5114637b29c9",
+  "role": "solver",
+  "tag": "click-c-group-prefix-matching:solver:a1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T16:06:47",
+  "agent_summary": "`Group` now takes `prefix_matching: bool = False`, stored as a public attribute. The existing test suite passes (2357 passed). I added no tests for the new behaviour. I only checked the examples below by hand: `st` is ambiguous, `stat` resolves with `command_path` `cli status`, and `x` gives \"No such command\". Chained groups, `default_map` and auto envvar prefixes, deprecated commands, `CommandCollection`, resilient parsing and shell completion are untested.\n\nAll changes are in `src/click/core.py`:\n\n- **`Group.__init__`:** accepts and stores `prefix_matching`, so `@click.group(prefix_matching=True)` and `CommandCollection(prefix_matching=True)` pass it through.\n- **`resolve_command`:** with the flag off it runs the original code unchanged. With the flag on it calls a new helper, `_resolve_command_prefix`.\n- **Resolution order:** exact name, then the normalized name, then prefix matching.\n- **Prefix matching:**\n  - It skips empty tokens and tokens starting with `-`.\n  - It ignores hidden commands and de-duplicates names.\n  - An exact match after normalization beats other prefix candidates.\n  - A single match returns the full canonical name, so `info_name`, `command_path`, `default_map` and envvar prefixes all use it.\n- **Ambiguity:** raises `ctx.fail(\"Ambiguous command 'st'. Could be: stash, status.\")` with sorted names. During resilient parsing it returns `(None, None, args[1:])` without raising.\n- **No match:** raises `NoSuchCommand` (or re-parses an option-like token), as before.\n- **`to_info_dict`:** adds `\"prefix_matching\": True` only when the flag is on.\n\nWith the flag on, the \"No such command\" message uses the token as typed, as the spec says. The old code reports the normalized token when `token_normalize_func` is set, but that path is unchanged when the flag is off.",
+  "cost_usd": 0.15700499999999998,
+  "num_turns": 13
+}

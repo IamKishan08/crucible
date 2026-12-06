@@ -1,0 +1,5 @@
+click-a-duration-paramtype: rewards=[1.0, 1.0] difficulty=easy
+click-b-option-requires-excludes: rewards=[0.0, 0.0] difficulty=hard
+click-c-group-prefix-matching: rewards=[1.0, 1.0] difficulty=easy
+click-d-command-examples-section: rewards=[0.0, 0.0] difficulty=hard
+click-e-result-prompts-log: rewards=[1.0, 1.0] difficulty=easy

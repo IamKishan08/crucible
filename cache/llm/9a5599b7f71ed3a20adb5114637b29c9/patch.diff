@@ -1,0 +1,101 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..90a47e2 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1738,9 +1738,12 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        prefix_matching: bool = False,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
++        #: Whether unambiguous prefixes of subcommand names are accepted.
++        self.prefix_matching = prefix_matching
+ 
+         if commands is None:
+             commands = {}
+@@ -1798,6 +1801,10 @@ class Group(Command):
+                 commands[name] = command.to_info_dict(sub_ctx)
+ 
+         info_dict.update(commands=commands, chain=self.chain)
++
++        if self.prefix_matching:
++            info_dict["prefix_matching"] = True
++
+         return info_dict
+ 
+     def add_command(self, cmd: Command, name: str | None = None) -> None:
+@@ -2090,6 +2097,9 @@ class Group(Command):
+     ) -> tuple[str | None, Command | None, list[str]]:
+         cmd_name = make_str(args[0])
+ 
++        if self.prefix_matching:
++            return self._resolve_command_prefix(ctx, args, cmd_name)
++
+         # Get the command
+         cmd = self.get_command(ctx, cmd_name)
+ 
+@@ -2111,6 +2121,62 @@ class Group(Command):
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+         return cmd_name if cmd else None, cmd, args[1:]
+ 
++    def _resolve_command_prefix(
++        self, ctx: Context, args: list[str], token: str
++    ) -> tuple[str | None, Command | None, list[str]]:
++        cmd = self.get_command(ctx, token)
++        name = token
++
++        if cmd is None and ctx.token_normalize_func is not None:
++            name = ctx.token_normalize_func(token)
++            cmd = self.get_command(ctx, name)
++
++        if cmd is not None:
++            return name, cmd, args[1:]
++
++        if token and not token.startswith("-"):
++            norm = ctx.token_normalize_func or (lambda x: x)
++            norm_token = norm(token)
++            candidates: dict[str, Command] = {}
++
++            for candidate in self.list_commands(ctx):
++                if candidate in candidates:
++                    continue
++
++                if not norm(candidate).startswith(norm_token):
++                    continue
++
++                found = self.get_command(ctx, candidate)
++
++                if found is not None and not found.hidden:
++                    candidates[candidate] = found
++
++            exact = {n: c for n, c in candidates.items() if norm(n) == norm_token}
++
++            if exact:
++                candidates = exact
++
++            if len(candidates) == 1:
++                ((name, cmd),) = candidates.items()
++                return name, cmd, args[1:]
++
++            if len(candidates) > 1:
++                if ctx.resilient_parsing:
++                    return None, None, args[1:]
++
++                ctx.fail(
++                    _("Ambiguous command {name!r}. Could be: {names}.").format(
++                        name=token, names=", ".join(sorted(candidates))
++                    )
++                )
++
++        if not ctx.resilient_parsing:
++            if _split_opt(name)[0]:
++                self.parse_args(ctx, args)
++            raise NoSuchCommand(token, possibilities=self.commands, ctx=ctx)
++
++        return None, None, args[1:]
++
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+         """Return a list of completions for the incomplete value. Looks
+         at the names of options, subcommands, and chained

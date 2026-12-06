@@ -3,33 +3,42 @@
   "passed": true,
   "main_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
   "names": [
-    "ValueError",
+    "OptionHelpExtra",
+    "TypeError",
     "__init__",
-    "accepted",
-    "arguments",
-    "cannot",
+    "after",
     "collections",
+    "constraints",
     "excludes",
-    "keyword",
-    "message",
-    "parameter",
+    "gains",
+    "includes",
+    "names",
+    "optional",
+    "parameters",
     "parse_args",
-    "raised",
-    "references",
+    "processed",
+    "raises",
     "requires",
-    "together",
-    "unknown"
+    "show_constraints",
+    "to_info_dict",
+    "unknown",
+    "validates"
   ],
   "hits": {
-    "ValueError": [
-      "src/click/core.py:189: except ValueError:",
-      "src/click/core.py:2289: cannot be required, a ValueError will be raised otherwise.",
-      "src/click/core.py:2466: raise ValueError(",
-      "src/click/core.py:2472: raise ValueError(",
-      "src/click/core.py:3329: \"\"\"Raise :class:`TypeError` / :class:`ValueError` on illegal kwarg combinations.",
-      "src/click/core.py:3337: raise ValueError(\"`deprecated` options cannot use `prompt`.\")",
-      "src/click/core.py:3460: raise ValueError(",
-      "src/click/parser.py:144: raise ValueError("
+    "OptionHelpExtra": [
+      "src/click/core.py:3599: def get_help_extra(self, ctx: Context) -> types.OptionHelpExtra:",
+      "src/click/core.py:3600: extra: types.OptionHelpExtra = {}",
+      "src/click/types.py:1404: class OptionHelpExtra(t.TypedDict, total=False):"
+    ],
+    "TypeError": [
+      "src/click/core.py:908: raise TypeError(",
+      "src/click/core.py:947: raise TypeError(\"Callback is not a command.\")",
+      "src/click/core.py:1832: raise TypeError(\"Command has no name.\")",
+      "src/click/core.py:2227: raise TypeError",
+      "src/click/core.py:2552: \" TypeError in Click 9.0.\",",
+      "src/click/core.py:2729: except TypeError:",
+      "src/click/core.py:3167: raise TypeError(\"'name' is required with 'prompt=True'.\")",
+      "src/click/core.py:3329: \"\"\"Raise :class:`TypeError` / :class:`ValueError` on illegal kwarg combinations."
     ],
     "__init__": [
       "src/click/core.py:368: def __init__(",
@@ -41,35 +50,15 @@
       "src/click/core.py:2366: # `Parameter.type` is annotated in `__init__` to avoid confusing mypy",
       "src/click/core.py:2397: def __init__("
     ],
-    "accepted": [
-      "src/click/core.py:3074: :param multiple: if this is set to `True` then the argument is accepted",
-      "src/click/decorators.py:440: The parameters and message variables accepted by this option are frozen: no new",
-      "src/click/termui.py:266: # Defaults of any type are accepted and round trip through",
-      "src/click/types.py:375: the normalized values that are accepted via the command line.",
-      "src/click/types.py:716: \"\"\"Restrict an :data:`click.INT` value to a range of accepted",
-      "src/click/types.py:719: If ``min`` or ``max`` are not passed, any value is accepted in that",
-      "src/click/types.py:748: \"\"\"Restrict a :data:`click.FLOAT` value to a range of accepted",
-      "src/click/types.py:751: If ``min`` or ``max`` are not passed, any value is accepted in that"
-    ],
-    "arguments": [
-      "src/click/core.py:280: :param allow_extra_args: if this is set to `True` then extra arguments",
-      "src/click/core.py:285: and arguments cannot be mixed.  The",
-      "src/click/core.py:396: #: the leftover arguments.",
-      "src/click/core.py:398: #: protected arguments.  These are arguments that are prepended",
-      "src/click/core.py:400: #: must be never propagated to another arguments.  This is used",
-      "src/click/core.py:461: #: Indicates if the context allows mixing of arguments and",
-      "src/click/core.py:475: #: forward all arguments.",
-      "src/click/core.py:890: 1.  the first argument can be a callback and all other arguments and"
-    ],
-    "cannot": [
-      "src/click/core.py:285: and arguments cannot be mixed.  The",
-      "src/click/core.py:939: it.  This cannot invoke callbacks directly, only other commands.",
-      "src/click/core.py:1805: \"A group in chain mode cannot have optional arguments.\"",
-      "src/click/core.py:2289: cannot be required, a ValueError will be raised otherwise.",
-      "src/click/core.py:2475: f\"{self.param_type_name} cannot be required.\"",
-      "src/click/core.py:3059: will be the option name capitalized. A deprecated option cannot be",
-      "src/click/core.py:3214: Derived from :attr:`is_flag` and :attr:`type`; computed on access so it cannot",
-      "src/click/core.py:3308: (the introspection path) so the two views cannot drift apart. Callables are"
+    "after": [
+      "src/click/core.py:996: help page after everything else.",
+      "src/click/core.py:1404: # Waiting until after the initial parse to convert allows us to treat `UNSET`",
+      "src/click/core.py:1517: the application after a call.  If this is not wanted, ``SystemExit``",
+      "src/click/core.py:1573: # exit code, and leave both to the teardown after the ``try``. The",
+      "src/click/core.py:1709: :param result_callback: A function to call after the group's and",
+      "src/click/core.py:2003: after the options.",
+      "src/click/core.py:2079: # In chain mode we create the contexts step by step, but after the",
+      "src/click/core.py:2262: after type conversion. It is called as ``f(ctx, param, value)``"
     ],
     "collections": [
       "src/click/core.py:3: import collections.abc as cabc",
@@ -81,35 +70,49 @@
       "src/click/parser.py:29: from collections import deque",
       "src/click/shell_completion.py:3: import collections.abc as cabc"
     ],
-    "keyword": [
-      "src/click/core.py:891: keyword arguments are forwarded directly to the function.",
-      "src/click/core.py:894: (options and click arguments) must be keyword arguments and Click",
-      "src/click/core.py:937: \"\"\"Similar to :meth:`invoke` but fills in default keyword",
-      "src/click/core.py:1374: :param extra: extra keyword arguments forwarded to the context",
-      "src/click/core.py:1543: :param extra: extra keyword arguments are forwarded to the context",
-      "src/click/core.py:2524: an identifier (``0-file``), or it is a keyword (``from``).",
-      "src/click/core.py:2525: ``str.isidentifier`` accepts a keyword, so ``--from`` names a parameter",
-      "src/click/core.py:2529: Soft keywords such as ``match`` and ``type`` are contextual and name a"
+    "gains": [
+      "src/click/core.py:2717: \"\"\"Convert and validate a value against the parameter's",
+      "src/click/core.py:2929: # incoming source against the source of the option that already wrote",
+      "src/click/core.py:3778: # An exact match against ``flag_value`` (a non-bool flag always has one",
+      "src/click/termui.py:194: :param type: the type to use to check the value against.",
+      "src/click/types.py:325: \"\"\"The choice type allows a value to be checked against a fixed set",
+      "src/click/types.py:831: string, it is stripped of whitespaces and lower-cased, then checked against",
+      "src/click/_termui_impl.py:357: # changes, the impact should be evaluated both against",
+      "CHANGES.md:84: an error under `python -bb`, when checking a value against the `-`"
     ],
-    "message": [
-      "src/click/core.py:88: message = (",
-      "src/click/core.py:93: message = (",
-      "src/click/core.py:98: raise RuntimeError(message)",
-      "src/click/core.py:102: \"\"\"Write the final abort message to standard error.\"\"\"",
-      "src/click/core.py:139: \"\"\"Return the trailing reason for a ``DeprecationWarning`` message,",
-      "src/click/core.py:834: def fail(self, message: str) -> t.NoReturn:",
-      "src/click/core.py:836: message.",
-      "src/click/core.py:838: :param message: the error message to fail with."
+    "includes": [
+      "src/click/_compat.py:448: os.chmod(tmp_filename, perm)  # in case perm includes bits in umask",
+      "CHANGES.md:76: - {class}`Argument` accepts a `help` parameter, and help output includes"
     ],
-    "parameter": [
-      "src/click/core.py:57: # Reserved storage name of the automatic help option. No user parameter is",
+    "names": [
+      "src/click/core.py:109: :param skip: Other module names to walk past. ``abc`` is one: it sits",
+      "src/click/core.py:290: :param help_option_names: optionally a list of strings that define how",
+      "src/click/core.py:331: Added the ``resilient_parsing``, ``help_option_names``, and",
+      "src/click/core.py:356: help_option_names: list[str]",
+      "src/click/core.py:382: help_option_names: list[str] | None = None,",
+      "src/click/core.py:393: #: Map of parameter names to their parsed values. Parameters",
+      "src/click/core.py:480: if help_option_names is None:",
+      "src/click/core.py:482: help_option_names = parent.help_option_names"
+    ],
+    "optional": [
+      "src/click/core.py:290: :param help_option_names: optionally a list of strings that define how",
+      "src/click/core.py:293: :param token_normalize_func: an optional function that is used to",
+      "src/click/core.py:492: #: An optional normalization function for tokens.  This is",
+      "src/click/core.py:989: :param context_settings: an optional dictionary with defaults that are",
+      "src/click/core.py:991: :param callback: the callback to invoke.  This is optional.",
+      "src/click/core.py:1083: #: an optional dictionary with defaults passed to the context.",
+      "src/click/core.py:1784: # token is optional, so wrap it in brackets to reflect that.",
+      "src/click/core.py:1805: \"A group in chain mode cannot have optional arguments.\""
+    ],
+    "parameters": [
       "src/click/core.py:174: \"\"\"Returns all declared parameters in the order they should be processed.",
       "src/click/core.py:176: The declared parameters are re-shuffled depending on the order in which",
       "src/click/core.py:177: they were invoked, as well as the eagerness of each parameters.",
-      "src/click/core.py:199: parameter's value.",
-      "src/click/core.py:201: Use :meth:`click.Context.get_parameter_source` to get the",
-      "src/click/core.py:202: source for a parameter by name.",
-      "src/click/core.py:209: source = ctx.get_parameter_source(\"port\")"
+      "src/click/core.py:262: for parameters.",
+      "src/click/core.py:324: ``max_content_width`` parameters.",
+      "src/click/core.py:328: parameters.",
+      "src/click/core.py:332: ``token_normalize_func`` parameters.",
+      "src/click/core.py:413: #: A dictionary (-like object) with defaults for parameters."
     ],
     "parse_args": [
       "src/click/core.py:1387: self.parse_args(ctx, args)",
@@ -120,27 +123,39 @@
       "src/click/core.py:2133: self.parse_args(ctx, args)",
       "src/click/parser.py:298: def parse_args("
     ],
-    "raised": [
-      "src/click/core.py:2289: cannot be required, a ValueError will be raised otherwise.",
-      "src/click/exceptions.py:306: was incorrect.  This is for instance raised if the number of arguments",
-      "src/click/exceptions.py:325: was incorrect.  This is for instance raised if the number of values",
-      "src/click/parser.py:372: # explicit value, because no exception is raised in this",
-      "src/click/termui.py:867: If the editor cannot be opened a :exc:`UsageError` is raised.",
-      "src/click/_termui_impl.py:660: # An error raised while paging skips the close() above, and Windows",
-      "CHANGES.md:134: raised `TypeError: a bytes-like object is required, not 'str'`, and the",
-      "CHANGES.md:141: - An error raised while writing to the pager no longer gets replaced by"
+    "processed": [
+      "src/click/core.py:174: \"\"\"Returns all declared parameters in the order they should be processed.",
+      "src/click/core.py:1017: ``help``, ``epilog``, and ``short_help`` are stored unprocessed,",
+      "src/click/core.py:2274: :param is_eager: eager values are processed before non eager ones.  This",
+      "src/click/core.py:3685: user until a valid value exists and then returns the processed",
+      "src/click/types.py:282: class UnprocessedParamType(ParamType[t.Any]):",
+      "src/click/types.py:513: The format strings are processed using ``datetime.strptime``, and this",
+      "src/click/types.py:1378: #: there are situations where an unprocessed type is useful which is why",
+      "src/click/types.py:1382: UNPROCESSED: t.Final[UnprocessedParamType] = UnprocessedParamType()"
     ],
-    "references": [
-      "src/click/testing.py:363: output from stale stream references, C extensions, and subprocesses.",
-      "CHANGES.md:286: references, C extensions, subprocesses, `faulthandler`) is captured"
+    "raises": [
+      "src/click/core.py:1597: # note that this is only reached if `self.invoke` above raises",
+      "src/click/testing.py:188: :meth:`fileno` raises :exc:`io.UnsupportedOperation`, matching the",
+      "src/click/testing.py:219: :class:`~io.TextIOWrapper`, which raises",
+      "CHANGES.md:7: keyword, is deprecated and raises `TypeError` in Click 9.0. {pr}`3866`",
+      "CHANGES.md:544: raises an exception.",
+      "CHANGES.md:880: raises a `ValueError`. {issue}`1465`",
+      "CHANGES.md:1268: - `click.getchar()` correctly raises `KeyboardInterrupt` on \"^C\""
     ],
     "requires": [
       "src/click/parser.py:445: \"Option {name!r} requires an argument.\",",
       "src/click/parser.py:446: \"Option {name!r} requires {nargs} arguments.\",",
       "CHANGES.md:722: - A flag option with `required=True` requires that the flag is"
     ],
-    "together": [
-      "src/click/termui.py:502: together with ``item_show_func`` to customize the output for each"
+    "to_info_dict": [
+      "src/click/core.py:555: def to_info_dict(self) -> dict[str, t.Any]:",
+      "src/click/core.py:563: info = ctx.to_info_dict()",
+      "src/click/core.py:568: \"command\": self.command.to_info_dict(self),",
+      "src/click/core.py:1103: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+      "src/click/core.py:1106: \"params\": [param.to_info_dict() for param in self.get_params(ctx)],",
+      "src/click/core.py:1808: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+      "src/click/core.py:1809: info_dict = super().to_info_dict(ctx)",
+      "src/click/core.py:1821: commands[name] = command.to_info_dict(sub_ctx)"
     ],
     "unknown": [
       "src/click/core.py:287: :param ignore_unknown_options: instructs click to ignore options it does",
@@ -151,8 +166,11 @@
       "src/click/core.py:468: ignore_unknown_options = command.ignore_unknown_options",
       "src/click/core.py:478: self.ignore_unknown_options = ignore_unknown_options",
       "src/click/core.py:572: \"ignore_unknown_options\": self.ignore_unknown_options,"
+    ],
+    "validates": [
+      "src/click/core.py:2309: ``process_value`` validates required parameters and bounded"
     ]
   },
   "exists_upstream": false,
-  "reason": "The grep hits show no `requires` or `excludes` parameters on click.Option. The only 'requires' matches are unrelated parser error text ('Option ... requires an argument') and a changelog entry. There is nothing like 'cannot be used together with' and no 'references unknown parameter' ValueError in Command.parse_args. The `__init__`, `parse_args` and `ValueError` hits are generic and unrelated to declarative option constraints, so the feature does not appear to be implemented upstream."
+  "reason": "The grep hits show no implementation of this feature in upstream Click main. 'requires' only appears in parser error messages ('Option requires an argument') and a changelog line about required flags; there are no `excludes`, `show_constraints`, or Option `requires`/`excludes` attributes. `OptionHelpExtra` exists in types.py and `get_help_extra` in core.py, but there is no evidence of 'requires'/'excludes' keys. `Command.parse_args` at core.py:1390 has no cross-option constraint validation, and `to_info_dict` shows no 'requires'/'excludes' entries. The other hits are generic word matches."
 }

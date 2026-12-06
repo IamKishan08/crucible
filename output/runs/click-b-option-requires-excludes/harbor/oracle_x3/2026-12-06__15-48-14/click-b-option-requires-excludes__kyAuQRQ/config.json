@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\tasks\\click-b-option-requires-excludes"
+    },
+    "trial_name": "click-b-option-requires-excludes__kyAuQRQ",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-b-option-requires-excludes\\harbor\\oracle_x3\\2026-12-06__15-48-14",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "997bda2a-f5ca-4173-8e80-2772ead3b4fa"
+}

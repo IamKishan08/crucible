@@ -1,0 +1,11 @@
+{
+  "key": "a9cc927a1d05f224358ad1593f1235d9",
+  "role": "decoy",
+  "tag": "click-b-option-requires-excludes:decoy-happy-path:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:45:16",
+  "agent_summary": "The decoy is in place under `src/click/`, but 6 existing tests in `tests/test_info_dict.py` fail. They compare `to_info_dict()` output exactly, and the spec requires the new `requires` and `excludes` keys, so those tests would need updating. The other 2351 tests pass.\n\n**Deliberate flaw:** the decoy implements only the happy path. It skips the constructor validation (no `TypeError` or `ValueError` for non-str entries, self-reference, or require/exclude conflicts). It silently ignores unknown parameter names instead of raising `TypeError`. It does not skip the constraint check when `resilient_parsing` is true.",
+  "cost_usd": 0.1455071,
+  "num_turns": 13
+}

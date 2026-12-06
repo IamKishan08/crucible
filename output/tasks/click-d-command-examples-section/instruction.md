@@ -1,70 +1,48 @@
-# Add an `examples` section to command help output
+# Add an Examples section to command help output
 
-This feature extends Click's help rendering in `click.core.Command`. CLI authors often want to show a few concrete invocations in `--help`, with an optional explanation for each. Today they have to hand-format these inside `help` or `epilog` and fight `\b` markers and wrapping. A first-class `examples` parameter gives a consistently formatted section that wraps to the formatter width. It uses the existing `HelpFormatter` section and indentation machinery, so it looks like the built-in "Options:" and "Commands:" sections. The feature is strictly opt-in: when `examples` is not given, help output is byte-for-byte identical to the current behaviour.
+Click's generated help shows usage, help text, options, subcommands and an epilog, but it has no structured place for example invocations. Authors currently cram examples into the epilog by hand, which breaks wrapping, ignores the real command path when a command is nested in a group or run under a different `prog_name`, and does not show up in `to_info_dict()`. This feature adds first-class examples to `click.Command` (and therefore `click.Group`). They are stored in normalized form, can be declared through the constructor, through `@click.command` / `@click.group`, or through a new `@click.example` decorator. They render in a dedicated help section that respects the help formatter's width and indentation, can expand the live command path, can be switched off through an inheritable context setting, and are exposed in `to_info_dict()`. All of this lives in `src/click/core.py` (`Command`, `Context`) and `src/click/decorators.py`.
 
 ## Requirements
 
-- **REQ-1**: Signature: `click.Command.__init__` accepts a new keyword parameter `examples: cabc.Sequence[str | tuple[str, str | None]] | None = None`, placed after `deprecated`. Because `Group.__init__` and `CommandCollection.__init__` forward `**kwargs` to `Command.__init__`, they accept it too. `@click.command(examples=...)` and `@click.group(examples=...)` accept it too, since decorator attrs are forwarded to the class. Omitting it is equivalent to `examples=None`.
-- **REQ-2**: Normalisation: the constructor stores the value as the public attribute `Command.examples`, which is always a `list` of 2-tuples `(usage, description)`, where `usage` is a `str` and `description` is a `str` or `None`. The conversion rules are:
-- A plain string item `s` becomes `(s, None)`.
-- A tuple item `(u, d)` is stored as `(u, d)`.
-- An empty-string description `''` is stored as `None`.
-- `examples=None` or an empty sequence yields `[]`.
-- Item order is preserved.
-
-Example: `Command('x', examples=['a', ('b', 'B'), ('c', '')]).examples == [('a', None), ('b', 'B'), ('c', None)]`.
-- **REQ-3**: Validation: each item must be either a `str`, or a `tuple` of exactly length 2 whose first element is a `str` and whose second element is a `str` or `None`. Any other item makes `Command.__init__` raise `TypeError` with exactly this message: `f"Invalid example {item!r}: expected a string or a (usage, description) tuple."`. This covers ints, lists, 1- or 3-tuples, and tuples with non-str elements. For example, `Command('x', examples=[42])` raises `TypeError('Invalid example 42: expected a string or a (usage, description) tuple.')`.
-- **REQ-4**: New method: add `Command.format_examples(self, ctx: Context, formatter: HelpFormatter) -> None`.
-
-When `self.examples` is empty it writes nothing at all.
-
-Otherwise it opens `formatter.section("Examples")`, which emits a blank separating line plus the heading `Examples:` at the current indent, and then indents by `formatter.indent_increment`. For each example, in order:
-- (a) It writes the usage string verbatim on its own line, prefixed by `formatter.current_indent` spaces. The usage is NOT wrapped, even if it is longer than the formatter width.
-- (b) If the description is not `None`, it applies `inspect.cleandoc` to the description and writes the result inside one additional `formatter.indentation()` level using `formatter.write_text`. The description is therefore wrapped to `formatter.width` with `preserve_paragraphs=True` semantics, and each line is indented by `indent_increment` more than the usage line.
-
-No blank lines are written between consecutive examples.
-- **REQ-5**: Placement: `Command.format_help` calls `self.format_examples(ctx, formatter)` after `self.format_options(ctx, formatter)` and before `self.format_epilog(ctx, formatter)`.
-- For a `Group`, `format_options` also renders the "Commands:" section, so the "Examples:" section appears after "Commands:".
-- If an epilog is present, it is still rendered after the examples, separated by one blank line, exactly as today.
-- **REQ-6**: No change without opt-in: when `examples` is `None` or empty, the following are all unchanged from the current release:
-- `--help` output and `Context.get_help()` / `Command.get_help()` text
-- usage lines
-- short help
-- `Command.to_info_dict()`
-
-Examples never affect argument parsing, the usage line, or `get_short_help_str`.
-- **REQ-7**: Per-command scope: each command renders only its own `examples`.
-- A group's examples do not appear in a subcommand's help.
-- A subcommand's examples do not appear in the parent group's help.
-
-Subclasses may override `format_examples` to customise rendering, and `format_help` must call it through `self`.
+- **REQ-1**: `click.Command.__init__` gains a new keyword parameter `examples: cabc.Sequence[str | tuple[str, str | None]] | None = None`, placed after `deprecated`. Because `click.Group` forwards `**kwargs` to `Command`, it is accepted by `Group(...)` too, and therefore by `@click.command(...)`, `@click.group(...)`, `Group.command(...)` and `Group.group(...)`. The value is normalized and stored on the public attribute `Command.examples`, which is always a new `list` of `(usage, description)` tuples. `usage` is a `str` and `description` is a `str` or `None`. Normalization rules: (a) `None` or an empty sequence gives `[]`. (b) A plain `str` entry `s` becomes `(s, None)`. (c) A `tuple` or `list` entry of exactly 2 elements becomes `(usage, description)`. (d) A `description` that is `""` or contains only whitespace is stored as `None`. Other descriptions and all usages are stored unchanged, with no stripping, dedenting or placeholder substitution. Mutating the sequence that was passed in afterwards must not affect `Command.examples`.
+- **REQ-2**: Invalid `examples` values raise at construction time. (a) If `examples` is not `None` and is not a `list` or `tuple`, raise `TypeError` with exactly `"'examples' must be a list or tuple, not {type_name}."`, where `{type_name}` is `type(examples).__name__`. This includes a bare `str`, for example `"'examples' must be a list or tuple, not str."`. (b) An entry is invalid if it is not a `str` and is not a `tuple`/`list` of length 2 whose first element is a `str` and whose second element is a `str` or `None`. For an invalid entry, raise `TypeError` with exactly `"Invalid example at index {i}: expected a string or a (usage, description) tuple."`, where `{i}` is the 0-based index of the first invalid entry in the passed sequence. (c) If an entry's usage is `""` or whitespace-only, raise `ValueError` with exactly `"Example usage must not be empty."`. Entries are checked in order, and the first problem found is the one reported.
+- **REQ-3**: After normalization, `Command.examples` contains no duplicates. Two examples are duplicates when their normalized `(usage, description)` tuples are equal. Only the first occurrence is kept and the relative order of the remaining entries is preserved. Because rule REQ-1(d) runs first, `"x"`, `("x", None)` and `("x", "  ")` are all duplicates of each other. `("x", "A")` and `("x", "B")` are not duplicates. The same de-duplication applies to the merged list described in REQ-4.
+- **REQ-4**: Add a new decorator `click.example(usage: str, description: str | None = None)`, defined in `src/click/decorators.py` and exported from the top-level `click` package (`from click import example`). It validates eagerly when called: if `usage` is not a `str`, raise `TypeError("Example usage must be a string.")`. If `description` is neither a `str` nor `None`, raise `TypeError("Example description must be a string or None.")`. If `usage` is empty or whitespace-only, raise `ValueError("Example usage must not be empty.")`. Ordering when stacked on a function under `@click.command` / `@click.group`: the resulting command's examples are the entries of the decorator's `examples=` keyword (if any) first, followed by the `@click.example` entries in top-to-bottom source order. The merged list is then normalized and de-duplicated per REQ-1 and REQ-3, keeping the first occurrence. Applying `@click.example` to an already-constructed `Command` instance (i.e. placed above `@click.command`) appends the normalized entry to the end of that command's `examples`, unless an equal entry is already present. In that case `examples` is left unchanged. The decorator returns the same object it received (the function or the `Command`). Stacking `@click.example` with `@click.option` / `@click.argument` in any interleaving must not affect parameters or their order.
+- **REQ-5**: Add a public method `Command.format_examples(self, ctx: Context, formatter: HelpFormatter) -> None`. `Command.format_help` must call it after `self.format_options(ctx, formatter)` and before `self.format_epilog(ctx, formatter)`. For a `Group`, `format_options` already renders the "Commands:" section, so the "Examples:" section appears after "Commands:" and before the epilog. `format_examples` writes nothing at all, not even a blank line, when `self.examples` is empty or `ctx.show_examples` is `False` (see REQ-8). The section is rendered for every path that uses `format_help`, including `--help`, `no_args_is_help=True`, `Context.get_help()`, `Command.get_help(ctx)` and invocations with `standalone_mode=False`.
+- **REQ-6**: Exact rendering rules for `format_examples` when it writes output. It uses `with formatter.section("Examples"):`, which produces a separating blank line when the buffer is non-empty, then the heading `Examples:` at the current indentation, then one indentation level for the body. Inside the section, process each example in `self.examples` order. (1) Write the rendered usage string (see REQ-7) as one line, prefixed by `formatter.current_indent` spaces and followed by `"\n"`. The usage line is never wrapped, even when it is longer than the formatter width. (2) If the description is not `None`, write it inside `with formatter.indentation():` using `formatter.write_text(description)`. It is therefore wrapped to `max(formatter.width - formatter.current_indent, 11)` columns, with every line indented by `formatter.current_indent` spaces. That is 4 spaces with the default `indent_increment=2`. No blank line is written between consecutive examples. Width comes from the formatter produced by `ctx.make_formatter()`, so `terminal_width` and `max_content_width` (including values inherited from a parent context or set via `context_settings`) affect description wrapping exactly as they affect other help text.
+- **REQ-7**: When rendering (and only when rendering), every occurrence of the literal substring `{command_path}` in a usage string is replaced with `ctx.command_path`. Examples: `cli sync` for a subcommand `sync` of root group `cli`, and the value of `prog_name` when the root command is run via `main(prog_name=...)`. The replacement uses plain substring replacement, not `str.format`. Any other braces, such as `{}`, `{name}` or `{{`, are left untouched and must not raise. Descriptions are not subject to substitution. `Command.examples` and `to_info_dict()` always keep the raw, unsubstituted usage.
+- **REQ-8**: `click.Context.__init__` gains a keyword parameter `show_examples: bool | None = None`, placed after `show_default`, and stores the resolved value in the public attribute `Context.show_examples: bool`. Resolution order: (1) the explicit argument if it is not `None`, (2) otherwise `parent.show_examples` if there is a parent context, (3) otherwise `True`. It can be set through `context_settings={"show_examples": False}` on any command or group. Because of inheritance, setting it on a group also hides the Examples section of all subcommands, unless a subcommand's own `context_settings` sets `show_examples=True`. The setting only affects help rendering and has no effect on `Command.examples` or `to_info_dict()`.
+- **REQ-9**: `Command.to_info_dict(ctx)` includes a new key `"examples"`. Its value is a list with one dict per example, in `Command.examples` order. Each dict has exactly the keys `"usage"` (raw usage string, unsubstituted) and `"description"` (the stored `str` or `None`). The value is `[]` when there are no examples. Because `Group.to_info_dict` calls the base implementation and recursively includes subcommands, the key appears for groups and for every nested command entry in `Context.to_info_dict()` output. All existing keys and their values are unchanged.
+- **REQ-10**: Existing behaviour is unchanged when the feature is not used. A command or group constructed without `examples` (or with `examples=None` / `[]`) and without `@click.example` produces byte-for-byte the same `--help` output, usage line, `get_short_help_str()` result and shell completion results as before. Examples never contribute to `short_help`, the usage line, the "Commands:" listing of a parent group, or parsing. `resilient_parsing=True` contexts and shell completion must not render or validate examples at parse time.
 
 ## Public API
 
 - `click.Command.__init__(..., deprecated: bool | str = False, examples: cabc.Sequence[str | tuple[str, str | None]] | None = None) -> None`
-- `click.Command.examples: list[tuple[str, str | None]]  (instance attribute, normalised)`
+- `click.Command.examples: list[tuple[str, str | None]]`
 - `click.Command.format_examples(self, ctx: Context, formatter: HelpFormatter) -> None`
-- `click.Group / click.CommandCollection accept `examples=` via **kwargs forwarded to Command.__init__`
-- `@click.command(..., examples=...) and @click.group(..., examples=...) forward `examples` to the command class`
+- `click.Context.__init__(..., show_default: bool | None = None, show_examples: bool | None = None) -> None`
+- `click.Context.show_examples: bool`
+- `click.example(usage: str, description: str | None = None) -> Callable[[T], T]  (exported from click and click.decorators)`
+- `click.Command.to_info_dict(ctx) now includes key "examples": list[dict[str, str | None]] with keys "usage" and "description"`
 
 ## Examples
 
-### Command with examples and an epilog
+### Basic examples section between options and epilog
 
 ```python
 import click
 from click.testing import CliRunner
 
 @click.command(
-    examples=["hello --count 3", ("hello --name Ann", "Greet Ann once.")],
     epilog="See docs.",
+    examples=[("{command_path} --name Ann", "Greet Ann politely."), "{command_path} --help"],
 )
-@click.option("--count", default=1, help="Number of greetings.")
 @click.option("--name", help="Who to greet.")
-def hello(count, name):
+def hello(name):
     """Say hello."""
 
-print(CliRunner().invoke(hello, ["--help"], terminal_width=80).output, end="")
+result = CliRunner().invoke(hello, ["--help"])
+print(result.output, end="")
 ```
 
 Expected:
@@ -75,105 +53,117 @@ Usage: hello [OPTIONS]
   Say hello.
 
 Options:
-  --count INTEGER  Number of greetings.
-  --name TEXT      Who to greet.
-  --help           Show this message and exit.
+  --name TEXT  Who to greet.
+  --help       Show this message and exit.
 
 Examples:
-  hello --count 3
   hello --name Ann
-    Greet Ann once.
+    Greet Ann politely.
+  hello --help
 
   See docs.
 ```
 
-### Group: Examples section comes after Commands
+### Nested command path substitution and description wrapping with inherited terminal_width
 
 ```python
 import click
 from click.testing import CliRunner
 
-@click.group(examples=[("cli sync --dry-run", None)])
+@click.group(context_settings={"terminal_width": 40})
 def cli():
-    """Tool."""
+    pass
 
-@cli.command()
+@cli.command(examples=[("{command_path} /data", "Process every file in the current directory and print a summary.")])
 def sync():
-    """Sync files."""
+    pass
 
-print(CliRunner().invoke(cli, ["--help"]).output, end="")
+result = CliRunner().invoke(cli, ["sync", "--help"])
+print(result.output, end="")
 ```
 
 Expected:
 
 ```text
-Usage: cli [OPTIONS] COMMAND [ARGS]...
-
-  Tool.
-
-Options:
-  --help  Show this message and exit.
-
-Commands:
-  sync  Sync files.
-
-Examples:
-  cli sync --dry-run
-```
-
-### Description wrapped to the formatter width
-
-```python
-import click
-
-cmd = click.Command(
-    "copy",
-    examples=[("copy src dst", "Copy every file from the source directory to the destination, replacing existing files.")],
-    context_settings={"terminal_width": 50},
-)
-ctx = click.Context(cmd, info_name="copy", terminal_width=50)
-print(cmd.get_help(ctx))
-```
-
-Expected:
-
-```text
-Usage: copy [OPTIONS]
+Usage: cli sync [OPTIONS]
 
 Options:
   --help  Show this message and exit.
 
 Examples:
-  copy src dst
-    Copy every file from the source directory to
-    the destination, replacing existing files.
+  cli sync /data
+    Process every file in the
+    current directory and print a
+    summary.
 ```
 
-### Invalid example item
+### Decorator stacking order, de-duplication, info dict
 
 ```python
 import click
 
-try:
-    click.Command("x", examples=[42])
-except TypeError as e:
-    print(e)
+@click.command(examples=["{command_path} a"])
+@click.example("{command_path} b", "B.")
+@click.example("{command_path} c")
+@click.example("{command_path} a", "")
+def tool():
+    pass
+
+print(tool.examples)
+with click.Context(tool) as ctx:
+    print(tool.to_info_dict(ctx)["examples"])
 ```
 
 Expected:
 
 ```text
-Invalid example 42: expected a string or a (usage, description) tuple.
+[('{command_path} a', None), ('{command_path} b', 'B.'), ('{command_path} c', None)]
+[{'usage': '{command_path} a', 'description': None}, {'usage': '{command_path} b', 'description': 'B.'}, {'usage': '{command_path} c', 'description': None}]
+```
+
+### show_examples inheritance and validation errors
+
+```python
+import click
+from click.testing import CliRunner
+
+@click.group(context_settings={"show_examples": False}, examples=["{command_path} run"])
+def cli():
+    pass
+
+@cli.command(examples=["{command_path} --fast"])
+def run():
+    pass
+
+print("Examples:" in CliRunner().invoke(cli, ["--help"]).output)
+print("Examples:" in CliRunner().invoke(cli, ["run", "--help"]).output)
+
+for bad in ("cli run", [("a", "b", "c")], ["ok", 3], ["   "]):
+    try:
+        click.Command("x", examples=bad)
+    except (TypeError, ValueError) as e:
+        print(type(e).__name__, e)
+```
+
+Expected:
+
+```text
+False
+False
+TypeError 'examples' must be a list or tuple, not str.
+TypeError Invalid example at index 0: expected a string or a (usage, description) tuple.
+TypeError Invalid example at index 1: expected a string or a (usage, description) tuple.
+ValueError Example usage must not be empty.
 ```
 
 ## Out of scope
 
-- Adding examples to `Command.to_info_dict()` output.
-- Showing examples in the usage line, short help, or error messages.
-- Inheriting or merging examples between parent groups and subcommands.
-- Colour or styling of the Examples section.
-- Translating the 'Examples' heading beyond what existing gettext usage would naturally provide.
-- Wrapping or reformatting the usage string of an example.
+- No placeholder other than the literal `{command_path}` is substituted; descriptions are never substituted.
+- No per-example hidden flag, ordering key, or limit on the number of examples.
+- No change to `Context.to_info_dict()` keys for the context itself (only the nested command dicts gain "examples").
+- No special handling of newlines embedded in usage strings; usage is written verbatim.
+- No styling or colour for the Examples section and no change to `HelpFormatter` itself.
+- Examples are not shown in `short_help`, in a parent group's Commands listing, or in usage error messages.
 
 ## Constraints
 

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\tasks\\click-a-duration-paramtype"
+    },
+    "trial_name": "click-a-duration-paramtype__bbLeHvH",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-a-duration-paramtype\\harbor\\oracle\\2026-12-06__15-58-18",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a186c5b7-c1c7-4d8a-bd60-383b1d8dda85"
+}

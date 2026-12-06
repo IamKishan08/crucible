@@ -1,0 +1,20 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "fail_to_pass": {
+    "tests/test_crucible_group_prefix_matching.py::test_req10_to_info_dict": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req1_constructor_attribute_decorators_and_collection": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req1_flag_off_unchanged_and_help_identical": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req2_exact_precedence_normalization_and_skips": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req3_candidate_collection_rules": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req4_canonical_name_everywhere": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req5_parameter_sources_default_map_and_envvar": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req6_ambiguity_error": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req7_no_match_behaviour": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req8_nested_non_inheritance_and_chain": "failed",
+    "tests/test_crucible_group_prefix_matching.py::test_req9_resilient_parsing_and_shell_completion": "failed"
+  },
+  "pass_to_pass_failed": {},
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2434
+}

@@ -1,0 +1,11 @@
+{
+  "key": "2a41b1e53657ca95da6845034ca6e03c",
+  "role": "decoy",
+  "tag": "click-c-group-prefix-matching:decoy-misread:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:36:57",
+  "agent_summary": "The decoy is in `Group.resolve_command` in `src/click/core.py`: it doesn't skip prefix matching when the token is the empty string `\"\"`, so `cli \"\"` matches every non-hidden command as a prefix. It gives an \"Ambiguous command ''\" error, or resolves to the only command if there is just one, instead of \"No such command ''.\". The existing suite still passes (2357 passed); I didn't run the spec examples or write a test for the empty-token case.",
+  "cost_usd": 0.0718345,
+  "num_turns": 5
+}

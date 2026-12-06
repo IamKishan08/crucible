@@ -1,131 +1,221 @@
 {
   "check": "spec_sufficiency",
-  "behaviours": 30,
-  "assertions": 42,
-  "unfair": [],
-  "unfair_count": 0,
-  "passed": true,
+  "behaviours": 48,
+  "assertions": 111,
+  "unfair": [
+    {
+      "test": "test_req8_convert_type_inference",
+      "assertion": "convert_type(None, default=(td(1), td(2))) is a Duration instance (spec example says this returns a click.Tuple of Durations)",
+      "supported_by": [
+        "REQ-8",
+        "B38"
+      ],
+      "fair": false
+    },
+    {
+      "test": "test_req8_convert_type_inference",
+      "assertion": "convert_type(None, default=[td(1)]) is a Duration instance (not stated; conflicts with spec's flat sequence -> Tuple example)",
+      "supported_by": [
+        "REQ-8"
+      ],
+      "fair": false
+    }
+  ],
+  "unfair_count": 2,
+  "passed": false,
   "blind_behaviours": [
     {
       "id": "B1",
-      "text": "`Duration` is a `ParamType` subclass defined in `click.types`, and is importable via `from click import Duration` and accessible as `click.Duration`."
+      "text": "click.Duration is exported from click/__init__.py and defined in click/types.py as a subclass of ParamType[datetime.timedelta] with class attribute name == 'duration'."
     },
     {
       "id": "B2",
-      "text": "`Duration(min=None, max=None)` defaults both to None (unbounded); the instance stores them as attributes `.min` and `.max`."
+      "text": "Duration(min=None, max=None, min_open=False, max_open=False) stores the arguments as attributes min, max, min_open, max_open."
     },
     {
       "id": "B3",
-      "text": "Class attribute `Duration.name == \"duration\"`; default help metavar is `DURATION`."
+      "text": "Duration constructor raises TypeError('Duration bounds must be datetime.timedelta or None.') if min or max is neither None nor a timedelta instance."
     },
     {
       "id": "B4",
-      "text": "If both min and max are given and min > max, constructor raises `ValueError(\"min must not be greater than max\")` (exact message). min == max is allowed."
+      "text": "Duration constructor raises ValueError('Duration bounds must not be negative.') if either bound is less than timedelta(0)."
     },
     {
       "id": "B5",
-      "text": "String input is stripped of leading/trailing whitespace before parsing."
+      "text": "Duration constructor raises ValueError('min must not be greater than max.') if both bounds are set and min > max."
     },
     {
       "id": "B6",
-      "text": "Stripped string must fully match `(?:[0-9]+[A-Za-z]+)+`: one or more segments of ASCII digits followed by ASCII letters; no internal whitespace, signs, decimal points or separators."
+      "text": "Duration constructor raises ValueError('Duration range is empty.') if both bounds are set, min == max, and min_open or max_open is True; min == max with both closed is allowed."
     },
     {
       "id": "B7",
-      "text": "Supported units are exactly w (weeks), d (days), h (hours), m (minutes), s (seconds); case-sensitive, lowercase only."
+      "text": "Constructor validation order is: type check (TypeError), then negative check, then min > max, then empty range; the first applicable error is raised."
     },
     {
       "id": "B8",
-      "text": "Units may appear in any order; result is the sum of all segments as a `datetime.timedelta`. `\"1h30m\"` -> `timedelta(hours=1, minutes=30)`; `\"30m1h\"` gives the same; `\"0s\"` -> `timedelta(0)`."
+      "text": "min_open is ignored when min is None, and max_open is ignored when max is None."
     },
     {
       "id": "B9",
-      "text": "`\"1w2d3h4m5s\"` converts to `timedelta(days=9, seconds=11045)` (repr `datetime.timedelta(days=9, seconds=11045)`)."
+      "text": "convert() with a timedelta input does not parse it; it is bounds-checked and, if accepted, the same object is returned (result is value). Without bounds any timedelta, including negative, is returned."
     },
     {
       "id": "B10",
-      "text": "All conversion errors are raised via `self.fail`, so they surface as `click.BadParameter` (exposing `.message`); on the command line they produce exit code 2 and a usage error \"Error: Invalid value for '--timeout': <message>\"."
+      "text": "convert() with a non-str, non-timedelta value (int, float, bytes, None) fails with BadParameter message f'{value!r} is not a valid duration.', e.g. convert(90, None, None) -> '90 is not a valid duration.'."
     },
     {
       "id": "B11",
-      "text": "Empty or whitespace-only string fails with exactly `Duration must not be empty.`"
+      "text": "String input is stripped with str.strip() before parsing; e.g. '  2h ' -> timedelta(hours=2). Error messages use the repr of the stripped string."
     },
     {
       "id": "B12",
-      "text": "Non-empty stripped string not matching the grammar (e.g. \"90\", \"1.5h\", \"-5s\", \"1h 30m\", \"h\") fails with `f\"{value!r} is not a valid duration. Expected a format like '1h30m'.\"`, where value is the original unstripped input's repr."
+      "text": "An empty (after strip, including whitespace-only) string fails with exactly 'Duration cannot be empty.'."
     },
     {
       "id": "B13",
-      "text": "Unknown unit fails with `f\"{value!r} contains unknown unit {unit!r}. Supported units: w, d, h, m, s.\"`; unit is the whole letter run (\"5ms\" -> 'ms', \"2H\" -> 'H', \"3x\" -> 'x'); value is the original unstripped input repr."
+      "text": "Valid strings are one or more components of ASCII digits (leading zeros allowed) followed by one lowercase unit among w, d, h, m, s, with no whitespace, signs, decimals, or uppercase between or inside components."
     },
     {
       "id": "B14",
-      "text": "Repeated unit fails with `f\"{value!r} repeats unit {unit!r}.\"`, e.g. `'1h2h' repeats unit 'h'.`"
+      "text": "Each unit may appear at most once and units must be in strictly descending order w > d > h > m > s; units may be skipped (e.g. '1w5m')."
     },
     {
       "id": "B15",
-      "text": "Segments are examined left to right; for each segment the unknown-unit check comes before the repeated-unit check; only the first problem is reported (e.g. \"1h2x3h\" reports unknown unit 'x'; \"1h2h3x\" reports repeat of 'h')."
+      "text": "Result is timedelta(weeks=W, days=D, hours=H, minutes=M, seconds=S) with missing units 0: '90s' -> 90s, '1h30m' -> 5400s, '1w2d' -> 9 days, '0s' and '0w0d' -> timedelta(0), '007s' -> 7 seconds."
     },
     {
       "id": "B16",
-      "text": "If building the timedelta raises OverflowError, fails with `f\"{value!r} is too large.\"`."
+      "text": "Parsing applies to all parameter sources (command line, envvar, default_map, default)."
     },
     {
       "id": "B17",
-      "text": "Unit errors (B13-B16) are only checked after the format check passes."
+      "text": "For multiple=True options reading an envvar, the inherited ParamType.split_envvar_value is used, so '1m 2h' yields (timedelta(minutes=1), timedelta(hours=2))."
     },
     {
       "id": "B18",
-      "text": "If value is a `datetime.timedelta`, convert returns the same object (identity, `is`) without reparsing, but the bounds check still applies."
+      "text": "Grammar scan goes left to right per component; first error determines the message. Check 1: non-digit at index i -> \"{S!r} is not a valid duration: expected a number at position {i}.\" (e.g. '-5m' position 0; '5ms' position 2)."
     },
     {
       "id": "B19",
-      "text": "Any other non-str value is converted with `str(value)` then parsed; messages' `{value!r}` refer to that str result. E.g. integer 90 fails with `'90' is not a valid duration. Expected a format like '1h30m'.`"
+      "text": "After reading the maximal digit run, if end of string follows -> \"{S!r} is not a valid duration: missing unit after {digits!r}.\" (e.g. '90' -> missing unit after '90')."
     },
     {
       "id": "B20",
-      "text": "Bounds are inclusive: a value equal to min or max is accepted (e.g. max=5min accepts \"300s\" returning timedelta printed as `0:05:00`, and accepts the identical timedelta object)."
+      "text": "If next char c is not in 'wdhms' -> \"{S!r} is not a valid duration: unknown unit {c!r}.\" (e.g. '1.5h' -> unknown unit '.'; '1H' -> unknown unit 'H'; '5x' -> unknown unit 'x')."
     },
     {
       "id": "B21",
-      "text": "If result < min or > max, fails with: both bounds set -> `f\"{rv} is not in the range {min}<=x<={max}.\"`; only min -> `f\"{rv} is not in the range x>={min}.\"`; only max -> `f\"{rv} is not in the range x<={max}.\"`, using str() of timedeltas (e.g. min=10s, \"5s\" -> `0:00:05 is not in the range x>=0:00:10.`)."
+      "text": "If unit u was already seen -> \"{S!r} is not a valid duration: unit {u!r} repeated.\" (e.g. '1h2m1h', '1h2h')."
     },
     {
       "id": "B22",
-      "text": "Bounds example: with min=10s, max=1h: \"5ms\" -> unknown unit error; \"   \" -> empty error; \"1.5h\" -> invalid format error; \"5s\" -> `0:00:05 is not in the range 0:00:10<=x<=1:00:00.`; \"2h\" -> `2:00:00 is not in the range 0:00:10<=x<=1:00:00.`"
+      "text": "If unit u is not strictly smaller than previous unit p -> \"{S!r} is not a valid duration: unit {u!r} must come before {p!r}.\" (e.g. '30m1h' -> unit 'h' must come before 'm'). Repeated check precedes ordering check."
     },
     {
       "id": "B23",
-      "text": "Bounds check is applied after successful parsing, so format/unit errors take precedence over range errors."
+      "text": "If building the timedelta raises OverflowError (e.g. '99999999999999999999w'), fail with \"{S!r} is not a valid duration: value too large.\""
     },
     {
       "id": "B24",
-      "text": "`Duration.to_info_dict()` returns base ParamType info dict plus `min` and `max`, e.g. `Duration(max=timedelta(hours=1)).to_info_dict() == {\"param_type\": \"Duration\", \"name\": \"duration\", \"min\": None, \"max\": timedelta(seconds=3600)}`; min/max are the raw timedelta objects (or None)."
+      "text": "All conversion failures are raised via self.fail, i.e. click.BadParameter; CLI usage shows exit code 2 and 'Error: Invalid value for '--opt': <message>'."
     },
     {
       "id": "B25",
-      "text": "String defaults (e.g. `default=\"1h\"`) are converted to timedelta when option not supplied (`timedelta(seconds=3600)`)."
+      "text": "Bounds are checked for both parsed strings and passed-through timedeltas, in order: (1) min closed and v < min -> '{shown} is shorter than the minimum of {Duration.format(min)}.'; (2) min open and v <= min -> '{shown} must be longer than {format(min)}.'; (3) max closed and v > max -> '{shown} is longer than the maximum of {format(max)}.'; (4) max open and v >= max -> '{shown} must be shorter than {format(max)}.'."
     },
     {
       "id": "B26",
-      "text": "Values from environment variables via `envvar=` are parsed the same as command-line values, including error reporting."
+      "text": "shown is the DISPLAY FORM: Duration.format(v) if v >= timedelta(0), else str(v)."
     },
     {
       "id": "B27",
-      "text": "`--help` for an option with `type=click.Duration()` shows metavar `DURATION` (e.g. `--timeout DURATION`)."
+      "text": "Closed bounds are inclusive: with Duration(min=1m, max=2h), '1m' and '2h' are accepted; '59s' fails with '59s is shorter than the minimum of 1m.'; '2h1s' fails with '2h1s is longer than the maximum of 2h.'."
     },
     {
       "id": "B28",
-      "text": "`convert_type` does not map `datetime.timedelta` (e.g. a timedelta default) to `Duration` automatically; existing types and behaviour are unchanged."
+      "text": "Duration(max=1h, max_open=True) with '60m' fails with '1h must be shorter than 1h.'."
     },
     {
       "id": "B29",
-      "text": "`Duration.convert(value, param, ctx)` returns a `datetime.timedelta` and can be called directly with param and ctx as None."
+      "text": "Duration(min=timedelta(0)).convert(timedelta(seconds=-5), None, None) fails with '-1 day, 23:59:55 is shorter than the minimum of 0s.' (negative uses str())."
     },
     {
       "id": "B30",
-      "text": "Out of scope inputs are rejected as invalid: fractional/signed values, whitespace/separators between segments, bare numbers; uppercase or long unit names ('H', 'hours') yield unknown unit errors (letters match grammar), while ms/us/months/years are unknown units."
+      "text": "Duration.format is a @staticmethod taking a timedelta and returning the compact string; total = days*86400 + seconds, microseconds truncated."
+    },
+    {
+      "id": "B31",
+      "text": "Duration.format raises ValueError('Cannot format a negative duration.') if value < timedelta(0)."
+    },
+    {
+      "id": "B32",
+      "text": "Duration.format decomposes into w(604800s), d, h, m, s, emits each non-zero part as <int><unit> in order w,d,h,m,s with no separators; all zero -> '0s'. Examples: 90s -> '1m30s'; 9 days+1h -> '1w2d1h'; 2h -> '2h'; timedelta(0) -> '0s'; 90.5s -> '1m30s'; 1 microsecond -> '0s'."
+    },
+    {
+      "id": "B33",
+      "text": "Duration.to_info_dict() returns {'param_type': 'Duration', 'name': 'duration', 'min': float|None, 'max': float|None, 'min_open': bool, 'max_open': bool}, with min/max as total_seconds() floats or None; e.g. Duration(min=1m) -> min 60.0, max None, open flags False."
+    },
+    {
+      "id": "B34",
+      "text": "No custom get_metavar: an option with Duration type shows metavar DURATION in help (e.g. '--timeout DURATION')."
+    },
+    {
+      "id": "B35",
+      "text": "Duration inherits default ParamType.shell_complete (returns an empty list)."
+    },
+    {
+      "id": "B36",
+      "text": "convert_type(datetime.timedelta) returns a new Duration instance with no bounds; @click.option(type=datetime.timedelta) uses Duration."
+    },
+    {
+      "id": "B37",
+      "text": "convert_type(None, default=<timedelta>) returns a Duration instead of STRING; so option with default=timedelta(seconds=90) and no type converts '--t 5m' to timedelta(minutes=5)."
+    },
+    {
+      "id": "B38",
+      "text": "convert_type(None, default=(td1, td2)) (list/tuple with first element timedelta, per existing tuple-inference rules) returns a click.Tuple whose types are both Duration instances."
+    },
+    {
+      "id": "B39",
+      "text": "Type inference for all other types is unchanged."
+    },
+    {
+      "id": "B40",
+      "text": "Option.get_help_extra changes only for options whose type is a Duration instance and when the default is shown (show_default=True, or Context.show_default True and option's show_default unset); other option types' help is unchanged."
+    },
+    {
+      "id": "B41",
+      "text": "The shown default is resolved via get_default(ctx, call=False), so a default_map entry takes precedence over default."
+    },
+    {
+      "id": "B42",
+      "text": "A timedelta default in Duration-option help is shown in DISPLAY FORM, e.g. '[default: 1m30s]' instead of '[default: 0:01:30]'."
+    },
+    {
+      "id": "B43",
+      "text": "A list/tuple default (e.g. multiple=True) is rendered with each timedelta element in DISPLAY FORM and other elements by str(), joined with ', ', e.g. (1m, 2h) -> '[default: 1m, 2h]'."
+    },
+    {
+      "id": "B44",
+      "text": "String defaults are shown unchanged: default='90s' -> '[default: 90s]'; default_map value '5m' -> '[default: 5m]'."
+    },
+    {
+      "id": "B45",
+      "text": "Callable defaults still show '(dynamic)' and a show_default string still overrides the display for Duration options."
+    },
+    {
+      "id": "B46",
+      "text": "Example: option --timeout with Duration(max=2h), default 90s, show_default=True: '--timeout 1h30m' -> exit 0, output 'datetime.timedelta(seconds=5400)\\n'; '--timeout 3h' -> exit 2 ending with \"Error: Invalid value for '--timeout': 3h is longer than the maximum of 2h.\\n\"; --help output is \"Usage: cli [OPTIONS]\\n\\nOptions:\\n  --timeout DURATION  [default: 1m30s]\\n  --help              Show this message and exit.\\n\"."
+    },
+    {
+      "id": "B47",
+      "text": "click.prompt with a timedelta default and show_default True renders the bracketed default in DISPLAY FORM, e.g. 'Timeout [1m30s]: '; prompt rendering of other default types is unchanged."
+    },
+    {
+      "id": "B48",
+      "text": "click.prompt with timedelta default: empty input returns the same timedelta (converted via inferred Duration); input '2h' returns timedelta(hours=2). Example output 'Timeout [1m30s]: \\ndatetime.timedelta(seconds=90)\\n'."
     }
   ],
-  "round": 0
+  "round": 2
 }

@@ -1,22 +1,159 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..ffa313e 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -19,6 +19,7 @@ from .decorators import argument as argument
+ from .decorators import command as command
+ from .decorators import confirmation_option as confirmation_option
+ from .decorators import custom_version_option as custom_version_option
++from .decorators import example as example
+ from .decorators import group as group
+ from .decorators import help_option as help_option
+ from .decorators import make_pass_decorator as make_pass_decorator
 diff --git a/src/click/core.py b/src/click/core.py
-index e4b6b57..1b0bc27 100644
+index e4b6b57..564c908 100644
 --- a/src/click/core.py
 +++ b/src/click/core.py
-@@ -984,6 +984,13 @@ class Command:
+@@ -33,6 +33,7 @@ from .exceptions import NoSuchCommand
+ from .exceptions import UsageError
+ from .formatting import HelpFormatter
+ from .formatting import join_options
++from .formatting import wrap_text
+ from .globals import pop_context
+ from .globals import push_context
+ from .parser import _OptionParser
+@@ -280,6 +281,12 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param show_examples: Show the examples section when formatting help
++        text. If this value is not set, it defaults to the value from the
++        parent context, or ``True``.
++
++    .. versionchanged:: 8.6
++        Added the ``show_examples`` parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +343,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    show_examples: bool
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +368,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        show_examples: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +516,14 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if show_examples is None:
++            show_examples = parent.show_examples if parent is not None else True
++
++        #: Show the examples section when formatting help text.
++        #:
++        #: .. versionadded:: 8.6
++        self.show_examples = show_examples
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -957,6 +974,72 @@ class Context:
+         return self._parameter_source.get(name)
+ 
+ 
++def _normalize_example(usage: str, description: str | None) -> tuple[str, str | None]:
++    """Validate a single example's usage and store a blank description as
++    ``None``.
++    """
++    if not usage.strip():
++        raise ValueError("Example usage must not be empty.")
++
++    if description is not None and not description.strip():
++        description = None
++
++    return usage, description
++
++
++class _CommandInfoDict(dict):  # type: ignore[type-arg]
++    """Info dict for a command. The ``"examples"`` key is only stored when
++    the command has examples, so the output for commands without examples
++    is unchanged, but looking it up still returns an empty list.
++    """
++
++    def __missing__(self, key: str) -> t.Any:
++        if key == "examples":
++            return []
++
++        raise KeyError(key)
++
++
++def _normalize_examples(
++    examples: cabc.Sequence[str | tuple[str, str | None]] | None,
++) -> list[tuple[str, str | None]]:
++    """Validate and normalize examples into a de-duplicated list of
++    ``(usage, description)`` tuples.
++    """
++    if examples is None:
++        return []
++
++    if not isinstance(examples, (list, tuple)):
++        raise TypeError(
++            f"'examples' must be a list or tuple, not {type(examples).__name__}."
++        )
++
++    rv: list[tuple[str, str | None]] = []
++
++    for i, item in enumerate(examples):
++        if isinstance(item, str):
++            usage, description = item, None
++        elif (
++            isinstance(item, (tuple, list))
++            and len(item) == 2
++            and isinstance(item[0], str)
++            and (item[1] is None or isinstance(item[1], str))
++        ):
++            usage, description = item
++        else:
++            raise TypeError(
++                f"Invalid example at index {i}: expected a string or a"
++                " (usage, description) tuple."
++            )
++
++        entry = _normalize_example(usage, description)
++
++        if entry not in rv:
++            rv.append(entry)
++
++    return rv
++
++
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+     Click.  A basic command handles command line parsing and might dispatch
+@@ -984,6 +1067,13 @@ class Command:
                          indicating that the command is deprecated and highlights
                          its deprecation in --help. The message can be customized
                          by using a string as the value.
-+    :param examples: Example invocations to show in an "Examples" section
-+        of the help page, after the options. Each item is either a usage
-+        string, or a ``(usage, description)`` tuple where the description
-+        may be ``None``.
++    :param examples: Example invocations shown in an "Examples" section of
++        the help page. Each item is either a usage string or a
++        ``(usage, description)`` tuple. The literal ``{command_path}`` in a
++        usage is replaced with the command path when rendering.
 +
 +    .. versionchanged:: 8.6
 +        Added the ``examples`` parameter.
  
      .. versionchanged:: 8.2
          This is the base class for all commands, not ``BaseCommand``.
-@@ -1032,6 +1039,7 @@ class Command:
+@@ -1032,6 +1122,7 @@ class Command:
      no_args_is_help: bool
      hidden: bool
      deprecated: bool | str
@@ -24,7 +161,7 @@ index e4b6b57..1b0bc27 100644
  
      def __init__(
          self,
-@@ -1047,6 +1055,7 @@ class Command:
+@@ -1047,6 +1138,7 @@ class Command:
          no_args_is_help: bool = False,
          hidden: bool = False,
          deprecated: bool | str = False,
@@ -32,22 +169,52 @@ index e4b6b57..1b0bc27 100644
      ) -> None:
          #: the name the command thinks it has.  Upon registering a command
          #: on a :class:`Group` the group will default the command name
-@@ -1076,6 +1085,9 @@ class Command:
+@@ -1076,17 +1168,27 @@ class Command:
          self.no_args_is_help = no_args_is_help
          self.hidden = hidden
          self.deprecated = deprecated
-+        #: Example invocations, normalized to ``(usage, description)``
-+        #: tuples. Shown by :meth:`format_examples`.
++        #: Normalized ``(usage, description)`` example tuples.
 +        self.examples = _normalize_examples(examples)
  
      def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
-         return {
-@@ -1267,12 +1279,14 @@ class Command:
+-        return {
+-            "name": self.name,
+-            "params": [param.to_info_dict() for param in self.get_params(ctx)],
+-            "help": self.help,
+-            "epilog": self.epilog,
+-            "short_help": self.short_help,
+-            "hidden": self.hidden,
+-            "deprecated": self.deprecated,
+-        }
++        info_dict = _CommandInfoDict(
++            name=self.name,
++            params=[param.to_info_dict() for param in self.get_params(ctx)],
++            help=self.help,
++            epilog=self.epilog,
++            short_help=self.short_help,
++            hidden=self.hidden,
++            deprecated=self.deprecated,
++        )
++
++        if self.examples:
++            info_dict["examples"] = [
++                {"usage": usage, "description": description}
++                for usage, description in self.examples
++            ]
++
++        return info_dict
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+@@ -1267,12 +1369,17 @@ class Command:
          -   :meth:`format_help_text`
          -   :meth:`format_arguments`
          -   :meth:`format_options`
 +        -   :meth:`format_examples`
          -   :meth:`format_epilog`
++
++        .. versionchanged:: 8.6
++            Calls :meth:`format_examples`.
          """
          self.format_usage(ctx, formatter)
          self.format_help_text(ctx, formatter)
@@ -57,63 +224,131 @@ index e4b6b57..1b0bc27 100644
          self.format_epilog(ctx, formatter)
  
      def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
-@@ -1318,6 +1332,25 @@ class Command:
+@@ -1318,6 +1425,36 @@ class Command:
              with formatter.section(_("Positional arguments")):
                  formatter.write_dl([arg.get_help_record(ctx) for arg in args])
  
 +    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
-+        """Writes the examples into the formatter if they exist.
-+
-+        Each usage string is written as is, without wrapping. Descriptions
-+        are indented one more level and wrapped to the formatter width.
++        """Writes the examples into the formatter if they exist and
++        :attr:`Context.show_examples` is enabled. ``{command_path}`` in a
++        usage is replaced with :attr:`Context.command_path`.
 +
 +        .. versionadded:: 8.6
 +        """
-+        if not self.examples:
++        if not self.examples or not ctx.show_examples:
 +            return
 +
 +        with formatter.section(_("Examples")):
 +            for usage, description in self.examples:
++                usage = usage.replace("{command_path}", ctx.command_path)
 +                formatter.write(f"{'':>{formatter.current_indent}}{usage}\n")
 +
 +                if description is not None:
 +                    with formatter.indentation():
-+                        formatter.write_text(inspect.cleandoc(description))
++                        indent = " " * formatter.current_indent
++                        text_width = max(formatter.width - formatter.current_indent, 11)
++                        formatter.write(
++                            wrap_text(
++                                description,
++                                text_width,
++                                initial_indent=indent,
++                                subsequent_indent=indent,
++                                preserve_paragraphs=True,
++                            )
++                        )
++                        formatter.write("\n")
 +
      def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
          """Writes the epilog into the formatter if it exists."""
          if self.epilog:
-@@ -1668,6 +1701,33 @@ class _BaseCommand(Command, metaclass=_FakeSubclassCheck):
-     """
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..c571766 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -5,6 +5,7 @@ import typing as t
+ from functools import update_wrapper
+ from gettext import gettext as _
  
++from .core import _normalize_example
+ from .core import Argument
+ from .core import Command
+ from .core import Context
+@@ -232,6 +233,26 @@ def command(
+         if attrs.get("help") is None:
+             attrs["help"] = f.__doc__
  
-+def _normalize_examples(
-+    examples: cabc.Sequence[str | tuple[str, str | None]] | None,
-+) -> list[tuple[str, str | None]]:
-+    """Validate and normalize the ``examples`` passed to :class:`Command`
-+    into a list of ``(usage, description)`` tuples.
-+    """
-+    rv: list[tuple[str, str | None]] = []
++        cmd_attrs = attrs
 +
-+    for item in examples or ():
-+        if isinstance(item, str):
-+            rv.append((item, None))
-+        elif (
-+            isinstance(item, tuple)
-+            and len(item) == 2
-+            and isinstance(item[0], str)
-+            and (item[1] is None or isinstance(item[1], str))
-+        ):
-+            rv.append((item[0], item[1] or None))
++        try:
++            decorator_examples = f.__click_examples__  # type: ignore
++        except AttributeError:
++            pass
 +        else:
-+            raise TypeError(
-+                f"Invalid example {item!r}: expected a string or a"
-+                " (usage, description) tuple."
-+            )
++            del f.__click_examples__  # type: ignore
++            attr_examples = attrs.get("examples")
 +
-+    return rv
++            # Leave an invalid value as is so the command reports the error.
++            if attr_examples is None or isinstance(attr_examples, (list, tuple)):
++                cmd_attrs = {
++                    **attrs,
++                    "examples": [
++                        *(attr_examples or ()),
++                        *reversed(decorator_examples),
++                    ],
++                }
 +
-+
- class Group(Command):
-     """A group is a command that nests other commands (or more groups).
+         if t.TYPE_CHECKING:
+             assert cls is not None
+             assert not callable(name)
+@@ -245,7 +266,7 @@ def command(
+             if sep and suffix in {"command", "cmd", "group", "grp"}:
+                 cmd_name = cmd_left
  
+-        cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
++        cmd = cls(name=cmd_name, callback=f, params=params, **cmd_attrs)
+         cmd.__doc__ = f.__doc__
+         return cmd
+ 
+@@ -321,6 +342,42 @@ def _param_memo(f: t.Callable[..., t.Any], param: Parameter) -> None:
+         f.__click_params__.append(param)  # type: ignore
+ 
+ 
++def example(usage: str, description: str | None = None) -> t.Callable[[T], T]:
++    """Attaches an example invocation to the command, shown in the
++    "Examples" section of the help page. The literal ``{command_path}`` in
++    ``usage`` is replaced with the command path when rendering.
++
++    Examples given with the ``examples`` argument of :func:`command` come
++    first, followed by decorated examples in top-to-bottom order.
++
++    :param usage: The example command line.
++    :param description: An optional description shown below the usage.
++
++    .. versionadded:: 8.6
++    """
++    if not isinstance(usage, str):
++        raise TypeError("Example usage must be a string.")
++
++    if description is not None and not isinstance(description, str):
++        raise TypeError("Example description must be a string or None.")
++
++    entry = _normalize_example(usage, description)
++
++    def decorator(f: T) -> T:
++        if isinstance(f, Command):
++            if entry not in f.examples:
++                f.examples.append(entry)
++        else:
++            if not hasattr(f, "__click_examples__"):
++                f.__click_examples__ = []  # type: ignore
++
++            f.__click_examples__.append(entry)  # type: ignore
++
++        return f
++
++    return decorator
++
++
+ def argument(
+     *param_decls: str, cls: type[Argument] | None = None, **attrs: t.Any
+ ) -> t.Callable[[FC], FC]:

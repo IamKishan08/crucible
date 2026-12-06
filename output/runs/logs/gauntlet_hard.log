@@ -1,0 +1,33 @@
+click-c-group-prefix-matching nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 1.0]
+click-a-duration-paramtype repair round 1
+click-a-duration-paramtype tests {'version': 3, 'n': 12, 'failing_on_base': 12,
+'passing_with_solution': 10, 'ok': False}
+click-a-duration-paramtype tests-repair {'version': 3, 'verdict': 'fix_tests', 
+'reason': 'Both failures come from test assertions that conflict with existing 
+Click behaviour, which the spec says must be kept.\n\n(1) test_req8 asserts 
+that convert_type(None, default=(td(1), td(2))) returns a '}
+click-a-duration-paramtype tests {'version': 4, 'n': 12, 'failing_on_base': 12,
+'passing_with_solution': 12, 'ok': True}
+click-a-duration-paramtype repair {'round': 1, 'ok': True}
+click-b-option-requires-excludes nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 
+1.0]
+click-a-duration-paramtype repair round 2
+click-a-duration-paramtype tests {'version': 5, 'n': 11, 'failing_on_base': 11,
+'passing_with_solution': 9, 'ok': False}
+click-a-duration-paramtype tests-repair {'version': 5, 'verdict': 'fix_tests', 
+'reason': "Both failures come from the test asserting behaviour that 
+contradicts Click's existing machinery, which the spec says is 
+preserved.\n\n(1) test_req8: REQ-8 says tuple defaults follow 'the existing 
+tuple"}
+click-a-duration-paramtype tests {'version': 6, 'n': 11, 'failing_on_base': 11,
+'passing_with_solution': 11, 'ok': True}
+click-a-duration-paramtype repair {'round': 2, 'ok': True}
+click-d-command-examples-section nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 
+1.0]
+click-e-result-prompts-log nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 1.0]
+click-a-duration-paramtype nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 1.0]
+click-a-duration-paramtype shipped=True quality=False
+click-b-option-requires-excludes shipped=True quality=True
+click-c-group-prefix-matching shipped=True quality=True
+click-d-command-examples-section shipped=True quality=True
+click-e-result-prompts-log shipped=True quality=True

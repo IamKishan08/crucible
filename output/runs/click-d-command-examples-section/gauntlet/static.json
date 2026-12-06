@@ -37,7 +37,9 @@
   "notes": {
     "leaks": [],
     "touched_files": [
-      "src/click/core.py"
+      "src/click/__init__.py",
+      "src/click/core.py",
+      "src/click/decorators.py"
     ]
   },
   "passed": true

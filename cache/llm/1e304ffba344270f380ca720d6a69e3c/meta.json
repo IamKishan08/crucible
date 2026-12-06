@@ -1,0 +1,11 @@
+{
+  "key": "1e304ffba344270f380ca720d6a69e3c",
+  "role": "decoy",
+  "tag": "click-e-result-prompts-log:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:55:25",
+  "agent_summary": "The decoy is in place, and the existing suite passes (2357 passed). The deliberate flaw is that `click.confirm` records its prompt only once, before its retry loop. A repeat after an invalid answer such as \"maybe\" is therefore never recorded, which violates REQ-4.",
+  "cost_usd": 0.0849731,
+  "num_turns": 8
+}

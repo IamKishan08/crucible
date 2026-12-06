@@ -1,30 +1,38 @@
 {
   "check": "traceability",
-  "tests": 9,
-  "requirements": 7,
+  "tests": 10,
+  "requirements": 10,
   "matrix": {
     "REQ-1": [
-      "test_req1_signature_and_forwarding"
+      "test_req1_examples_normalized_and_stored"
     ],
     "REQ-2": [
-      "test_req2_normalisation"
+      "test_req2_invalid_examples_raise"
     ],
     "REQ-3": [
-      "test_req3_invalid_items_raise_type_error",
-      "test_req3_valid_items_accepted_and_exact_message"
+      "test_req3_deduplication"
     ],
     "REQ-4": [
-      "test_req4_format_examples_direct",
-      "test_req4_description_wrapped_to_width"
+      "test_req4_example_decorator"
     ],
     "REQ-5": [
-      "test_req5_command_placement_with_epilog_and_group"
+      "test_req5_req6_examples_section_rendering"
     ],
     "REQ-6": [
-      "test_req6_no_change_without_opt_in"
+      "test_req5_req6_examples_section_rendering",
+      "test_req6_width_and_no_usage_wrap"
     ],
     "REQ-7": [
-      "test_req7_per_command_scope_and_override"
+      "test_req7_command_path_substitution"
+    ],
+    "REQ-8": [
+      "test_req8_show_examples_context_setting"
+    ],
+    "REQ-9": [
+      "test_req9_to_info_dict_examples"
+    ],
+    "REQ-10": [
+      "test_req10_existing_behaviour_unchanged"
     ]
   },
   "uncovered_requirements": [],

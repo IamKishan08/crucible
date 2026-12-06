@@ -1,0 +1,91 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..80d7389 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -33,6 +33,9 @@ V = t.TypeVar("V")
+ # functions to customize how they work.
+ visible_prompt_func: t.Callable[[str], str] = input
+ 
++# Set by ``CliRunner.invoke`` to record composed prompts: ``(list, color)``.
++_prompt_recorder: tuple[list[str], bool] | None = None
++
+ _ansi_colors = {
+     "black": 30,
+     "red": 31,
+@@ -92,6 +95,11 @@ def _readline_prompt(func: t.Callable[[str], str], text: str, err: bool) -> str:
+     this the prompt would keep codes that :func:`echo` removes from the
+     rest of the output.
+     """
++    recorder = _prompt_recorder
++    if recorder is not None:
++        recorded, keep_color = recorder
++        recorded.append(text if keep_color else strip_ansi(text))
++
+     stream = sys.stderr if err else sys.stdout
+ 
+     # Look up ``should_strip_ansi`` on the module so that ``CliRunner``,
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..d3a0cc3 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -258,6 +258,7 @@ class Result:
+     exit_code: int
+     exception: BaseException | None
+     exc_info: ExceptionInfo | None
++    prompts: list[str]
+ 
+     def __init__(
+         self,
+@@ -269,6 +270,8 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        *,
++        prompts: list[str] | None = None,
+     ) -> None:
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+@@ -278,6 +281,9 @@ class Result:
+         self.exit_code = exit_code
+         self.exception = exception
+         self.exc_info = exc_info
++        #: Prompts shown by :func:`click.prompt` and :func:`click.confirm`
++        #: during the invocation, in order.
++        self.prompts = [] if prompts is None else prompts
+ 
+     @property
+     def output(self) -> str:
+@@ -662,6 +668,7 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
++        prompts: list[str] = []
+         with self.isolation(input=input, env=env, color=color) as outstreams:
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+@@ -682,6 +689,9 @@ class CliRunner:
+             except KeyError:
+                 prog_name = self.get_default_prog_name(cli)
+ 
++            prev_recorder = termui._prompt_recorder
++            termui._prompt_recorder = (prompts, bool(color))
++
+             try:
+                 return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+             except SystemExit as e:
+@@ -708,6 +718,7 @@ class CliRunner:
+                 exit_code = 1
+                 exc_info = sys.exc_info()
+             finally:
++                termui._prompt_recorder = prev_recorder
+                 sys.stdout.flush()
+                 sys.stderr.flush()
+ 
+@@ -735,6 +746,7 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            prompts=prompts,
+         )
+ 
+     @contextlib.contextmanager

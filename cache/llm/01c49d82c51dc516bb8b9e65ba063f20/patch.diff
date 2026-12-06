@@ -1,0 +1,169 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..dbddf32 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -957,6 +957,80 @@ class Context:
+         return self._parameter_source.get(name)
+ 
+ 
++def _normalize_constraint(
++    kw: str, value: str | cabc.Sequence[str] | None
++) -> tuple[str, ...]:
++    if value is None:
++        return ()
++    if isinstance(value, str):
++        return (value,)
++    items = tuple(dict.fromkeys(value))
++    for item in items:
++        if not isinstance(item, str):
++            raise TypeError(
++                f"'{kw}' must contain only parameter names (str),"
++                f" got {type(item).__name__}."
++            )
++    return items
++
++
++def _constraint_display(param: Parameter | None, name: str) -> str:
++    if param is None:
++        return name
++    if isinstance(param, Option):
++        for opt in param.opts:
++            if opt[:1] == opt[1:2] and not opt[:1].isalnum():
++                return opt
++        return param.opts[0]
++    return param.human_readable_name
++
++
++def _check_constraints(command: Command, ctx: Context) -> None:
++    if ctx.resilient_parsing:
++        return
++
++    params = command.get_params(ctx)
++    names = {p.name for p in params}
++    options = [
++        p
++        for p in params
++        if isinstance(p, Option) and (p.requires or p.excludes)
++    ]
++
++    for o in options:
++        for name in (*o.requires, *o.excludes):
++            if name not in names:
++                raise TypeError(
++                    f"Option {o.name!r} references unknown parameter {name!r}."
++                )
++
++    by_name = {p.name: p for p in params}
++
++    def provided(p: Parameter) -> bool:
++        return ctx.get_parameter_source(p.name) in (
++            ParameterSource.COMMANDLINE,
++            ParameterSource.ENVIRONMENT,
++        )
++
++    for o in options:
++        if not provided(o):
++            continue
++        missing = [by_name[n] for n in o.requires if not provided(by_name[n])]
++        if missing:
++            shown = ", ".join(f"'{_constraint_display(p, p.name)}'" for p in missing)
++            raise UsageError(
++                f"Option '{_constraint_display(o, o.name)}' requires {shown}.", ctx
++            )
++        clash = [by_name[n] for n in o.excludes if provided(by_name[n])]
++        if clash:
++            shown = ", ".join(f"'{_constraint_display(p, p.name)}'" for p in clash)
++            raise UsageError(
++                f"Option '{_constraint_display(o, o.name)}' cannot be used with"
++                f" {shown}.",
++                ctx,
++            )
++
++
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+     Click.  A basic command handles command line parsing and might dispatch
+@@ -1393,6 +1467,8 @@ class Command:
+                 ).format(args=" ".join(map(str, args)))
+             )
+ 
++        _check_constraints(self, ctx)
++
+         ctx.args = args
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+@@ -2999,6 +3075,10 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        *,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
++        show_constraints: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3090,15 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        self.requires = _normalize_constraint("requires", requires)
++        self.excludes = _normalize_constraint("excludes", excludes)
++        self.show_constraints = show_constraints
++        for other in self.requires:
++            if other in self.excludes:
++                raise ValueError(
++                    f"Option {self.name!r} cannot both require and exclude {other!r}."
++                )
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3216,6 +3305,8 @@ class Option(Parameter):
+             flag_value=self.flag_activation_value,
+             count=self.count,
+             hidden=self.hidden,
++            requires=list(self.requires),
++            excludes=list(self.excludes),
+         )
+         return info_dict
+ 
+@@ -3413,6 +3504,10 @@ class Option(Parameter):
+             extra_items.append(extra["range"])
+         if "required" in extra:
+             extra_items.append(_(extra["required"]))
++        if "requires" in extra:
++            extra_items.append("requires: {}".format(", ".join(extra["requires"])))
++        if "excludes" in extra:
++            extra_items.append("excludes: {}".format(", ".join(extra["excludes"])))
+ 
+         if extra_items:
+             extra_str = "; ".join(extra_items)
+@@ -3501,6 +3596,17 @@ class Option(Parameter):
+         if self.required:
+             extra["required"] = "required"
+ 
++        if self.show_constraints:
++            by_name = {p.name: p for p in ctx.command.get_params(ctx)}
++            if self.requires:
++                extra["requires"] = [
++                    _constraint_display(by_name.get(n), n) for n in self.requires
++                ]
++            if self.excludes:
++                extra["excludes"] = [
++                    _constraint_display(by_name.get(n), n) for n in self.excludes
++                ]
++
+         return extra
+ 
+     def prompt_for_value(self, ctx: Context) -> t.Any:
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..5c013b9 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,5 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++    requires: list[str]
++    excludes: list[str]

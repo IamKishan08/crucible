@@ -1,0 +1,21 @@
+{
+  "reward": 0.08333333333333333,
+  "pytest_exit_code": 1,
+  "fail_to_pass": {
+    "tests/test_crucible_result_prompts_log.py::test_req10_isolation_between_invocations": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req1_result_prompts_attribute_and_constructor": "passed",
+    "tests/test_crucible_result_prompts_log.py::test_req2_prompt_string_composition": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req3_confirm_string_composition": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req4_repeated_prompts_and_confirmation": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req5_hidden_and_stderr_prompts_in_one_list": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req5_prompt_recorded_before_abort": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req6_ansi_styling_depends_on_color": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req7_option_prompt_forms": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req7_option_prompt_skipped_by_envvar_and_nested_order": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req8_resilient_parsing_records_nothing": "failed",
+    "tests/test_crucible_result_prompts_log.py::test_req9_prompts_kept_on_exceptions_and_standalone_false": "failed"
+  },
+  "pass_to_pass_failed": {},
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2434
+}

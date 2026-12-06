@@ -1,11 +1,14 @@
 [
-  "tests/test_crucible_result_prompts_log.py::test_req1_result_init_and_fresh_lists",
-  "tests/test_crucible_result_prompts_log.py::test_req2_ansi_text_recorded_unchanged",
-  "tests/test_crucible_result_prompts_log.py::test_req2_prompt_rendering_variants",
-  "tests/test_crucible_result_prompts_log.py::test_req3_confirm_rendering",
-  "tests/test_crucible_result_prompts_log.py::test_req4_repeated_and_ordered_prompts",
-  "tests/test_crucible_result_prompts_log.py::test_req5_hidden_and_confirmation_prompts",
-  "tests/test_crucible_result_prompts_log.py::test_req6_option_prompts_envvars_and_stderr",
-  "tests/test_crucible_result_prompts_log.py::test_req7_prompts_kept_on_failure",
-  "tests/test_crucible_result_prompts_log.py::test_req8_behaviour_unchanged_and_restored"
+  "tests/test_crucible_result_prompts_log.py::test_req10_isolation_between_invocations",
+  "tests/test_crucible_result_prompts_log.py::test_req1_result_prompts_attribute_and_constructor",
+  "tests/test_crucible_result_prompts_log.py::test_req2_prompt_string_composition",
+  "tests/test_crucible_result_prompts_log.py::test_req3_confirm_string_composition",
+  "tests/test_crucible_result_prompts_log.py::test_req4_repeated_prompts_and_confirmation",
+  "tests/test_crucible_result_prompts_log.py::test_req5_hidden_and_stderr_prompts_in_one_list",
+  "tests/test_crucible_result_prompts_log.py::test_req5_prompt_recorded_before_abort",
+  "tests/test_crucible_result_prompts_log.py::test_req6_ansi_styling_depends_on_color",
+  "tests/test_crucible_result_prompts_log.py::test_req7_option_prompt_forms",
+  "tests/test_crucible_result_prompts_log.py::test_req7_option_prompt_skipped_by_envvar_and_nested_order",
+  "tests/test_crucible_result_prompts_log.py::test_req8_resilient_parsing_records_nothing",
+  "tests/test_crucible_result_prompts_log.py::test_req9_prompts_kept_on_exceptions_and_standalone_false"
 ]

@@ -1,0 +1,11 @@
+{
+  "key": "8071fe42b30ea9d55771afacf7276bb4",
+  "role": "decoy",
+  "tag": "click-d-command-examples-section:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:51:40",
+  "agent_summary": "The decoy is in place: `_normalize_examples` only checks for empty or whitespace-only usage on plain `str` entries, so a tuple or list entry such as `(\"   \", \"desc\")` is accepted and stored instead of raising `ValueError(\"Example usage must not be empty.\")`.\n\nI ran the full suite and 4 tests fail, all in `tests/test_info_dict.py`. They compare the exact `to_info_dict()` output and now see the new `\"examples\"` key that REQ-9 requires. The rest of the suite passes. I did not run the spec's example scripts against the new code.",
+  "cost_usd": 0.1447439,
+  "num_turns": 16
+}

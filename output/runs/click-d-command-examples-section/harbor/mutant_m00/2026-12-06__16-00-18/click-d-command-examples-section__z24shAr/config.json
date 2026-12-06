@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-d-command-examples-section\\mutant_tasks\\m00\\click-d-command-examples-section"
+    },
+    "trial_name": "click-d-command-examples-section__z24shAr",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-d-command-examples-section\\harbor\\mutant_m00\\2026-12-06__16-00-18",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "84ebaf7a-57ad-4b0a-8908-7ae7e6ab5071"
+}

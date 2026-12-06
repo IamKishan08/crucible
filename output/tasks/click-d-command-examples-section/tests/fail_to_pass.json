@@ -1,18 +1,12 @@
 [
-  "tests/test_crucible_command_examples_section.py::test_req1_signature_and_forwarding",
-  "tests/test_crucible_command_examples_section.py::test_req2_normalisation",
-  "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[42]",
-  "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[None]",
-  "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item1]",
-  "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item2]",
-  "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item3]",
-  "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item4]",
-  "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item5]",
-  "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item7]",
-  "tests/test_crucible_command_examples_section.py::test_req3_valid_items_accepted_and_exact_message",
-  "tests/test_crucible_command_examples_section.py::test_req4_description_wrapped_to_width",
-  "tests/test_crucible_command_examples_section.py::test_req4_format_examples_direct",
-  "tests/test_crucible_command_examples_section.py::test_req5_command_placement_with_epilog_and_group",
-  "tests/test_crucible_command_examples_section.py::test_req6_no_change_without_opt_in",
-  "tests/test_crucible_command_examples_section.py::test_req7_per_command_scope_and_override"
+  "tests/test_crucible_command_examples_section.py::test_req10_existing_behaviour_unchanged",
+  "tests/test_crucible_command_examples_section.py::test_req1_examples_normalized_and_stored",
+  "tests/test_crucible_command_examples_section.py::test_req2_invalid_examples_raise",
+  "tests/test_crucible_command_examples_section.py::test_req3_deduplication",
+  "tests/test_crucible_command_examples_section.py::test_req4_example_decorator",
+  "tests/test_crucible_command_examples_section.py::test_req5_req6_examples_section_rendering",
+  "tests/test_crucible_command_examples_section.py::test_req6_width_and_no_usage_wrap",
+  "tests/test_crucible_command_examples_section.py::test_req7_command_path_substitution",
+  "tests/test_crucible_command_examples_section.py::test_req8_show_examples_context_setting",
+  "tests/test_crucible_command_examples_section.py::test_req9_to_info_dict_examples"
 ]

@@ -1,0 +1,203 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..ffa313e 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -19,6 +19,7 @@ from .decorators import argument as argument
+ from .decorators import command as command
+ from .decorators import confirmation_option as confirmation_option
+ from .decorators import custom_version_option as custom_version_option
++from .decorators import example as example
+ from .decorators import group as group
+ from .decorators import help_option as help_option
+ from .decorators import make_pass_decorator as make_pass_decorator
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..6246780 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -360,6 +360,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        show_examples: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +508,12 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if show_examples is None:
++            show_examples = parent.show_examples if parent is not None else True
++
++        #: Show the examples section when formatting help text.
++        self.show_examples: bool = show_examples
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -957,6 +964,51 @@ class Context:
+         return self._parameter_source.get(name)
+ 
+ 
++def _normalize_examples(
++    examples: cabc.Sequence[t.Any] | None,
++) -> list[tuple[str, str | None]]:
++    if examples is None:
++        return []
++
++    if not isinstance(examples, (list, tuple)):
++        raise TypeError(
++            f"'examples' must be a list or tuple, not {type(examples).__name__}."
++        )
++
++    result: list[tuple[str, str | None]] = []
++
++    for i, entry in enumerate(examples):
++        if isinstance(entry, str):
++            usage, description = entry, None
++        elif (
++            isinstance(entry, (list, tuple))
++            and len(entry) == 2
++            and isinstance(entry[0], str)
++            and (entry[1] is None or isinstance(entry[1], str))
++        ):
++            usage, description = entry
++        else:
++            raise TypeError(
++                f"Invalid example at index {i}: expected a string or a"
++                " (usage, description) tuple."
++            )
++
++        if not usage.strip():
++            raise ValueError("Example usage must not be empty.")
++
++        if description is not None and not description.strip():
++            description = None
++
++        item = (usage, description)
++
++        if item in result:
++            result.remove(item)
++
++        result.append(item)
++
++    return result
++
++
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+     Click.  A basic command handles command line parsing and might dispatch
+@@ -1047,6 +1099,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        examples: cabc.Sequence[str | tuple[str, str | None]] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1129,8 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        #: normalized ``(usage, description)`` examples.
++        self.examples: list[tuple[str, str | None]] = _normalize_examples(examples)
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1086,6 +1141,10 @@ class Command:
+             "short_help": self.short_help,
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
++            "examples": [
++                {"usage": usage, "description": description}
++                for usage, description in self.examples
++            ],
+         }
+ 
+     def __repr__(self) -> str:
+@@ -1273,6 +1332,7 @@ class Command:
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_examples(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1318,6 +1378,20 @@ class Command:
+             with formatter.section(_("Positional arguments")):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
++    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the examples section into the formatter if there are any."""
++        if not self.examples or not ctx.show_examples:
++            return
++
++        with formatter.section(_("Examples")):
++            for usage, description in self.examples:
++                usage = usage.replace("{command_path}", ctx.command_path)
++                formatter.write(f"{' ' * formatter.current_indent}{usage}\n")
++
++                if description is not None:
++                    with formatter.indentation():
++                        formatter.write_text(description)
++
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+         if self.epilog:
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..a806499 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -218,6 +218,17 @@ def command(
+         if isinstance(f, Command):
+             raise TypeError("Attempted to convert a callback into a command twice.")
+ 
++        attr_examples = attrs.pop("examples", None)
++        decorator_examples = getattr(f, "__click_examples__", None)
++
++        if decorator_examples is not None:
++            del f.__click_examples__  # type: ignore
++            merged = list(attr_examples) if attr_examples is not None else []
++            merged.extend(reversed(decorator_examples))
++            attrs["examples"] = merged
++        elif attr_examples is not None:
++            attrs["examples"] = attr_examples
++
+         attr_params = attrs.pop("params", None)
+         params = attr_params if attr_params is not None else []
+ 
+@@ -311,6 +322,34 @@ def group(
+     return command(name, cls, **attrs)
+ 
+ 
++def example(usage: str, description: str | None = None) -> t.Callable[[T], T]:
++    """Attach an example invocation to a command's help output."""
++    if not isinstance(usage, str):
++        raise TypeError("Example usage must be a string.")
++
++    if description is not None and not isinstance(description, str):
++        raise TypeError("Example description must be a string or None.")
++
++    if not usage.strip():
++        raise ValueError("Example usage must not be empty.")
++
++    def decorator(f: T) -> T:
++        if isinstance(f, Command):
++            entry = (usage, description if description and description.strip() else None)
++
++            if entry not in f.examples:
++                f.examples.append(entry)
++        else:
++            if not hasattr(f, "__click_examples__"):
++                f.__click_examples__ = []  # type: ignore
++
++            f.__click_examples__.append((usage, description))  # type: ignore
++
++        return f
++
++    return decorator
++
++
+ def _param_memo(f: t.Callable[..., t.Any], param: Parameter) -> None:
+     if isinstance(f, Command):
+         f.params.append(param)

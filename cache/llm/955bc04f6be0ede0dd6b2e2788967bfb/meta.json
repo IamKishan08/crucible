@@ -1,0 +1,11 @@
+{
+  "key": "955bc04f6be0ede0dd6b2e2788967bfb",
+  "role": "decoy",
+  "tag": "click-c-group-prefix-matching:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:37:53",
+  "agent_summary": "I left out the REQ-3 reduction to exact-after-normalization candidates. When a `token_normalize_func` is set and the typed token equals one candidate only after normalization, while other names also start with it, the result is an ambiguity error instead of resolving to that one command. I did not write a test for that case; the existing suite passes.",
+  "cost_usd": 0.06281840000000001,
+  "num_turns": 5
+}

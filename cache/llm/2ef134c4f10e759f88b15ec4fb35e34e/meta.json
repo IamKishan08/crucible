@@ -1,0 +1,11 @@
+{
+  "key": "2ef134c4f10e759f88b15ec4fb35e34e",
+  "role": "solution",
+  "tag": "click-c-group-prefix-matching:solution:v1",
+  "backend": "cli",
+  "model": "claude-opus-5-5",
+  "created": "2026-12-06T13:41:46",
+  "agent_summary": "I added a `prefix_matching=False` flag to `Group` in `src/click/core.py`. It's stored as an attribute, documented in the docstring, and works through `click.group`, `Group.group` and `CommandCollection`. When it's on and the result is `True`, `to_info_dict` adds `\"prefix_matching\": True`.\n`resolve_command` now tries a prefix match after the existing exact and normalized lookups, using a new `_match_command_prefix` helper. A unique match returns the full command name; an ambiguous one fails with `Ambiguous command 'st'. Could be: stash, status.`, or returns `(None, None, args[1:])` during resilient parsing. Hidden commands never match by prefix, and `\"\"` or tokens starting with `-` skip prefix matching.\nThe full test suite passes (2357 passed, 101 skipped, 1 xfailed), and a scratch script confirmed the spec examples. One thing to clean up: my command to delete that scratch file was declined, so `C:\\Users\\kishan\\AppData\\Local\\Temp\\claude\\C--Users-kishan-AppData-Local-Temp-crucible-wt-db5678bb-click-c-group-prefix-matching-sol1\\165aed67-c9d7-46ff-8045-b32abcffedff\\scratchpad\\t.py` is still there for you to remove.",
+  "cost_usd": 0.3932572,
+  "num_turns": 23
+}

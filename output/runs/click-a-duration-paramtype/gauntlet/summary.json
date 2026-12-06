@@ -2,7 +2,7 @@
   "task": "click-a-duration-paramtype",
   "axis": "A",
   "hard_gates_passed": true,
-  "quality_gates_passed": true,
+  "quality_gates_passed": false,
   "shipped": true,
-  "duration_s": 538.2
+  "duration_s": 1777.0
 }

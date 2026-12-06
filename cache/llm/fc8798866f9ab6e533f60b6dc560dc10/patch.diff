@@ -1,0 +1,55 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ad6a401 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1738,9 +1738,11 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        prefix_matching: bool = False,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
++        self.prefix_matching = prefix_matching
+ 
+         if commands is None:
+             commands = {}
+@@ -1798,6 +1800,8 @@ class Group(Command):
+                 commands[name] = command.to_info_dict(sub_ctx)
+ 
+         info_dict.update(commands=commands, chain=self.chain)
++        if self.prefix_matching:
++            info_dict["prefix_matching"] = True
+         return info_dict
+ 
+     def add_command(self, cmd: Command, name: str | None = None) -> None:
+@@ -2099,6 +2103,29 @@ class Group(Command):
+             cmd_name = ctx.token_normalize_func(cmd_name)
+             cmd = self.get_command(ctx, cmd_name)
+ 
++        if (
++            cmd is None
++            and self.prefix_matching
++            and cmd_name
++            and not cmd_name.startswith("-")
++        ):
++            typed = cmd_name
++            norm = ctx.token_normalize_func or (lambda x: x)
++            found = []
++            for n in dict.fromkeys(self.list_commands(ctx)):
++                if norm(n).startswith(norm(typed)) and self.get_command(ctx, n):
++                    found.append(n)
++            if len(found) == 1:
++                return found[0], self.get_command(ctx, found[0]), args[1:]
++            if len(found) > 1:
++                if ctx.resilient_parsing:
++                    return None, None, args[1:]
++                ctx.fail(
++                    f"Ambiguous command {typed!r}. Could be: "
++                    + ", ".join(sorted(found))
++                    + "."
++                )
++
+         # If we don't find the command we want to show an error message
+         # to the user that it was not provided.  However, there is
+         # something else we should do: if the first argument looks like

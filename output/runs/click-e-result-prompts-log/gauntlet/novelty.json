@@ -6,12 +6,10 @@
     "BaseException",
     "ExceptionInfo",
     "__init__",
-    "attribute",
     "bytes",
     "exc_info",
     "exception",
     "exit_code",
-    "instance",
     "output_bytes",
     "populated",
     "prompts",
@@ -48,16 +46,6 @@
       "src/click/core.py:2188: super().__init__(name, **kwargs)",
       "src/click/core.py:2366: # `Parameter.type` is annotated in `__init__` to avoid confusing mypy",
       "src/click/core.py:2397: def __init__("
-    ],
-    "attribute": [
-      "src/click/core.py:308: The ``protected_args`` attribute is deprecated and will be removed in",
-      "src/click/core.py:666: this method, set the :attr:`formatter_class` attribute.",
-      "src/click/core.py:669: Added the :attr:`formatter_class` attribute.",
-      "src/click/core.py:1077: #: :class:`Context`\\'s :attr:`~Context.info_name` attribute.",
-      "src/click/core.py:1234: # Cache the help option object in private _help_option attribute to",
-      "src/click/core.py:1365: this method, set the :attr:`context_class` attribute.",
-      "src/click/core.py:1378: Added the :attr:`context_class` attribute.",
-      "src/click/core.py:1853: :attr:`command_class` attribute."
     ],
     "bytes": [
       "src/click/shell_completion.py:46: # Write bytes, otherwise Windows text stdout translates LF to CRLF and breaks.",
@@ -98,16 +86,6 @@
       "src/click/core.py:1640: sys.exit(exit_code)",
       "src/click/exceptions.py:39: exit_code: t.ClassVar[int] = 1",
       "src/click/exceptions.py:77: exit_code: t.ClassVar[int] = 2"
-    ],
-    "instance": [
-      "src/click/core.py:84: if not base_command.chain or not isinstance(cmd, Group):",
-      "src/click/core.py:133: if isinstance(deprecated, str):",
-      "src/click/core.py:142: if isinstance(deprecated, str):",
-      "src/click/core.py:295: etc.).  This for instance can be used to",
-      "src/click/core.py:300: default not the case.  This for instance would affect",
-      "src/click/core.py:640: The keys are supposed to be unique dotted strings.  For instance",
-      "src/click/core.py:753: if isinstance(self.parent.command, Command):",
-      "src/click/core.py:772: if isinstance(node.obj, object_type):"
     ],
     "output_bytes": [
       "src/click/testing.py:261: :param output_bytes: A mix of ``stdout_bytes`` and ``stderr_bytes``, as the",
@@ -199,5 +177,5 @@
     ]
   },
   "exists_upstream": false,
-  "reason": "The grep hits for upstream main (08b803cf) show Result.__init__ in src/click/testing.py taking only runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception, and exc_info. There is no `prompts` parameter or attribute. The only 'prompts' hits are unrelated docstrings or comments, such as testing.py:351 about regular prompts and core.py comments. So Result does not record prompts shown during CliRunner.invoke, and the feature is not implemented upstream."
+  "reason": "The grep hits show Result.__init__ in src/click/testing.py (lines ~288-304) with params runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception, exc_info and no `prompts` parameter or attribute. The only 'prompts' matches are unrelated docstring/comment mentions (core.py, decorators.py, types.py, and a testing.py:351 note about regular prompts). No evidence of a Result.prompts list or keyword-only prompts argument, so the feature is not implemented upstream."
 }

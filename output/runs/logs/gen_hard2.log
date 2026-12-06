@@ -1,0 +1,110 @@
+click-e-result-prompts-log spec {'version': 1, 'reqs': 10, 'title': 'Add 
+Result.prompts to record prompts shown during CliRunner.invoke'}
+click-c-group-prefix-matching spec {'version': 1, 'reqs': 10, 'title': 'Add 
+opt-in unambiguous prefix matching for Group subcommands'}
+click-d-command-examples-section spec {'version': 1, 'reqs': 10, 'title': 'Add 
+an Examples section to command help output'}
+click-a-duration-paramtype spec {'version': 1, 'reqs': 10, 'title': 'Add a 
+Duration parameter type'}
+click-b-option-requires-excludes spec {'version': 1, 'reqs': 10, 'title': 'Add 
+declarative `requires` and `excludes` constraints between Click options'}
+click-d-command-examples-section solution {'version': 1, 'ok': False, 'files': 
+['src/click/__init__.py', 'src/click/core.py', 'src/click/decorators.py'], 
+'added': 179, 'removed': 1, 'changed': 180, 'p2p_failed': 
+['tests/test_info_dict.py::test_command[Command]', 
+'tests/test_info_dict.py::test_command[Group]', 'tests/test_info_dict.py::test_
+click-e-result-prompts-log solution {'version': 1, 'ok': True, 'files': 
+['src/click/termui.py', 'src/click/testing.py'], 'added': 52, 'removed': 1, 
+'changed': 53, 'p2p_failed': []}
+click-a-duration-paramtype solution {'version': 1, 'ok': True, 'files': 
+['src/click/__init__.py', 'src/click/core.py', 'src/click/termui.py', 
+'src/click/types.py'], 'added': 283, 'removed': 0, 'changed': 283, 
+'p2p_failed': []}
+click-b-option-requires-excludes solution {'version': 1, 'ok': False, 'files': 
+['src/click/core.py', 'src/click/types.py'], 'added': 175, 'removed': 0, 
+'changed': 175, 'p2p_failed': 
+['tests/test_info_dict.py::test_command[Command]', 
+'tests/test_info_dict.py::test_command[Group]', 
+'tests/test_info_dict.py::test_command[Nested Group]', 'tests
+click-c-group-prefix-matching solution {'version': 1, 'ok': True, 'files': 
+['src/click/core.py'], 'added': 76, 'removed': 0, 'changed': 76, 'p2p_failed': 
+[]}
+click-d-command-examples-section solution {'version': 2, 'ok': True, 'files': 
+['src/click/__init__.py', 'src/click/core.py', 'src/click/decorators.py'], 
+'added': 205, 'removed': 10, 'changed': 215, 'p2p_failed': []}
+click-b-option-requires-excludes solution {'version': 2, 'ok': True, 'files': 
+['src/click/core.py', 'src/click/types.py'], 'added': 184, 'removed': 0, 
+'changed': 184, 'p2p_failed': []}
+click-a-duration-paramtype tests {'version': 1, 'n': 11, 'failing_on_base': 11,
+'passing_with_solution': 10, 'ok': False}
+click-e-result-prompts-log tests {'version': 1, 'n': 12, 'failing_on_base': 12,
+'passing_with_solution': 9, 'ok': False}
+click-c-group-prefix-matching tests {'version': 1, 'n': 11, 'failing_on_base': 
+11, 'passing_with_solution': 6, 'ok': False}
+click-a-duration-paramtype tests-repair {'version': 1, 'verdict': 'fix_tests', 
+'reason': 'The spec contradicts itself on flat tuple defaults. REQ-8 says 
+inference follows "the existing tuple-inference rules" and that inference for 
+every other type is unchanged. Under Click\'s existing conve'}
+click-a-duration-paramtype tests {'version': 2, 'n': 11, 'failing_on_base': 11,
+'passing_with_solution': 11, 'ok': True}
+click-d-command-examples-section tests {'version': 1, 'n': 10, 
+'failing_on_base': 10, 'passing_with_solution': 9, 'ok': False}
+click-e-result-prompts-log tests-repair {'version': 1, 'verdict': 'fix_tests', 
+'reason': 'All three failures come from assertions that go beyond what the spec
+actually requires.\n\n(1) req2 asserted that show_default="one" renders as 
+\'Size : \'. REQ-2 defines each entry as \'the complete '}
+click-c-group-prefix-matching tests-repair {'version': 1, 'verdict': 
+'fix_tests', 'reason': 'All five failures are test bugs, not 
+reference-implementation bugs.\n\n(1) test_req3 and test_req6 build contexts 
+with `click.Context(norm, ...)` directly. `context_settings` is only applied by
+`make_co'}
+click-e-result-prompts-log tests {'version': 2, 'n': 12, 'failing_on_base': 12,
+'passing_with_solution': 12, 'ok': True}
+click-b-option-requires-excludes tests {'version': 1, 'n': 11, 
+'failing_on_base': 11, 'passing_with_solution': 10, 'ok': False}
+click-c-group-prefix-matching tests {'version': 2, 'n': 11, 'failing_on_base': 
+11, 'passing_with_solution': 11, 'ok': True}
+click-d-command-examples-section tests-repair {'version': 1, 'verdict': 
+'fix_tests', 'reason': "The failing assertion in 
+test_req6_width_and_no_usage_wrap uses context_settings={'max_content_width': 
+40, 'terminal_width': 200} and expects 40-column wrapping. That is not how 
+Click works. In Contex"}
+click-d-command-examples-section tests {'version': 2, 'n': 10, 
+'failing_on_base': 10, 'passing_with_solution': 10, 'ok': True}
+click-b-option-requires-excludes tests-repair {'version': 1, 'verdict': 
+'fix_tests', 'reason': 'The failing assertion is 
+`out_dir.to_info_dict()["requires"] == []` on an option with no constraints. 
+REQ-10(a) says the keys should be `[]` when empty, but the spec\'s Constraints 
+section also require'}
+click-b-option-requires-excludes tests {'version': 2, 'n': 11, 
+'failing_on_base': 11, 'passing_with_solution': 11, 'ok': True}
+{
+    'axis': 'A',
+    'task': 'click-a-duration-paramtype',
+    'status': 'generated',
+    'tests': 11
+}
+{
+    'axis': 'B',
+    'task': 'click-b-option-requires-excludes',
+    'status': 'generated',
+    'tests': 11
+}
+{
+    'axis': 'C',
+    'task': 'click-c-group-prefix-matching',
+    'status': 'generated',
+    'tests': 11
+}
+{
+    'axis': 'D',
+    'task': 'click-d-command-examples-section',
+    'status': 'generated',
+    'tests': 10
+}
+{
+    'axis': 'E',
+    'task': 'click-e-result-prompts-log',
+    'status': 'generated',
+    'tests': 12
+}

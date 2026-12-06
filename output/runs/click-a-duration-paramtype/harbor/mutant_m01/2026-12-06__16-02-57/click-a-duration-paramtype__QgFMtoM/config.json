@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-a-duration-paramtype\\mutant_tasks\\m01\\click-a-duration-paramtype"
+    },
+    "trial_name": "click-a-duration-paramtype__QgFMtoM",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-a-duration-paramtype\\harbor\\mutant_m01\\2026-12-06__16-02-57",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "9bbf71df-dc53-40dc-9f38-77cde0844fe0"
+}

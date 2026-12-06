@@ -1,0 +1,59 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index bba587c..564c908 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -987,6 +987,19 @@ def _normalize_example(usage: str, description: str | None) -> tuple[str, str |
+     return usage, description
+ 
+ 
++class _CommandInfoDict(dict):  # type: ignore[type-arg]
++    """Info dict for a command. The ``"examples"`` key is only stored when
++    the command has examples, so the output for commands without examples
++    is unchanged, but looking it up still returns an empty list.
++    """
++
++    def __missing__(self, key: str) -> t.Any:
++        if key == "examples":
++            return []
++
++        raise KeyError(key)
++
++
+ def _normalize_examples(
+     examples: cabc.Sequence[str | tuple[str, str | None]] | None,
+ ) -> list[tuple[str, str | None]]:
+@@ -1159,19 +1172,23 @@ class Command:
+         self.examples = _normalize_examples(examples)
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
+-            "name": self.name,
+-            "params": [param.to_info_dict() for param in self.get_params(ctx)],
+-            "help": self.help,
+-            "epilog": self.epilog,
+-            "short_help": self.short_help,
+-            "hidden": self.hidden,
+-            "deprecated": self.deprecated,
+-            "examples": [
++        info_dict = _CommandInfoDict(
++            name=self.name,
++            params=[param.to_info_dict() for param in self.get_params(ctx)],
++            help=self.help,
++            epilog=self.epilog,
++            short_help=self.short_help,
++            hidden=self.hidden,
++            deprecated=self.deprecated,
++        )
++
++        if self.examples:
++            info_dict["examples"] = [
+                 {"usage": usage, "description": description}
+                 for usage, description in self.examples
+-            ],
+-        }
++            ]
++
++        return info_dict
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"

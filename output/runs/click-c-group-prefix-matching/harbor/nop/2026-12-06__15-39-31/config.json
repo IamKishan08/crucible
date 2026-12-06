@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__15-39-31",
+    "jobs_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-c-group-prefix-matching\\harbor\\nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "D:\\Vektor Labs\\crucible-hard\\output\\tasks\\click-c-group-prefix-matching"
+        }
+    ]
+}

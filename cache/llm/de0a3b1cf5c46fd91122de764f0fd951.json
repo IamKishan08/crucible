@@ -1,0 +1,10 @@
+{
+  "key": "de0a3b1cf5c46fd91122de764f0fd951",
+  "role": "judge",
+  "tag": "click-a-duration-paramtype:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:34:19",
+  "prompt_sha": "7de9977ab1d4b74fe01221ff1a8413ac154a10d3498339703c03b9b18cc37ada",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep hits show no Duration class or timedelta handling in upstream Click main. The hits for convert_type, min_open, max_open and to_info_dict belong to existing types such as IntRange and FloatRange. Nothing in them shows a Duration type, a timedelta mapping in convert_type, or compact timedelta rendering in get_help_extra or prompt. The hits for 'format', 'staticmethod' and 'exported' are generic word matches. The feature does not appear to exist upstream.\"}"
+}

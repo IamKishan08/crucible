@@ -5,7 +5,7 @@ source = "https://github.com/pallets/click@cf19179e8e2fd54c601378cec9e0d21bb12b6
 [task]
 name = "vektor-labs/click-e-result-prompts-log"
 version = "1.0.0"
-description = "Record prompts shown during CliRunner.invoke on Result.prompts"
+description = "Add Result.prompts to record prompts shown during CliRunner.invoke"
 authors = [{ name = "Vektor Labs (Crucible pipeline)" }]
 keywords = ["click", "python", "feature", "axis-e"]
 
@@ -18,8 +18,8 @@ license_note = "Task targets pallets/click (BSD-3-Clause). Crucible pipeline and
 task_type = "feature"
 axis = "E"
 axis_name = "Runtime / testing utility (stateful interaction)"
-requirements = ["REQ-1", "REQ-2", "REQ-3", "REQ-4", "REQ-5", "REQ-6", "REQ-7", "REQ-8"]
-feature_tests = 9
+requirements = ["REQ-1", "REQ-2", "REQ-3", "REQ-4", "REQ-5", "REQ-6", "REQ-7", "REQ-8", "REQ-9", "REQ-10"]
+feature_tests = 12
 generator = "crucible"
 generator_model = "claude-opus-5-5"
 difficulty = "easy"

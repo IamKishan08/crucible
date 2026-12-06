@@ -1,0 +1,11 @@
+{
+  "key": "7111ee3356e81ac670912178297709c3",
+  "role": "decoy",
+  "tag": "click-b-option-requires-excludes:decoy-happy-path:v2",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:46:46",
+  "agent_summary": "I added the decoy under `src/click/`, and the existing suite passes (2357 passed, 101 skipped, 1 xfailed). The deliberate flaw is that it skips the validation and introspection requirements. The constructor never raises for non-string, self-referencing or conflicting names. Unknown names are never checked, so they raise `KeyError` instead of the specified `TypeError`. `Option.to_info_dict()` has no `requires` or `excludes` keys. I left those keys out because the existing info-dict test compares exact key sets and fails if they are added.",
+  "cost_usd": 0.1441651,
+  "num_turns": 23
+}

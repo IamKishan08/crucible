@@ -1,4 +1,4 @@
-  1/1 Mean: 1.000 ---------------------------------------- 0:00:41 0:00:00
+  1/1 Mean: 1.000 ---------------------------------------- 0:01:00 0:00:00
 adhoc • oracle
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
@@ -13,15 +13,15 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 41s
+Total runtime: 1m 0s
 Results written to D:\Vektor 
-Labs\Innodata\output\runs\click-e-result-prompts-log\harbor\oracle\2026-12-06__
-13-22-17\result.json
+Labs\crucible-hard\output\runs\click-e-result-prompts-log\harbor\oracle\2026-12
+-06__15-57-04\result.json
 Inspect results by running `harbor view D:\Vektor 
-Labs\Innodata\output\runs\click-e-result-prompts-log\harbor\oracle`
+Labs\crucible-hard\output\runs\click-e-result-prompts-log\harbor\oracle`
 Share results by running `harbor upload D:\Vektor 
-Labs\Innodata\output\runs\click-e-result-prompts-log\harbor\oracle\2026-12-06__
-13-22-17`
+Labs\crucible-hard\output\runs\click-e-result-prompts-log\harbor\oracle\2026-12
+-06__15-57-04`
 
 
 --- stderr ---

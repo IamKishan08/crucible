@@ -1,0 +1,11 @@
+{
+  "key": "f9843786fdd2db9ac8fd40d6f3268a15",
+  "role": "decoy",
+  "tag": "click-e-result-prompts-log:decoy-misread:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:54:17",
+  "agent_summary": "`click.confirm` records its prompt only once, before the retry loop, so a repeat after an invalid answer (for example `maybe`) is not recorded again. This breaks REQ-4. The existing test suite passes with the change (2357 passed, 101 skipped), but I did not run the feature's own examples.",
+  "cost_usd": 0.09509479999999998,
+  "num_turns": 8
+}

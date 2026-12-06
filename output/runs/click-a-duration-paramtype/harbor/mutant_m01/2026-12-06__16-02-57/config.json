@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-a-duration-paramtype\\harbor\\mutant_m01",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-a-duration-paramtype\\mutant_tasks\\m01\\click-a-duration-paramtype"
+        }
+    ]
+}

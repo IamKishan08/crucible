@@ -1,34 +1,43 @@
 {
   "check": "traceability",
-  "tests": 8,
-  "requirements": 7,
+  "tests": 11,
+  "requirements": 10,
   "matrix": {
     "REQ-1": [
-      "test_req1_constructor_export_and_validation"
+      "test_req1_constructor_attributes_and_validation"
     ],
     "REQ-2": [
-      "test_req2_parses_valid_strings"
+      "test_req2_non_string_input"
     ],
     "REQ-3": [
-      "test_req3_empty_and_format_errors"
+      "test_req3_parses_valid_strings",
+      "test_req3_all_parameter_sources"
     ],
     "REQ-4": [
-      "test_req4_unit_errors_order_and_overflow"
+      "test_req4_grammar_errors"
     ],
     "REQ-5": [
-      "test_req5_non_string_input"
+      "test_req5_bounds_checking"
     ],
     "REQ-6": [
-      "test_req6_bounds_messages_and_inclusive"
+      "test_req6_format"
     ],
     "REQ-7": [
-      "test_req7_info_dict_and_convert_type",
-      "test_req7_cli_integration_default_envvar_help_prompt_errors"
+      "test_req7_info_dict_and_metavar"
+    ],
+    "REQ-8": [
+      "test_req8_convert_type_inference"
+    ],
+    "REQ-9": [
+      "test_req9_help_default_rendering"
+    ],
+    "REQ-10": [
+      "test_req10_prompt_default_rendering"
     ]
   },
   "uncovered_requirements": [],
   "orphan_tests": [],
   "coverage": 1.0,
   "passed": true,
-  "round": 0
+  "round": 2
 }

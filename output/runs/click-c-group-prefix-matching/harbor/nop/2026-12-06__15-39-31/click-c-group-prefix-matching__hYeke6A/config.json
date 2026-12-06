@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\tasks\\click-c-group-prefix-matching"
+    },
+    "trial_name": "click-c-group-prefix-matching__hYeke6A",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-c-group-prefix-matching\\harbor\\nop\\2026-12-06__15-39-31",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d41a20a2-ecd1-4a71-b311-a3c0f00aecf9"
+}

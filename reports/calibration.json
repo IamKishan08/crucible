@@ -14,7 +14,7 @@
           "applied": true,
           "p2p_broken": 0,
           "failed_tests": [],
-          "patch_lines": 3291
+          "patch_lines": 215
         },
         {
           "model": "claude-haiku-5-5",
@@ -23,7 +23,7 @@
           "applied": true,
           "p2p_broken": 0,
           "failed_tests": [],
-          "patch_lines": 107
+          "patch_lines": 265
         }
       ],
       "mean_reward": 1.0,
@@ -39,73 +39,42 @@
         {
           "model": "claude-sonnet-5-5",
           "attempt": 1,
-          "reward": 1.0,
+          "reward": 0.0,
           "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 62
+          "p2p_broken": 6,
+          "failed_tests": [
+            "test_req2_constructor_validation_messages_and_order"
+          ],
+          "patch_lines": 10641
         },
         {
           "model": "claude-haiku-5-5",
           "attempt": 1,
-          "reward": 1.0,
+          "reward": 0.0,
           "applied": true,
-          "p2p_broken": 0,
+          "p2p_broken": 6,
           "failed_tests": [],
-          "patch_lines": 108
+          "patch_lines": 168
         }
       ],
-      "mean_reward": 1.0,
+      "mean_reward": 0.0,
       "reward_by_model": {
-        "claude-sonnet-5-5": 1.0,
-        "claude-haiku-5-5": 1.0
+        "claude-sonnet-5-5": 0.0,
+        "claude-haiku-5-5": 0.0
       },
-      "pass_rate": 1.0,
-      "difficulty": "easy"
+      "pass_rate": 0.0,
+      "difficulty": "hard"
     },
     "click-c-group-prefix-matching": {
       "attempts": [
         {
           "model": "claude-sonnet-5-5",
           "attempt": 1,
-          "reward": 0.875,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [
-            "test_req3_candidate_selection_rules"
-          ],
-          "patch_lines": 27
-        },
-        {
-          "model": "claude-haiku-5-5",
-          "attempt": 1,
-          "reward": 0.875,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [
-            "test_req3_candidate_selection_rules"
-          ],
-          "patch_lines": 30
-        }
-      ],
-      "mean_reward": 0.875,
-      "reward_by_model": {
-        "claude-sonnet-5-5": 0.875,
-        "claude-haiku-5-5": 0.875
-      },
-      "pass_rate": 0.0,
-      "difficulty": "hard"
-    },
-    "click-d-command-examples-section": {
-      "attempts": [
-        {
-          "model": "claude-sonnet-5-5",
-          "attempt": 1,
           "reward": 1.0,
           "applied": true,
           "p2p_broken": 0,
           "failed_tests": [],
-          "patch_lines": 36
+          "patch_lines": 66
         },
         {
           "model": "claude-haiku-5-5",
@@ -114,7 +83,7 @@
           "applied": true,
           "p2p_broken": 0,
           "failed_tests": [],
-          "patch_lines": 54
+          "patch_lines": 65
         }
       ],
       "mean_reward": 1.0,
@@ -124,6 +93,35 @@
       },
       "pass_rate": 1.0,
       "difficulty": "easy"
+    },
+    "click-d-command-examples-section": {
+      "attempts": [
+        {
+          "model": "claude-sonnet-5-5",
+          "attempt": 1,
+          "reward": 0.0,
+          "applied": true,
+          "p2p_broken": 4,
+          "failed_tests": [],
+          "patch_lines": 137
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "reward": 0.0,
+          "applied": true,
+          "p2p_broken": 4,
+          "failed_tests": [],
+          "patch_lines": 1717
+        }
+      ],
+      "mean_reward": 0.0,
+      "reward_by_model": {
+        "claude-sonnet-5-5": 0.0,
+        "claude-haiku-5-5": 0.0
+      },
+      "pass_rate": 0.0,
+      "difficulty": "hard"
     },
     "click-e-result-prompts-log": {
       "attempts": [
@@ -134,7 +132,7 @@
           "applied": true,
           "p2p_broken": 0,
           "failed_tests": [],
-          "patch_lines": 28
+          "patch_lines": 20
         },
         {
           "model": "claude-haiku-5-5",
@@ -143,7 +141,7 @@
           "applied": true,
           "p2p_broken": 0,
           "failed_tests": [],
-          "patch_lines": 36
+          "patch_lines": 43
         }
       ],
       "mean_reward": 1.0,

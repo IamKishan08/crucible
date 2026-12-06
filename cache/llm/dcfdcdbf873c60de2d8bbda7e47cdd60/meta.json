@@ -1,0 +1,11 @@
+{
+  "key": "dcfdcdbf873c60de2d8bbda7e47cdd60",
+  "role": "solver",
+  "tag": "click-e-result-prompts-log:solver-haiku:a1",
+  "backend": "cli",
+  "model": "claude-haiku-5-5",
+  "created": "2026-12-06T16:15:12",
+  "agent_summary": "`Result.prompts` is in place and the spec examples produce the expected output. The full test suite passes: 2357 passed, 101 skipped, 1 xfail, no failures.\n\n**What changed (all under `src/click/`):**\n\n- **`termui.py`**\n  - A module-level `_prompt_log` plus a `_record_prompts` context manager that installs a list for the duration of a block and restores the previous value afterwards (so nested invokes work).\n  - `prompt()` records each composed string inside `prompt_func`, which covers the first ask, empty-line re-asks, conversion-error re-asks, and the confirmation prompt.\n  - `confirm()` records the composed prompt on every loop iteration, so invalid-answer re-asks are captured.\n  - Recording happens before the read, so prompts are kept even when input is exhausted and `Abort` is raised.\n- **`testing.py`**\n  - `Result.__init__` takes keyword-only `prompts`, defaulting to `[]`.\n  - `CliRunner.invoke` creates a fresh list per call and installs it with `with self.isolation(...) as outstreams, termui._record_prompts(prompts):`. The list is torn down on exit, including when the exception propagates.\n  - When `color=False`, entries pass through `termui.unstyle`. With `color=True` they keep their ANSI codes.\n\n**Choices to check:**\n\n- I used `.. versionadded:: 8.6` in the `Result` docstring. The repo's latest release is 8.5.1, but I don't know the next version number, so adjust it if needed.\n- I didn't add a `CHANGES.md` entry because the task limited edits to `src/click/`.\n- I used the parenthesized multi-item `with` form. `pyproject.toml` requires Python `>=3.10`, so this is valid.",
+  "cost_usd": 0.017612140000000002,
+  "num_turns": 24
+}

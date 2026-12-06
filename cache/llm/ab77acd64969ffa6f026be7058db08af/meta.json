@@ -1,0 +1,11 @@
+{
+  "key": "ab77acd64969ffa6f026be7058db08af",
+  "role": "decoy",
+  "tag": "click-d-command-examples-section:decoy-happy-path:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:54:54",
+  "agent_summary": "The decoy is in place: the happy path works (rendering, `{command_path}` substitution, `show_examples` inheritance, `@click.example`, info dict), but it skips all validation and de-duplication, so bad `examples` values never raise the required `TypeError`/`ValueError` and duplicate entries are kept.\n\nThe test run shows 4 failures, all in `tests/test_info_dict.py`. They fail because the existing tests assert exact info-dicts and don't expect the new `\"examples\"` key. Any correct implementation of REQ-9 would break them too, so I left them alone.",
+  "cost_usd": 0.16497490000000006,
+  "num_turns": 14
+}

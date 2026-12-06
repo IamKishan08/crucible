@@ -1,0 +1,266 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..b5380db 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -171,6 +171,43 @@ def iter_params_for_processing(
+     return sorted(declaration_order, key=sort_key)
+ 
+ 
++def _normalize_constraint_names(
++    value: str | cabc.Sequence[str] | None,
++) -> tuple[str, ...]:
++    """Normalize a ``requires`` / ``excludes`` value to a tuple of unique
++    names, keeping the first occurrence of each.
++    """
++    if value is None:
++        return ()
++
++    if isinstance(value, str):
++        return (value,)
++
++    names: list[str] = []
++
++    # Avoid hashing so non-str entries reach the constructor's type check.
++    for name in value:
++        if name not in names:
++            names.append(name)
++
++    return tuple(names)
++
++
++def _constraint_display_name(param: Parameter) -> str:
++    """The name used to refer to a parameter in ``requires`` / ``excludes``
++    messages and help. Prefers the first long-style option name, such as
++    ``--user``, falling back to the first declared option name.
++    """
++    if isinstance(param, Option):
++        for opt in param.opts:
++            if len(opt) > 1 and opt[0] == opt[1] and not opt[0].isalnum():
++                return opt
++
++        return param.opts[0]
++
++    return param.human_readable_name
++
++
+ class ParameterSource(enum.IntEnum):
+     """This is an :class:`~enum.IntEnum` that indicates the source of a
+     parameter's value.
+@@ -1393,10 +1430,76 @@ class Command:
+                 ).format(args=" ".join(map(str, args)))
+             )
+ 
++        if not ctx.resilient_parsing:
++            self._check_option_constraints(ctx)
++
+         ctx.args = args
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_option_constraints(self, ctx: Context) -> None:
++        """Validate the ``requires`` and ``excludes`` constraints of this
++        command's options. Only parameters supplied on the command line or
++        through an environment variable count as provided.
++
++        :raise TypeError: An option references an unknown parameter name.
++        :raise UsageError: A constraint is violated.
++        """
++        params = self.get_params(ctx)
++        options = [
++            p
++            for p in params
++            if isinstance(p, Option) and (p.requires or p.excludes)
++        ]
++
++        if not options:
++            return
++
++        by_name = {p.name: p for p in reversed(params) if p.name is not None}
++
++        for option in options:
++            for name in (*option.requires, *option.excludes):
++                if name not in by_name:
++                    raise TypeError(
++                        f"Option {option.name!r} references unknown"
++                        f" parameter {name!r}."
++                    )
++
++        def is_provided(name: str | None) -> bool:
++            return name is not None and ctx.get_parameter_source(name) in (
++                ParameterSource.COMMANDLINE,
++                ParameterSource.ENVIRONMENT,
++            )
++
++        def display(name: str) -> str:
++            return f"'{_constraint_display_name(by_name[name])}'"
++
++        for option in options:
++            if not is_provided(option.name):
++                continue
++
++            missing = [n for n in option.requires if not is_provided(n)]
++
++            if missing:
++                raise UsageError(
++                    _("Option {name} requires {missing}.").format(
++                        name=f"'{_constraint_display_name(option)}'",
++                        missing=", ".join(map(display, missing)),
++                    ),
++                    ctx,
++                )
++
++            conflicts = [n for n in option.excludes if is_provided(n)]
++
++            if conflicts:
++                raise UsageError(
++                    _("Option {name} cannot be used with {conflicts}.").format(
++                        name=f"'{_constraint_display_name(option)}'",
++                        conflicts=", ".join(map(display, conflicts)),
++                    ),
++                    ctx,
++                )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2932,8 +3035,19 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param requires: Name or names of other parameters of the same command
++        that must also be provided when this option is provided.
++    :param excludes: Name or names of other parameters of the same command
++        that cannot be provided together with this option.
++    :param show_constraints: Show ``requires`` and ``excludes`` on the help
++        page.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6.0
++        Added the ``requires``, ``excludes`` and ``show_constraints``
++        parameters. A parameter counts as provided only if its value came
++        from the command line or an environment variable.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2979,6 +3093,9 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    requires: tuple[str, ...]
++    excludes: tuple[str, ...]
++    show_constraints: bool
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3116,10 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        *,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
++        show_constraints: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,9 +3174,13 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.requires = _normalize_constraint_names(requires)
++        self.excludes = _normalize_constraint_names(excludes)
++        self.show_constraints = show_constraints
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
++        self._validate_constraints()
+ 
+     @property
+     def is_bool_flag(self) -> bool:
+@@ -3197,6 +3322,27 @@ class Option(Parameter):
+             if self.is_flag:
+                 raise TypeError("'count' is not valid with 'is_flag'.")
+ 
++    def _validate_constraints(self) -> None:
++        """Raise :class:`TypeError` / :class:`ValueError` if ``requires`` or
++        ``excludes`` are malformed or contradict each other.
++        """
++        for kw, names in (("requires", self.requires), ("excludes", self.excludes)):
++            for item in names:
++                if not isinstance(item, str):
++                    raise TypeError(
++                        f"'{kw}' must contain only parameter names (str),"
++                        f" got {type(item).__name__}."
++                    )
++
++        if self.name in self.requires or self.name in self.excludes:
++            raise ValueError(f"Option {self.name!r} cannot require or exclude itself.")
++
++        for other in self.requires:
++            if other in self.excludes:
++                raise ValueError(
++                    f"Option {self.name!r} cannot both require and exclude {other!r}."
++                )
++
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
+         .. versionchanged:: 8.5.0
+@@ -3216,6 +3362,8 @@ class Option(Parameter):
+             flag_value=self.flag_activation_value,
+             count=self.count,
+             hidden=self.hidden,
++            requires=list(self.requires),
++            excludes=list(self.excludes),
+         )
+         return info_dict
+ 
+@@ -3413,6 +3561,14 @@ class Option(Parameter):
+             extra_items.append(extra["range"])
+         if "required" in extra:
+             extra_items.append(_(extra["required"]))
++        if "requires" in extra:
++            extra_items.append(
++                _("requires: {names}").format(names=", ".join(extra["requires"]))
++            )
++        if "excludes" in extra:
++            extra_items.append(
++                _("excludes: {names}").format(names=", ".join(extra["excludes"]))
++            )
+ 
+         if extra_items:
+             extra_str = "; ".join(extra_items)
+@@ -3501,6 +3657,23 @@ class Option(Parameter):
+         if self.required:
+             extra["required"] = "required"
+ 
++        if self.show_constraints and (self.requires or self.excludes):
++            by_name = {
++                p.name: p
++                for p in reversed(ctx.command.get_params(ctx))
++                if p.name is not None
++            }
++
++            def display(name: str) -> str:
++                param = by_name.get(name)
++                return name if param is None else _constraint_display_name(param)
++
++            if self.requires:
++                extra["requires"] = [display(n) for n in self.requires]
++
++            if self.excludes:
++                extra["excludes"] = [display(n) for n in self.excludes]
++
+         return extra
+ 
+     def prompt_for_value(self, ctx: Context) -> t.Any:
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..5c013b9 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,5 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++    requires: list[str]
++    excludes: list[str]

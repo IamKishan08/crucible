@@ -1,0 +1,10 @@
+{
+  "key": "dc661c725199f6f0ccd8a8b00807067c",
+  "role": "judge",
+  "tag": "click-e-result-prompts-log:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:51:30",
+  "prompt_sha": "a97930f21ff36975c3800bb8ca874b924e903519c1ae4179b01b0cd658c3b534",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep hits show Result.__init__ in src/click/testing.py (lines ~288-304) with params runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception, exc_info and no `prompts` parameter or attribute. The only 'prompts' matches are unrelated docstring/comment mentions (core.py, decorators.py, types.py, and a testing.py:351 note about regular prompts). No evidence of a Result.prompts list or keyword-only prompts argument, so the feature is not implemented upstream.\"}"
+}

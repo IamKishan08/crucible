@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-b-option-requires-excludes\\mutant_tasks\\m00\\click-b-option-requires-excludes"
+    },
+    "trial_name": "click-b-option-requires-excludes__yqriUam",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-b-option-requires-excludes\\harbor\\mutant_m00\\2026-12-06__15-49-30",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "93e87acc-e4f9-4a71-9301-9115d58b8694"
+}

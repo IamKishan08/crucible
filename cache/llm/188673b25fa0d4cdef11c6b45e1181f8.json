@@ -1,0 +1,10 @@
+{
+  "key": "188673b25fa0d4cdef11c6b45e1181f8",
+  "role": "judge",
+  "tag": "click-c-group-prefix-matching:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:34:19",
+  "prompt_sha": "da84eb28dfec3ac701d3934bd92e4604305749520b5ffcccc73b51a22c1d3592",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep hits show Group.__init__ at core.py:1753-1766 with parameters invoke_without_command, no_args_is_help, subcommand_metavar, chain, result_callback, but no prefix_matching parameter or attribute. Group.to_info_dict (core.py:1808) has no prefix_matching key, and resolve_command (core.py:2111) is not shown handling prefixes. No hits for 'prefix_matching' appear at all. Upstream Click only does exact-name matching (plus token_normalize_func) for subcommands, so this opt-in feature is not implemented.\"}"
+}

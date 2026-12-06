@@ -1,0 +1,10 @@
+{
+  "key": "5d42bd777c6faf36d18acb60550ac7fd",
+  "role": "judge",
+  "tag": "click-d-command-examples-section:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:43:53",
+  "prompt_sha": "ffcc84e8ccbafdbab0db9235bef53add58cb77d82908d485898b43e958aa4d84",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep hits for upstream main show no `examples` parameter on Command, no `show_examples` on Context, no `format_examples`, and no `click.example` decorator. The only 'examples' hit is an unrelated docstring in testing.py, and 'example' hits are generic word matches in comments. The 'deprecated' hits show only the existing deprecated label helpers, with no examples argument alongside. to_info_dict hits show no 'examples' key. The feature does not appear to be implemented upstream.\"}"
+}

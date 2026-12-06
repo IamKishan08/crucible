@@ -1,0 +1,88 @@
+click-e-result-prompts-log spec {'version': 1, 'reqs': 10, 'title': 'Add 
+Result.prompts to record prompts shown during CliRunner.invoke'}
+click-d-command-examples-section spec {'version': 1, 'reqs': 10, 'title': 'Add 
+an Examples section to command help output'}
+click-c-group-prefix-matching spec {'version': 1, 'reqs': 10, 'title': 'Add 
+opt-in unambiguous prefix matching for Group subcommands'}
+click-b-option-requires-excludes spec {'version': 1, 'reqs': 10, 'title': 'Add 
+declarative `requires` and `excludes` constraints between Click options'}
+click-a-duration-paramtype spec {'version': 1, 'reqs': 10, 'title': 'Add a 
+Duration parameter type'}
+click-e-result-prompts-log solution {'version': 1, 'ok': True, 'files': 
+['src/click/termui.py', 'src/click/testing.py'], 'added': 52, 'removed': 1, 
+'changed': 53, 'p2p_failed': []}
+click-c-group-prefix-matching solution {'version': 1, 'ok': True, 'files': 
+['src/click/core.py'], 'added': 76, 'removed': 0, 'changed': 76, 'p2p_failed': 
+[]}
+click-b-option-requires-excludes solution {'version': 1, 'ok': False, 'files': 
+['src/click/core.py', 'src/click/types.py'], 'added': 175, 'removed': 0, 
+'changed': 175, 'p2p_failed': 
+['tests/test_info_dict.py::test_command[Command]', 
+'tests/test_info_dict.py::test_command[Group]', 
+'tests/test_info_dict.py::test_command[Nested Group]', 'tests
+click-d-command-examples-section solution {'version': 1, 'ok': False, 'files': 
+['src/click/__init__.py', 'src/click/core.py', 'src/click/decorators.py'], 
+'added': 179, 'removed': 1, 'changed': 180, 'p2p_failed': 
+['tests/test_info_dict.py::test_command[Command]', 
+'tests/test_info_dict.py::test_command[Group]', 'tests/test_info_dict.py::test_
+click-a-duration-paramtype solution {'version': 1, 'ok': True, 'files': 
+['src/click/__init__.py', 'src/click/core.py', 'src/click/termui.py', 
+'src/click/types.py'], 'added': 283, 'removed': 0, 'changed': 283, 
+'p2p_failed': []}
+click-e-result-prompts-log tests {'version': 1, 'n': 12, 'failing_on_base': 12,
+'passing_with_solution': 9, 'ok': False}
+click-c-group-prefix-matching tests {'version': 1, 'n': 11, 'failing_on_base': 
+11, 'passing_with_solution': 6, 'ok': False}
+click-b-option-requires-excludes solution {'version': 2, 'ok': True, 'files': 
+['src/click/core.py', 'src/click/types.py'], 'added': 184, 'removed': 0, 
+'changed': 184, 'p2p_failed': []}
+click-d-command-examples-section solution {'version': 2, 'ok': True, 'files': 
+['src/click/__init__.py', 'src/click/core.py', 'src/click/decorators.py'], 
+'added': 205, 'removed': 10, 'changed': 215, 'p2p_failed': []}
+click-a-duration-paramtype tests {'version': 1, 'n': 11, 'failing_on_base': 11,
+'passing_with_solution': 10, 'ok': False}
+{
+    'axis': 'A',
+    'task': None,
+    'status': 'error: RuntimeError(\'claude CLI failed after retries: 
+_geo":"","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage
+":{},"permission_denials":[],"terminal_reason":"api_error","fast_mode_state":"o
+ff","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"u
+nset":0},'
+}
+{
+    'axis': 'B',
+    'task': None,
+    'status': 'error: RuntimeError(\'claude CLI failed after retries: 
+_geo":"","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage
+":{},"permission_denials":[],"terminal_reason":"api_error","fast_mode_state":"o
+ff","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"u
+nset":0},'
+}
+{
+    'axis': 'C',
+    'task': None,
+    'status': 'error: RuntimeError(\'claude CLI failed after retries: 
+_geo":"","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage
+":{},"permission_denials":[],"terminal_reason":"api_error","fast_mode_state":"o
+ff","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"u
+nset":0},'
+}
+{
+    'axis': 'D',
+    'task': None,
+    'status': 'error: RuntimeError(\'claude CLI failed after retries: 
+_geo":"","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage
+":{},"permission_denials":[],"terminal_reason":"api_error","fast_mode_state":"o
+ff","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"u
+nset":0},'
+}
+{
+    'axis': 'E',
+    'task': None,
+    'status': 'error: RuntimeError(\'claude CLI failed after retries: 
+geo":"","iterations":[],"speed":"standard","fallback_credit":null},"modelUsage"
+:{},"permission_denials":[],"terminal_reason":"api_error","fast_mode_state":"of
+f","subagent_stats":{"spawned":0,"requested":{"background":0,"foreground":0,"un
+set":0},"'
+}

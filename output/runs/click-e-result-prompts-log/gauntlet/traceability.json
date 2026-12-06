@@ -1,37 +1,44 @@
 {
   "check": "traceability",
-  "tests": 9,
-  "requirements": 8,
+  "tests": 12,
+  "requirements": 10,
   "matrix": {
     "REQ-1": [
-      "test_req1_result_init_and_fresh_lists"
+      "test_req1_result_prompts_attribute_and_constructor"
     ],
     "REQ-2": [
-      "test_req2_prompt_rendering_variants",
-      "test_req2_ansi_text_recorded_unchanged"
+      "test_req2_prompt_string_composition"
     ],
     "REQ-3": [
-      "test_req3_confirm_rendering"
+      "test_req3_confirm_string_composition"
     ],
     "REQ-4": [
-      "test_req4_repeated_and_ordered_prompts"
+      "test_req4_repeated_prompts_and_confirmation"
     ],
     "REQ-5": [
-      "test_req5_hidden_and_confirmation_prompts"
+      "test_req5_hidden_and_stderr_prompts_in_one_list",
+      "test_req5_prompt_recorded_before_abort"
     ],
     "REQ-6": [
-      "test_req6_option_prompts_envvars_and_stderr"
+      "test_req6_ansi_styling_depends_on_color"
     ],
     "REQ-7": [
-      "test_req7_prompts_kept_on_failure"
+      "test_req7_option_prompt_forms",
+      "test_req7_option_prompt_skipped_by_envvar_and_nested_order"
     ],
     "REQ-8": [
-      "test_req8_behaviour_unchanged_and_restored"
+      "test_req8_resilient_parsing_records_nothing"
+    ],
+    "REQ-9": [
+      "test_req9_prompts_kept_on_exceptions_and_standalone_false"
+    ],
+    "REQ-10": [
+      "test_req10_isolation_between_invocations"
     ]
   },
   "uncovered_requirements": [],
   "orphan_tests": [],
   "coverage": 1.0,
   "passed": true,
-  "round": 2
+  "round": 0
 }

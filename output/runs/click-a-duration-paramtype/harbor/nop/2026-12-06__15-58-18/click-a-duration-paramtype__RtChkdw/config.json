@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\tasks\\click-a-duration-paramtype"
+    },
+    "trial_name": "click-a-duration-paramtype__RtChkdw",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-a-duration-paramtype\\harbor\\nop\\2026-12-06__15-58-18",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "04e5f8d2-8f13-466d-a902-430a2178602f"
+}

@@ -10,9 +10,9 @@
       "axis": "A",
       "axis_name": "New value type (parsing + validation)",
       "title": "Add a Duration parameter type",
-      "reqs": 7,
-      "tests": 8,
-      "patch_lines": 123,
+      "reqs": 10,
+      "tests": 11,
+      "patch_lines": 283,
       "nop": [
         0.0
       ],
@@ -24,27 +24,27 @@
         1.0,
         1.0
       ],
-      "kill_rate": 0.933,
-      "mutants": "14/15",
+      "kill_rate": 0.867,
+      "mutants": "13/15",
       "decoys": "3/3",
-      "unfair": 0,
+      "unfair": 2,
       "traceability": 1.0,
       "novel": true,
       "static": true,
-      "repair_rounds": 0,
+      "repair_rounds": 2,
       "calibration_reward": 1.0,
       "difficulty": "easy",
       "shipped": true,
-      "quality": true
+      "quality": false
     },
     {
       "task": "click-b-option-requires-excludes",
       "axis": "B",
       "axis_name": "Cross-parameter constraint (rules between options)",
-      "title": "Add declarative `requires` and `excludes` constraints to `click.Option`",
-      "reqs": 7,
-      "tests": 7,
-      "patch_lines": 107,
+      "title": "Add declarative `requires` and `excludes` constraints between Click options",
+      "reqs": 10,
+      "tests": 11,
+      "patch_lines": 184,
       "nop": [
         0.0
       ],
@@ -56,16 +56,16 @@
         1.0,
         1.0
       ],
-      "kill_rate": 1.0,
-      "mutants": "15/15",
-      "decoys": "3/3",
+      "kill_rate": 0.867,
+      "mutants": "13/15",
+      "decoys": "1/1",
       "unfair": 0,
       "traceability": 1.0,
       "novel": true,
       "static": true,
       "repair_rounds": 0,
-      "calibration_reward": 1.0,
-      "difficulty": "easy",
+      "calibration_reward": 0.0,
+      "difficulty": "hard",
       "shipped": true,
       "quality": true
     },
@@ -74,41 +74,9 @@
       "axis": "C",
       "axis_name": "Change to existing behaviour behind an opt-in flag",
       "title": "Add opt-in unambiguous prefix matching for Group subcommands",
-      "reqs": 8,
-      "tests": 8,
-      "patch_lines": 38,
-      "nop": [
-        0.0
-      ],
-      "oracle": [
-        1.0
-      ],
-      "oracle_x3": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "kill_rate": 0.933,
-      "mutants": "14/15",
-      "decoys": "3/3",
-      "unfair": 0,
-      "traceability": 1.0,
-      "novel": true,
-      "static": true,
-      "repair_rounds": 0,
-      "calibration_reward": 0.875,
-      "difficulty": "hard",
-      "shipped": true,
-      "quality": true
-    },
-    {
-      "task": "click-d-command-examples-section",
-      "axis": "D",
-      "axis_name": "Help / usage rendering",
-      "title": "Add an `examples` section to command help output",
-      "reqs": 7,
-      "tests": 16,
-      "patch_lines": 60,
+      "reqs": 10,
+      "tests": 11,
+      "patch_lines": 76,
       "nop": [
         0.0
       ],
@@ -134,13 +102,13 @@
       "quality": true
     },
     {
-      "task": "click-e-result-prompts-log",
-      "axis": "E",
-      "axis_name": "Runtime / testing utility (stateful interaction)",
-      "title": "Record prompts shown during CliRunner.invoke on Result.prompts",
-      "reqs": 8,
-      "tests": 9,
-      "patch_lines": 27,
+      "task": "click-d-command-examples-section",
+      "axis": "D",
+      "axis_name": "Help / usage rendering",
+      "title": "Add an Examples section to command help output",
+      "reqs": 10,
+      "tests": 10,
+      "patch_lines": 215,
       "nop": [
         0.0
       ],
@@ -152,14 +120,46 @@
         1.0,
         1.0
       ],
-      "kill_rate": 0.923,
-      "mutants": "12/13",
+      "kill_rate": 1.0,
+      "mutants": "15/15",
+      "decoys": "2/2",
+      "unfair": 0,
+      "traceability": 1.0,
+      "novel": true,
+      "static": true,
+      "repair_rounds": 0,
+      "calibration_reward": 0.0,
+      "difficulty": "hard",
+      "shipped": true,
+      "quality": true
+    },
+    {
+      "task": "click-e-result-prompts-log",
+      "axis": "E",
+      "axis_name": "Runtime / testing utility (stateful interaction)",
+      "title": "Add Result.prompts to record prompts shown during CliRunner.invoke",
+      "reqs": 10,
+      "tests": 12,
+      "patch_lines": 53,
+      "nop": [
+        0.0
+      ],
+      "oracle": [
+        1.0
+      ],
+      "oracle_x3": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "kill_rate": 0.867,
+      "mutants": "13/15",
       "decoys": "3/3",
       "unfair": 0,
       "traceability": 1.0,
       "novel": true,
       "static": true,
-      "repair_rounds": 2,
+      "repair_rounds": 0,
       "calibration_reward": 1.0,
       "difficulty": "easy",
       "shipped": true,
@@ -169,13 +169,13 @@
   "nop_ok": 5,
   "oracle_ok": 5,
   "flaky_ok": 5,
-  "mutation_kill_rate": 0.959,
-  "mutants_total": 73,
-  "mutants_killed": 70,
-  "decoys_valid": 15,
-  "decoys_rejected": 15,
-  "unfair_tests": 0,
-  "variation_score": 0.842,
+  "mutation_kill_rate": 0.92,
+  "mutants_total": 75,
+  "mutants_killed": 69,
+  "decoys_valid": 12,
+  "decoys_rejected": 12,
+  "unfair_tests": 2,
+  "variation_score": 0.86,
   "diversity": {
     "check": "diversity",
     "tasks": [
@@ -197,119 +197,135 @@
       {
         "a": "click-a-duration-paramtype",
         "b": "click-b-option-requires-excludes",
-        "files": 0.0,
-        "symbols": 0.0,
-        "requirements": 0.153,
-        "similarity": 0.051
-      },
-      {
-        "a": "click-a-duration-paramtype",
-        "b": "click-c-group-prefix-matching",
-        "files": 0.0,
-        "symbols": 0.0,
-        "requirements": 0.132,
-        "similarity": 0.044
-      },
-      {
-        "a": "click-a-duration-paramtype",
-        "b": "click-d-command-examples-section",
-        "files": 0.0,
-        "symbols": 0.0,
-        "requirements": 0.11,
-        "similarity": 0.037
-      },
-      {
-        "a": "click-a-duration-paramtype",
-        "b": "click-e-result-prompts-log",
-        "files": 0.0,
-        "symbols": 0.0,
-        "requirements": 0.145,
-        "similarity": 0.048
-      },
-      {
-        "a": "click-b-option-requires-excludes",
-        "b": "click-c-group-prefix-matching",
-        "files": 1.0,
-        "symbols": 0.0,
-        "requirements": 0.235,
-        "similarity": 0.412
-      },
-      {
-        "a": "click-b-option-requires-excludes",
-        "b": "click-d-command-examples-section",
-        "files": 1.0,
+        "files": 0.5,
         "symbols": 0.071,
-        "requirements": 0.136,
-        "similarity": 0.403
+        "requirements": 0.187,
+        "similarity": 0.253
+      },
+      {
+        "a": "click-a-duration-paramtype",
+        "b": "click-c-group-prefix-matching",
+        "files": 0.25,
+        "symbols": 0.0,
+        "requirements": 0.102,
+        "similarity": 0.117
+      },
+      {
+        "a": "click-a-duration-paramtype",
+        "b": "click-d-command-examples-section",
+        "files": 0.4,
+        "symbols": 0.0,
+        "requirements": 0.219,
+        "similarity": 0.206
+      },
+      {
+        "a": "click-a-duration-paramtype",
+        "b": "click-e-result-prompts-log",
+        "files": 0.2,
+        "symbols": 0.0,
+        "requirements": 0.175,
+        "similarity": 0.125
+      },
+      {
+        "a": "click-b-option-requires-excludes",
+        "b": "click-c-group-prefix-matching",
+        "files": 0.5,
+        "symbols": 0.0,
+        "requirements": 0.137,
+        "similarity": 0.212
+      },
+      {
+        "a": "click-b-option-requires-excludes",
+        "b": "click-d-command-examples-section",
+        "files": 0.25,
+        "symbols": 0.04,
+        "requirements": 0.197,
+        "similarity": 0.162
       },
       {
         "a": "click-b-option-requires-excludes",
         "b": "click-e-result-prompts-log",
         "files": 0.0,
         "symbols": 0.0,
-        "requirements": 0.171,
-        "similarity": 0.057
+        "requirements": 0.173,
+        "similarity": 0.058
       },
       {
         "a": "click-c-group-prefix-matching",
         "b": "click-d-command-examples-section",
-        "files": 1.0,
-        "symbols": 0.167,
-        "requirements": 0.131,
-        "similarity": 0.433
+        "files": 0.333,
+        "symbols": 0.0,
+        "requirements": 0.137,
+        "similarity": 0.157
       },
       {
         "a": "click-c-group-prefix-matching",
         "b": "click-e-result-prompts-log",
         "files": 0.0,
         "symbols": 0.0,
-        "requirements": 0.165,
-        "similarity": 0.055
+        "requirements": 0.126,
+        "similarity": 0.042
       },
       {
         "a": "click-d-command-examples-section",
         "b": "click-e-result-prompts-log",
         "files": 0.0,
         "symbols": 0.0,
-        "requirements": 0.107,
-        "similarity": 0.036
+        "requirements": 0.207,
+        "similarity": 0.069
       }
     ],
-    "variation_score": 0.842,
-    "max_symbol_jaccard": 0.167,
-    "max_file_jaccard": 1.0,
+    "variation_score": 0.86,
+    "max_symbol_jaccard": 0.071,
+    "max_file_jaccard": 0.5,
     "pairs_over_symbol_threshold": [],
     "touched": {
       "click-a-duration-paramtype": {
         "files": [
           "src/click/__init__.py",
+          "src/click/core.py",
+          "src/click/termui.py",
           "src/click/types.py"
         ],
         "symbols": [
           "DateTime",
           "Duration",
           "DurationInfoDict",
+          "Option",
           "_NumberParamTypeBase",
           "__repr__",
+          "_check_bounds",
+          "_format_default",
+          "_format_deprecated_suffix",
+          "_format_duration_default",
           "_parse",
+          "batch",
           "convert",
+          "convert_type",
+          "fmt",
+          "format",
           "to_info_dict"
         ]
       },
       "click-b-option-requires-excludes": {
         "files": [
-          "src/click/core.py"
+          "src/click/core.py",
+          "src/click/types.py"
         ],
         "symbols": [
           "Command",
           "Option",
+          "OptionHelpExtra",
           "ParameterSource",
           "_check_option_constraints",
           "_constraint_display_name",
-          "_normalize_param_names",
+          "_normalize_constraint_names",
+          "_validate_constraints",
+          "display",
           "invoke",
           "is_provided",
-          "iter_params_for_processing"
+          "iter_params_for_processing",
+          "to_info_dict"
         ]
       },
       "click-c-group-prefix-matching": {
@@ -317,18 +333,30 @@
           "src/click/core.py"
         ],
         "symbols": [
-          "Group"
+          "Group",
+          "_match_command_prefix",
+          "norm",
+          "shell_complete"
         ]
       },
       "click-d-command-examples-section": {
         "files": [
-          "src/click/core.py"
+          "src/click/__init__.py",
+          "src/click/core.py",
+          "src/click/decorators.py"
         ],
         "symbols": [
           "Command",
-          "Group",
-          "_BaseCommand",
+          "Context",
+          "_CommandInfoDict",
+          "__missing__",
+          "_normalize_example",
           "_normalize_examples",
+          "_param_memo",
+          "argument",
+          "command",
+          "decorator",
+          "example",
           "format_epilog",
           "format_examples"
         ]
@@ -341,9 +369,13 @@
         "symbols": [
           "CliRunner",
           "Result",
+          "_readline_prompt",
           "_record_prompt",
+          "_record_prompts",
           "confirm",
-          "prompt"
+          "hidden_prompt_func",
+          "prompt",
+          "record_prompt"
         ]
       }
     },
@@ -365,7 +397,7 @@
             "applied": true,
             "p2p_broken": 0,
             "failed_tests": [],
-            "patch_lines": 3291
+            "patch_lines": 215
           },
           {
             "model": "claude-haiku-5-5",
@@ -374,7 +406,7 @@
             "applied": true,
             "p2p_broken": 0,
             "failed_tests": [],
-            "patch_lines": 107
+            "patch_lines": 265
           }
         ],
         "mean_reward": 1.0,
@@ -390,73 +422,42 @@
           {
             "model": "claude-sonnet-5-5",
             "attempt": 1,
-            "reward": 1.0,
+            "reward": 0.0,
             "applied": true,
-            "p2p_broken": 0,
-            "failed_tests": [],
-            "patch_lines": 62
+            "p2p_broken": 6,
+            "failed_tests": [
+              "test_req2_constructor_validation_messages_and_order"
+            ],
+            "patch_lines": 10641
           },
           {
             "model": "claude-haiku-5-5",
             "attempt": 1,
-            "reward": 1.0,
+            "reward": 0.0,
             "applied": true,
-            "p2p_broken": 0,
+            "p2p_broken": 6,
             "failed_tests": [],
-            "patch_lines": 108
+            "patch_lines": 168
           }
         ],
-        "mean_reward": 1.0,
+        "mean_reward": 0.0,
         "reward_by_model": {
-          "claude-sonnet-5-5": 1.0,
-          "claude-haiku-5-5": 1.0
+          "claude-sonnet-5-5": 0.0,
+          "claude-haiku-5-5": 0.0
         },
-        "pass_rate": 1.0,
-        "difficulty": "easy"
+        "pass_rate": 0.0,
+        "difficulty": "hard"
       },
       "click-c-group-prefix-matching": {
         "attempts": [
           {
             "model": "claude-sonnet-5-5",
             "attempt": 1,
-            "reward": 0.875,
-            "applied": true,
-            "p2p_broken": 0,
-            "failed_tests": [
-              "test_req3_candidate_selection_rules"
-            ],
-            "patch_lines": 27
-          },
-          {
-            "model": "claude-haiku-5-5",
-            "attempt": 1,
-            "reward": 0.875,
-            "applied": true,
-            "p2p_broken": 0,
-            "failed_tests": [
-              "test_req3_candidate_selection_rules"
-            ],
-            "patch_lines": 30
-          }
-        ],
-        "mean_reward": 0.875,
-        "reward_by_model": {
-          "claude-sonnet-5-5": 0.875,
-          "claude-haiku-5-5": 0.875
-        },
-        "pass_rate": 0.0,
-        "difficulty": "hard"
-      },
-      "click-d-command-examples-section": {
-        "attempts": [
-          {
-            "model": "claude-sonnet-5-5",
-            "attempt": 1,
             "reward": 1.0,
             "applied": true,
             "p2p_broken": 0,
             "failed_tests": [],
-            "patch_lines": 36
+            "patch_lines": 66
           },
           {
             "model": "claude-haiku-5-5",
@@ -465,7 +466,7 @@
             "applied": true,
             "p2p_broken": 0,
             "failed_tests": [],
-            "patch_lines": 54
+            "patch_lines": 65
           }
         ],
         "mean_reward": 1.0,
@@ -475,6 +476,35 @@
         },
         "pass_rate": 1.0,
         "difficulty": "easy"
+      },
+      "click-d-command-examples-section": {
+        "attempts": [
+          {
+            "model": "claude-sonnet-5-5",
+            "attempt": 1,
+            "reward": 0.0,
+            "applied": true,
+            "p2p_broken": 4,
+            "failed_tests": [],
+            "patch_lines": 137
+          },
+          {
+            "model": "claude-haiku-5-5",
+            "attempt": 1,
+            "reward": 0.0,
+            "applied": true,
+            "p2p_broken": 4,
+            "failed_tests": [],
+            "patch_lines": 1717
+          }
+        ],
+        "mean_reward": 0.0,
+        "reward_by_model": {
+          "claude-sonnet-5-5": 0.0,
+          "claude-haiku-5-5": 0.0
+        },
+        "pass_rate": 0.0,
+        "difficulty": "hard"
       },
       "click-e-result-prompts-log": {
         "attempts": [
@@ -485,7 +515,7 @@
             "applied": true,
             "p2p_broken": 0,
             "failed_tests": [],
-            "patch_lines": 28
+            "patch_lines": 20
           },
           {
             "model": "claude-haiku-5-5",
@@ -494,7 +524,7 @@
             "applied": true,
             "p2p_broken": 0,
             "failed_tests": [],
-            "patch_lines": 36
+            "patch_lines": 43
           }
         ],
         "mean_reward": 1.0,
@@ -507,15 +537,15 @@
       }
     }
   },
-  "llm_live_calls": 69,
-  "llm_cost_usd": 8.63,
+  "llm_live_calls": 143,
+  "llm_cost_usd": 23.79,
   "llm_roles": {
-    "spec": 5,
-    "solution": 6,
-    "tests": 15,
-    "judge": 18,
-    "decoy": 15,
-    "solver": 10
+    "spec": 10,
+    "solution": 13,
+    "tests": 29,
+    "judge": 35,
+    "decoy": 36,
+    "solver": 20
   },
   "manual_interventions": 0
 }

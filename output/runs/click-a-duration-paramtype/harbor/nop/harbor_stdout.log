@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:01:04 0:00:00
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:19 0:00:00
 adhoc • nop
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
@@ -13,15 +13,15 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 1m 4s
+Total runtime: 1m 19s
 Results written to D:\Vektor 
-Labs\Innodata\output\runs\click-a-duration-paramtype\harbor\nop\2026-12-06__12-
-36-00\result.json
+Labs\crucible-hard\output\runs\click-a-duration-paramtype\harbor\nop\2026-12-06
+__15-58-18\result.json
 Inspect results by running `harbor view D:\Vektor 
-Labs\Innodata\output\runs\click-a-duration-paramtype\harbor\nop`
+Labs\crucible-hard\output\runs\click-a-duration-paramtype\harbor\nop`
 Share results by running `harbor upload D:\Vektor 
-Labs\Innodata\output\runs\click-a-duration-paramtype\harbor\nop\2026-12-06__12-
-36-00`
+Labs\crucible-hard\output\runs\click-a-duration-paramtype\harbor\nop\2026-12-06
+__15-58-18`
 
 
 --- stderr ---

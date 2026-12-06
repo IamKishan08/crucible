@@ -1,0 +1,180 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 23%]
+FF...................................................................... [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+...............................................sssssssssssssssssssss.... [ 64%]
+..............ss........................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+..................s..................................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_req1_normalization_and_decorator_forwarding _______________
+tests/test_crucible_option_requires_excludes.py:12: in test_req1_normalization_and_decorator_forwarding
+    opt = click.Option(["--a"], requires="password", excludes=None)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'requires' must contain only parameter names (str), got str.
+_____________ test_req2_constructor_validation_messages_and_order ______________
+tests/test_crucible_option_requires_excludes.py:52: in test_req2_constructor_validation_messages_and_order
+    assert str(ei.value) == "'requires' must contain only parameter names (str), got int."
+E   assert "'requires' m...tr), got str." == "'requires' m...tr), got int."
+E     
+E     Skipping 46 identical leading characters in diff, use -v to show
+E     - str), got int.
+E     ?           ^^
+E     + str), got str.
+E     ?           ^ +
+_________ test_req3_only_commandline_and_environment_count_as_provided _________
+tests/test_crucible_option_requires_excludes.py:110: in test_req3_only_commandline_and_environment_count_as_provided
+    r = runner.invoke(make(envvar="APP_PW"), ["--user", "bob"], env={"APP_PW": "s"})
+                      ^^^^^^^^^^^^^^^^^^^^^
+tests/test_crucible_option_requires_excludes.py:100: in make
+    @click.option("--user", requires="password")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'requires' must contain only parameter names (str), got str.
+_______________ test_req3_req7_secondary_flag_count_and_multiple _______________
+tests/test_crucible_option_requires_excludes.py:147: in test_req3_req7_secondary_flag_count_and_multiple
+    @click.option("-v", "--verbose", count=True, excludes="tag")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'excludes' must contain only parameter names (str), got str.
+_____________ test_req4_check_timing_precedence_and_group_scoping ______________
+tests/test_crucible_option_requires_excludes.py:191: in test_req4_check_timing_precedence_and_group_scoping
+    @click.option("--user", is_flag=True, requires="password")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'requires' must contain only parameter names (str), got str.
+_________________________ test_req5_requires_semantics _________________________
+tests/test_crucible_option_requires_excludes.py:295: in test_req5_requires_semantics
+    @click.option("--a", is_flag=True, requires=["b", "c", "d"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'requires' must contain only parameter names (str), got str.
+_________________________ test_req6_excludes_semantics _________________________
+tests/test_crucible_option_requires_excludes.py:341: in test_req6_excludes_semantics
+    @click.option("--json", "as_json", is_flag=True, excludes=["as_csv", "as_yaml", "as_csv"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'excludes' must contain only parameter names (str), got str.
+___________________________ test_req7_display_names ____________________________
+tests/test_crucible_option_requires_excludes.py:373: in test_req7_display_names
+    @click.option("-x", is_flag=True, requires=["user", "v", "src"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'requires' must contain only parameter names (str), got str.
+_______________ test_req8_evaluation_order_first_violation_only ________________
+tests/test_crucible_option_requires_excludes.py:400: in test_req8_evaluation_order_first_violation_only
+    @click.option("--b", is_flag=True, excludes="a")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'excludes' must contain only parameter names (str), got str.
+________________ test_req9_unknown_names_and_resilient_parsing _________________
+tests/test_crucible_option_requires_excludes.py:433: in test_req9_unknown_names_and_resilient_parsing
+    @click.option("--b", is_flag=True, excludes="zz2")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'excludes' must contain only parameter names (str), got str.
+_______________ test_req10_info_dict_help_extra_and_help_output ________________
+tests/test_crucible_option_requires_excludes.py:495: in test_req10_info_dict_help_extra_and_help_output
+    @click.option("--plain", requires="out_dir")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3183: in __init__
+    self._validate_constraints()
+src/click/core.py:3332: in _validate_constraints
+    raise TypeError(
+E   TypeError: 'requires' must contain only parameter names (str), got str.
+=========================== short test summary info ============================
+FAILED tests/test_crucible_option_requires_excludes.py::test_req1_normalization_and_decorator_forwarding
+FAILED tests/test_crucible_option_requires_excludes.py::test_req2_constructor_validation_messages_and_order
+FAILED tests/test_crucible_option_requires_excludes.py::test_req3_only_commandline_and_environment_count_as_provided
+FAILED tests/test_crucible_option_requires_excludes.py::test_req3_req7_secondary_flag_count_and_multiple
+FAILED tests/test_crucible_option_requires_excludes.py::test_req4_check_timing_precedence_and_group_scoping
+FAILED tests/test_crucible_option_requires_excludes.py::test_req5_requires_semantics
+FAILED tests/test_crucible_option_requires_excludes.py::test_req6_excludes_semantics
+FAILED tests/test_crucible_option_requires_excludes.py::test_req7_display_names
+FAILED tests/test_crucible_option_requires_excludes.py::test_req8_evaluation_order_first_violation_only
+FAILED tests/test_crucible_option_requires_excludes.py::test_req9_unknown_names_and_resilient_parsing
+FAILED tests/test_crucible_option_requires_excludes.py::test_req10_info_dict_help_extra_and_help_output
+11 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 14.80s
+

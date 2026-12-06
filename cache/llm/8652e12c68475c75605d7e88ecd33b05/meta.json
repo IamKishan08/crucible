@@ -1,0 +1,11 @@
+{
+  "key": "8652e12c68475c75605d7e88ecd33b05",
+  "role": "decoy",
+  "tag": "click-a-duration-paramtype:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:40:08",
+  "agent_summary": "The decoy is in place and the existing suite passes (2357 passed). I didn't run the Duration examples from the spec, so I haven't confirmed the decoy behaves as intended.\n\nThe deliberate flaw is that `Duration.convert` never emits the `unit 'h' repeated.` error, because the repeated-unit check is gone. A repeated unit such as `1h2h` therefore fails with `unit 'h' must come before 'h'.` instead.",
+  "cost_usd": 0.19093719999999997,
+  "num_turns": 12
+}

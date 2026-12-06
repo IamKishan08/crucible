@@ -1,0 +1,19 @@
+{
+  "reward": 1.0,
+  "pytest_exit_code": 0,
+  "fail_to_pass": {
+    "tests/test_crucible_command_examples_section.py::test_req10_existing_behaviour_unchanged": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req1_examples_normalized_and_stored": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req2_invalid_examples_raise": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_deduplication": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req4_example_decorator": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req5_req6_examples_section_rendering": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req6_width_and_no_usage_wrap": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req7_command_path_substitution": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req8_show_examples_context_setting": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req9_to_info_dict_examples": "passed"
+  },
+  "pass_to_pass_failed": {},
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2434
+}

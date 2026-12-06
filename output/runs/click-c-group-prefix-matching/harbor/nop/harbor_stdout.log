@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:01:17 0:00:00
+  1/1 Mean: 0.000 ---------------------------------------- 0:00:48 0:00:00
 adhoc • nop
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
@@ -13,15 +13,15 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 1m 17s
+Total runtime: 48s
 Results written to D:\Vektor 
-Labs\Innodata\output\runs\click-c-group-prefix-matching\harbor\nop\2026-12-06__
-12-40-55\result.json
+Labs\crucible-hard\output\runs\click-c-group-prefix-matching\harbor\nop\2026-12
+-06__15-39-31\result.json
 Inspect results by running `harbor view D:\Vektor 
-Labs\Innodata\output\runs\click-c-group-prefix-matching\harbor\nop`
+Labs\crucible-hard\output\runs\click-c-group-prefix-matching\harbor\nop`
 Share results by running `harbor upload D:\Vektor 
-Labs\Innodata\output\runs\click-c-group-prefix-matching\harbor\nop\2026-12-06__
-12-40-55`
+Labs\crucible-hard\output\runs\click-c-group-prefix-matching\harbor\nop\2026-12
+-06__15-39-31`
 
 
 --- stderr ---

@@ -1,0 +1,10 @@
+{
+  "key": "7044fc25efa3eefaf548c1631c4dc2aa",
+  "role": "judge",
+  "tag": "click-b-option-requires-excludes:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:34:19",
+  "prompt_sha": "d9a56996431624e858408b7f211f4a91e7cde3c268d055e569828351316f1ed5",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep hits show no implementation of this feature in upstream Click main. 'requires' only appears in parser error messages ('Option requires an argument') and a changelog line about required flags; there are no `excludes`, `show_constraints`, or Option `requires`/`excludes` attributes. `OptionHelpExtra` exists in types.py and `get_help_extra` in core.py, but there is no evidence of 'requires'/'excludes' keys. `Command.parse_args` at core.py:1390 has no cross-option constraint validation, and `to_info_dict` shows no 'requires'/'excludes' entries. The other hits are generic word matches.\"}"
+}

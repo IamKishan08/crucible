@@ -5,7 +5,7 @@
       "traceability": true,
       "unfair": 0,
       "kill_rate": 1.0,
-      "decoys_rejected": "3/3",
+      "decoys_rejected": "2/2",
       "all_passed": true
     }
   ],
@@ -13,27 +13,62 @@
     {
       "step": "spec",
       "version": 1,
-      "reqs": 7,
-      "title": "Add an `examples` section to command help output"
+      "reqs": 10,
+      "title": "Add an Examples section to command help output"
     },
     {
       "step": "solution",
       "version": 1,
+      "ok": false,
+      "files": [
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "added": 179,
+      "removed": 1,
+      "changed": 180,
+      "p2p_failed": [
+        "tests/test_info_dict.py::test_command[Command]",
+        "tests/test_info_dict.py::test_command[Group]",
+        "tests/test_info_dict.py::test_command[Nested Group]",
+        "tests/test_info_dict.py::test_context"
+      ]
+    },
+    {
+      "step": "solution",
+      "version": 2,
       "ok": true,
       "files": [
-        "src/click/core.py"
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/decorators.py"
       ],
-      "added": 60,
-      "removed": 0,
-      "changed": 60,
+      "added": 205,
+      "removed": 10,
+      "changed": 215,
       "p2p_failed": []
     },
     {
       "step": "tests",
       "version": 1,
-      "n": 16,
-      "failing_on_base": 16,
-      "passing_with_solution": 16,
+      "n": 10,
+      "failing_on_base": 10,
+      "passing_with_solution": 9,
+      "ok": false
+    },
+    {
+      "step": "tests-repair",
+      "version": 1,
+      "verdict": "fix_tests",
+      "reason": "The failing assertion in test_req6_width_and_no_usage_wrap uses context_settings={'max_content_width': 40, 'terminal_width': 200} and expects 40-column wrapping. That is not how Click works. In Contex"
+    },
+    {
+      "step": "tests",
+      "version": 2,
+      "n": 10,
+      "failing_on_base": 10,
+      "passing_with_solution": 10,
       "ok": true
     }
   ]

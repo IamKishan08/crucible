@@ -1,150 +1,210 @@
 {
   "check": "spec_sufficiency",
-  "behaviours": 35,
-  "assertions": 47,
+  "behaviours": 50,
+  "assertions": 62,
   "unfair": [],
   "unfair_count": 0,
   "passed": true,
   "blind_behaviours": [
     {
       "id": "B1",
-      "text": "click.Command.__init__ accepts a keyword parameter `examples` (Sequence of str or (str, str|None) tuples, or None), placed after `deprecated`; default is None."
+      "text": "Command.__init__ accepts a keyword parameter `examples` (Sequence[str | tuple[str, str | None]] | None, default None), positioned after `deprecated`."
     },
     {
       "id": "B2",
-      "text": "Omitting `examples` is equivalent to passing examples=None; Command.examples is then []."
+      "text": "Group(...) accepts `examples` via **kwargs forwarding to Command; so do @click.command(...), @click.group(...), Group.command(...) and Group.group(...)."
     },
     {
       "id": "B3",
-      "text": "Group(...) and CommandCollection(...) accept `examples=` (forwarded via **kwargs to Command.__init__)."
+      "text": "The normalized value is stored on the public attribute Command.examples, which is always a new list of (usage, description) tuples with usage a str and description a str or None."
     },
     {
       "id": "B4",
-      "text": "@click.command(examples=...) and @click.group(examples=...) accept and forward `examples` to the command class."
+      "text": "examples=None or an empty sequence yields Command.examples == []."
     },
     {
       "id": "B5",
-      "text": "Command.examples is a public instance attribute that is always a list of 2-tuples (usage: str, description: str|None)."
+      "text": "A plain str entry s is normalized to (s, None)."
     },
     {
       "id": "B6",
-      "text": "A plain string item s is normalised to (s, None)."
+      "text": "A tuple or list entry of exactly 2 elements is normalized to the tuple (usage, description)."
     },
     {
       "id": "B7",
-      "text": "A tuple item (u, d) is stored as (u, d)."
+      "text": "A description that is \"\" or whitespace-only is stored as None; other descriptions and all usages are stored unchanged (no stripping, dedenting, or placeholder substitution)."
     },
     {
       "id": "B8",
-      "text": "A tuple item with empty-string description '' is stored with description None."
+      "text": "Mutating the sequence passed as examples after construction does not affect Command.examples."
     },
     {
       "id": "B9",
-      "text": "examples=None or an empty sequence yields examples == []."
+      "text": "If examples is not None and not a list or tuple (including a bare str), construction raises TypeError with exactly \"'examples' must be a list or tuple, not {type(examples).__name__}.\" (e.g. \"'examples' must be a list or tuple, not str.\")."
     },
     {
       "id": "B10",
-      "text": "Order of example items is preserved in Command.examples."
+      "text": "An invalid entry (not a str, and not a tuple/list of length 2 with str first element and str-or-None second element) raises TypeError with exactly \"Invalid example at index {i}: expected a string or a (usage, description) tuple.\" where i is the 0-based index of the first invalid entry (e.g. a 3-tuple at index 0, or the int 3 at index 1)."
     },
     {
       "id": "B11",
-      "text": "Command('x', examples=['a', ('b','B'), ('c','')]).examples == [('a', None), ('b','B'), ('c', None)]."
+      "text": "An entry whose usage is \"\" or whitespace-only raises ValueError with exactly \"Example usage must not be empty.\" (e.g. examples=[\"   \"])."
     },
     {
       "id": "B12",
-      "text": "Valid items are only: a str, or a tuple of exactly length 2 whose first element is str and second is str or None."
+      "text": "Entries are validated in order and the first problem found is the one reported."
     },
     {
       "id": "B13",
-      "text": "Any invalid item (ints, lists, 1-tuples, 3-tuples, tuples with non-str elements such as non-str usage or non-str/non-None description) makes Command.__init__ raise TypeError."
+      "text": "Validation errors are raised at construction time."
     },
     {
       "id": "B14",
-      "text": "The TypeError message is exactly f\"Invalid example {item!r}: expected a string or a (usage, description) tuple.\" e.g. Command('x', examples=[42]) raises TypeError('Invalid example 42: expected a string or a (usage, description) tuple.')."
+      "text": "After normalization, Command.examples has no duplicates: examples with equal normalized (usage, description) tuples are duplicates; only the first occurrence is kept and the relative order of the rest is preserved."
     },
     {
       "id": "B15",
-      "text": "Command.format_examples(self, ctx, formatter) -> None exists."
+      "text": "Because blank descriptions become None first, \"x\", (\"x\", None) and (\"x\", \"  \") are duplicates of each other; (\"x\", \"A\") and (\"x\", \"B\") are not duplicates."
     },
     {
       "id": "B16",
-      "text": "When self.examples is empty, format_examples writes nothing at all to the formatter."
+      "text": "click.example(usage, description=None) exists in click.decorators and is exported from the top-level click package (`from click import example`)."
     },
     {
       "id": "B17",
-      "text": "When non-empty, format_examples opens formatter.section('Examples'), producing a blank separating line and the heading 'Examples:' at the current indent, with content indented by formatter.indent_increment."
+      "text": "click.example validates eagerly when called: non-str usage raises TypeError(\"Example usage must be a string.\")."
     },
     {
       "id": "B18",
-      "text": "Each example's usage string is written verbatim on its own line, prefixed by formatter.current_indent spaces."
+      "text": "click.example with a description that is neither str nor None raises TypeError(\"Example description must be a string or None.\")."
     },
     {
       "id": "B19",
-      "text": "The usage string is never wrapped, even if longer than the formatter width."
+      "text": "click.example with empty or whitespace-only usage raises ValueError(\"Example usage must not be empty.\")."
     },
     {
       "id": "B20",
-      "text": "If the description is not None, it is passed through inspect.cleandoc and written with formatter.write_text inside one additional formatter.indentation() level, so it is indented indent_increment more than the usage line."
+      "text": "When @click.example decorators are stacked on a function under @click.command/@click.group, the command's examples are the entries of the decorator's `examples=` keyword first, followed by the @click.example entries in top-to-bottom source order."
     },
     {
       "id": "B21",
-      "text": "Descriptions are wrapped to formatter.width with preserve_paragraphs=True semantics (paragraph breaks preserved)."
+      "text": "The merged list (keyword examples plus decorator examples) is normalized and de-duplicated keeping the first occurrence (e.g. examples=[\"{command_path} a\"] plus @example(\"{command_path} a\", \"\") yields a single ('{command_path} a', None))."
     },
     {
       "id": "B22",
-      "text": "Examples without a description render only the usage line."
+      "text": "Applying @click.example to an already-constructed Command instance (placed above @click.command) appends the normalized entry to the end of its examples, unless an equal entry is already present, in which case examples is unchanged."
     },
     {
       "id": "B23",
-      "text": "No blank lines are written between consecutive examples."
+      "text": "click.example returns the same object it received (the function or the Command)."
     },
     {
       "id": "B24",
-      "text": "Examples are rendered in the order given."
+      "text": "Stacking @click.example with @click.option/@click.argument in any interleaving does not affect parameters or their order."
     },
     {
       "id": "B25",
-      "text": "Command.format_help calls self.format_examples(ctx, formatter) after format_options and before format_epilog."
+      "text": "Command.format_examples(self, ctx, formatter) -> None is a public method."
     },
     {
       "id": "B26",
-      "text": "For a Group, the 'Examples:' section appears after the 'Commands:' section."
+      "text": "Command.format_help calls format_examples after format_options and before format_epilog; for a Group the Examples section therefore appears after the 'Commands:' section and before the epilog."
     },
     {
       "id": "B27",
-      "text": "If an epilog is present it is rendered after the examples, separated by one blank line, as before."
+      "text": "format_examples writes nothing at all (not even a blank line) when self.examples is empty or ctx.show_examples is False."
     },
     {
       "id": "B28",
-      "text": "format_help calls format_examples through self, so subclass overrides of format_examples customise rendering."
+      "text": "The Examples section is rendered on every path using format_help: --help, no_args_is_help=True, Context.get_help(), Command.get_help(ctx), and standalone_mode=False invocations."
     },
     {
       "id": "B29",
-      "text": "When examples is None or empty, --help output, Context.get_help()/Command.get_help() text, usage lines, and short help are byte-for-byte unchanged."
+      "text": "Rendering uses formatter.section(\"Examples\"): a separating blank line when the buffer is non-empty, then the heading 'Examples:' at the current indentation, with the body indented one level."
     },
     {
       "id": "B30",
-      "text": "Command.to_info_dict() is unchanged and does not include examples."
+      "text": "Each example's usage is written as one line prefixed by formatter.current_indent spaces and followed by \"\\n\"; usage lines are never wrapped even if longer than the formatter width."
     },
     {
       "id": "B31",
-      "text": "Examples do not affect argument parsing, the usage line, or get_short_help_str."
+      "text": "If the description is not None, it is written inside formatter.indentation() via formatter.write_text, so it is wrapped to max(formatter.width - current_indent, 11) columns with every line indented by current_indent spaces (4 spaces by default)."
     },
     {
       "id": "B32",
-      "text": "Each command renders only its own examples: a group's examples do not appear in a subcommand's help, and a subcommand's examples do not appear in the parent group's help; no inheritance or merging."
+      "text": "Examples are processed in self.examples order, and no blank line is written between consecutive examples."
     },
     {
       "id": "B33",
-      "text": "Example output for the hello command at terminal_width=80: after the Options section, a blank line, 'Examples:', '  hello --count 3', '  hello --name Ann', '    Greet Ann once.', then a blank line and '  See docs.' (epilog)."
+      "text": "Description wrapping uses the formatter from ctx.make_formatter(), so terminal_width and max_content_width (including values inherited from a parent context or set via context_settings) affect wrapping like other help text (e.g. terminal_width=40 on the group wraps a subcommand's description into lines 'Process every file in the' / 'current directory and print a' / 'summary.')."
     },
     {
       "id": "B34",
-      "text": "Example output for the group `cli` with examples=[('cli sync --dry-run', None)]: Commands section followed by blank line, 'Examples:', '  cli sync --dry-run'."
+      "text": "At render time, every occurrence of the literal substring {command_path} in a usage is replaced with ctx.command_path (e.g. 'cli sync' for subcommand sync of group cli; the prog_name value when run via main(prog_name=...))."
     },
     {
       "id": "B35",
-      "text": "With terminal_width=50, the description 'Copy every file from the source directory to the destination, replacing existing files.' wraps to '    Copy every file from the source directory to' and '    the destination, replacing existing files.' under usage line '  copy src dst'."
+      "text": "Substitution is plain substring replacement, not str.format: other braces such as {}, {name} or {{ are left untouched and do not raise."
+    },
+    {
+      "id": "B36",
+      "text": "Descriptions are not subject to {command_path} substitution."
+    },
+    {
+      "id": "B37",
+      "text": "Command.examples and to_info_dict() always keep the raw, unsubstituted usage."
+    },
+    {
+      "id": "B38",
+      "text": "Context.__init__ accepts keyword `show_examples: bool | None = None`, positioned after `show_default`, and stores the resolved value in the public attribute Context.show_examples (bool)."
+    },
+    {
+      "id": "B39",
+      "text": "show_examples resolution: explicit non-None argument wins; otherwise parent.show_examples if a parent exists; otherwise True."
+    },
+    {
+      "id": "B40",
+      "text": "context_settings={\"show_examples\": False} on a command or group disables its Examples section; due to inheritance it also hides subcommands' Examples sections unless a subcommand's own context_settings sets show_examples=True."
+    },
+    {
+      "id": "B41",
+      "text": "show_examples affects only help rendering, not Command.examples or to_info_dict()."
+    },
+    {
+      "id": "B42",
+      "text": "Command.to_info_dict(ctx) includes a new key \"examples\": a list of dicts, one per example in Command.examples order, each with exactly the keys \"usage\" (raw string) and \"description\" (str or None)."
+    },
+    {
+      "id": "B43",
+      "text": "The \"examples\" value is [] when there are no examples."
+    },
+    {
+      "id": "B44",
+      "text": "The \"examples\" key appears for groups (Group.to_info_dict) and for every nested command entry in Context.to_info_dict() output; all existing keys and values are unchanged; the context's own info-dict keys are unchanged."
+    },
+    {
+      "id": "B45",
+      "text": "Commands/groups without examples (None, [] and no @click.example) produce byte-for-byte unchanged --help output, usage line, get_short_help_str() and shell completion results."
+    },
+    {
+      "id": "B46",
+      "text": "Examples never contribute to short_help, the usage line, a parent group's Commands listing, usage error messages, or parsing."
+    },
+    {
+      "id": "B47",
+      "text": "resilient_parsing=True contexts and shell completion do not render or validate examples at parse time."
+    },
+    {
+      "id": "B48",
+      "text": "Basic example output: a command with epilog and examples renders 'Examples:' after the Options section, with 'hello --name Ann' followed by its description on a 4-space-indented line, then 'hello --help' on a 2-space line, then a blank line and the epilog."
+    },
+    {
+      "id": "B49",
+      "text": "Per the decorator-stacking example, tool.examples equals [('{command_path} a', None), ('{command_path} b', 'B.'), ('{command_path} c', None)] and the info dict lists the same entries as usage/description dicts."
+    },
+    {
+      "id": "B50",
+      "text": "No placeholder other than {command_path} is substituted; there is no per-example hidden flag, ordering key or count limit; embedded newlines in usage are written verbatim; no styling/colour is applied and HelpFormatter is unchanged."
     }
   ],
   "round": 0

@@ -1,9 +1,13 @@
 [
-  "tests/test_crucible_option_requires_excludes.py::test_req1_attributes_normalized_and_info_dict_unchanged",
-  "tests/test_crucible_option_requires_excludes.py::test_req2_req3_requires_rule_and_provided_sources",
-  "tests/test_crucible_option_requires_excludes.py::test_req4_excludes_rule_not_symmetric_and_self_ignored",
-  "tests/test_crucible_option_requires_excludes.py::test_req5_display_names_options_and_arguments",
-  "tests/test_crucible_option_requires_excludes.py::test_req6_ordering_first_violation_and_timing",
-  "tests/test_crucible_option_requires_excludes.py::test_req6_req7_resilient_parsing_skips_validation",
-  "tests/test_crucible_option_requires_excludes.py::test_req7_unknown_names_raise_value_error"
+  "tests/test_crucible_option_requires_excludes.py::test_req10_info_dict_help_extra_and_help_output",
+  "tests/test_crucible_option_requires_excludes.py::test_req1_normalization_and_decorator_forwarding",
+  "tests/test_crucible_option_requires_excludes.py::test_req2_constructor_validation_messages_and_order",
+  "tests/test_crucible_option_requires_excludes.py::test_req3_only_commandline_and_environment_count_as_provided",
+  "tests/test_crucible_option_requires_excludes.py::test_req3_req7_secondary_flag_count_and_multiple",
+  "tests/test_crucible_option_requires_excludes.py::test_req4_check_timing_precedence_and_group_scoping",
+  "tests/test_crucible_option_requires_excludes.py::test_req5_requires_semantics",
+  "tests/test_crucible_option_requires_excludes.py::test_req6_excludes_semantics",
+  "tests/test_crucible_option_requires_excludes.py::test_req7_display_names",
+  "tests/test_crucible_option_requires_excludes.py::test_req8_evaluation_order_first_violation_only",
+  "tests/test_crucible_option_requires_excludes.py::test_req9_unknown_names_and_resilient_parsing"
 ]

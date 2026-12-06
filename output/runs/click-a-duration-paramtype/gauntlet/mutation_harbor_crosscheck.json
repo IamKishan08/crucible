@@ -3,17 +3,17 @@
   "rows": [
     {
       "mutant": "m00",
-      "op": "remove-raise",
+      "op": "bool-flip",
       "harbor_rewards": [
-        0.875
+        0.7272727272727273
       ],
       "agrees": true
     },
     {
       "mutant": "m01",
-      "op": "remove-not",
+      "op": "string-swap",
       "harbor_rewards": [
-        0.25
+        0.8181818181818182
       ],
       "agrees": true
     }

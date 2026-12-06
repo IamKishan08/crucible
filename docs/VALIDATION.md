@@ -10,10 +10,10 @@
 | Official `harbor run -a nop` = 0.0 | **5/5** |
 | Official `harbor run -a oracle` = 1.0 | **5/5** |
 | Oracle x3 (flakiness) all 1.0 | **5/5** |
-| Mutation kill rate (all tasks) | **0.959** (70/73) |
-| Decoys rejected | **15/15** |
-| Unfair tests (spec sufficiency) | **0** |
-| Variation Score | **0.842** |
+| Mutation kill rate (all tasks) | **0.92** (69/75) |
+| Decoys rejected | **12/12** |
+| Unfair tests (spec sufficiency) | **2** |
+| Variation Score | **0.86** |
 | Manual interventions on generated tasks | **0** |
 
 ## Baseline
@@ -45,95 +45,115 @@ harbor run -p output/tasks/<id> -a oracle -k 3 -o output/runs/<id>/harbor/oracle
 ### click-a-duration-paramtype (axis A)
 
 - Static checks: pass
-- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['Duration', '__init__', 'duration', 'export', 'param_type', 'subclass', 'to_info_dict'])
+- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['Duration', 'compactly', 'convert_type', 'defaults', 'defined', 'duration', 'exported', 'format', 'get_help_extra', 'inferred', 'max_open', 'min_open', 'options', 'param_type', 'rendered', 'staticmethod', 'to_info_dict', 'typed'])
 - Traceability: coverage 1.0, uncovered [], orphans []
-- Spec sufficiency: 42 assertions judged, **0 unfair**
-- Mutation: **14/15 killed = 0.933** (threshold 0.85, 81 candidate mutants, seed 20261206)
+- Spec sufficiency: 111 assertions judged, **2 unfair**
+- Mutation: **13/15 killed = 0.867** (threshold 0.85, 195 candidate mutants, seed 20261206)
 - Decoys: **3/3 rejected**
-  - `misread`: valid=True reward=0.75 rejected=True
-  - `edge-case`: valid=True reward=0.875 rejected=True
-  - `happy-path`: valid=True reward=0.25 rejected=True
-- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.875], m01 -> [0.25]
+  - `misread`: valid=True reward=0.9090909090909091 rejected=True
+  - `edge-case`: valid=True reward=0.9090909090909091 rejected=True
+  - `happy-path`: valid=True reward=0.36363636363636365 rejected=True
+- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.7272727272727273], m01 -> [0.8181818181818182]
 - Surviving mutants (honest failure cases):
 
-  `return-none` at `src/click/types.py:712`
+  `boundary` at `src/click/types.py:744`
 
   ```diff
-  @@ -711,3 +711,3 @@
-       def __repr__(self) -> str:
-  -        return f"Duration(min={self.min!r}, max={self.max!r})"
-  +        return None
+  @@ -743,3 +743,3 @@
    
+  -            if prev is not None and order.index(unit) < order.index(prev):
+  +            if prev is not None and order.index(unit) <= order.index(prev):
+                   self.fail(
   ```
 
-- Repair rounds: r0: kill=0.933 decoys=3/3 unfair=0
+  `delete-statement` at `src/click/types.py:596`
+
+  ```diff
+  @@ -595,3 +595,3 @@
+       min: float | None
+  -    max: float | None
+  +    pass
+       min_open: bool
+  ```
+
+- Repair rounds: r0: kill=0.867 decoys=3/3 unfair=1 -> r1: kill=0.867 decoys=3/3 unfair=1 -> r2: kill=0.867 decoys=3/3 unfair=2
 
 ### click-b-option-requires-excludes (axis B)
 
 - Static checks: pass
-- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['ValueError', '__init__', 'accepted', 'arguments', 'cannot', 'collections', 'excludes', 'keyword', 'message', 'parameter', 'parse_args', 'raised', 'references', 'requires', 'together', 'unknown'])
+- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['OptionHelpExtra', 'TypeError', '__init__', 'after', 'collections', 'constraints', 'excludes', 'gains', 'includes', 'names', 'optional', 'parameters', 'parse_args', 'processed', 'raises', 'requires', 'show_constraints', 'to_info_dict', 'unknown', 'validates'])
 - Traceability: coverage 1.0, uncovered [], orphans []
-- Spec sufficiency: 122 assertions judged, **0 unfair**
-- Mutation: **15/15 killed = 1.0** (threshold 0.85, 49 candidate mutants, seed 20261206)
-- Decoys: **3/3 rejected**
-  - `misread`: valid=True reward=0.8571428571428571 rejected=True
-  - `edge-case`: valid=True reward=0.8571428571428571 rejected=True
-  - `happy-path`: valid=True reward=0.5714285714285714 rejected=True
-- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.42857142857142855], m01 -> [0.5714285714285714]
-- Repair rounds: r0: kill=1.0 decoys=3/3 unfair=0
+- Spec sufficiency: 78 assertions judged, **0 unfair**
+- Mutation: **13/15 killed = 0.867** (threshold 0.85, 115 candidate mutants, seed 20261206)
+- Decoys: **1/1 rejected**
+  - `misread`: valid=False reward=0.0 rejected=False
+  - `edge-case`: valid=False reward=0.0 rejected=False
+  - `happy-path`: valid=True reward=0.6363636363636364 rejected=True
+- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.9090909090909091], m01 -> [0.0]
+- Surviving mutants (honest failure cases):
+
+  `boundary` at `src/click/core.py:203`
+
+  ```diff
+  @@ -202,3 +202,3 @@
+           for opt in param.opts:
+  -            if len(opt) > 1 and opt[0] == opt[1] and not opt[0].isalnum():
+  +            if len(opt) >= 1 and opt[0] == opt[1] and not opt[0].isalnum():
+                   return opt
+  ```
+
+  `constant+1` at `src/click/core.py:203`
+
+  ```diff
+  @@ -202,3 +202,3 @@
+           for opt in param.opts:
+  -            if len(opt) > 1 and opt[0] == opt[1] and not opt[0].isalnum():
+  +            if len(opt) > 2 and opt[0] == opt[1] and not opt[0].isalnum():
+                   return opt
+  ```
+
+- Repair rounds: r0: kill=0.867 decoys=1/1 unfair=0
 
 ### click-c-group-prefix-matching (axis C)
 
 - Static checks: pass
-- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['CommandCollection', 'MutableMapping', '__init__', 'accept', 'attribute', 'behaviour', 'chain', 'commands', 'existing', 'extended', 'forwarding', 'instance', 'invoke_without_command', 'keyword', 'no_args_is_help', 'prefix_matching', 'public', 'resolve_command', 'result_callback', 'signature', 'subcommand_metavar', 'unchanged'])
+- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['CommandCollection', 'MutableMapping', '__init__', 'attribute', 'behaviour', 'chain', 'commands', 'enabled', 'existing', 'extended', 'forwarded', 'instance', 'invoke_without_command', 'no_args_is_help', 'prefix_matching', 'public', 'resolve_command', 'result_callback', 'signature', 'subcommand_metavar', 'to_info_dict', 'unchanged'])
 - Traceability: coverage 1.0, uncovered [], orphans []
-- Spec sufficiency: 75 assertions judged, **0 unfair**
-- Mutation: **14/15 killed = 0.933** (threshold 0.85, 30 candidate mutants, seed 20261206)
+- Spec sufficiency: 112 assertions judged, **0 unfair**
+- Mutation: **15/15 killed = 1.0** (threshold 0.85, 48 candidate mutants, seed 20261206)
 - Decoys: **3/3 rejected**
-  - `misread`: valid=True reward=0.875 rejected=True
-  - `edge-case`: valid=True reward=0.75 rejected=True
-  - `happy-path`: valid=True reward=0.875 rejected=True
-- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.75], m01 -> [0.5]
-- Surviving mutants (honest failure cases):
-
-  `boundary` at `src/click/core.py:2129`
-
-  ```diff
-  @@ -2128,3 +2128,3 @@
-                   cmd_name, cmd = matches[0]
-  -            elif len(matches) > 1:
-  +            elif len(matches) >= 1:
-                   names = ", ".join(sorted(name for name, _ in matches))
-  ```
-
-- Repair rounds: r0: kill=0.933 decoys=3/3 unfair=0
+  - `misread`: valid=True reward=0.8181818181818182 rejected=True
+  - `edge-case`: valid=True reward=0.9090909090909091 rejected=True
+  - `happy-path`: valid=True reward=0.8181818181818182 rejected=True
+- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.18181818181818182], m01 -> [0.8181818181818182]
+- Repair rounds: r0: kill=1.0 decoys=3/3 unfair=0
 
 ### click-d-command-examples-section (axis D)
 
 - Static checks: pass
-- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['CommandCollection', '__init__', 'accept', 'attribute', 'deprecated', 'examples', 'format_examples', 'forward', 'forwarded', 'instance', 'normalised'])
+- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['__init__', 'deprecated', 'description', 'example', 'examples', 'exported', 'format_examples', 'includes', 'show_default', 'show_examples', 'to_info_dict', 'usage'])
 - Traceability: coverage 1.0, uncovered [], orphans []
-- Spec sufficiency: 47 assertions judged, **0 unfair**
-- Mutation: **15/15 killed = 1.0** (threshold 0.85, 31 candidate mutants, seed 20261206)
-- Decoys: **3/3 rejected**
-  - `misread`: valid=True reward=0.875 rejected=True
-  - `edge-case`: valid=True reward=0.875 rejected=True
-  - `happy-path`: valid=True reward=0.4375 rejected=True
-- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.5625], m01 -> [0.0]
-- Repair rounds: r0: kill=1.0 decoys=3/3 unfair=0
+- Spec sufficiency: 62 assertions judged, **0 unfair**
+- Mutation: **15/15 killed = 1.0** (threshold 0.85, 107 candidate mutants, seed 20261206)
+- Decoys: **2/2 rejected**
+  - `misread`: valid=True reward=0.8 rejected=True
+  - `edge-case`: valid=False reward=0.0 rejected=False
+  - `happy-path`: valid=True reward=0.6 rejected=True
+- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.0], m01 -> [0.9]
+- Repair rounds: r0: kill=1.0 decoys=2/2 unfair=0
 
 ### click-e-result-prompts-log (axis E)
 
 - Static checks: pass
-- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['BaseException', 'ExceptionInfo', '__init__', 'attribute', 'bytes', 'exc_info', 'exception', 'exit_code', 'instance', 'output_bytes', 'populated', 'prompts', 'return_value', 'returned', 'runner', 'signature', 'stderr_bytes', 'stdout_bytes', 'unchanged'])
+- Upstream novelty: pass (checked against main `08b803cf32ce`; names: ['BaseException', 'ExceptionInfo', '__init__', 'bytes', 'exc_info', 'exception', 'exit_code', 'output_bytes', 'populated', 'prompts', 'return_value', 'returned', 'runner', 'signature', 'stderr_bytes', 'stdout_bytes', 'unchanged'])
 - Traceability: coverage 1.0, uncovered [], orphans []
-- Spec sufficiency: 69 assertions judged, **0 unfair**
-- Mutation: **12/13 killed = 0.923** (threshold 0.85, 13 candidate mutants, seed 20261206)
+- Spec sufficiency: 53 assertions judged, **0 unfair**
+- Mutation: **13/15 killed = 0.867** (threshold 0.85, 15 candidate mutants, seed 20261206)
 - Decoys: **3/3 rejected**
-  - `misread`: valid=True reward=0.7777777777777778 rejected=True
-  - `edge-case`: valid=True reward=0.7777777777777778 rejected=True
-  - `happy-path`: valid=True reward=0.8888888888888888 rejected=True
-- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.8888888888888888], m01 -> [0.0]
+  - `misread`: valid=True reward=0.9166666666666666 rejected=True
+  - `edge-case`: valid=True reward=0.9166666666666666 rejected=True
+  - `happy-path`: valid=True reward=0.9166666666666666 rejected=True
+- Harbor cross-check of killed mutants (oracle run on a temp copy whose solution = solution + mutant): m00 -> [0.08333333333333333], m01 -> [0.0]
 - Surviving mutants (honest failure cases):
 
   `delete-statement` at `src/click/testing.py:266`
@@ -146,15 +166,25 @@ harbor run -p output/tasks/<id> -a oracle -k 3 -o output/runs/<id>/harbor/oracle
    
   ```
 
-- Repair rounds: r0: kill=0.846 decoys=3/3 unfair=0 -> r1: kill=1.0 decoys=3/3 unfair=1 -> r2: kill=0.923 decoys=3/3 unfair=0
+  `delete-statement` at `src/click/testing.py:777`
+
+  ```diff
+  @@ -776,3 +776,3 @@
+           finally:
+  -            termui._prompt_recorder = old_recorder
+  +            pass
+   
+  ```
+
+- Repair rounds: r0: kill=0.867 decoys=3/3 unfair=0
 
 ## Generation-time repairs (no human involved)
 
-- **click-a-duration-paramtype**: solution v1 ok=True; tests v1 ok=True
-- **click-b-option-requires-excludes**: solution v1 ok=True; tests v1 ok=True
-- **click-c-group-prefix-matching**: solution v1 ok=True; tests v1 ok=False; tests-repair v1 verdict=solution_wrong; solution v2 ok=True; tests v1 ok=True
-- **click-d-command-examples-section**: solution v1 ok=True; tests v1 ok=True
-- **click-e-result-prompts-log**: solution v1 ok=True; tests v1 ok=False; tests-repair v1 verdict=fix_tests; tests v2 ok=True; tests v3 ok=False; tests-repair v3 verdict=fix_tests; tests v4 ok=False; tests-repair v4 verdict=fix_tests; tests v5 ok=True; repair v1 ok=True; tests v6 ok=False; tests-repair v6 verdict=fix_tests; tests v7 ok=False; tests-repair v7 verdict=fix_tests; tests v8 ok=True; repair v2 ok=True
+- **click-a-duration-paramtype**: solution v1 ok=True; tests v1 ok=False; tests-repair v1 verdict=fix_tests; tests v2 ok=True; tests v3 ok=False; tests-repair v3 verdict=fix_tests; tests v4 ok=True; repair v1 ok=True; tests v5 ok=False; tests-repair v5 verdict=fix_tests; tests v6 ok=True; repair v2 ok=True
+- **click-b-option-requires-excludes**: solution v1 ok=False; solution v2 ok=True; tests v1 ok=False; tests-repair v1 verdict=fix_tests; tests v2 ok=True
+- **click-c-group-prefix-matching**: solution v1 ok=True; tests v1 ok=False; tests-repair v1 verdict=fix_tests; tests v2 ok=True
+- **click-d-command-examples-section**: solution v1 ok=False; solution v2 ok=True; tests v1 ok=False; tests-repair v1 verdict=fix_tests; tests v2 ok=True
+- **click-e-result-prompts-log**: solution v1 ok=True; tests v1 ok=False; tests-repair v1 verdict=fix_tests; tests v2 ok=True
 
 ## Rejected tasks
 
@@ -167,14 +197,14 @@ Method: blind solver: Claude Code headless (models claude-sonnet-5-5, claude-hai
 | Task | Reward | Failed tests | Difficulty |
 |---|---|---|---|
 | click-a-duration-paramtype | 1.0 | - | easy |
-| click-b-option-requires-excludes | 1.0 | - | easy |
-| click-c-group-prefix-matching | 0.875 | test_req3_candidate_selection_rules | hard |
-| click-d-command-examples-section | 1.0 | - | easy |
+| click-b-option-requires-excludes | 0.0 | test_req2_constructor_validation_messages_and_order | hard |
+| click-c-group-prefix-matching | 1.0 | - | easy |
+| click-d-command-examples-section | 0.0 | - | hard |
 | click-e-result-prompts-log | 1.0 | - | easy |
 
 ## LLM usage
 
-- Live calls during generation: 69 by role {'spec': 5, 'solution': 6, 'tests': 15, 'judge': 18, 'decoy': 15, 'solver': 10}; reported CLI cost $8.63.
+- Live calls during generation: 143 by role {'spec': 10, 'solution': 13, 'tests': 29, 'judge': 35, 'decoy': 36, 'solver': 20}; reported CLI cost $23.79.
 - Full log: `reports/llm_calls.jsonl`. With `REPLAY=1` every call is a cache hit.
 
 ## Manual interventions

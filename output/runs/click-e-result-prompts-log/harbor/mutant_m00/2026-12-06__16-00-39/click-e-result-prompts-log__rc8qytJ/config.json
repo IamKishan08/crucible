@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-e-result-prompts-log\\mutant_tasks\\m00\\click-e-result-prompts-log"
+    },
+    "trial_name": "click-e-result-prompts-log__rc8qytJ",
+    "trials_dir": "D:\\Vektor Labs\\crucible-hard\\output\\runs\\click-e-result-prompts-log\\harbor\\mutant_m00\\2026-12-06__16-00-39",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "fd03c6d8-4541-4696-881d-fb25f6e5eac9"
+}

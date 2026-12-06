@@ -6,17 +6,16 @@
     "CommandCollection",
     "MutableMapping",
     "__init__",
-    "accept",
     "attribute",
     "behaviour",
     "chain",
     "commands",
+    "enabled",
     "existing",
     "extended",
-    "forwarding",
+    "forwarded",
     "instance",
     "invoke_without_command",
-    "keyword",
     "no_args_is_help",
     "prefix_matching",
     "public",
@@ -24,6 +23,7 @@
     "result_callback",
     "signature",
     "subcommand_metavar",
+    "to_info_dict",
     "unchanged"
   ],
   "hits": {
@@ -50,16 +50,6 @@
       "src/click/core.py:2188: super().__init__(name, **kwargs)",
       "src/click/core.py:2366: # `Parameter.type` is annotated in `__init__` to avoid confusing mypy",
       "src/click/core.py:2397: def __init__("
-    ],
-    "accept": [
-      "src/click/core.py:2525: ``str.isidentifier`` accepts a keyword, so ``--from`` names a parameter",
-      "src/click/core.py:3074: :param multiple: if this is set to `True` then the argument is accepted",
-      "src/click/core.py:3774: # Non-boolean flags are more liberal in what they accept. But a flag being a",
-      "src/click/decorators.py:440: The parameters and message variables accepted by this option are frozen: no new",
-      "src/click/shell_completion.py:636: accept values.",
-      "src/click/termui.py:266: # Defaults of any type are accepted and round trip through",
-      "src/click/termui.py:492: iterating over the progress bar.  The update method accepts the number",
-      "src/click/termui.py:894: file as an indirection in that case. It accepts a path"
     ],
     "attribute": [
       "src/click/core.py:308: The ``protected_args`` attribute is deprecated and will be removed in",
@@ -94,6 +84,16 @@
       "src/click/core.py:431: #: any commands are executed.  It is however not possible to",
       "src/click/core.py:493: #: options, choices, commands etc."
     ],
+    "enabled": [
+      "src/click/core.py:275: :param resilient_parsing: if this flag is enabled then Click will",
+      "src/click/core.py:430: #: If chaining is enabled this will be set to ``'*'`` in case",
+      "src/click/core.py:496: #: Indicates if resilient parsing is enabled.  In that case Click",
+      "src/click/core.py:1003: If enabled this will add ``--help`` as argument",
+      "src/click/core.py:1711: If ``chain`` is enabled, the value will be a list of values returned by",
+      "src/click/core.py:1712: all the commands. If ``invoke_without_command`` is enabled, the value",
+      "src/click/core.py:1714: ``chain`` is enabled.",
+      "src/click/core.py:1943: is enabled) as well as the parameters as they would be passed"
+    ],
     "existing": [
       "src/click/core.py:1957: :param replace: if set to `True` an already existing result",
       "src/click/core.py:2927: # Capture the slot's existing state before we mutate",
@@ -104,9 +104,15 @@
       "src/click/core.py:2973: more_explicit = existing_source is not None and source < existing_source",
       "src/click/core.py:2974: same_source = existing_source is not None and source == existing_source"
     ],
-    "forwarding": [
-      "CHANGES.md:1557: forwarding of commands.",
-      "CHANGES.md:1563: - Added missing `err` parameter forwarding to the `secho`"
+    "forwarded": [
+      "src/click/core.py:891: keyword arguments are forwarded directly to the function.",
+      "src/click/core.py:893: arguments are forwarded as well but proper click parameters",
+      "src/click/core.py:1374: :param extra: extra keyword arguments forwarded to the context",
+      "src/click/core.py:1543: :param extra: extra keyword arguments are forwarded to the context",
+      "src/click/decorators.py:178: All keyword arguments are forwarded to the underlying command class.",
+      "src/click/decorators.py:325: arguments are forwarded unchanged (except ``cls``).",
+      "src/click/decorators.py:353: arguments are forwarded unchanged (except ``cls``).",
+      "src/click/shell_completion.py:210: # as parsed by PowerShell. The command text is forwarded verbatim through"
     ],
     "instance": [
       "src/click/core.py:84: if not base_command.chain or not isinstance(cmd, Group):",
@@ -127,16 +133,6 @@
       "src/click/core.py:1777: no_args_is_help = not invoke_without_command",
       "src/click/core.py:1780: self.invoke_without_command = invoke_without_command",
       "src/click/core.py:1786: if invoke_without_command:"
-    ],
-    "keyword": [
-      "src/click/core.py:891: keyword arguments are forwarded directly to the function.",
-      "src/click/core.py:894: (options and click arguments) must be keyword arguments and Click",
-      "src/click/core.py:937: \"\"\"Similar to :meth:`invoke` but fills in default keyword",
-      "src/click/core.py:1374: :param extra: extra keyword arguments forwarded to the context",
-      "src/click/core.py:1543: :param extra: extra keyword arguments are forwarded to the context",
-      "src/click/core.py:2524: an identifier (``0-file``), or it is a keyword (``from``).",
-      "src/click/core.py:2525: ``str.isidentifier`` accepts a keyword, so ``--from`` names a parameter",
-      "src/click/core.py:2529: Soft keywords such as ``match`` and ``type`` are contextual and name a"
     ],
     "no_args_is_help": [
       "src/click/core.py:1001: :param no_args_is_help: this controls what happens if no arguments are",
@@ -187,6 +183,16 @@
       "src/click/core.py:1791: subcommand_metavar = \"[COMMAND] [ARGS]...\"",
       "src/click/core.py:1793: subcommand_metavar = \"COMMAND [ARGS]...\""
     ],
+    "to_info_dict": [
+      "src/click/core.py:555: def to_info_dict(self) -> dict[str, t.Any]:",
+      "src/click/core.py:563: info = ctx.to_info_dict()",
+      "src/click/core.py:568: \"command\": self.command.to_info_dict(self),",
+      "src/click/core.py:1103: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+      "src/click/core.py:1106: \"params\": [param.to_info_dict() for param in self.get_params(ctx)],",
+      "src/click/core.py:1808: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+      "src/click/core.py:1809: info_dict = super().to_info_dict(ctx)",
+      "src/click/core.py:1821: commands[name] = command.to_info_dict(sub_ctx)"
+    ],
     "unchanged": [
       "src/click/core.py:3089: ``bool``) are passed through unchanged instead of being stringified.",
       "src/click/core.py:3300: # input, pass it through unchanged instead of stringifying it.",
@@ -199,5 +205,5 @@
     ]
   },
   "exists_upstream": false,
-  "reason": "The grep hits show no `prefix_matching` attribute or parameter anywhere in upstream Click main. Group.__init__ at core.py:1753 has no such keyword, and the hits for resolve_command (core.py:2111) show only the existing method with no prefix-matching logic. Matches on terms like 'commands', 'chain' and 'accept' are generic words and don't indicate the feature. Click's Group.resolve_command historically does exact-name lookup (plus token_normalize_func) and has never offered opt-in unambiguous prefix matching, so the feature appears not to be implemented."
+  "reason": "The grep hits show Group.__init__ at core.py:1753-1766 with parameters invoke_without_command, no_args_is_help, subcommand_metavar, chain, result_callback, but no prefix_matching parameter or attribute. Group.to_info_dict (core.py:1808) has no prefix_matching key, and resolve_command (core.py:2111) is not shown handling prefixes. No hits for 'prefix_matching' appear at all. Upstream Click only does exact-name matching (plus token_normalize_func) for subcommands, so this opt-in feature is not implemented."
 }

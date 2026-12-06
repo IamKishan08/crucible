@@ -1,28 +1,24 @@
 diff --git a/src/click/core.py b/src/click/core.py
-index e4b6b57..081488e 100644
+index e4b6b57..2f22e94 100644
 --- a/src/click/core.py
 +++ b/src/click/core.py
-@@ -1689,6 +1689,9 @@ class Group(Command):
+@@ -1689,8 +1689,15 @@ class Group(Command):
          all the commands. If ``invoke_without_command`` is enabled, the value
          will be the value returned by the group's callback, or an empty list if
          ``chain`` is enabled.
-+    :param prefix_matching: If a subcommand name doesn't match exactly, allow
-+        it to match a visible command by an unambiguous prefix. This setting
-+        is not inherited by nested groups.
++    :param prefix_matching: Allow invoking a subcommand by typing an
++        unambiguous prefix of its name. Exact matches take precedence, and
++        hidden commands are never matched by prefix. Not inherited by
++        subgroups.
      :param kwargs: Other arguments passed to :class:`Command`.
  
-     .. versionchanged:: 8.0
-@@ -1696,6 +1699,9 @@ class Group(Command):
- 
-     .. versionchanged:: 8.2
-         Merged with and replaces the ``MultiCommand`` base class.
-+
 +    .. versionchanged:: 8.6
 +        Added the ``prefix_matching`` parameter.
-     """
++
+     .. versionchanged:: 8.0
+         The ``commands`` argument can be a list of command objects.
  
-     allow_extra_args = True
-@@ -1725,6 +1731,7 @@ class Group(Command):
+@@ -1725,6 +1732,7 @@ class Group(Command):
      invoke_without_command: bool
      subcommand_metavar: str
      chain: bool
@@ -30,7 +26,7 @@ index e4b6b57..081488e 100644
      _result_callback: t.Callable[..., t.Any] | None
  
      def __init__(
-@@ -1738,6 +1745,7 @@ class Group(Command):
+@@ -1738,6 +1746,7 @@ class Group(Command):
          subcommand_metavar: str | None = None,
          chain: bool = False,
          result_callback: t.Callable[..., t.Any] | None = None,
@@ -38,54 +34,105 @@ index e4b6b57..081488e 100644
          **kwargs: t.Any,
      ) -> None:
          super().__init__(name, **kwargs)
-@@ -1771,6 +1779,7 @@ class Group(Command):
- 
-         self.subcommand_metavar = subcommand_metavar
-         self.chain = chain
-+        self.prefix_matching = prefix_matching
+@@ -1774,6 +1783,8 @@ class Group(Command):
          # The result callback that is stored. This can be set or
          # overridden with the :func:`result_callback` decorator.
          self._result_callback = result_callback
-@@ -2099,6 +2108,32 @@ class Group(Command):
++        #: Resolve a subcommand from an unambiguous prefix of its name.
++        self.prefix_matching = prefix_matching
+ 
+         if self.chain:
+             for param in self.params:
+@@ -1798,6 +1809,10 @@ class Group(Command):
+                 commands[name] = command.to_info_dict(sub_ctx)
+ 
+         info_dict.update(commands=commands, chain=self.chain)
++
++        if self.prefix_matching:
++            info_dict["prefix_matching"] = True
++
+         return info_dict
+ 
+     def add_command(self, cmd: Command, name: str | None = None) -> None:
+@@ -2091,6 +2106,7 @@ class Group(Command):
+         cmd_name = make_str(args[0])
+ 
+         # Get the command
++        token = cmd_name
+         cmd = self.get_command(ctx, cmd_name)
+ 
+         # If we can't find the command but there is a normalization
+@@ -2099,6 +2115,23 @@ class Group(Command):
              cmd_name = ctx.token_normalize_func(cmd_name)
              cmd = self.get_command(ctx, cmd_name)
  
-+        # If enabled and there is no exact match, look for a single visible
-+        # command that starts with the given token.
-+        if cmd is None and self.prefix_matching and cmd_name:
-+            matches = []
-+
-+            for name in self.list_commands(ctx):
-+                if not name.startswith(cmd_name):
-+                    continue
-+
-+                command = self.get_command(ctx, name)
-+
-+                if command is None or command.hidden:
-+                    continue
-+
-+                matches.append((name, command))
++        # If enabled, try to match a unique prefix of a visible command.
++        if cmd is None and self.prefix_matching and token and token[0] != "-":
++            matches = self._match_command_prefix(ctx, token)
 +
 +            if len(matches) == 1:
 +                cmd_name, cmd = matches[0]
-+            elif len(matches) > 1:
++            elif matches:
++                if ctx.resilient_parsing:
++                    return None, None, args[1:]
++
 +                names = ", ".join(sorted(name for name, _ in matches))
 +                ctx.fail(
-+                    _("Ambiguous command {token!r}. Could be: {names}.").format(
-+                        token=make_str(args[0]), names=names
++                    _("Ambiguous command {name!r}. Could be: {names}.").format(
++                        name=token, names=names
 +                    )
 +                )
 +
          # If we don't find the command we want to show an error message
          # to the user that it was not provided.  However, there is
          # something else we should do: if the first argument looks like
-@@ -2108,6 +2143,9 @@ class Group(Command):
-         if cmd is None and not ctx.resilient_parsing:
-             if _split_opt(cmd_name)[0]:
-                 self.parse_args(ctx, args)
-+            # With prefix matching, report the token as the user typed it.
-+            if self.prefix_matching:
-+                cmd_name = make_str(args[0])
+@@ -2111,6 +2144,49 @@ class Group(Command):
              raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
          return cmd_name if cmd else None, cmd, args[1:]
  
++    def _match_command_prefix(
++        self, ctx: Context, token: str
++    ) -> list[tuple[str, Command]]:
++        """Find the visible commands whose name starts with ``token``,
++        applying :attr:`Context.token_normalize_func` to both sides. If
++        any candidate matches exactly after normalization, only those
++        candidates are returned.
++
++        :param ctx: Invocation context for this group.
++        :param token: The command token as typed by the user.
++
++        .. versionadded:: 8.6
++        """
++
++        def norm(value: str) -> str:
++            if ctx.token_normalize_func is not None:
++                return ctx.token_normalize_func(value)
++
++            return value
++
++        prefix = norm(token)
++        seen: set[str] = set()
++        matches: list[tuple[str, Command]] = []
++
++        for name in self.list_commands(ctx):
++            if name in seen:
++                continue
++
++            seen.add(name)
++
++            if not norm(name).startswith(prefix):
++                continue
++
++            cmd = self.get_command(ctx, name)
++
++            if cmd is None or cmd.hidden:
++                continue
++
++            matches.append((name, cmd))
++
++        exact = [(name, cmd) for name, cmd in matches if norm(name) == prefix]
++        return exact or matches
++
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+         """Return a list of completions for the incomplete value. Looks
+         at the names of options, subcommands, and chained

@@ -1,0 +1,20 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "fail_to_pass": {
+    "tests/test_crucible_option_requires_excludes.py::test_req10_info_dict_help_extra_and_help_output": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req1_normalization_and_decorator_forwarding": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req2_constructor_validation_messages_and_order": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req3_only_commandline_and_environment_count_as_provided": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req3_req7_secondary_flag_count_and_multiple": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req4_check_timing_precedence_and_group_scoping": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req5_requires_semantics": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req6_excludes_semantics": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req7_display_names": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req8_evaluation_order_first_violation_only": "failed",
+    "tests/test_crucible_option_requires_excludes.py::test_req9_unknown_names_and_resilient_parsing": "failed"
+  },
+  "pass_to_pass_failed": {},
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2434
+}

@@ -3,23 +3,20 @@
   "passed": true,
   "main_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
   "names": [
-    "CommandCollection",
     "__init__",
-    "accept",
-    "attribute",
     "deprecated",
+    "description",
+    "example",
     "examples",
+    "exported",
     "format_examples",
-    "forward",
-    "forwarded",
-    "instance",
-    "normalised"
+    "includes",
+    "show_default",
+    "show_examples",
+    "to_info_dict",
+    "usage"
   ],
   "hits": {
-    "CommandCollection": [
-      "src/click/core.py:2164: class CommandCollection(Group):",
-      "src/click/__init__.py:12: from .core import CommandCollection as CommandCollection"
-    ],
     "__init__": [
       "src/click/core.py:368: def __init__(",
       "src/click/core.py:1059: def __init__(",
@@ -29,26 +26,6 @@
       "src/click/core.py:2188: super().__init__(name, **kwargs)",
       "src/click/core.py:2366: # `Parameter.type` is annotated in `__init__` to avoid confusing mypy",
       "src/click/core.py:2397: def __init__("
-    ],
-    "accept": [
-      "src/click/core.py:2525: ``str.isidentifier`` accepts a keyword, so ``--from`` names a parameter",
-      "src/click/core.py:3074: :param multiple: if this is set to `True` then the argument is accepted",
-      "src/click/core.py:3774: # Non-boolean flags are more liberal in what they accept. But a flag being a",
-      "src/click/decorators.py:440: The parameters and message variables accepted by this option are frozen: no new",
-      "src/click/shell_completion.py:636: accept values.",
-      "src/click/termui.py:266: # Defaults of any type are accepted and round trip through",
-      "src/click/termui.py:492: iterating over the progress bar.  The update method accepts the number",
-      "src/click/termui.py:894: file as an indirection in that case. It accepts a path"
-    ],
-    "attribute": [
-      "src/click/core.py:308: The ``protected_args`` attribute is deprecated and will be removed in",
-      "src/click/core.py:666: this method, set the :attr:`formatter_class` attribute.",
-      "src/click/core.py:669: Added the :attr:`formatter_class` attribute.",
-      "src/click/core.py:1077: #: :class:`Context`\\'s :attr:`~Context.info_name` attribute.",
-      "src/click/core.py:1234: # Cache the help option object in private _help_option attribute to",
-      "src/click/core.py:1365: this method, set the :attr:`context_class` attribute.",
-      "src/click/core.py:1378: Added the :attr:`context_class` attribute.",
-      "src/click/core.py:1853: :attr:`command_class` attribute."
     ],
     "deprecated": [
       "src/click/core.py:130: def _format_deprecated_label(deprecated: bool | str) -> str:",
@@ -60,40 +37,68 @@
       "src/click/core.py:143: return f\" {deprecated}\"",
       "src/click/core.py:308: The ``protected_args`` attribute is deprecated and will be removed in"
     ],
+    "description": [
+      "src/click/core.py:1334: An argument with no help gets an empty description, the same way an option",
+      "src/click/core.py:3980: an empty description.",
+      "src/click/decorators.py:97: key: str, *, doc_description: str | None = None",
+      "src/click/decorators.py:104: :param doc_description: Description of the object being passed,",
+      "src/click/decorators.py:119: if doc_description is None:",
+      "src/click/decorators.py:120: doc_description = f\"the {key!r} key from :attr:`click.Context.meta`\"",
+      "src/click/decorators.py:123: f\"Decorator that passes {doc_description} as the first argument\"",
+      "src/click/decorators.py:330: :class:`Parameter` for descriptions of parameters."
+    ],
+    "example": [
+      "src/click/core.py:2995: # handle_parse_result (from another option's callback for example). Keep",
+      "src/click/decorators.py:175: ``_command``, ``_cmd``, ``_group``, and ``_grp`` are removed. For example,",
+      "src/click/shell_completion.py:605: split_arg_string(\"example 'my file\")",
+      "src/click/shell_completion.py:606: [\"example\", \"my file\"]",
+      "src/click/shell_completion.py:608: split_arg_string(\"example my\\\\\")",
+      "src/click/shell_completion.py:609: [\"example\", \"my\"]",
+      "src/click/termui.py:205: For example if type is a Choice of either day or week,",
+      "src/click/testing.py:350: to `<stdout>`.  This is useful for showing examples in"
+    ],
     "examples": [
       "src/click/testing.py:350: to `<stdout>`.  This is useful for showing examples in"
     ],
-    "forward": [
-      "src/click/core.py:475: #: forward all arguments.",
-      "src/click/core.py:891: keyword arguments are forwarded directly to the function.",
-      "src/click/core.py:893: arguments are forwarded as well but proper click parameters",
-      "src/click/core.py:899: passed if :meth:`forward` is called at multiple levels.",
-      "src/click/core.py:927: # Track all kwargs as params, so that forward() will pass",
-      "src/click/core.py:936: def forward(self, cmd: Command, /, *args: t.Any, **kwargs: t.Any) -> t.Any:",
-      "src/click/core.py:943: passed if ``forward`` is called at multiple levels.",
-      "src/click/core.py:945: # Can only forward to other commands, not direct callbacks."
+    "exported": [
+      "src/click/core.py:1773: #: The registered subcommands by their exported names.",
+      "CHANGES.md:818: - Mark top-level names as exported so type checking understand imports"
     ],
-    "forwarded": [
-      "src/click/core.py:891: keyword arguments are forwarded directly to the function.",
-      "src/click/core.py:893: arguments are forwarded as well but proper click parameters",
-      "src/click/core.py:1374: :param extra: extra keyword arguments forwarded to the context",
-      "src/click/core.py:1543: :param extra: extra keyword arguments are forwarded to the context",
-      "src/click/decorators.py:178: All keyword arguments are forwarded to the underlying command class.",
-      "src/click/decorators.py:325: arguments are forwarded unchanged (except ``cls``).",
-      "src/click/decorators.py:353: arguments are forwarded unchanged (except ``cls``).",
-      "src/click/shell_completion.py:210: # as parsed by PowerShell. The command text is forwarded verbatim through"
+    "includes": [
+      "src/click/_compat.py:448: os.chmod(tmp_filename, perm)  # in case perm includes bits in umask",
+      "CHANGES.md:76: - {class}`Argument` accepts a `help` parameter, and help output includes"
     ],
-    "instance": [
-      "src/click/core.py:84: if not base_command.chain or not isinstance(cmd, Group):",
-      "src/click/core.py:133: if isinstance(deprecated, str):",
-      "src/click/core.py:142: if isinstance(deprecated, str):",
-      "src/click/core.py:295: etc.).  This for instance can be used to",
-      "src/click/core.py:300: default not the case.  This for instance would affect",
-      "src/click/core.py:640: The keys are supposed to be unique dotted strings.  For instance",
-      "src/click/core.py:753: if isinstance(self.parent.command, Command):",
-      "src/click/core.py:772: if isinstance(node.obj, object_type):"
+    "show_default": [
+      "src/click/core.py:302: :param show_default: Show the default value for commands. If this",
+      "src/click/core.py:304: context. ``Command.show_default`` overrides this default for the",
+      "src/click/core.py:312: The ``show_default`` parameter is overridden by",
+      "src/click/core.py:313: ``Command.show_default``, instead of the other way around.",
+      "src/click/core.py:316: The ``show_default`` parameter defaults to the value from the",
+      "src/click/core.py:320: Added the ``show_default`` parameter.",
+      "src/click/core.py:361: show_default: bool | None",
+      "src/click/core.py:385: show_default: bool | None = None,"
+    ],
+    "to_info_dict": [
+      "src/click/core.py:555: def to_info_dict(self) -> dict[str, t.Any]:",
+      "src/click/core.py:563: info = ctx.to_info_dict()",
+      "src/click/core.py:568: \"command\": self.command.to_info_dict(self),",
+      "src/click/core.py:1103: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+      "src/click/core.py:1106: \"params\": [param.to_info_dict() for param in self.get_params(ctx)],",
+      "src/click/core.py:1808: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+      "src/click/core.py:1809: info_dict = super().to_info_dict(ctx)",
+      "src/click/core.py:1821: commands[name] = command.to_info_dict(sub_ctx)"
+    ],
+    "usage": [
+      "src/click/core.py:152: def augment_usage_errors(",
+      "src/click/core.py:606: Example usage::",
+      "src/click/core.py:646: Example usage::",
+      "src/click/core.py:663: usage output.",
+      "src/click/core.py:743: \"\"\"The computed command path.  This is used for the ``usage``",
+      "src/click/core.py:755: parent_command_path.extend(param.get_usage_pieces(self))",
+      "src/click/core.py:856: def get_usage(self) -> str:",
+      "src/click/core.py:857: \"\"\"Helper method to get formatted usage string for the current"
     ]
   },
   "exists_upstream": false,
-  "reason": "The grep results show no `examples` parameter, attribute, or `format_examples` method in upstream Click main. The only `examples` hit is an unrelated comment in testing.py ('useful for showing examples in...'). Command.__init__ appears at core.py:1059 with `deprecated` handling, but there is no `examples` handling. The feature is not implemented upstream."
+  "reason": "The grep hits for upstream main show no `examples` parameter on Command, no `show_examples` on Context, no `format_examples`, and no `click.example` decorator. The only 'examples' hit is an unrelated docstring in testing.py, and 'example' hits are generic word matches in comments. The 'deprecated' hits show only the existing deprecated label helpers, with no examples argument alongside. to_info_dict hits show no 'examples' key. The feature does not appear to be implemented upstream."
 }

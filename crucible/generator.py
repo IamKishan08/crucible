@@ -58,8 +58,19 @@ Variation axis {axis}: {axis_name} -- {axis_kind}
 Seed idea:
 {idea}
 
+Difficulty target: HARD for a strong AI coding agent, achieved through DEPTH, never through vagueness.
+- At least 3 requirements must pin down how the feature interacts with existing Click machinery that a
+  naive implementation would miss, for example: parameter sources (command line vs envvar vs default_map
+  vs default), `Context.token_normalize_func`, nested/chained groups and parent contexts,
+  `resilient_parsing` / shell completion, `standalone_mode=False`, `to_info_dict()`, help formatter width
+  and indentation, `show_default`, `multiple=True` / `nargs`, deprecation warnings, or `CliRunner` isolation.
+- Include precisely specified tricky edge cases (ordering, de-duplication, inclusive vs exclusive bounds,
+  empty inputs, repeated invocations, interaction of two new options with each other).
+- A correct implementation must change at least two existing functions or classes.
+- Every behaviour must still be stated explicitly and unambiguously; hidden tests may only check what you write.
+
 Rules:
-- 5 to 8 requirements, numbered REQ-1..REQ-n, each atomic and testable.
+- 7 to 10 requirements, numbered REQ-1..REQ-n, each atomic and testable.
 - State exact public names, import locations, signatures and defaults.
 - Whenever behaviour includes an error, state the exception type and the exact message text (or the
   exact substring that must appear) so tests can check it fairly.
@@ -67,7 +78,7 @@ Rules:
 - Include 2-4 concrete examples with exact expected output.
 - Existing behaviour must not change unless the feature explicitly opts in.
 - No network, no credentials, nothing security related.
-- Keep the scope implementable in 15-250 changed lines of src/click.
+- Keep the scope implementable in 40-250 changed lines of src/click.
 
 Relevant part of Click's public API (AST outline of the base commit):
 {outline}
@@ -97,7 +108,7 @@ You see ONLY the task instruction (the same text the evaluated AI sees), not any
 === end ===
 
 Write ONE pytest module that verifies the requirements. Rules:
-- 5 to 9 test functions. Each test name starts with `test_reqN_` naming the requirement it verifies
+- 7 to 12 test functions; every interaction requirement gets its own dedicated test. Each test name starts with `test_reqN_` naming the requirement it verifies
   (e.g. `test_req2_rejects_unknown_unit`); a test covering two requirements may use `test_req2_req3_...`.
 - Every requirement must be covered by at least one test.
 - IMPORTANT: import every NEW symbol inside the test functions (not at module top), so on the unmodified

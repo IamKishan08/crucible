@@ -1,0 +1,28 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "fail_to_pass": {
+    "tests/test_crucible_command_examples_section.py::test_req10_existing_behaviour_unchanged": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req1_examples_normalized_and_stored": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req2_invalid_examples_raise": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_deduplication": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req4_example_decorator": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req5_req6_examples_section_rendering": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req6_width_and_no_usage_wrap": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req7_command_path_substitution": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req8_show_examples_context_setting": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req9_to_info_dict_examples": "passed"
+  },
+  "pass_to_pass_failed": {
+    "tests/test_formatting.py::test_basic_functionality": "failed",
+    "tests/test_formatting.py::test_formatting_custom_type_metavar": "failed",
+    "tests/test_formatting.py::test_formatting_empty_help_lines": "failed",
+    "tests/test_formatting.py::test_global_show_default": "failed",
+    "tests/test_formatting.py::test_truncating_docstring": "failed",
+    "tests/test_formatting.py::test_truncating_docstring_no_help": "failed",
+    "tests/test_formatting.py::test_wrapping_long_command_name": "failed",
+    "tests/test_formatting.py::test_wrapping_long_options_strings": "failed"
+  },
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2426
+}

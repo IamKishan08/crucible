@@ -38,6 +38,8 @@
     "leaks": [],
     "touched_files": [
       "src/click/__init__.py",
+      "src/click/core.py",
+      "src/click/termui.py",
       "src/click/types.py"
     ]
   },

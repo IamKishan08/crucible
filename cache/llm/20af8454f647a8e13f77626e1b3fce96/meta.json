@@ -1,0 +1,11 @@
+{
+  "key": "20af8454f647a8e13f77626e1b3fce96",
+  "role": "decoy",
+  "tag": "click-b-option-requires-excludes:decoy-misread:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T15:38:08",
+  "agent_summary": "The deliberate flaw is that `ParameterSource.PROMPT` counts as \"provided\" in the constraint check, so an option filled in by an interactive prompt can trigger or satisfy `requires`/`excludes`, which REQ-3 says it must not.\n\nThe existing suite has 6 failures, all in `tests/test_info_dict.py`. They come from the new `requires` and `excludes` keys in `Option.to_info_dict()`, which REQ-10 requires, so they are expected. I did not run the three examples from the task or write any tests for the constraints themselves.",
+  "cost_usd": 0.171018,
+  "num_turns": 18
+}

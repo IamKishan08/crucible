@@ -1,27 +1,27 @@
-  1/1 Mean: 0.875 ---------------------------------------- 0:00:59 0:00:00
+  1/1 Mean: 0.727 ---------------------------------------- 0:00:51 0:00:00
 adhoc • oracle
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
 ├────────┼────────────┼───────┤
-│      1 │          0 │ 0.875 │
+│      1 │          0 │ 0.727 │
 └────────┴────────────┴───────┘
 
-┌────────┬───────┐
-│ Reward │ Count │
-├────────┼───────┤
-│ 0.875  │     1 │
-└────────┴───────┘
+┌────────────────────┬───────┐
+│ Reward             │ Count │
+├────────────────────┼───────┤
+│ 0.7272727272727273 │     1 │
+└────────────────────┴───────┘
 
 Job Info
-Total runtime: 59s
+Total runtime: 51s
 Results written to D:\Vektor 
-Labs\Innodata\output\runs\click-a-duration-paramtype\harbor\mutant_m00\2026-12-
-06__12-39-30\result.json
+Labs\crucible-hard\output\runs\click-a-duration-paramtype\harbor\mutant_m00\202
+6-12-06__16-01-47\result.json
 Inspect results by running `harbor view D:\Vektor 
-Labs\Innodata\output\runs\click-a-duration-paramtype\harbor\mutant_m00`
+Labs\crucible-hard\output\runs\click-a-duration-paramtype\harbor\mutant_m00`
 Share results by running `harbor upload D:\Vektor 
-Labs\Innodata\output\runs\click-a-duration-paramtype\harbor\mutant_m00\2026-12-
-06__12-39-30`
+Labs\crucible-hard\output\runs\click-a-duration-paramtype\harbor\mutant_m00\202
+6-12-06__16-01-47`
 
 
 --- stderr ---

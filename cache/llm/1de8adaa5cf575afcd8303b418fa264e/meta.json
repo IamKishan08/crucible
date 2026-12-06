@@ -1,0 +1,11 @@
+{
+  "key": "1de8adaa5cf575afcd8303b418fa264e",
+  "role": "solver",
+  "tag": "click-d-command-examples-section:solver:a1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T16:07:28",
+  "agent_summary": "Examples are now supported on commands and groups, and the output matches your expected text for the examples I ran (the `tool` example's `--help` and the `cli sync` wrapping case). The rest of the test suite passes except 4 tests in `tests/test_info_dict.py`.\n\n**Those 4 failures:** `test_command[Command]`, `test_command[Group]`, `test_command[Nested Group]` and `test_context` fail because they compare against exact info dicts. REQ-9 adds an `\"examples\"` key, so those expectations are now out of date. I left the tests untouched, as instructed. They'll need `\"examples\": []` added.\n\n**Not run:** I didn't run the other two examples from the spec. The `show_examples` inheritance example and the validation-error messages have no check beyond reading the code.\n\n**What changed**\n- **`src/click/core.py`:**\n  - `Command.__init__` takes `examples`, validated and normalized into `Command.examples` per REQ-1 to REQ-3.\n  - `Command.format_examples` renders the section, and `format_help` calls it between options and the epilog.\n  - `to_info_dict` includes the `\"examples\"` key.\n  - `Context` has `show_examples`, inherited from the parent and defaulting to `True`.\n- **`src/click/decorators.py`:** `@click.example` validates eagerly. Stacked under `@command`/`@group`, its entries come after the `examples=` keyword, in top-to-bottom order. On an existing `Command` it appends unless an equal entry is already there. `@command`/`@group` merge the two sources.\n- **`src/click/__init__.py`:** exports `example`.\n\n**Wrapping:** the spec says to use `formatter.write_text(description)`. That gave different wrapping from your expected 40-column output, because `write_text` wraps to the full formatter width. So `format_examples` calls `wrap_text` directly with `max(width - current_indent, 11)`, which reproduces the expected output.",
+  "cost_usd": 0.2606482,
+  "num_turns": 37
+}
