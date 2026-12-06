@@ -1,0 +1,23 @@
+fatal: bad revision 'HEAD'
+  1/1 Mean: 0.000 ---------------------------------------- 0:00:41 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 41s
+Results written to 
+output\runs\skeleton\harbor\nop\2026-12-06__12-10-18\result.json
+Inspect results by running `harbor view output\runs\skeleton\harbor\nop`
+Share results by running `harbor upload 
+output\runs\skeleton\harbor\nop\2026-12-06__12-10-18`
+

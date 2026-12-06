@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+work/
+jobs/
+.pytest_cache/
+output/runs/**/harbor/
+output/runs/**/raw/
+*.egg-info/

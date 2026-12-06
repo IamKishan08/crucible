@@ -1,0 +1,34 @@
+# Crucible configuration: single source of truth for the pipeline.
+repo:
+  url: https://github.com/pallets/click
+  base_tag: "8.5.1"
+  base_commit: cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+  upstream_main_ref: main          # cloned into work/click-main for the novelty check
+  license: BSD-3-Clause
+docker:
+  base_image: python:3.12-slim-bookworm
+  image_tag: crucible-click-base:cf19179
+models:
+  # Claude Code CLI aliases / ids. Generation uses the strongest model; adversarial roles use a different one.
+  spec: claude-opus-5-5
+  solution: claude-opus-5-5
+  tests: claude-opus-5-5
+  decoy: claude-sonnet-5-5
+  judge: claude-sonnet-5-5
+  solver: claude-sonnet-5-5
+thresholds:
+  mutation_kill_rate: 0.85
+  max_mutants_per_task: 15
+  decoys_per_task: 3
+  flakiness_repeats: 3
+  max_jaccard_files: 0.3
+  max_repair_rounds: 2
+  min_feature_tests: 4
+  max_feature_tests: 10
+  min_patch_lines: 15
+  max_patch_lines: 250
+seed: 20261206
+llm:
+  max_parallel: 2
+  timeout_sec: 900
+  agent_max_turns: 40

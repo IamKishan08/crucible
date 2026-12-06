@@ -1,0 +1,47 @@
+schema_version = "1.4"
+artifacts = []
+source = "https://github.com/pallets/click@{{ base_commit }}"
+
+[task]
+name = "vektor-labs/{{ task_id }}"
+version = "1.0.0"
+description = {{ title | tojson }}
+authors = [{ name = "Vektor Labs (Crucible pipeline)" }]
+keywords = ["click", "python", "feature", "axis-{{ axis | lower }}"]
+
+[metadata]
+repo = "https://github.com/pallets/click"
+base_tag = "{{ base_tag }}"
+base_commit = "{{ base_commit }}"
+license = "BSD-3-Clause"
+license_note = "Task targets pallets/click (BSD-3-Clause). Crucible pipeline and task scaffolding are MIT."
+task_type = "feature"
+axis = "{{ axis }}"
+axis_name = {{ axis_name | tojson }}
+requirements = {{ requirements | tojson }}
+feature_tests = {{ n_tests }}
+generator = "crucible"
+generator_model = {{ generator_model | tojson }}
+difficulty = {{ difficulty | tojson }}
+category = "software_engineering"
+tags = ["click", "feature-development", "track-1"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]
