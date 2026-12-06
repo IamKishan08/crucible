@@ -37,6 +37,6 @@
 
 ## W7 submit (human)
 - [x] repo public (human OK, 18:39)
-- [x] narrated demo video (3:29) on Google Drive, anyone with link
+- [x] narrated demo video v2 (2:54, Sarvam en-IN voice, real terminal footage) on Google Drive, anyone with link
 - [x] deck PDF on official template (15 slides, 0.9 MB) in submission/
-- [ ] human submits the Hack2skill form
+- [x] Hack2skill form submitted (20.36 IST, Sun 6 Dec 2026)
