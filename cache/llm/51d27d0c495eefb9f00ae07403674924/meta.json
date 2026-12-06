@@ -1,0 +1,11 @@
+{
+  "key": "51d27d0c495eefb9f00ae07403674924",
+  "role": "solution",
+  "tag": "click-d-command-examples-section:solution:v1",
+  "backend": "cli",
+  "model": "claude-opus-5-5",
+  "created": "2026-12-06T12:28:03",
+  "agent_summary": "1. `src/click/core.py` is the only file changed. `Command.__init__` takes a new `examples=` argument (right after `deprecated`). A helper `_normalize_examples` turns it into `Command.examples`, a list of `(usage, description)` tuples, and raises the exact `TypeError` from the spec for invalid items. `Group`, `CommandCollection` and the decorators accept it too, because they already pass extra arguments through.\n2. The new `Command.format_examples` writes an \"Examples:\" section: each usage on its own line, unwrapped, and any description indented one more level and wrapped to the formatter width. `format_help` calls it after `format_options` and before `format_epilog`, and writes nothing when there are no examples.\n3. I checked all four spec examples plus per-command scope and invalid inputs, and the output matched. The test suite gives 2329 passed, 101 skipped, 1 xfailed, no failures. I had to skip `tests/test_deprecations.py`: it errors on import here because click isn't installed as a package.\n\nOne thing left over: deleting my scratch script needed your approval, so it's still there. You can delete it yourself: `C:\\Users\\kishan\\AppData\\Local\\Temp\\claude\\C--Users-kishan-AppData-Local-Temp-crucible-wt-click-d-command-examples-section-sol1\\1b935e7e-b596-42ef-b884-a5bf97a16deb\\scratchpad\\try_examples.py` (it's outside the repo).",
+  "cost_usd": 0.3419987,
+  "num_turns": 20
+}

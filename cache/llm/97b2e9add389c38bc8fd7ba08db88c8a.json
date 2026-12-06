@@ -1,0 +1,10 @@
+{
+  "key": "97b2e9add389c38bc8fd7ba08db88c8a",
+  "role": "judge",
+  "tag": "click-a-duration-paramtype:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:25:18",
+  "prompt_sha": "d75391a0f101e4f7d835c169b3d399f7c5f0942f9bab2c4676aaa244f3c7de5e",
+  "result": "{\"exists_upstream\": false, \"reason\": \"Upstream Click's built-in parameter types are STRING, INT, FLOAT, BOOL, UUID, File, Path, Choice, IntRange, FloatRange, DateTime, and Tuple. There is no Duration type returning datetime.timedelta, and click.Duration is not exported from __init__.py. The grep hits shown are only generic matches for __init__, to_info_dict and similar names in core.py, and none of them relate to a Duration type.\"}"
+}

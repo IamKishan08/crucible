@@ -1,0 +1,162 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..384aea6 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -171,6 +171,35 @@ def iter_params_for_processing(
+     return sorted(declaration_order, key=sort_key)
+ 
+ 
++def _normalize_param_names(
++    names: str | cabc.Sequence[str] | None,
++) -> tuple[str, ...]:
++    """Normalize the value of an option's ``requires`` or ``excludes``
++    argument to a tuple of parameter names.
++    """
++    if names is None:
++        return ()
++
++    if isinstance(names, str):
++        return (names,)
++
++    return tuple(names)
++
++
++def _constraint_display_name(param: Parameter) -> str:
++    """The name used to refer to a parameter in ``requires`` and
++    ``excludes`` error messages.
++    """
++    if isinstance(param, Option):
++        for opt in param.opts:
++            if opt.startswith("--"):
++                return opt
++
++        return param.opts[0]
++
++    return param.human_readable_name
++
++
+ class ParameterSource(enum.IntEnum):
+     """This is an :class:`~enum.IntEnum` that indicates the source of a
+     parameter's value.
+@@ -1384,6 +1413,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._check_option_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1429,66 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_option_constraints(self, ctx: Context) -> None:
++        """Validate the ``requires`` and ``excludes`` constraints of this
++        command's options. Only values that were provided on the command
++        line or through an environment variable are considered.
++
++        :raises ValueError: An option references an unknown parameter.
++        :raises UsageError: A constraint is violated.
++        """
++        params = self.get_params(ctx)
++        options = [p for p in params if isinstance(p, Option)]
++
++        if not any(o.requires or o.excludes for o in options):
++            return
++
++        by_name: dict[str, Parameter] = {}
++
++        for param in params:
++            if param.name is not None:
++                by_name.setdefault(param.name, param)
++
++        for option in options:
++            for name in (*option.requires, *option.excludes):
++                if name not in by_name:
++                    raise ValueError(
++                        f"Option '{_constraint_display_name(option)}' references"
++                        f" unknown parameter '{name}'."
++                    )
++
++        def is_provided(name: str | None) -> bool:
++            return name is not None and ctx.get_parameter_source(name) in (
++                ParameterSource.COMMANDLINE,
++                ParameterSource.ENVIRONMENT,
++            )
++
++        for option in options:
++            if not is_provided(option.name):
++                continue
++
++            for name in option.requires:
++                if name != option.name and not is_provided(name):
++                    raise UsageError(
++                        _("Option '{name}' requires '{other}'.").format(
++                            name=_constraint_display_name(option),
++                            other=_constraint_display_name(by_name[name]),
++                        ),
++                        ctx=ctx,
++                    )
++
++            for name in option.excludes:
++                if name != option.name and is_provided(name):
++                    raise UsageError(
++                        _(
++                            "Option '{name}' cannot be used together with '{other}'."
++                        ).format(
++                            name=_constraint_display_name(option),
++                            other=_constraint_display_name(by_name[name]),
++                        ),
++                        ctx=ctx,
++                    )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2932,8 +3024,17 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param requires: Name or names of other parameters of the same
++        command that must also be provided when this option is
++        provided on the command line or through an environment variable.
++    :param excludes: Name or names of other parameters of the same
++        command that must not be provided when this option is provided
++        on the command line or through an environment variable.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6
++        Added the ``requires`` and ``excludes`` parameters.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2979,6 +3080,8 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    requires: tuple[str, ...]
++    excludes: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3102,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3158,8 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.requires = _normalize_param_names(requires)
++        self.excludes = _normalize_param_names(excludes)
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

@@ -1,0 +1,62 @@
+{
+  "check": "novelty",
+  "passed": true,
+  "main_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "names": [
+    "Duration",
+    "__init__",
+    "duration",
+    "export",
+    "param_type",
+    "subclass",
+    "to_info_dict"
+  ],
+  "hits": {
+    "__init__": [
+      "src/click/core.py:368: def __init__(",
+      "src/click/core.py:1059: def __init__(",
+      "src/click/core.py:1753: def __init__(",
+      "src/click/core.py:1766: super().__init__(name, **kwargs)",
+      "src/click/core.py:2182: def __init__(",
+      "src/click/core.py:2188: super().__init__(name, **kwargs)",
+      "src/click/core.py:2366: # `Parameter.type` is annotated in `__init__` to avoid confusing mypy",
+      "src/click/core.py:2397: def __init__("
+    ],
+    "export": [
+      "src/click/core.py:1773: #: The registered subcommands by their exported names.",
+      "CHANGES.md:818: - Mark top-level names as exported so type checking understand imports"
+    ],
+    "param_type": [
+      "src/click/core.py:2340: param_type_name = \"parameter\"",
+      "src/click/core.py:2473: f\"The {self.param_type_name} '{self.spec}' \"",
+      "src/click/core.py:2475: f\"{self.param_type_name} cannot be required.\"",
+      "src/click/core.py:2500: \"param_type_name\": self.param_type_name,",
+      "src/click/core.py:2550: f\"{self.param_type_name.capitalize()} {list(decls)!r} uses {name!r}\"",
+      "src/click/core.py:2950: \"DeprecationWarning: The {param_type} {name!r} is deprecated.\"",
+      "src/click/core.py:2953: param_type=self.param_type_name,",
+      "src/click/core.py:3113: param_type_name = \"option\""
+    ],
+    "subclass": [
+      "src/click/core.py:110: between ``__init_subclass__`` and the ``class`` statement that the",
+      "src/click/core.py:1680: def __subclasscheck__(cls, subclass: type) -> bool:",
+      "src/click/core.py:1681: return issubclass(subclass, cls.__bases__[0])",
+      "src/click/core.py:2176: This is a subclass of ``Group``. Commands are looked up first on this",
+      "src/click/core.py:2234: :class:`Option`\\s or :class:`Argument`\\s.  Other subclasses are currently",
+      "src/click/core.py:2383: def __init_subclass__(cls, **kwargs: t.Any) -> None:",
+      "src/click/core.py:2384: super().__init_subclass__(**kwargs)",
+      "src/click/core.py:2581: property, so an override in a subclass has no effect."
+    ],
+    "to_info_dict": [
+      "src/click/core.py:555: def to_info_dict(self) -> dict[str, t.Any]:",
+      "src/click/core.py:563: info = ctx.to_info_dict()",
+      "src/click/core.py:568: \"command\": self.command.to_info_dict(self),",
+      "src/click/core.py:1103: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+      "src/click/core.py:1106: \"params\": [param.to_info_dict() for param in self.get_params(ctx)],",
+      "src/click/core.py:1808: def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:",
+      "src/click/core.py:1809: info_dict = super().to_info_dict(ctx)",
+      "src/click/core.py:1821: commands[name] = command.to_info_dict(sub_ctx)"
+    ]
+  },
+  "exists_upstream": false,
+  "reason": "Upstream Click's built-in parameter types are STRING, INT, FLOAT, BOOL, UUID, File, Path, Choice, IntRange, FloatRange, DateTime, and Tuple. There is no Duration type returning datetime.timedelta, and click.Duration is not exported from __init__.py. The grep hits shown are only generic matches for __init__, to_info_dict and similar names in core.py, and none of them relate to a Duration type."
+}

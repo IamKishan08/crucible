@@ -1,0 +1,11 @@
+{
+  "key": "b6df9132e010c0bb3f71b7198436a9a5",
+  "role": "solution",
+  "tag": "click-c-group-prefix-matching:solution:v1",
+  "backend": "cli",
+  "model": "claude-opus-5-5",
+  "created": "2026-12-06T12:25:16",
+  "agent_summary": "I added a `prefix_matching: bool = False` keyword to `click.Group.__init__` in `src/click/core.py`. It's saved as the public `prefix_matching` attribute (with a docstring entry), and `@click.group`, `Group.group` and `CommandCollection` accept it through their existing keyword forwarding.\n\n`Group.resolve_command` only tries prefixes after both the exact and the normalized lookup fail. It ignores hidden commands and empty tokens, runs a single match under its full name, and raises `Ambiguous command 'st'. Could be: ...` (sorted) through `ctx.fail` when several match.\n\nThe suite passed (2329 passed, 101 skipped, 1 xfailed), with `tests/test_deprecations.py` left out: it can't be collected here because click isn't installed, so its package metadata is missing. A scratch script confirmed the spec examples; I couldn't delete it because the `rm` was blocked, so please delete `C:\\Users\\kishan\\AppData\\Local\\Temp\\claude\\C--Users-kishan-AppData-Local-Temp-crucible-wt-click-c-group-prefix-matching-sol1\\9b4738d7-ca6d-4e38-9b61-e844adb47a68\\scratchpad\\t.py`.",
+  "cost_usd": 0.30094740000000003,
+  "num_turns": 20
+}

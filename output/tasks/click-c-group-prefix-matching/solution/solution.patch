@@ -1,0 +1,91 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..081488e 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1689,6 +1689,9 @@ class Group(Command):
+         all the commands. If ``invoke_without_command`` is enabled, the value
+         will be the value returned by the group's callback, or an empty list if
+         ``chain`` is enabled.
++    :param prefix_matching: If a subcommand name doesn't match exactly, allow
++        it to match a visible command by an unambiguous prefix. This setting
++        is not inherited by nested groups.
+     :param kwargs: Other arguments passed to :class:`Command`.
+ 
+     .. versionchanged:: 8.0
+@@ -1696,6 +1699,9 @@ class Group(Command):
+ 
+     .. versionchanged:: 8.2
+         Merged with and replaces the ``MultiCommand`` base class.
++
++    .. versionchanged:: 8.6
++        Added the ``prefix_matching`` parameter.
+     """
+ 
+     allow_extra_args = True
+@@ -1725,6 +1731,7 @@ class Group(Command):
+     invoke_without_command: bool
+     subcommand_metavar: str
+     chain: bool
++    prefix_matching: bool
+     _result_callback: t.Callable[..., t.Any] | None
+ 
+     def __init__(
+@@ -1738,6 +1745,7 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        prefix_matching: bool = False,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+@@ -1771,6 +1779,7 @@ class Group(Command):
+ 
+         self.subcommand_metavar = subcommand_metavar
+         self.chain = chain
++        self.prefix_matching = prefix_matching
+         # The result callback that is stored. This can be set or
+         # overridden with the :func:`result_callback` decorator.
+         self._result_callback = result_callback
+@@ -2099,6 +2108,32 @@ class Group(Command):
+             cmd_name = ctx.token_normalize_func(cmd_name)
+             cmd = self.get_command(ctx, cmd_name)
+ 
++        # If enabled and there is no exact match, look for a single visible
++        # command that starts with the given token.
++        if cmd is None and self.prefix_matching and cmd_name:
++            matches = []
++
++            for name in self.list_commands(ctx):
++                if not name.startswith(cmd_name):
++                    continue
++
++                command = self.get_command(ctx, name)
++
++                if command is None or command.hidden:
++                    continue
++
++                matches.append((name, command))
++
++            if len(matches) == 1:
++                cmd_name, cmd = matches[0]
++            elif len(matches) > 1:
++                names = ", ".join(sorted(name for name, _ in matches))
++                ctx.fail(
++                    _("Ambiguous command {token!r}. Could be: {names}.").format(
++                        token=make_str(args[0]), names=names
++                    )
++                )
++
+         # If we don't find the command we want to show an error message
+         # to the user that it was not provided.  However, there is
+         # something else we should do: if the first argument looks like
+@@ -2108,6 +2143,9 @@ class Group(Command):
+         if cmd is None and not ctx.resilient_parsing:
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
++            # With prefix matching, report the token as the user typed it.
++            if self.prefix_matching:
++                cmd_name = make_str(args[0])
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+         return cmd_name if cmd else None, cmd, args[1:]
+ 

@@ -1,0 +1,11 @@
+{
+  "key": "6c1727d5802e85c136d52f3a231373d6",
+  "role": "solution",
+  "tag": "click-e-result-prompts-log:solution:v1",
+  "backend": "cli",
+  "model": "claude-opus-5-5",
+  "created": "2026-12-06T12:29:59",
+  "agent_summary": "1. `src/click/termui.py`: added a module-level `_prompt_recorder` (set to `None` unless a test run is active) and `_record_prompt()`. `prompt()` and `confirm()` call it with the full prompt text just before reading input, so retries, confirmation prompts and prompts that end in an abort are all recorded.\n2. `src/click/testing.py`: `Result` has a new `prompts: list[str]` attribute and an `__init__` keyword parameter (`None` becomes `[]`). `CliRunner.invoke` turns recording on with a new list for each call, puts the previous recorder back in a `finally` block, and passes the list to `Result`.\n3. All four spec examples print exactly the expected output. The suite gives 2329 passed, 101 skipped; I left out `tests/test_deprecations.py` because it can't load here (Click isn't installed as a package). I couldn't delete my scratch file because the `rm` needed approval, so `C:\\Users\\kishan\\AppData\\Local\\Temp\\claude\\C--Users-kishan-AppData-Local-Temp-crucible-wt-click-e-result-prompts-log-sol1\\69b0ccf9-cff7-4c12-a1d7-94eb46c397fd\\scratchpad\\t.py` is still there.\n\nOne thing to know: when `show_default` is a string, Click wraps it in parentheses, so you get `' [(x)]'` rather than the spec's `' [<show_default>]'`. I recorded that text unchanged, to follow the spec's rule that entries match the prompt exactly as Click builds it.",
+  "cost_usd": 0.3560796,
+  "num_turns": 24
+}

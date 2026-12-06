@@ -1,0 +1,11 @@
+{
+  "key": "220d38f434cfd1958eb6af82070fb47b",
+  "role": "decoy",
+  "tag": "click-a-duration-paramtype:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:29:44",
+  "agent_summary": "The deliberate flaw: `Duration.convert` never catches `OverflowError` when building the `timedelta`, so an input like `\"99999999999w\"` raises a raw `OverflowError` instead of failing with `\"... is too large.\"` (REQ-4c).\n\nThe existing suite passes (2329 passed) once `tests/test_deprecations.py` is ignored. That file fails to collect because the package metadata for `click` isn't installed in this environment.",
+  "cost_usd": 0.10001360000000001,
+  "num_turns": 14
+}

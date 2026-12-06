@@ -1,0 +1,13 @@
+click-d-command-examples-section spec {'version': 1, 'reqs': 7, 'title': 'Add 
+an `examples` section to command help output'}
+click-d-command-examples-section solution {'version': 1, 'ok': True, 'files': 
+['src/click/core.py'], 'added': 60, 'removed': 0, 'changed': 60, 'p2p_failed': 
+[]}
+click-d-command-examples-section tests {'version': 1, 'n': 16, 
+'failing_on_base': 16, 'passing_with_solution': 16, 'ok': True}
+{
+    'axis': 'D',
+    'task': 'click-d-command-examples-section',
+    'status': 'generated',
+    'tests': 16
+}

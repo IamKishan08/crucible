@@ -1,0 +1,5 @@
+click-e-result-prompts-log spec {'version': 1, 'reqs': 8, 'title': 'Record 
+prompts shown during CliRunner.invoke on Result.prompts'}
+click-e-result-prompts-log solution {'version': 1, 'ok': True, 'files': 
+['src/click/termui.py', 'src/click/testing.py'], 'added': 27, 'removed': 0, 
+'changed': 27, 'p2p_failed': []}

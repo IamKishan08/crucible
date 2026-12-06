@@ -1,2 +1,13 @@
 click-b-option-requires-excludes spec {'version': 1, 'reqs': 7, 'title': 'Add 
 declarative `requires` and `excludes` constraints to `click.Option`'}
+click-b-option-requires-excludes solution {'version': 1, 'ok': True, 'files': 
+['src/click/core.py'], 'added': 107, 'removed': 0, 'changed': 107, 
+'p2p_failed': []}
+click-b-option-requires-excludes tests {'version': 1, 'n': 7, 
+'failing_on_base': 7, 'passing_with_solution': 7, 'ok': True}
+{
+    'axis': 'B',
+    'task': 'click-b-option-requires-excludes',
+    'status': 'generated',
+    'tests': 7
+}

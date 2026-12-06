@@ -1,0 +1,11 @@
+{
+  "key": "e1d000e4dcaa6a0040f53f072e884c02",
+  "role": "decoy",
+  "tag": "click-a-duration-paramtype:decoy-misread:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:27:56",
+  "agent_summary": "The deliberate flaw: `Duration` treats `min` and `max` as exclusive, so a value exactly equal to a bound is rejected, although REQ-6 says bounds are inclusive. The existing suite passes (2329 passed) with `tests/test_deprecations.py` excluded. It fails at collection here because click's package metadata isn't installed.",
+  "cost_usd": 0.0740352,
+  "num_turns": 7
+}

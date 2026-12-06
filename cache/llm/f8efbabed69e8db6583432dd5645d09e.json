@@ -1,0 +1,10 @@
+{
+  "key": "f8efbabed69e8db6583432dd5645d09e",
+  "role": "tests",
+  "tag": "click-c-group-prefix-matching:tests-repair:v1",
+  "backend": "cli",
+  "model": "claude-opus-5-5",
+  "created": "2026-12-06T12:27:55",
+  "prompt_sha": "4467d9cd77fbd8ace313bd58604c56a890891cfad85c4e3d7fe032c0177d65b3",
+  "result": "{\"verdict\": \"solution_wrong\", \"reason\": \"The failing assertion checks the no-match error for `cli3`. That CLI uses `token_normalize_func=str.lower`, has commands `Status` and `push`, and is invoked with the token `ST`. Prefix matching correctly finds nothing: the normalized token `st` is not a prefix of the un-normalized candidate `Status`. Per REQ-6, the no-match path must then be identical to the existing behaviour, which explicitly produces `No such command 'xyz'.` \\\"(with the original token)\\\". Click's existing `resolve_command` formats this message with `original_cmd_name`, the un-normalized token. So the expected message is `No such command 'ST'.`. The reference implementation instead emits `Error: No such command 'st'.`, the normalized token. It is reporting the post-normalization name in the no-match error. This violates REQ-6, which says the no-match path must be byte-for-byte unchanged and use the original token. REQ-5 likewise requires the original token in the ambiguity message. The test asserts only behaviour the spec states explicitly, so the test is correct and the reference solution is wrong.\", \"content\": \"\"}"
+}
