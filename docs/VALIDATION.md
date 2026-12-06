@@ -172,6 +172,16 @@ Method: blind solver: Claude Code headless (models claude-sonnet-5-5, claude-hai
 | click-d-command-examples-section | 1.0 | - | easy |
 | click-e-result-prompts-log | 1.0 | - | easy |
 
+## Clean-room reproduction (fresh clone, no Claude login, no API key)
+
+`scripts/cleanroom.sh`: `git clone` → new venv → `REPLAY=1 CRUCIBLE_LLM_BACKEND=none` → baseline, map, generate, gauntlet, calibrate, report → diff regenerated tasks vs committed → validate.
+
+- Regenerated task packages vs committed: **IDENTICAL (0 files changed)**
+- Live LLM calls during replay: **0**
+- Steps: `baseline baseline map generate gauntlet calibrate report reproducibility: validate`
+- total_seconds=2653
+- Logs: `output/runs/cleanroom/` (per-step logs, `task_diff.txt`, `validate.log`).
+
 ## LLM usage
 
 - Live calls during generation: 69 by role {'spec': 5, 'solution': 6, 'tests': 15, 'judge': 18, 'decoy': 15, 'solver': 10}; reported CLI cost $8.63.

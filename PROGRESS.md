@@ -17,17 +17,23 @@
 
 ## W3 P4/P5 gauntlet
 - [x] static, novelty, traceability, spec-sufficiency, mutation, decoys, repair loop, diversity, Harbor matrix + oracle x3
-- [ ] all 5 tasks through the full gauntlet with Harbor → `reports/gauntlet.json`
+- [x] all 5 tasks through the full gauntlet with Harbor → `reports/gauntlet.json` (13:35; tag `v1`)
+- [x] results: matrix 5/5, oracle x3 5/5, mutation 0.959 (70/73), decoys 15/15, unfair 0, Variation Score 0.842
+- [x] automatic repairs: C solution (token_normalize_func), E tests (hanging test, mutation survivors, 2 rounds)
 
 ## W4 P3 docs and report
 - [x] DECISIONS, MODELS_AND_TOOLS
-- [ ] TECHNICAL, VALIDATION, README with real numbers, report.py output
+- [x] TECHNICAL, VALIDATION (auto-generated), README with real numbers, report.py output (md + html)
+- [x] calibration: blind solvers Sonnet + Haiku (4/5 solved by both; C REQ-3 missed by both)
 
 ## W5 P2 clean room
-- [ ] fresh clone → `REPLAY=1` pipeline with no Claude login → `validate`
+- [ ] fresh clone → `REPLAY=1` pipeline with no Claude login → `validate` (running)
+
+## Stretch: hard-mode v2 (branch `hard-mode`, worktree ../crucible-hard)
+- [ ] regenerate 5 tasks with a harder spec profile; swap in only if all gates pass and solvers struggle more
 
 ## W6 human assets
-- [ ] DEMO_SCRIPT.md, DECK_OUTLINE.md, SUBMISSION_FORM.md with final numbers
+- [x] DEMO_SCRIPT.md, DECK_OUTLINE.md, SUBMISSION_FORM.md auto-filled from reports/numbers.json
 
 ## W7 submit (human)
 - [ ] repo public (needs human OK) · video · deck PDF · form

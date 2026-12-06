@@ -1,0 +1,81 @@
+click-a-duration-paramtype spec {'version': 1, 'reqs': 7, 'title': 'Add a 
+Duration parameter type'}
+click-b-option-requires-excludes spec {'version': 1, 'reqs': 7, 'title': 'Add 
+declarative `requires` and `excludes` constraints to `click.Option`'}
+click-a-duration-paramtype solution {'version': 1, 'ok': True, 'files': 
+['src/click/__init__.py', 'src/click/types.py'], 'added': 123, 'removed': 0, 
+'changed': 123, 'p2p_failed': []}
+click-b-option-requires-excludes solution {'version': 1, 'ok': True, 'files': 
+['src/click/core.py'], 'added': 107, 'removed': 0, 'changed': 107, 
+'p2p_failed': []}
+click-a-duration-paramtype tests {'version': 1, 'n': 8, 'failing_on_base': 8, 
+'passing_with_solution': 8, 'ok': True}
+click-c-group-prefix-matching spec {'version': 1, 'reqs': 8, 'title': 'Add 
+opt-in unambiguous prefix matching for Group subcommands'}
+click-b-option-requires-excludes tests {'version': 1, 'n': 7, 
+'failing_on_base': 7, 'passing_with_solution': 7, 'ok': True}
+click-d-command-examples-section spec {'version': 1, 'reqs': 7, 'title': 'Add 
+an `examples` section to command help output'}
+click-c-group-prefix-matching solution {'version': 1, 'ok': True, 'files': 
+['src/click/core.py'], 'added': 35, 'removed': 0, 'changed': 35, 'p2p_failed': 
+[]}
+click-d-command-examples-section solution {'version': 1, 'ok': True, 'files': 
+['src/click/core.py'], 'added': 60, 'removed': 0, 'changed': 60, 'p2p_failed': 
+[]}
+click-d-command-examples-section tests {'version': 1, 'n': 16, 
+'failing_on_base': 16, 'passing_with_solution': 16, 'ok': True}
+click-e-result-prompts-log spec {'version': 1, 'reqs': 8, 'title': 'Record 
+prompts shown during CliRunner.invoke on Result.prompts'}
+click-c-group-prefix-matching tests {'version': 1, 'n': 8, 'failing_on_base': 
+8, 'passing_with_solution': 7, 'ok': False}
+click-c-group-prefix-matching tests-repair {'version': 1, 'verdict': 
+'solution_wrong', 'reason': 'The failing assertion checks the no-match error 
+for `cli3`. That CLI uses `token_normalize_func=str.lower`, has commands 
+`Status` and `push`, and is invoked with the token `ST`. Prefix matching 
+correc'}
+click-e-result-prompts-log solution {'version': 1, 'ok': True, 'files': 
+['src/click/termui.py', 'src/click/testing.py'], 'added': 27, 'removed': 0, 
+'changed': 27, 'p2p_failed': []}
+click-c-group-prefix-matching solution {'version': 2, 'ok': True, 'files': 
+['src/click/core.py'], 'added': 38, 'removed': 0, 'changed': 38, 'p2p_failed': 
+[]}
+click-e-result-prompts-log tests {'version': 1, 'n': 8, 'failing_on_base': 8, 
+'passing_with_solution': 7, 'ok': False}
+click-e-result-prompts-log tests-repair {'version': 1, 'verdict': 'fix_tests', 
+'reason': "In Click 8.x, `_build_prompt` wraps a string `show_default` in 
+parentheses, so Click itself renders `click.prompt('Lvl', default='q', 
+show_default='custom')` as 'Lvl [(custom)]: '. REQ-2 says the entr"}
+click-c-group-prefix-matching tests {'version': 1, 'n': 8, 'failing_on_base': 
+8, 'passing_with_solution': 8, 'ok': True}
+click-e-result-prompts-log tests {'version': 2, 'n': 8, 'failing_on_base': 8, 
+'passing_with_solution': 8, 'ok': True}
+{
+    'axis': 'A',
+    'task': 'click-a-duration-paramtype',
+    'status': 'generated',
+    'tests': 8
+}
+{
+    'axis': 'B',
+    'task': 'click-b-option-requires-excludes',
+    'status': 'generated',
+    'tests': 7
+}
+{
+    'axis': 'C',
+    'task': 'click-c-group-prefix-matching',
+    'status': 'generated',
+    'tests': 8
+}
+{
+    'axis': 'D',
+    'task': 'click-d-command-examples-section',
+    'status': 'generated',
+    'tests': 16
+}
+{
+    'axis': 'E',
+    'task': 'click-e-result-prompts-log',
+    'status': 'generated',
+    'tests': 8
+}

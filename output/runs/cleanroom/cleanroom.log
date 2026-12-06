@@ -1,0 +1,101 @@
+=== baseline 13:33:55
+│ C:\Users\kishan\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:5 │
+│ 71 in run                                                                   │
+│                                                                             │
+│    568 │   │   │   raise                                                    │
+│    569 │   │   retcode = process.poll()                                     │
+│    570 │   │   if check and retcode:                                        │
+│ >  571 │   │   │   raise CalledProcessError(retcode, process.args,          │
+│    572 │   │   │   │   │   │   │   │   │    output=stdout, stderr=stderr)   │
+│    573 │   return CompletedProcess(process.args, retcode, stdout, stderr)   │
+│    574                                                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+CalledProcessError: Command '['git', '-C', 
+'C:\\Users\\kishan\\AppData\\Local\\Temp\\claude\\s\\251966833342\\scratchpad\\
+cleanroom\\work\\click', 'checkout', '-q', 
+'cf19179e8e2fd54c601378cec9e0d21bb12b6fb1']' returned non-zero exit status 1.
+exit=1
+=== baseline 13:41:17
+baseline 8.5.1 (cf19179e8e): {'passed': 2434, 'xfailed': 1, 'skipped': 24}
+exit=0
+=== map 13:41:44
+modules=12 commit=cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+exit=0
+=== generate 13:41:46
+    'status': 'generated',
+    'tests': 8
+}
+{
+    'axis': 'D',
+    'task': 'click-d-command-examples-section',
+    'status': 'generated',
+    'tests': 16
+}
+{
+    'axis': 'E',
+    'task': 'click-e-result-prompts-log',
+    'status': 'generated',
+    'tests': 8
+}
+exit=0
+=== gauntlet 13:46:01
+click-e-result-prompts-log tests {'version': 7, 'n': 9, 'failing_on_base': 9, 
+'passing_with_solution': 7, 'ok': False}
+click-e-result-prompts-log tests-repair {'version': 7, 'verdict': 'fix_tests', 
+'reason': "Both failures come from test assertions that are fragile or that 
+conflict with Click's actual rendering, not from a spec violation by the 
+reference implementation. (1) For show_default given as a stri"}
+click-e-result-prompts-log tests {'version': 8, 'n': 9, 'failing_on_base': 9, 
+'passing_with_solution': 9, 'ok': True}
+click-e-result-prompts-log repair {'round': 2, 'ok': True}
+click-e-result-prompts-log nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 1.0]
+click-a-duration-paramtype shipped=True quality=True
+click-b-option-requires-excludes shipped=True quality=True
+click-c-group-prefix-matching shipped=True quality=True
+click-d-command-examples-section shipped=True quality=True
+click-e-result-prompts-log shipped=True quality=True
+exit=0
+=== calibrate 14:19:03
+click-a-duration-paramtype: rewards=[1.0, 1.0] difficulty=easy
+click-b-option-requires-excludes: rewards=[1.0, 1.0] difficulty=easy
+click-c-group-prefix-matching: rewards=[0.875, 0.875] difficulty=hard
+click-d-command-examples-section: rewards=[1.0, 1.0] difficulty=easy
+click-e-result-prompts-log: rewards=[1.0, 1.0] difficulty=easy
+exit=0
+=== report 14:20:42
+brief=860 chars, stack=743 chars
+exit=0
+=== reproducibility: diff of regenerated task packages vs committed
+IDENTICAL: 0 files changed
+=== validate 14:20:44
+{
+    'task': 'click-a-duration-paramtype',
+    'nop': [0.0],
+    'oracle': [1.0],
+    'ok': True
+}
+{
+    'task': 'click-b-option-requires-excludes',
+    'nop': [0.0],
+    'oracle': [1.0],
+    'ok': True
+}
+{
+    'task': 'click-c-group-prefix-matching',
+    'nop': [0.0],
+    'oracle': [1.0],
+    'ok': True
+}
+{
+    'task': 'click-d-command-examples-section',
+    'nop': [0.0],
+    'oracle': [1.0],
+    'ok': True
+}
+{
+    'task': 'click-e-result-prompts-log',
+    'nop': [0.0],
+    'oracle': [1.0],
+    'ok': True
+}
+total_seconds=2653

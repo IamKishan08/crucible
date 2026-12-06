@@ -1,0 +1,44 @@
+click-b-option-requires-excludes nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 
+1.0]
+click-a-duration-paramtype nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 1.0]
+click-d-command-examples-section nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 
+1.0]
+click-c-group-prefix-matching nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 1.0]
+click-e-result-prompts-log repair round 1
+click-e-result-prompts-log tests {'version': 3, 'n': 0, 'failing_on_base': 8, 
+'passing_with_solution': 0, 'ok': False}
+click-e-result-prompts-log tests-repair {'version': 3, 'verdict': 'fix_tests', 
+'reason': "test_req8 is the cause of the hang. It monkeypatches 
+click.termui.visible_prompt_func to always return 'val' and then calls 
+click.confirm('Out?') outside of invoke. confirm only accepts y/yes/n/no, so"}
+click-e-result-prompts-log tests {'version': 4, 'n': 8, 'failing_on_base': 8, 
+'passing_with_solution': 7, 'ok': False}
+click-e-result-prompts-log tests-repair {'version': 4, 'verdict': 'fix_tests', 
+'reason': 'Unmodified Click 8.5.1 renders a string show_default by wrapping it 
+in parentheses. `_build_prompt` sets `default = f"({show_default})"`, so 
+`click.prompt(\'X\', default=\'d\', show_default=\'dee\')` displa'}
+click-e-result-prompts-log tests {'version': 5, 'n': 8, 'failing_on_base': 8, 
+'passing_with_solution': 8, 'ok': True}
+click-e-result-prompts-log repair {'round': 1, 'ok': True}
+click-e-result-prompts-log repair round 2
+click-e-result-prompts-log tests {'version': 6, 'n': 0, 'failing_on_base': 9, 
+'passing_with_solution': 0, 'ok': False}
+click-e-result-prompts-log tests-repair {'version': 6, 'verdict': 'fix_tests', 
+'reason': 'The hang comes from test_req8_behaviour_unchanged_and_restored, not 
+from the reference implementation. Outside invoke, the test monkeypatches 
+click.termui.visible_prompt_func with a fake that always r'}
+click-e-result-prompts-log tests {'version': 7, 'n': 9, 'failing_on_base': 9, 
+'passing_with_solution': 7, 'ok': False}
+click-e-result-prompts-log tests-repair {'version': 7, 'verdict': 'fix_tests', 
+'reason': "Both failures come from test assertions that are fragile or that 
+conflict with Click's actual rendering, not from a spec violation by the 
+reference implementation. (1) For show_default given as a stri"}
+click-e-result-prompts-log tests {'version': 8, 'n': 9, 'failing_on_base': 9, 
+'passing_with_solution': 9, 'ok': True}
+click-e-result-prompts-log repair {'round': 2, 'ok': True}
+click-e-result-prompts-log nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 1.0]
+click-a-duration-paramtype shipped=True quality=True
+click-b-option-requires-excludes shipped=True quality=True
+click-c-group-prefix-matching shipped=True quality=True
+click-d-command-examples-section shipped=True quality=True
+click-e-result-prompts-log shipped=True quality=True
