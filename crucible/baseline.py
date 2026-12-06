@@ -13,12 +13,15 @@ console = Console()
 
 
 def ensure_clones() -> None:
+    lf = ["-c", "core.autocrlf=false", "-c", "core.eol=lf"]  # LF checkouts even on Windows
     if not (C.CLICK / ".git").exists():
-        subprocess.run(["git", "clone", "-q", C.cfg()["repo"]["url"], str(C.CLICK)], check=True)
+        subprocess.run(["git", "clone", "-q", *lf, C.cfg()["repo"]["url"], str(C.CLICK)], check=True)
     subprocess.run(["git", "-C", str(C.CLICK), "config", "core.autocrlf", "false"], check=True)
-    subprocess.run(["git", "-C", str(C.CLICK), "checkout", "-q", C.base_commit()], check=True)
+    subprocess.run(["git", "-C", str(C.CLICK), "config", "core.eol", "lf"], check=True)
+    subprocess.run(["git", "-C", str(C.CLICK), "checkout", "-q", "-f", C.base_commit()], check=True)
     if not (C.CLICK_MAIN / ".git").exists():
-        subprocess.run(["git", "clone", "-q", "--depth", "1", C.cfg()["repo"]["url"], str(C.CLICK_MAIN)], check=True)
+        subprocess.run(["git", "clone", "-q", "--depth", "1", *lf, C.cfg()["repo"]["url"], str(C.CLICK_MAIN)],
+                       check=True)
     main_sha = C.cfg()["repo"].get("upstream_main_sha")
     if main_sha:  # novelty is checked against a pinned upstream snapshot, recorded in every novelty.json
         head = subprocess.run(["git", "-C", str(C.CLICK_MAIN), "rev-parse", "HEAD"], capture_output=True,
