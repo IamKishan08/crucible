@@ -1,0 +1,2 @@
+click-b-option-requires-excludes spec {'version': 1, 'reqs': 7, 'title': 'Add 
+declarative `requires` and `excludes` constraints to `click.Option`'}

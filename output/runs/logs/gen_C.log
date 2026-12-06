@@ -1,0 +1,2 @@
+click-c-group-prefix-matching spec {'version': 1, 'reqs': 8, 'title': 'Add 
+opt-in unambiguous prefix matching for Group subcommands'}

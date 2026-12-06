@@ -1,0 +1,7 @@
+click-a-duration-paramtype nop=[0.0] oracle=[1.0] oracle_x0=[]
+{
+    'task': 'click-a-duration-paramtype',
+    'nop': [0.0],
+    'oracle': [1.0],
+    'ok': True
+}

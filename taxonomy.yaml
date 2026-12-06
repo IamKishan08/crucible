@@ -1,0 +1,95 @@
+# Crucible variation taxonomy: five orthogonal axes, one shipped task per axis.
+# Each axis requires a different *kind* of change to Click. Seeds are tried in
+# order; a seed is skipped if the novelty check finds it upstream or if it fails
+# the gauntlet after the maximum number of repair rounds.
+axes:
+  - id: A
+    name: New value type (parsing + validation)
+    components: [click.types]
+    kind: Add a new ParamType subclass with its own parsing grammar, bounds and error messages.
+    seeds:
+      - slug: duration-paramtype
+        idea: >-
+          Add `click.Duration` (exported from `click` and defined in `click.types`), a ParamType that parses
+          compact duration strings such as `90s`, `1h30m`, `2d`, `1w2d` into `datetime.timedelta`.
+          Supported units: w, d, h, m, s. Optional `min` / `max` bounds (timedelta), clear error messages
+          for empty strings, unknown units, repeated units, and out-of-range values. A timedelta passed
+          through unchanged. Type name "duration".
+        key_terms: [Duration, timedelta, "class Duration"]
+      - slug: bytesize-paramtype
+        idea: >-
+          Add `click.ByteSize`, a ParamType that parses human sizes such as `512`, `10K`, `1.5MiB`, `2GB`
+          into an int number of bytes, with SI (1000) and IEC (1024) units, optional min/max, clear errors.
+        key_terms: [ByteSize, "class ByteSize"]
+  - id: B
+    name: Cross-parameter constraint (rules between options)
+    components: [click.core.Option, click.core.Command.parse_args]
+    kind: Add declarative relationships between options that are validated after all parameters are processed.
+    seeds:
+      - slug: option-requires-excludes
+        idea: >-
+          Add two new keyword arguments to `click.Option`: `requires` (list of other parameter names that must
+          also be provided when this option is provided) and `excludes` (list of parameter names that must NOT
+          be provided together with this option). "Provided" means the value came from the command line or an
+          environment variable, not from a default. Violations raise `click.UsageError` whose message names both
+          options using their primary command-line flag (e.g. `--user`). Checked after all params are parsed.
+        key_terms: [requires=, excludes=, exclusive_with, mutually_exclusive]
+      - slug: option-group-at-least-one
+        idea: >-
+          Add `@click.require_one_of("a", "b", ...)` decorator: the command fails with a UsageError unless at
+          least one of the named options is provided on the command line or via envvar.
+        key_terms: [require_one_of, at_least_one]
+  - id: C
+    name: Change to existing behaviour behind an opt-in flag
+    components: [click.core.Group, click.core.Group.resolve_command]
+    kind: Modify existing command resolution behaviour, only when a new opt-in flag is enabled.
+    seeds:
+      - slug: group-prefix-matching
+        idea: >-
+          Add an opt-in `prefix_matching: bool = False` parameter to `click.Group` (and therefore to `@click.group`).
+          When enabled, a subcommand can be invoked by any unambiguous prefix of its name (e.g. `cli st` runs
+          `status` if no other command starts with `st`). An exact name match always wins. An ambiguous prefix
+          fails with a UsageError listing the matching command names sorted alphabetically. Default behaviour
+          is unchanged. Nested groups inherit nothing implicitly (each group opts in on its own).
+        key_terms: [prefix_matching, unique prefix, ambiguous]
+      - slug: group-case-insensitive
+        idea: >-
+          Add opt-in `case_insensitive: bool = False` to `click.Group`: subcommand names are matched
+          case-insensitively when enabled; exact-case match wins; default unchanged.
+        key_terms: [case_insensitive]
+  - id: D
+    name: Help / usage rendering
+    components: [click.formatting, click.core.Command.format_help]
+    kind: Add a new section to generated help output with precise formatting rules.
+    seeds:
+      - slug: command-examples-section
+        idea: >-
+          Add an `examples` parameter to `click.Command` (and `@click.command` / `@click.group`): a list of
+          (usage, description) tuples or plain strings. When non-empty, `--help` renders an "Examples:" section
+          after the options section and before the epilog; each example's command line is indented like other
+          sections, and an optional description is shown on the following line indented further and wrapped to
+          the formatter width. The section is omitted entirely when examples is empty or None.
+        key_terms: [examples=, "Examples:", format_examples]
+      - slug: option-help-groups
+        idea: >-
+          Add `help_group="Name"` to click.Option so options are rendered under separate named sections in
+          --help instead of a single "Options:" section, in first-seen order.
+        key_terms: [help_group]
+  - id: E
+    name: Runtime / testing utility (stateful interaction)
+    components: [click.testing.CliRunner, click.testing.Result, click.termui]
+    kind: Capture runtime interaction state during CliRunner.invoke and expose it on the Result.
+    seeds:
+      - slug: result-prompts-log
+        idea: >-
+          Add `Result.prompts` to `click.testing.Result`: a list of the prompt texts shown during
+          `CliRunner.invoke` via `click.prompt` and `click.confirm`, in order, exactly as rendered to the user
+          (including the default value in brackets, the `[y/N]` style suffix for confirm, and the prompt
+          suffix), without the user's typed input. Hidden-input prompts are included. Empty list when no
+          prompts were shown. Repeated prompts (e.g. after an invalid value) appear each time they are shown.
+        key_terms: [prompts, prompt_log]
+      - slug: runner-env-snapshot
+        idea: >-
+          Add `Result.env_changes`: a dict of environment variables that the invoked command set or removed
+          during CliRunner.invoke.
+        key_terms: [env_changes]
