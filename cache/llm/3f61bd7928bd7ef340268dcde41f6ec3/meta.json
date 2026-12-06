@@ -1,0 +1,11 @@
+{
+  "key": "3f61bd7928bd7ef340268dcde41f6ec3",
+  "role": "decoy",
+  "tag": "click-c-group-prefix-matching:decoy-misread:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:36:46",
+  "agent_summary": "The deliberate flaw is that prefix matching doesn't skip hidden commands (REQ-3 says it should), so a hidden command can be reached, or cause an ambiguity error, through a prefix. I ran only `tests/test_commands.py` (104 passed), not the full suite.",
+  "cost_usd": 0.08684599999999999,
+  "num_turns": 10
+}

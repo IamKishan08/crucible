@@ -1,0 +1,11 @@
+{
+  "key": "3c1e8c0d98ee25cb62ee377765bdd315",
+  "role": "decoy",
+  "tag": "click-e-result-prompts-log:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:40:14",
+  "agent_summary": "Decoy is done and the suite passes (2329 passed; I skipped `tests/test_deprecations.py`, which errors at collection, and didn't check whether that happens without my changes). The one deliberate flaw: `click.confirm` records its prompt only once, before the retry loop, so re-displays after an invalid answer (REQ-4) are missing, e.g. `['Delete? [y/N]: ']` instead of two entries.",
+  "cost_usd": 0.1002957,
+  "num_turns": 10
+}

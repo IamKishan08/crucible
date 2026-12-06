@@ -1,0 +1,41 @@
+{
+  "rounds": [
+    {
+      "round": 0,
+      "traceability": true,
+      "unfair": 0,
+      "kill_rate": 0.933,
+      "decoys_rejected": "3/3",
+      "all_passed": true
+    }
+  ],
+  "history": [
+    {
+      "step": "spec",
+      "version": 1,
+      "reqs": 7,
+      "title": "Add a Duration parameter type"
+    },
+    {
+      "step": "solution",
+      "version": 1,
+      "ok": true,
+      "files": [
+        "src/click/__init__.py",
+        "src/click/types.py"
+      ],
+      "added": 123,
+      "removed": 0,
+      "changed": 123,
+      "p2p_failed": []
+    },
+    {
+      "step": "tests",
+      "version": 1,
+      "n": 8,
+      "failing_on_base": 8,
+      "passing_with_solution": 8,
+      "ok": true
+    }
+  ]
+}

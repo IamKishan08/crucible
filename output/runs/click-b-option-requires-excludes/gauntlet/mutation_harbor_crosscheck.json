@@ -1,0 +1,22 @@
+{
+  "check": "mutation_harbor_crosscheck",
+  "rows": [
+    {
+      "mutant": "m00",
+      "op": "return-none",
+      "harbor_rewards": [
+        0.42857142857142855
+      ],
+      "agrees": true
+    },
+    {
+      "mutant": "m01",
+      "op": "remove-raise",
+      "harbor_rewards": [
+        0.5714285714285714
+      ],
+      "agrees": true
+    }
+  ],
+  "passed": true
+}

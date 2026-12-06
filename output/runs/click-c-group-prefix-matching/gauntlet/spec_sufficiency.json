@@ -1,0 +1,151 @@
+{
+  "check": "spec_sufficiency",
+  "behaviours": 35,
+  "assertions": 75,
+  "unfair": [],
+  "unfair_count": 0,
+  "passed": true,
+  "blind_behaviours": [
+    {
+      "id": "B1",
+      "text": "click.Group.__init__ accepts keyword parameter prefix_matching: bool = False, placed after result_callback and before **kwargs, and stores it as public instance attribute `prefix_matching`."
+    },
+    {
+      "id": "B2",
+      "text": "The default value of Group.prefix_matching is False."
+    },
+    {
+      "id": "B3",
+      "text": "@click.group(prefix_matching=True) produces a Group whose .prefix_matching is True."
+    },
+    {
+      "id": "B4",
+      "text": "Group.group(..., prefix_matching=True) (nested group creation via parent.group()) accepts the keyword and sets .prefix_matching True on the new subgroup."
+    },
+    {
+      "id": "B5",
+      "text": "click.CommandCollection(..., prefix_matching=True) accepts the keyword and sets .prefix_matching True."
+    },
+    {
+      "id": "B6",
+      "text": "With prefix_matching False (default), command resolution, error messages, help output and shell completion are unchanged; e.g. invoking `st` when only `status` exists exits with code 2 and last output line `Error: No such command 'st'.`."
+    },
+    {
+      "id": "B7",
+      "text": "When prefix_matching is True, resolve_command first performs the existing exact lookup: self.get_command(ctx, cmd_name), then, if ctx.token_normalize_func is set, a retry with the normalized token."
+    },
+    {
+      "id": "B8",
+      "text": "Prefix matching is attempted only if both the exact lookup and the normalized retry return None."
+    },
+    {
+      "id": "B9",
+      "text": "An exact match always wins over prefix matching: with commands `stat` and `status`, token `stat` runs `stat` and is not reported as ambiguous (output `stat`)."
+    },
+    {
+      "id": "B10",
+      "text": "Prefix candidates are taken from self.list_commands(ctx); a candidate matches if its name starts with the token."
+    },
+    {
+      "id": "B11",
+      "text": "When ctx.token_normalize_func is set, the normalized token is used for the startswith comparison; otherwise the original token is used."
+    },
+    {
+      "id": "B12",
+      "text": "Candidate names from list_commands are compared as returned and are not normalized."
+    },
+    {
+      "id": "B13",
+      "text": "A candidate is skipped if self.get_command(ctx, name) returns None."
+    },
+    {
+      "id": "B14",
+      "text": "A candidate is skipped if the command returned by get_command has hidden == True; hidden commands are therefore invocable only by their exact name and are not matched by prefix (and do not contribute to ambiguity)."
+    },
+    {
+      "id": "B15",
+      "text": "An empty-string token never prefix-matches anything."
+    },
+    {
+      "id": "B16",
+      "text": "If exactly one candidate matches, resolution succeeds and dispatches to that command."
+    },
+    {
+      "id": "B17",
+      "text": "On a unique prefix match, resolve_command returns the candidate's full registered name (not the typed prefix) as the first element of the returned tuple, the command as the second, and args[1:] unchanged as the third."
+    },
+    {
+      "id": "B18",
+      "text": "On a unique prefix match, the subcommand context's info_name is the full command name; e.g. invoking `cli st` gives ctx.info_name == 'status' and ctx.command_path == 'cli status' (example output `running cli status`, exit code 0)."
+    },
+    {
+      "id": "B19",
+      "text": "Usage lines and --help output of a prefix-resolved subcommand show the full command name."
+    },
+    {
+      "id": "B20",
+      "text": "If two or more candidates match, resolution raises click.UsageError via ctx.fail(...), so the exception has ctx attached."
+    },
+    {
+      "id": "B21",
+      "text": "The ambiguity error message is exactly `Ambiguous command {token!r}. Could be: {names}.` where token is the original, un-normalized token as typed (repr formatting)."
+    },
+    {
+      "id": "B22",
+      "text": "In the ambiguity message, names are the matching command names ordered with sorted() (alphabetical) and joined with ', ', e.g. `Ambiguous command 'st'. Could be: start, status.`"
+    },
+    {
+      "id": "B23",
+      "text": "In standalone mode an ambiguous prefix exits with code 2 and writes to stderr: usage line (`Usage: cli [OPTIONS] COMMAND [ARGS]...`), `Try 'cli --help' for help.`, a blank line, then `Error: Ambiguous command 'st'. Could be: start, status.`."
+    },
+    {
+      "id": "B24",
+      "text": "The ambiguity error is raised even when ctx.resilient_parsing is True."
+    },
+    {
+      "id": "B25",
+      "text": "If no candidate matches, behaviour is identical to the existing no-match path: `Error: No such command 'xyz'.` with the original token, with existing option-like-token handling and resilient_parsing handling unchanged."
+    },
+    {
+      "id": "B26",
+      "text": "prefix_matching is per-group and not inherited: a nested group uses only its own prefix_matching value, whether created via parent.group() or add_command."
+    },
+    {
+      "id": "B27",
+      "text": "Outer group with prefix_matching=True and inner group without: `cli db mig` resolves `db` by prefix at the outer level, but `mig` must match the inner group's commands exactly (otherwise No such command)."
+    },
+    {
+      "id": "B28",
+      "text": "Outer group without prefix_matching and inner group with it: `cli database mig` resolves `mig` by prefix, but `cli dat mig` fails with `No such command 'dat'.`."
+    },
+    {
+      "id": "B29",
+      "text": "In chain=True groups, prefix matching applies to each subcommand token since each is resolved via resolve_command."
+    },
+    {
+      "id": "B30",
+      "text": "For CommandCollection with prefix_matching=True, prefix matching applies to commands from all sources, since candidates come from list_commands."
+    },
+    {
+      "id": "B31",
+      "text": "The group's own --help output, its to_info_dict() output and shell completion results are not changed by the prefix_matching flag."
+    },
+    {
+      "id": "B32",
+      "text": "Group.get_command remains exact-lookup only; calling it directly with a prefix returns None regardless of prefix_matching."
+    },
+    {
+      "id": "B33",
+      "text": "No prefix matching applies to options or option names, no new Context attribute or context_settings key is added, and there is no fuzzy, additional case-insensitive, or 'did you mean' matching beyond token_normalize_func."
+    },
+    {
+      "id": "B34",
+      "text": "Group.resolve_command signature is unchanged: (ctx, args) -> tuple[str | None, Command | None, list[str]]."
+    },
+    {
+      "id": "B35",
+      "text": "Example: with commands `status` and `push` and prefix_matching=True, `cli st` exits 0 (unique match to status)."
+    }
+  ],
+  "round": 0
+}

@@ -1,0 +1,11 @@
+{
+  "key": "053d06709681d8f3ba2d7b85e1903ec6",
+  "role": "decoy",
+  "tag": "click-b-option-requires-excludes:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:39:11",
+  "agent_summary": "The deliberate flaw: a name in `excludes` that equals the option's own name is not ignored, so an option that lists itself in `excludes` always raises \"cannot be used together with\" itself when provided (REQ-4 says to ignore it). The existing suite passes, apart from `tests/test_deprecations.py`, which I skipped because it fails at collection (click isn't installed as package metadata here).",
+  "cost_usd": 0.09584280000000002,
+  "num_turns": 12
+}

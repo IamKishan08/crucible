@@ -1,0 +1,30 @@
+{
+  "check": "matrix",
+  "nop": {
+    "command": "harbor run -p D:\\Vektor Labs\\Innodata\\output\\tasks\\click-a-duration-paramtype -a nop -k 1 -o D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\harbor\\nop --no-delete -y",
+    "rewards": [
+      0.0
+    ],
+    "duration_s": 89.9
+  },
+  "oracle": {
+    "command": "harbor run -p D:\\Vektor Labs\\Innodata\\output\\tasks\\click-a-duration-paramtype -a oracle -k 1 -o D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\harbor\\oracle --no-delete -y",
+    "rewards": [
+      1.0
+    ],
+    "duration_s": 94.4
+  },
+  "oracle_repeats": {
+    "command": "harbor run -p D:\\Vektor Labs\\Innodata\\output\\tasks\\click-a-duration-paramtype -a oracle -k 3 -o D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\harbor\\oracle_x3 --no-delete -y",
+    "rewards": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "duration_s": 114.2
+  },
+  "nop_ok": true,
+  "oracle_ok": true,
+  "flaky_ok": true,
+  "passed": true
+}

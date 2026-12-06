@@ -1,0 +1,35 @@
+{
+  "check": "traceability",
+  "tests": 9,
+  "requirements": 7,
+  "matrix": {
+    "REQ-1": [
+      "test_req1_signature_and_forwarding"
+    ],
+    "REQ-2": [
+      "test_req2_normalisation"
+    ],
+    "REQ-3": [
+      "test_req3_invalid_items_raise_type_error",
+      "test_req3_valid_items_accepted_and_exact_message"
+    ],
+    "REQ-4": [
+      "test_req4_format_examples_direct",
+      "test_req4_description_wrapped_to_width"
+    ],
+    "REQ-5": [
+      "test_req5_command_placement_with_epilog_and_group"
+    ],
+    "REQ-6": [
+      "test_req6_no_change_without_opt_in"
+    ],
+    "REQ-7": [
+      "test_req7_per_command_scope_and_override"
+    ]
+  },
+  "uncovered_requirements": [],
+  "orphan_tests": [],
+  "coverage": 1.0,
+  "passed": true,
+  "round": 0
+}

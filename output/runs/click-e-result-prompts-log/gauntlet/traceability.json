@@ -1,0 +1,36 @@
+{
+  "check": "traceability",
+  "tests": 8,
+  "requirements": 8,
+  "matrix": {
+    "REQ-1": [
+      "test_req1_result_prompts_attribute_and_fresh_lists"
+    ],
+    "REQ-2": [
+      "test_req2_prompt_full_rendered_text"
+    ],
+    "REQ-3": [
+      "test_req3_confirm_rendered_text"
+    ],
+    "REQ-4": [
+      "test_req4_repeated_displays_and_order"
+    ],
+    "REQ-5": [
+      "test_req5_hidden_and_confirmation_prompts"
+    ],
+    "REQ-6": [
+      "test_req6_indirect_option_prompts_and_envvars"
+    ],
+    "REQ-7": [
+      "test_req7_prompts_kept_on_failure"
+    ],
+    "REQ-8": [
+      "test_req8_behaviour_unchanged_and_restored"
+    ]
+  },
+  "uncovered_requirements": [],
+  "orphan_tests": [],
+  "coverage": 1.0,
+  "passed": true,
+  "round": 0
+}

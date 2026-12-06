@@ -1,0 +1,22 @@
+{
+  "check": "mutation_harbor_crosscheck",
+  "rows": [
+    {
+      "mutant": "m00",
+      "op": "bool-flip",
+      "harbor_rewards": [
+        0.75
+      ],
+      "agrees": true
+    },
+    {
+      "mutant": "m01",
+      "op": "negate-comparison",
+      "harbor_rewards": [
+        0.5
+      ],
+      "agrees": true
+    }
+  ],
+  "passed": true
+}

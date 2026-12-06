@@ -3,3 +3,17 @@ prompts shown during CliRunner.invoke on Result.prompts'}
 click-e-result-prompts-log solution {'version': 1, 'ok': True, 'files': 
 ['src/click/termui.py', 'src/click/testing.py'], 'added': 27, 'removed': 0, 
 'changed': 27, 'p2p_failed': []}
+click-e-result-prompts-log tests {'version': 1, 'n': 8, 'failing_on_base': 8, 
+'passing_with_solution': 7, 'ok': False}
+click-e-result-prompts-log tests-repair {'version': 1, 'verdict': 'fix_tests', 
+'reason': "In Click 8.x, `_build_prompt` wraps a string `show_default` in 
+parentheses, so Click itself renders `click.prompt('Lvl', default='q', 
+show_default='custom')` as 'Lvl [(custom)]: '. REQ-2 says the entr"}
+click-e-result-prompts-log tests {'version': 2, 'n': 8, 'failing_on_base': 8, 
+'passing_with_solution': 8, 'ok': True}
+{
+    'axis': 'E',
+    'task': 'click-e-result-prompts-log',
+    'status': 'generated',
+    'tests': 8
+}

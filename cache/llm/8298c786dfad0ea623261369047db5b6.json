@@ -1,0 +1,10 @@
+{
+  "key": "8298c786dfad0ea623261369047db5b6",
+  "role": "judge",
+  "tag": "click-e-result-prompts-log:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:34:08",
+  "prompt_sha": "772e1918a4ece0f74f2a227d1cf128ea279c819e83be3bdc1e14be628d9d8169",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep hits for upstream main (08b803cf) show Result.__init__ in src/click/testing.py taking only runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception, and exc_info. There is no `prompts` parameter or attribute. The only 'prompts' hits are unrelated docstrings or comments, such as testing.py:351 about regular prompts and core.py comments. So Result does not record prompts shown during CliRunner.invoke, and the feature is not implemented upstream.\"}"
+}

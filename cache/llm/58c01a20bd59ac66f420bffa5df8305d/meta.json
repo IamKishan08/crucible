@@ -1,0 +1,11 @@
+{
+  "key": "58c01a20bd59ac66f420bffa5df8305d",
+  "role": "decoy",
+  "tag": "click-d-command-examples-section:decoy-misread:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:36:54",
+  "agent_summary": "The deliberate flaw: an empty-string description `''` is stored as `''` instead of being normalised to `None`, which breaks REQ-2's `('c', '')` \u2192 `('c', None)` rule.\n\nThe existing suite passes (2329 passed) once `tests/test_deprecations.py` is excluded. That file fails at collection with `PackageNotFoundError` for `click`, because the package metadata isn't installed in this environment. With the decoy in place, `Command('x', examples=['a', ('b', 'B'), ('c', '')]).examples` gives `[('a', None), ('b', 'B'), ('c', '')]`.",
+  "cost_usd": 0.1110842,
+  "num_turns": 11
+}

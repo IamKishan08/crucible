@@ -1,0 +1,44 @@
+{
+  "check": "static",
+  "checks": {
+    "exists:instruction.md": true,
+    "exists:task.toml": true,
+    "exists:environment/Dockerfile": true,
+    "exists:solution/solve.sh": true,
+    "exists:solution/solution.patch": true,
+    "exists:tests/test.sh": true,
+    "exists:tests/run_tests.py": true,
+    "exists:tests/crucible_outcomes.py": true,
+    "exists:tests/fail_to_pass.json": true,
+    "exists:tests/pass_to_pass.json": true,
+    "exists:tests/base_commit.txt": true,
+    "feature_tests_present": true,
+    "base_commit_40_hex": true,
+    "base_commit_matches_config": true,
+    "base_commit_in_dockerfile": true,
+    "base_commit_in_verifier": true,
+    "verifier_shared_mode": true,
+    "license_recorded": true,
+    "f2p_non_empty": true,
+    "p2p_non_empty": true,
+    "f2p_p2p_disjoint": true,
+    "f2p_ids_exist_in_feature_file": true,
+    "no_network_in_tests": true,
+    "instruction_has_reqs": true,
+    "instruction_no_test_leak": true,
+    "no_bugfix_wording_in_title": true,
+    "patch_touches_only_src": true,
+    "patch_does_not_touch_tests": true,
+    "lf_endings:tests/test.sh": true,
+    "lf_endings:solution/solve.sh": true,
+    "lf_endings:tests/run_tests.py": true
+  },
+  "failed": [],
+  "notes": {
+    "leaks": [],
+    "touched_files": [
+      "src/click/core.py"
+    ]
+  },
+  "passed": true
+}

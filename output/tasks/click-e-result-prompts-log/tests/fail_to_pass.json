@@ -1,0 +1,10 @@
+[
+  "tests/test_crucible_result_prompts_log.py::test_req1_result_prompts_attribute_and_fresh_lists",
+  "tests/test_crucible_result_prompts_log.py::test_req2_prompt_full_rendered_text",
+  "tests/test_crucible_result_prompts_log.py::test_req3_confirm_rendered_text",
+  "tests/test_crucible_result_prompts_log.py::test_req4_repeated_displays_and_order",
+  "tests/test_crucible_result_prompts_log.py::test_req5_hidden_and_confirmation_prompts",
+  "tests/test_crucible_result_prompts_log.py::test_req6_indirect_option_prompts_and_envvars",
+  "tests/test_crucible_result_prompts_log.py::test_req7_prompts_kept_on_failure",
+  "tests/test_crucible_result_prompts_log.py::test_req8_behaviour_unchanged_and_restored"
+]

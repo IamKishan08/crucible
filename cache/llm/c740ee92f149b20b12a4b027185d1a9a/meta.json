@@ -1,0 +1,11 @@
+{
+  "key": "c740ee92f149b20b12a4b027185d1a9a",
+  "role": "decoy",
+  "tag": "click-b-option-requires-excludes:decoy-misread:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:37:10",
+  "agent_summary": "The decoy treats a parameter whose value came from a prompt (`ParameterSource.PROMPT`) as \"provided\", although REQ-2 says only `COMMANDLINE` and `ENVIRONMENT` count. The rest of the feature follows the spec.\n\nThe suite passes (2329 passed, 101 skipped, 1 xfailed) once `tests/test_deprecations.py` is excluded. It fails at collection and I didn't investigate why. I didn't run the spec's example scripts, and the suite has no tests for this feature, so the decoy's behaviour hasn't been checked directly.",
+  "cost_usd": 0.09350159999999999,
+  "num_turns": 14
+}

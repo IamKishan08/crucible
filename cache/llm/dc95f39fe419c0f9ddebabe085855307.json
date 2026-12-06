@@ -1,0 +1,10 @@
+{
+  "key": "dc95f39fe419c0f9ddebabe085855307",
+  "role": "judge",
+  "tag": "click-b-option-requires-excludes:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:33:53",
+  "prompt_sha": "958984dcd07481e8e59213fcf0e32769c1a0411e2d235a3e87bf968f1e9abc07",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep hits show no `requires` or `excludes` parameters on click.Option. The only 'requires' matches are unrelated parser error text ('Option ... requires an argument') and a changelog entry. There is nothing like 'cannot be used together with' and no 'references unknown parameter' ValueError in Command.parse_args. The `__init__`, `parse_args` and `ValueError` hits are generic and unrelated to declarative option constraints, so the feature does not appear to be implemented upstream.\"}"
+}

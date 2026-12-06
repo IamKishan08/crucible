@@ -1,0 +1,33 @@
+# Progress (Sun 6 Dec 2026, IST)
+
+## W0 setup (done 12:05)
+- [x] venv, Harbor 0.25.0, Docker 29.7, `claude -p` headless works
+- [x] Base tag 8.5.1 = `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`; upstream main cloned
+- [x] Baseline suite green in image: 2434 passed / 24 skipped / 1 xfailed
+- [x] Private GitHub repo created and pushed
+
+## W1 P0 walking skeleton (done 12:11)
+- [x] Hand-built skeleton task: real `harbor run -a nop` = 0.0, `-a oracle` = 1.0 (`output/runs/skeleton/`)
+- [x] Templates frozen: Dockerfile, run_tests.py (official reward formula), crucible_outcomes.py, test.sh, solve.sh, task.toml.j2
+
+## W2 P1 factory (done 12:33)
+- [x] llm.py: Claude Code CLI backend + SDK backend + content-hash cache + REPLAY + tag fallback
+- [x] repo_map, planner (taxonomy + novelty pre-check), generator (spec, agent solution, tests from spec, Docker verify, repair), packager
+- [x] 5 tasks generated, one per axis (A–E)
+
+## W3 P4/P5 gauntlet
+- [x] static, novelty, traceability, spec-sufficiency, mutation, decoys, repair loop, diversity, Harbor matrix + oracle x3
+- [ ] all 5 tasks through the full gauntlet with Harbor → `reports/gauntlet.json`
+
+## W4 P3 docs and report
+- [x] DECISIONS, MODELS_AND_TOOLS
+- [ ] TECHNICAL, VALIDATION, README with real numbers, report.py output
+
+## W5 P2 clean room
+- [ ] fresh clone → `REPLAY=1` pipeline with no Claude login → `validate`
+
+## W6 human assets
+- [ ] DEMO_SCRIPT.md, DECK_OUTLINE.md, SUBMISSION_FORM.md with final numbers
+
+## W7 submit (human)
+- [ ] repo public (needs human OK) · video · deck PDF · form

@@ -1,0 +1,36 @@
+{
+  "check": "traceability",
+  "tests": 8,
+  "requirements": 8,
+  "matrix": {
+    "REQ-1": [
+      "test_req1_flag_accepted_and_default_unchanged"
+    ],
+    "REQ-2": [
+      "test_req2_exact_match_wins_including_normalized"
+    ],
+    "REQ-3": [
+      "test_req3_candidate_selection_rules"
+    ],
+    "REQ-4": [
+      "test_req4_unique_prefix_uses_full_name_and_passes_args"
+    ],
+    "REQ-5": [
+      "test_req5_ambiguous_prefix_errors"
+    ],
+    "REQ-6": [
+      "test_req6_no_match_path_unchanged"
+    ],
+    "REQ-7": [
+      "test_req7_not_inherited_by_nested_groups"
+    ],
+    "REQ-8": [
+      "test_req8_chain_collection_and_no_help_info_completion_changes"
+    ]
+  },
+  "uncovered_requirements": [],
+  "orphan_tests": [],
+  "coverage": 1.0,
+  "passed": true,
+  "round": 0
+}

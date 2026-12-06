@@ -1,0 +1,8 @@
+{
+  "task": "click-b-option-requires-excludes",
+  "axis": "B",
+  "hard_gates_passed": true,
+  "quality_gates_passed": true,
+  "shipped": true,
+  "duration_s": 916.9
+}

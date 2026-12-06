@@ -1,0 +1,203 @@
+{
+  "check": "novelty",
+  "passed": true,
+  "main_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "names": [
+    "BaseException",
+    "ExceptionInfo",
+    "__init__",
+    "attribute",
+    "bytes",
+    "exc_info",
+    "exception",
+    "exit_code",
+    "instance",
+    "output_bytes",
+    "populated",
+    "prompts",
+    "return_value",
+    "returned",
+    "runner",
+    "signature",
+    "stderr_bytes",
+    "stdout_bytes",
+    "unchanged"
+  ],
+  "hits": {
+    "BaseException": [
+      "src/click/core.py:583: exc_type: type[BaseException] | None,",
+      "src/click/core.py:584: exc_value: BaseException | None,",
+      "src/click/core.py:725: exc_type: type[BaseException] | None,",
+      "src/click/core.py:726: exc_value: BaseException | None,",
+      "src/click/testing.py:29: ExceptionInfo: t.TypeAlias = tuple[type[BaseException], BaseException, TracebackType]",
+      "src/click/testing.py:283: exception: BaseException | None",
+      "src/click/testing.py:294: exception: BaseException | None,",
+      "src/click/testing.py:713: exception: BaseException | None = None"
+    ],
+    "ExceptionInfo": [
+      "src/click/testing.py:29: ExceptionInfo: t.TypeAlias = tuple[type[BaseException], BaseException, TracebackType]",
+      "src/click/testing.py:284: exc_info: ExceptionInfo | None",
+      "src/click/testing.py:295: exc_info: ExceptionInfo | None = None,"
+    ],
+    "__init__": [
+      "src/click/core.py:368: def __init__(",
+      "src/click/core.py:1059: def __init__(",
+      "src/click/core.py:1753: def __init__(",
+      "src/click/core.py:1766: super().__init__(name, **kwargs)",
+      "src/click/core.py:2182: def __init__(",
+      "src/click/core.py:2188: super().__init__(name, **kwargs)",
+      "src/click/core.py:2366: # `Parameter.type` is annotated in `__init__` to avoid confusing mypy",
+      "src/click/core.py:2397: def __init__("
+    ],
+    "attribute": [
+      "src/click/core.py:308: The ``protected_args`` attribute is deprecated and will be removed in",
+      "src/click/core.py:666: this method, set the :attr:`formatter_class` attribute.",
+      "src/click/core.py:669: Added the :attr:`formatter_class` attribute.",
+      "src/click/core.py:1077: #: :class:`Context`\\'s :attr:`~Context.info_name` attribute.",
+      "src/click/core.py:1234: # Cache the help option object in private _help_option attribute to",
+      "src/click/core.py:1365: this method, set the :attr:`context_class` attribute.",
+      "src/click/core.py:1378: Added the :attr:`context_class` attribute.",
+      "src/click/core.py:1853: :attr:`command_class` attribute."
+    ],
+    "bytes": [
+      "src/click/shell_completion.py:46: # Write bytes, otherwise Windows text stdout translates LF to CRLF and breaks.",
+      "src/click/termui.py:495: with progressbar(length=chunks.total_bytes) as bar:",
+      "src/click/termui.py:498: bar.update(chunks.bytes)",
+      "src/click/termui.py:798: :class:`bytes` are passed directly to :meth:`echo` without applying",
+      "src/click/termui.py:799: style. If you want to style bytes that represent text, call",
+      "src/click/termui.py:800: :meth:`bytes.decode` first.",
+      "src/click/termui.py:808: if message is not None and not isinstance(message, (bytes, bytearray)):",
+      "src/click/termui.py:816: text: bytes | bytearray,"
+    ],
+    "exc_info": [
+      "src/click/testing.py:266: :param exc_info: Exception information (exception type, exception instance,",
+      "src/click/testing.py:284: exc_info: ExceptionInfo | None",
+      "src/click/testing.py:295: exc_info: ExceptionInfo | None = None,",
+      "src/click/testing.py:304: self.exc_info = exc_info",
+      "src/click/testing.py:684: The result object has the ``exc_info`` attribute with the",
+      "src/click/testing.py:687: exc_info = None",
+      "src/click/testing.py:732: exc_info = sys.exc_info()",
+      "src/click/testing.py:753: exc_info = sys.exc_info()"
+    ],
+    "exception": [
+      "src/click/core.py:27: from .exceptions import Abort",
+      "src/click/core.py:28: from .exceptions import BadParameter",
+      "src/click/core.py:29: from .exceptions import ClickException",
+      "src/click/core.py:30: from .exceptions import Exit",
+      "src/click/core.py:31: from .exceptions import MissingParameter",
+      "src/click/core.py:32: from .exceptions import NoArgsIsHelpError",
+      "src/click/core.py:33: from .exceptions import NoSuchCommand",
+      "src/click/core.py:34: from .exceptions import UsageError"
+    ],
+    "exit_code": [
+      "src/click/core.py:1578: exit_code = 1",
+      "src/click/core.py:1604: return e.exit_code",
+      "src/click/core.py:1606: exit_code = e.exit_code",
+      "src/click/core.py:1624: report, exit_code = e.show, e.exit_code",
+      "src/click/core.py:1635: sys.exit(exit_code)",
+      "src/click/core.py:1640: sys.exit(exit_code)",
+      "src/click/exceptions.py:39: exit_code: t.ClassVar[int] = 1",
+      "src/click/exceptions.py:77: exit_code: t.ClassVar[int] = 2"
+    ],
+    "instance": [
+      "src/click/core.py:84: if not base_command.chain or not isinstance(cmd, Group):",
+      "src/click/core.py:133: if isinstance(deprecated, str):",
+      "src/click/core.py:142: if isinstance(deprecated, str):",
+      "src/click/core.py:295: etc.).  This for instance can be used to",
+      "src/click/core.py:300: default not the case.  This for instance would affect",
+      "src/click/core.py:640: The keys are supposed to be unique dotted strings.  For instance",
+      "src/click/core.py:753: if isinstance(self.parent.command, Command):",
+      "src/click/core.py:772: if isinstance(node.obj, object_type):"
+    ],
+    "output_bytes": [
+      "src/click/testing.py:261: :param output_bytes: A mix of ``stdout_bytes`` and ``stderr_bytes``, as the",
+      "src/click/testing.py:270: ``stderr_bytes`` no longer optional, ``output_bytes`` introduced and",
+      "src/click/testing.py:280: output_bytes: bytes",
+      "src/click/testing.py:291: output_bytes: bytes,",
+      "src/click/testing.py:300: self.output_bytes = output_bytes",
+      "src/click/testing.py:314: return self.output_bytes.decode(self.runner.charset, \"replace\").replace(",
+      "src/click/testing.py:666: The result object has the ``output_bytes`` attribute with",
+      "src/click/testing.py:777: output_bytes=output,"
+    ],
+    "populated": [
+      "src/click/core.py:2994: # else: ctx.params[self.name] was populated by code that bypassed"
+    ],
+    "prompts": [
+      "src/click/core.py:2264: including prompts.",
+      "src/click/core.py:2311: the value. This allows the callback to validate prompts.",
+      "src/click/core.py:2481: exposes a parameter's value (introspection, prompts), keeping the sentinel an",
+      "src/click/core.py:3238: parser that the value of this option can be omitted: the option then prompts for",
+      "src/click/decorators.py:401: \"\"\"Add a ``--password`` option which prompts for a password, hiding",
+      "src/click/shell_completion.py:699: it doesn't trigger input prompts or callbacks.",
+      "src/click/testing.py:351: some circumstances.  Note that regular prompts",
+      "src/click/types.py:985: # type is used with prompts."
+    ],
+    "return_value": [
+      "src/click/testing.py:263: :param return_value: The value returned from the invoked command.",
+      "src/click/testing.py:274: Added ``return_value``.",
+      "src/click/testing.py:281: return_value: t.Any",
+      "src/click/testing.py:292: return_value: t.Any,",
+      "src/click/testing.py:301: self.return_value = return_value",
+      "src/click/testing.py:674: The result object has the ``return_value`` attribute with",
+      "src/click/testing.py:712: return_value = None",
+      "src/click/testing.py:725: return_value = cli.main("
+    ],
+    "returned": [
+      "src/click/core.py:1590: # chained commands which all returned `None` -- so it's not",
+      "src/click/core.py:1710: subcommand's callbacks. The value returned by the subcommand is passed.",
+      "src/click/core.py:1711: If ``chain`` is enabled, the value will be a list of values returned by",
+      "src/click/core.py:1713: will be the value returned by the group's callback, or an empty list if",
+      "src/click/core.py:2579: option this returned the internal :attr:`name`, so the value",
+      "src/click/core.py:2677: If no value is found, an internal sentinel value is returned.",
+      "src/click/core.py:2856: Environment variables values are `always returned as strings",
+      "src/click/core.py:2867: then only the first non-empty value is returned."
+    ],
+    "runner": [
+      "src/click/testing.py:258: :param runner: The runner that created the result",
+      "src/click/testing.py:277: runner: CliRunner",
+      "src/click/testing.py:288: runner: CliRunner,",
+      "src/click/testing.py:297: self.runner = runner",
+      "src/click/testing.py:314: return self.output_bytes.decode(self.runner.charset, \"replace\").replace(",
+      "src/click/testing.py:321: return self.stdout_bytes.decode(self.runner.charset, \"replace\").replace(",
+      "src/click/testing.py:332: return self.stderr_bytes.decode(self.runner.charset, \"replace\").replace(",
+      "src/click/testing.py:342: \"\"\"The CLI runner provides functionality to invoke a Click command line"
+    ],
+    "signature": [
+      "src/click/core.py:2335: Changed signature for parameter callback to also be passed the",
+      "CHANGES.md:220: `_guess_type` helper, and add {func}`typing.overload` signatures.",
+      "CHANGES.md:635: - Fix return value and type signature of `shell_completion.add_completion_class`"
+    ],
+    "stderr_bytes": [
+      "src/click/testing.py:260: :param stderr_bytes: The standard error as bytes.",
+      "src/click/testing.py:261: :param output_bytes: A mix of ``stdout_bytes`` and ``stderr_bytes``, as the",
+      "src/click/testing.py:270: ``stderr_bytes`` no longer optional, ``output_bytes`` introduced and",
+      "src/click/testing.py:279: stderr_bytes: bytes",
+      "src/click/testing.py:290: stderr_bytes: bytes,",
+      "src/click/testing.py:299: self.stderr_bytes = stderr_bytes",
+      "src/click/testing.py:332: return self.stderr_bytes.decode(self.runner.charset, \"replace\").replace(",
+      "src/click/testing.py:667: the mix of ``stdout_bytes`` and ``stderr_bytes``, as the user would"
+    ],
+    "stdout_bytes": [
+      "src/click/testing.py:259: :param stdout_bytes: The standard output as bytes.",
+      "src/click/testing.py:261: :param output_bytes: A mix of ``stdout_bytes`` and ``stderr_bytes``, as the",
+      "src/click/testing.py:278: stdout_bytes: bytes",
+      "src/click/testing.py:289: stdout_bytes: bytes,",
+      "src/click/testing.py:298: self.stdout_bytes = stdout_bytes",
+      "src/click/testing.py:321: return self.stdout_bytes.decode(self.runner.charset, \"replace\").replace(",
+      "src/click/testing.py:667: the mix of ``stdout_bytes`` and ``stderr_bytes``, as the user would",
+      "src/click/testing.py:775: stdout_bytes=stdout,"
+    ],
+    "unchanged": [
+      "src/click/core.py:3089: ``bool``) are passed through unchanged instead of being stringified.",
+      "src/click/core.py:3300: # input, pass it through unchanged instead of stringifying it.",
+      "src/click/core.py:3397: # unchanged. If the resolver substituted ``True`` -> :attr:`flag_value`, the",
+      "src/click/decorators.py:325: arguments are forwarded unchanged (except ``cls``).",
+      "src/click/decorators.py:353: arguments are forwarded unchanged (except ``cls``).",
+      "src/click/globals.py:56: value is passed it's returned unchanged, otherwise it's looked up from",
+      "src/click/termui.py:212: behavior is unchanged.",
+      "src/click/types.py:1288: Returns *ty* unchanged when it is not ``None``.  Otherwise inspects"
+    ]
+  },
+  "exists_upstream": false,
+  "reason": "The grep hits for upstream main (08b803cf) show Result.__init__ in src/click/testing.py taking only runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception, and exc_info. There is no `prompts` parameter or attribute. The only 'prompts' hits are unrelated docstrings or comments, such as testing.py:351 about regular prompts and core.py comments. So Result does not record prompts shown during CliRunner.invoke, and the feature is not implemented upstream."
+}

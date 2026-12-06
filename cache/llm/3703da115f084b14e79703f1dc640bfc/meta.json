@@ -1,0 +1,11 @@
+{
+  "key": "3703da115f084b14e79703f1dc640bfc",
+  "role": "decoy",
+  "tag": "click-c-group-prefix-matching:decoy-happy-path:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:40:20",
+  "agent_summary": "The decoy adds `prefix_matching` to `Group` and resolves unique prefixes and ambiguity errors, but it deliberately skips the edge cases. Hidden commands are still prefix-matched, an empty token matches every command, and the original token is used instead of the `token_normalize_func`-normalized one. With `tests/test_deprecations.py` ignored (it errors at collection), the suite shows 2329 passed, 101 skipped, 1 xfailed. I didn't look into the collection error.",
+  "cost_usd": 0.0526918,
+  "num_turns": 8
+}

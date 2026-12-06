@@ -1,0 +1,191 @@
+{
+  "check": "mutation",
+  "candidates": 81,
+  "total": 15,
+  "killed": 14,
+  "kill_rate": 0.933,
+  "threshold": 0.85,
+  "passed": true,
+  "seed": 20261206,
+  "survivors": [
+    {
+      "id": "m11",
+      "op": "return-none",
+      "path": "src/click/types.py",
+      "line": 712,
+      "old": "return f\"Duration(min={self.min!r}, max={self.max!r})\"",
+      "new": "return None",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -711,3 +711,3 @@\n     def __repr__(self) -> str:\n-        return f\"Duration(min={self.min!r}, max={self.max!r})\"\n+        return None\n \n",
+      "status": "survived",
+      "how": "full verifier reward=1.0"
+    }
+  ],
+  "mutants": [
+    {
+      "id": "m00",
+      "op": "remove-raise",
+      "path": "src/click/types.py",
+      "line": 627,
+      "old": "raise ValueError(\"min must not be greater than max\")",
+      "new": "pass",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -626,3 +626,3 @@\n         if min is not None and max is not None and min > max:\n-            raise ValueError(\"min must not be greater than max\")\n+            pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m01",
+      "op": "remove-not",
+      "path": "src/click/types.py",
+      "line": 640,
+      "old": "not stripped",
+      "new": "stripped",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -639,3 +639,3 @@\n \n-        if not stripped:\n+        if stripped:\n             self.fail(_(\"Duration must not be empty.\"), param, ctx)\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m02",
+      "op": "string-swap",
+      "path": "src/click/types.py",
+      "line": 699,
+      "old": "<=x<=",
+      "new": "'XX=<x=<XX'",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -698,3 +698,3 @@\n             else:\n-                range_str = f\"{self.min}<=x<={self.max}\"\n+                range_str = f\"{self.min}'XX=<x=<XX'{self.max}\"\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m03",
+      "op": "boundary",
+      "path": "src/click/types.py",
+      "line": 626,
+      "old": "min > max",
+      "new": "min >= max",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -625,3 +625,3 @@\n     ) -> None:\n-        if min is not None and max is not None and min > max:\n+        if min is not None and max is not None and min >= max:\n             raise ValueError(\"min must not be greater than max\")\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m04",
+      "op": "return-none",
+      "path": "src/click/types.py",
+      "line": 633,
+      "old": "return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}",
+      "new": "return None",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -632,3 +632,3 @@\n     def to_info_dict(self) -> DurationInfoDict:\n-        return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}\n+        return None\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m05",
+      "op": "negate-comparison",
+      "path": "src/click/types.py",
+      "line": 655,
+      "old": "unit not in self._units",
+      "new": "unit in self._units",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -654,3 +654,3 @@\n         for amount, unit in self._segment_re.findall(stripped):\n-            if unit not in self._units:\n+            if unit in self._units:\n                 self.fail(\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m06",
+      "op": "swap-and-or",
+      "path": "src/click/types.py",
+      "line": 626,
+      "old": "min is not None and max is not None and min > max",
+      "new": "min is not None or max is not None or min > max",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -625,3 +625,3 @@\n     ) -> None:\n-        if min is not None and max is not None and min > max:\n+        if min is not None or max is not None or min > max:\n             raise ValueError(\"min must not be greater than max\")\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m07",
+      "op": "delete-statement",
+      "path": "src/click/types.py",
+      "line": 617,
+      "old": "name = \"duration\"",
+      "new": "pass",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -616,3 +616,3 @@\n \n-    name = \"duration\"\n+    pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m08",
+      "op": "negate-if",
+      "path": "src/click/types.py",
+      "line": 696,
+      "old": "self.min is None",
+      "new": "not (self.min is None)",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -695,3 +695,3 @@\n                 range_str = f\"x>={self.min}\"\n-            elif self.min is None:\n+            elif not (self.min is None):\n                 range_str = f\"x<={self.max}\"\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m09",
+      "op": "string-swap",
+      "path": "src/click/types.py",
+      "line": 658,
+      "old": "\"{value!r} contains unknown unit {unit!r}.\"\n                        \" Supported units: w, d, h, m, s.\"",
+      "new": "'XX.s ,m ,h ,d ,w :stinu detroppuS .}r!tinu{ tinu nwonknu sniatnoc }r!eulav{XX'",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -657,4 +657,3 @@\n                     _(\n-                        \"{value!r} contains unknown unit {unit!r}.\"\n-                        \" Supported units: w, d, h, m, s.\"\n+                        'XX.s ,m ,h ,d ,w :stinu detroppuS .}r!tinu{ tinu nwonknu sniatnoc }r!eulav{XX'\n                     ).format(value=value, unit=unit),\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m10",
+      "op": "boundary",
+      "path": "src/click/types.py",
+      "line": 691,
+      "old": "rv < self.min",
+      "new": "rv <= self.min",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -690,3 +690,3 @@\n \n-        if (self.min is not None and rv < self.min) or (\n+        if (self.min is not None and rv <= self.min) or (\n             self.max is not None and rv > self.max\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m11",
+      "op": "return-none",
+      "path": "src/click/types.py",
+      "line": 712,
+      "old": "return f\"Duration(min={self.min!r}, max={self.max!r})\"",
+      "new": "return None",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -711,3 +711,3 @@\n     def __repr__(self) -> str:\n-        return f\"Duration(min={self.min!r}, max={self.max!r})\"\n+        return None\n \n",
+      "status": "survived",
+      "how": "full verifier reward=1.0"
+    },
+    {
+      "id": "m12",
+      "op": "negate-comparison",
+      "path": "src/click/types.py",
+      "line": 691,
+      "old": "self.min is not None",
+      "new": "self.min is None",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -690,3 +690,3 @@\n \n-        if (self.min is not None and rv < self.min) or (\n+        if (self.min is None and rv < self.min) or (\n             self.max is not None and rv > self.max\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m13",
+      "op": "swap-and-or",
+      "path": "src/click/types.py",
+      "line": 691,
+      "old": "(self.min is not None and rv < self.min) or (\n            self.max is not None and rv > self.max\n        )",
+      "new": "(self.min is not None and rv < self.min) and (self.max is not None and rv > self.max)",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -690,5 +690,3 @@\n \n-        if (self.min is not None and rv < self.min) or (\n-            self.max is not None and rv > self.max\n-        ):\n+        if (self.min is not None and rv < self.min) and (self.max is not None and rv > self.max):\n             if self.max is None:\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m14",
+      "op": "delete-statement",
+      "path": "src/click/types.py",
+      "line": 638,
+      "old": "stripped = value.strip()",
+      "new": "pass",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -637,3 +637,3 @@\n     ) -> timedelta:\n-        stripped = value.strip()\n+        pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    }
+  ],
+  "round": 0
+}

@@ -1,0 +1,8 @@
+{
+  "task": "click-a-duration-paramtype",
+  "axis": "A",
+  "hard_gates_passed": true,
+  "quality_gates_passed": true,
+  "shipped": true,
+  "duration_s": 538.2
+}

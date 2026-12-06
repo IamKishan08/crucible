@@ -1,0 +1,10 @@
+{
+  "key": "4ecf91d480bf45259c7aec621235e76d",
+  "role": "judge",
+  "tag": "click-d-command-examples-section:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:33:56",
+  "prompt_sha": "7a230f7ba4c9109dbd01aab3a16d5889f8fe762f746fb1846415ac8652a26356",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep results show no `examples` parameter, attribute, or `format_examples` method in upstream Click main. The only `examples` hit is an unrelated comment in testing.py ('useful for showing examples in...'). Command.__init__ appears at core.py:1059 with `deprecated` handling, but there is no `examples` handling. The feature is not implemented upstream.\"}"
+}

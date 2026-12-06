@@ -1,0 +1,179 @@
+{
+  "check": "mutation",
+  "candidates": 31,
+  "total": 15,
+  "killed": 15,
+  "kill_rate": 1.0,
+  "threshold": 0.85,
+  "passed": true,
+  "seed": 20261206,
+  "survivors": [],
+  "mutants": [
+    {
+      "id": "m00",
+      "op": "return-none",
+      "path": "src/click/core.py",
+      "line": 1728,
+      "old": "return rv",
+      "new": "return None",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1727,3 +1727,3 @@\n \n-    return rv\n+    return None\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m01",
+      "op": "remove-not",
+      "path": "src/click/core.py",
+      "line": 1343,
+      "old": "not self.examples",
+      "new": "self.examples",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1342,3 +1342,3 @@\n         \"\"\"\n-        if not self.examples:\n+        if self.examples:\n             return\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m02",
+      "op": "swap-and-or",
+      "path": "src/click/core.py",
+      "line": 1712,
+      "old": "examples or ()",
+      "new": "examples and ()",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1711,3 +1711,3 @@\n \n-    for item in examples or ():\n+    for item in examples and ():\n         if isinstance(item, str):\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m03",
+      "op": "delete-statement",
+      "path": "src/click/core.py",
+      "line": 1710,
+      "old": "rv: list[tuple[str, str | None]] = []",
+      "new": "pass",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1709,3 +1709,3 @@\n     \"\"\"\n-    rv: list[tuple[str, str | None]] = []\n+    pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m04",
+      "op": "string-swap",
+      "path": "src/click/core.py",
+      "line": 1348,
+      "old": ">",
+      "new": "'XX>XX'",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1347,3 +1347,3 @@\n             for usage, description in self.examples:\n-                formatter.write(f\"{'':>{formatter.current_indent}}{usage}\\n\")\n+                formatter.write(f\"{'':'XX>XX'{formatter.current_indent}}{usage}\\n\")\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m05",
+      "op": "remove-raise",
+      "path": "src/click/core.py",
+      "line": 1723,
+      "old": "raise TypeError(\n                f\"Invalid example {item!r}: expected a string or a\"\n                \" (usage, description) tuple.\"\n            )",
+      "new": "pass",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1722,6 +1722,3 @@\n         else:\n-            raise TypeError(\n-                f\"Invalid example {item!r}: expected a string or a\"\n-                \" (usage, description) tuple.\"\n-            )\n+            pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m06",
+      "op": "constant+1",
+      "path": "src/click/core.py",
+      "line": 1721,
+      "old": "1",
+      "new": "2",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1720,3 +1720,3 @@\n         ):\n-            rv.append((item[0], item[1] or None))\n+            rv.append((item[0], item[2] or None))\n         else:\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m07",
+      "op": "negate-comparison",
+      "path": "src/click/core.py",
+      "line": 1719,
+      "old": "item[1] is None",
+      "new": "item[1] is not None",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1718,3 +1718,3 @@\n             and isinstance(item[0], str)\n-            and (item[1] is None or isinstance(item[1], str))\n+            and (item[1] is not None or isinstance(item[1], str))\n         ):\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m08",
+      "op": "negate-if",
+      "path": "src/click/core.py",
+      "line": 1343,
+      "old": "not self.examples",
+      "new": "not (not self.examples)",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1342,3 +1342,3 @@\n         \"\"\"\n-        if not self.examples:\n+        if not (not self.examples):\n             return\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m09",
+      "op": "swap-and-or",
+      "path": "src/click/core.py",
+      "line": 1716,
+      "old": "isinstance(item, tuple)\n            and len(item) == 2\n            and isinstance(item[0], str)\n            and (item[1] is None or isinstance(item[1], str))",
+      "new": "isinstance(item, tuple) or len(item) == 2 or isinstance(item[0], str) or (item[1] is None or isinstance(item[1], str))",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1715,6 +1715,3 @@\n         elif (\n-            isinstance(item, tuple)\n-            and len(item) == 2\n-            and isinstance(item[0], str)\n-            and (item[1] is None or isinstance(item[1], str))\n+            isinstance(item, tuple) or len(item) == 2 or isinstance(item[0], str) or (item[1] is None or isinstance(item[1], str))\n         ):\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m10",
+      "op": "delete-statement",
+      "path": "src/click/core.py",
+      "line": 1721,
+      "old": "rv.append((item[0], item[1] or None))",
+      "new": "pass",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1720,3 +1720,3 @@\n         ):\n-            rv.append((item[0], item[1] or None))\n+            pass\n         else:\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m11",
+      "op": "string-swap",
+      "path": "src/click/core.py",
+      "line": 1346,
+      "old": "\"Examples\"",
+      "new": "'XXselpmaxEXX'",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1345,3 +1345,3 @@\n \n-        with formatter.section(_(\"Examples\")):\n+        with formatter.section(_('XXselpmaxEXX')):\n             for usage, description in self.examples:\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m12",
+      "op": "constant+1",
+      "path": "src/click/core.py",
+      "line": 1719,
+      "old": "1",
+      "new": "2",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1718,3 +1718,3 @@\n             and isinstance(item[0], str)\n-            and (item[1] is None or isinstance(item[1], str))\n+            and (item[1] is None or isinstance(item[2], str))\n         ):\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m13",
+      "op": "negate-comparison",
+      "path": "src/click/core.py",
+      "line": 1717,
+      "old": "len(item) == 2",
+      "new": "len(item) != 2",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1716,3 +1716,3 @@\n             isinstance(item, tuple)\n-            and len(item) == 2\n+            and len(item) != 2\n             and isinstance(item[0], str)\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m14",
+      "op": "negate-if",
+      "path": "src/click/core.py",
+      "line": 1713,
+      "old": "isinstance(item, str)",
+      "new": "not (isinstance(item, str))",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1712,3 +1712,3 @@\n     for item in examples or ():\n-        if isinstance(item, str):\n+        if not (isinstance(item, str)):\n             rv.append((item, None))\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    }
+  ],
+  "round": 0
+}

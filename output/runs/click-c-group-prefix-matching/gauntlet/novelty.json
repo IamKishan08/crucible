@@ -1,0 +1,203 @@
+{
+  "check": "novelty",
+  "passed": true,
+  "main_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "names": [
+    "CommandCollection",
+    "MutableMapping",
+    "__init__",
+    "accept",
+    "attribute",
+    "behaviour",
+    "chain",
+    "commands",
+    "existing",
+    "extended",
+    "forwarding",
+    "instance",
+    "invoke_without_command",
+    "keyword",
+    "no_args_is_help",
+    "prefix_matching",
+    "public",
+    "resolve_command",
+    "result_callback",
+    "signature",
+    "subcommand_metavar",
+    "unchanged"
+  ],
+  "hits": {
+    "CommandCollection": [
+      "src/click/core.py:2164: class CommandCollection(Group):",
+      "src/click/__init__.py:12: from .core import CommandCollection as CommandCollection"
+    ],
+    "MutableMapping": [
+      "src/click/core.py:349: default_map: cabc.MutableMapping[str, t.Any] | None",
+      "src/click/core.py:375: default_map: cabc.MutableMapping[str, t.Any] | None = None,",
+      "src/click/core.py:1046: context_settings: cabc.MutableMapping[str, t.Any]",
+      "src/click/core.py:1062: context_settings: cabc.MutableMapping[str, t.Any] | None = None,",
+      "src/click/core.py:1644: ctx_args: cabc.MutableMapping[str, t.Any],",
+      "src/click/core.py:1747: commands: cabc.MutableMapping[str, Command]",
+      "src/click/core.py:1756: commands: cabc.MutableMapping[str, Command]",
+      "src/click/shell_completion.py:21: ctx_args: cabc.MutableMapping[str, t.Any],"
+    ],
+    "__init__": [
+      "src/click/core.py:368: def __init__(",
+      "src/click/core.py:1059: def __init__(",
+      "src/click/core.py:1753: def __init__(",
+      "src/click/core.py:1766: super().__init__(name, **kwargs)",
+      "src/click/core.py:2182: def __init__(",
+      "src/click/core.py:2188: super().__init__(name, **kwargs)",
+      "src/click/core.py:2366: # `Parameter.type` is annotated in `__init__` to avoid confusing mypy",
+      "src/click/core.py:2397: def __init__("
+    ],
+    "accept": [
+      "src/click/core.py:2525: ``str.isidentifier`` accepts a keyword, so ``--from`` names a parameter",
+      "src/click/core.py:3074: :param multiple: if this is set to `True` then the argument is accepted",
+      "src/click/core.py:3774: # Non-boolean flags are more liberal in what they accept. But a flag being a",
+      "src/click/decorators.py:440: The parameters and message variables accepted by this option are frozen: no new",
+      "src/click/shell_completion.py:636: accept values.",
+      "src/click/termui.py:266: # Defaults of any type are accepted and round trip through",
+      "src/click/termui.py:492: iterating over the progress bar.  The update method accepts the number",
+      "src/click/termui.py:894: file as an indirection in that case. It accepts a path"
+    ],
+    "attribute": [
+      "src/click/core.py:308: The ``protected_args`` attribute is deprecated and will be removed in",
+      "src/click/core.py:666: this method, set the :attr:`formatter_class` attribute.",
+      "src/click/core.py:669: Added the :attr:`formatter_class` attribute.",
+      "src/click/core.py:1077: #: :class:`Context`\\'s :attr:`~Context.info_name` attribute.",
+      "src/click/core.py:1234: # Cache the help option object in private _help_option attribute to",
+      "src/click/core.py:1365: this method, set the :attr:`context_class` attribute.",
+      "src/click/core.py:1378: Added the :attr:`context_class` attribute.",
+      "src/click/core.py:1853: :attr:`command_class` attribute."
+    ],
+    "behaviour": [
+      "CHANGES.md:540: - Improve `echo_via_pager` behaviour in face of errors."
+    ],
+    "chain": [
+      "src/click/core.py:81: def _check_nested_chain(",
+      "src/click/core.py:84: if not base_command.chain or not isinstance(cmd, Group):",
+      "src/click/core.py:90: f\" group {base_command.name!r} that is in chain mode.\"",
+      "src/click/core.py:95: f\" {base_command.name!r} that is in chain mode. This is not supported.\"",
+      "src/click/core.py:430: #: If chaining is enabled this will be set to ``'*'`` in case",
+      "src/click/core.py:745: combining the info names of the chain of contexts to the root.",
+      "src/click/core.py:1441: at the names of options and chained multi-commands.",
+      "src/click/core.py:1443: Any command could be part of a chained multi-command, so sibling"
+    ],
+    "commands": [
+      "src/click/core.py:62: def _complete_visible_commands(",
+      "src/click/core.py:65: \"\"\"List all the subcommands of a group that start with the",
+      "src/click/core.py:73: for name in multi.list_commands(ctx):",
+      "src/click/core.py:239: to commands unless they opt-in to getting access to it.",
+      "src/click/core.py:253: the name of the script, for commands below that it's",
+      "src/click/core.py:302: :param show_default: Show the default value for commands. If this",
+      "src/click/core.py:431: #: any commands are executed.  It is however not possible to",
+      "src/click/core.py:493: #: options, choices, commands etc."
+    ],
+    "existing": [
+      "src/click/core.py:1957: :param replace: if set to `True` an already existing result",
+      "src/click/core.py:2927: # Capture the slot's existing state before we mutate",
+      "src/click/core.py:2931: existing_value = ctx.params.get(self.name, UNSET)",
+      "src/click/core.py:2932: existing_source = ctx.get_parameter_source(self.name)",
+      "src/click/core.py:2933: existing_default_explicit = ctx._param_default_explicit.get(self.name, False)",
+      "src/click/core.py:2972: slot_empty = existing_value is UNSET",
+      "src/click/core.py:2973: more_explicit = existing_source is not None and source < existing_source",
+      "src/click/core.py:2974: same_source = existing_source is not None and source == existing_source"
+    ],
+    "forwarding": [
+      "CHANGES.md:1557: forwarding of commands.",
+      "CHANGES.md:1563: - Added missing `err` parameter forwarding to the `secho`"
+    ],
+    "instance": [
+      "src/click/core.py:84: if not base_command.chain or not isinstance(cmd, Group):",
+      "src/click/core.py:133: if isinstance(deprecated, str):",
+      "src/click/core.py:142: if isinstance(deprecated, str):",
+      "src/click/core.py:295: etc.).  This for instance can be used to",
+      "src/click/core.py:300: default not the case.  This for instance would affect",
+      "src/click/core.py:640: The keys are supposed to be unique dotted strings.  For instance",
+      "src/click/core.py:753: if isinstance(self.parent.command, Command):",
+      "src/click/core.py:772: if isinstance(node.obj, object_type):"
+    ],
+    "invoke_without_command": [
+      "src/click/core.py:1700: :param invoke_without_command: Invoke the group's callback even if a",
+      "src/click/core.py:1703: exit. Defaults to the opposite of ``invoke_without_command``.",
+      "src/click/core.py:1712: all the commands. If ``invoke_without_command`` is enabled, the value",
+      "src/click/core.py:1748: invoke_without_command: bool",
+      "src/click/core.py:1759: invoke_without_command: bool = False,",
+      "src/click/core.py:1777: no_args_is_help = not invoke_without_command",
+      "src/click/core.py:1780: self.invoke_without_command = invoke_without_command",
+      "src/click/core.py:1786: if invoke_without_command:"
+    ],
+    "keyword": [
+      "src/click/core.py:891: keyword arguments are forwarded directly to the function.",
+      "src/click/core.py:894: (options and click arguments) must be keyword arguments and Click",
+      "src/click/core.py:937: \"\"\"Similar to :meth:`invoke` but fills in default keyword",
+      "src/click/core.py:1374: :param extra: extra keyword arguments forwarded to the context",
+      "src/click/core.py:1543: :param extra: extra keyword arguments are forwarded to the context",
+      "src/click/core.py:2524: an identifier (``0-file``), or it is a keyword (``from``).",
+      "src/click/core.py:2525: ``str.isidentifier`` accepts a keyword, so ``--from`` names a parameter",
+      "src/click/core.py:2529: Soft keywords such as ``match`` and ``type`` are contextual and name a"
+    ],
+    "no_args_is_help": [
+      "src/click/core.py:1001: :param no_args_is_help: this controls what happens if no arguments are",
+      "src/click/core.py:1025: Added the ``no_args_is_help`` parameter.",
+      "src/click/core.py:1055: no_args_is_help: bool",
+      "src/click/core.py:1070: no_args_is_help: bool = False,",
+      "src/click/core.py:1099: self.no_args_is_help = no_args_is_help",
+      "src/click/core.py:1391: if not args and self.no_args_is_help and not ctx.resilient_parsing:",
+      "src/click/core.py:1702: :param no_args_is_help: If no arguments are given, show the group's help and",
+      "src/click/core.py:1760: no_args_is_help: bool | None = None,"
+    ],
+    "public": [
+      "src/click/core.py:921: # has been designed as part of Click public API, we return ``None``",
+      "src/click/core.py:2805: # Subclasses can override the public `type_cast_value`, so the internal sentinel",
+      "src/click/types.py:822: Future work my be considered to make this mapping user-configurable from public",
+      "CHANGES.md:112: - The following `click.utils` names were never intentionally public and are"
+    ],
+    "resolve_command": [
+      "src/click/core.py:2071: cmd_name, cmd, args = self.resolve_command(ctx, args)",
+      "src/click/core.py:2093: cmd_name, cmd, args = self.resolve_command(ctx, args)",
+      "src/click/core.py:2111: def resolve_command(",
+      "src/click/shell_completion.py:714: name, cmd, args = command.resolve_command(ctx, args)",
+      "src/click/shell_completion.py:728: name, cmd, args = command.resolve_command(ctx, args)",
+      "CHANGES.md:836: override `resolve_command` to change the name that is returned if"
+    ],
+    "result_callback": [
+      "src/click/core.py:433: #: should use a :func:`result_callback`.",
+      "src/click/core.py:1709: :param result_callback: A function to call after the group's and",
+      "src/click/core.py:1751: _result_callback: t.Callable[..., t.Any] | None",
+      "src/click/core.py:1763: result_callback: t.Callable[..., t.Any] | None = None,",
+      "src/click/core.py:1798: # overridden with the :func:`result_callback` decorator.",
+      "src/click/core.py:1799: self._result_callback = result_callback",
+      "src/click/core.py:1937: def result_callback(self, replace: bool = False) -> t.Callable[[F], F]:",
+      "src/click/core.py:1953: @cli.result_callback()"
+    ],
+    "signature": [
+      "src/click/core.py:2335: Changed signature for parameter callback to also be passed the",
+      "CHANGES.md:220: `_guess_type` helper, and add {func}`typing.overload` signatures.",
+      "CHANGES.md:635: - Fix return value and type signature of `shell_completion.add_completion_class`"
+    ],
+    "subcommand_metavar": [
+      "src/click/core.py:1704: :param subcommand_metavar: How to represent the subcommand argument in help.",
+      "src/click/core.py:1749: subcommand_metavar: str",
+      "src/click/core.py:1761: subcommand_metavar: str | None = None,",
+      "src/click/core.py:1782: if subcommand_metavar is None:",
+      "src/click/core.py:1787: subcommand_metavar = \"[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]...\"",
+      "src/click/core.py:1789: subcommand_metavar = \"COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\"",
+      "src/click/core.py:1791: subcommand_metavar = \"[COMMAND] [ARGS]...\"",
+      "src/click/core.py:1793: subcommand_metavar = \"COMMAND [ARGS]...\""
+    ],
+    "unchanged": [
+      "src/click/core.py:3089: ``bool``) are passed through unchanged instead of being stringified.",
+      "src/click/core.py:3300: # input, pass it through unchanged instead of stringifying it.",
+      "src/click/core.py:3397: # unchanged. If the resolver substituted ``True`` -> :attr:`flag_value`, the",
+      "src/click/decorators.py:325: arguments are forwarded unchanged (except ``cls``).",
+      "src/click/decorators.py:353: arguments are forwarded unchanged (except ``cls``).",
+      "src/click/globals.py:56: value is passed it's returned unchanged, otherwise it's looked up from",
+      "src/click/termui.py:212: behavior is unchanged.",
+      "src/click/types.py:1288: Returns *ty* unchanged when it is not ``None``.  Otherwise inspects"
+    ]
+  },
+  "exists_upstream": false,
+  "reason": "The grep hits show no `prefix_matching` attribute or parameter anywhere in upstream Click main. Group.__init__ at core.py:1753 has no such keyword, and the hits for resolve_command (core.py:2111) show only the existing method with no prefix-matching logic. Matches on terms like 'commands', 'chain' and 'accept' are generic words and don't indicate the feature. Click's Group.resolve_command historically does exact-name lookup (plus token_normalize_func) and has never offered opt-in unambiguous prefix matching, so the feature appears not to be implemented."
+}

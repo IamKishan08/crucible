@@ -1,0 +1,173 @@
+{
+  "check": "diversity",
+  "tasks": [
+    "click-a-duration-paramtype",
+    "click-b-option-requires-excludes",
+    "click-c-group-prefix-matching",
+    "click-d-command-examples-section",
+    "click-e-result-prompts-log"
+  ],
+  "axes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "distinct_axes": true,
+  "pairs": [
+    {
+      "a": "click-a-duration-paramtype",
+      "b": "click-b-option-requires-excludes",
+      "files": 0.0,
+      "symbols": 0.0,
+      "requirements": 0.153,
+      "similarity": 0.051
+    },
+    {
+      "a": "click-a-duration-paramtype",
+      "b": "click-c-group-prefix-matching",
+      "files": 0.0,
+      "symbols": 0.0,
+      "requirements": 0.132,
+      "similarity": 0.044
+    },
+    {
+      "a": "click-a-duration-paramtype",
+      "b": "click-d-command-examples-section",
+      "files": 0.0,
+      "symbols": 0.0,
+      "requirements": 0.11,
+      "similarity": 0.037
+    },
+    {
+      "a": "click-a-duration-paramtype",
+      "b": "click-e-result-prompts-log",
+      "files": 0.0,
+      "symbols": 0.0,
+      "requirements": 0.145,
+      "similarity": 0.048
+    },
+    {
+      "a": "click-b-option-requires-excludes",
+      "b": "click-c-group-prefix-matching",
+      "files": 1.0,
+      "symbols": 0.0,
+      "requirements": 0.235,
+      "similarity": 0.412
+    },
+    {
+      "a": "click-b-option-requires-excludes",
+      "b": "click-d-command-examples-section",
+      "files": 1.0,
+      "symbols": 0.071,
+      "requirements": 0.136,
+      "similarity": 0.403
+    },
+    {
+      "a": "click-b-option-requires-excludes",
+      "b": "click-e-result-prompts-log",
+      "files": 0.0,
+      "symbols": 0.0,
+      "requirements": 0.171,
+      "similarity": 0.057
+    },
+    {
+      "a": "click-c-group-prefix-matching",
+      "b": "click-d-command-examples-section",
+      "files": 1.0,
+      "symbols": 0.167,
+      "requirements": 0.131,
+      "similarity": 0.433
+    },
+    {
+      "a": "click-c-group-prefix-matching",
+      "b": "click-e-result-prompts-log",
+      "files": 0.0,
+      "symbols": 0.0,
+      "requirements": 0.165,
+      "similarity": 0.055
+    },
+    {
+      "a": "click-d-command-examples-section",
+      "b": "click-e-result-prompts-log",
+      "files": 0.0,
+      "symbols": 0.0,
+      "requirements": 0.107,
+      "similarity": 0.036
+    }
+  ],
+  "variation_score": 0.842,
+  "max_symbol_jaccard": 0.167,
+  "max_file_jaccard": 1.0,
+  "pairs_over_symbol_threshold": [],
+  "touched": {
+    "click-a-duration-paramtype": {
+      "files": [
+        "src/click/__init__.py",
+        "src/click/types.py"
+      ],
+      "symbols": [
+        "DateTime",
+        "Duration",
+        "DurationInfoDict",
+        "_NumberParamTypeBase",
+        "__repr__",
+        "_parse",
+        "convert",
+        "to_info_dict"
+      ]
+    },
+    "click-b-option-requires-excludes": {
+      "files": [
+        "src/click/core.py"
+      ],
+      "symbols": [
+        "Command",
+        "Option",
+        "ParameterSource",
+        "_check_option_constraints",
+        "_constraint_display_name",
+        "_normalize_param_names",
+        "invoke",
+        "is_provided",
+        "iter_params_for_processing"
+      ]
+    },
+    "click-c-group-prefix-matching": {
+      "files": [
+        "src/click/core.py"
+      ],
+      "symbols": [
+        "Group"
+      ]
+    },
+    "click-d-command-examples-section": {
+      "files": [
+        "src/click/core.py"
+      ],
+      "symbols": [
+        "Command",
+        "Group",
+        "_BaseCommand",
+        "_normalize_examples",
+        "format_epilog",
+        "format_examples"
+      ]
+    },
+    "click-e-result-prompts-log": {
+      "files": [
+        "src/click/termui.py",
+        "src/click/testing.py"
+      ],
+      "symbols": [
+        "CliRunner",
+        "Result",
+        "_record_prompt",
+        "confirm",
+        "prompt"
+      ]
+    }
+  },
+  "passed": true
+}

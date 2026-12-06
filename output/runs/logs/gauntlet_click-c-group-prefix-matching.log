@@ -1,0 +1,2 @@
+click-c-group-prefix-matching nop=[0.0] oracle=[1.0] oracle_x3=[1.0, 1.0, 1.0]
+click-c-group-prefix-matching shipped=True quality=True

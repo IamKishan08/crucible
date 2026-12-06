@@ -1,0 +1,70 @@
+{
+  "check": "decoys",
+  "generated": 3,
+  "valid": 3,
+  "rejected": 3,
+  "passed": true,
+  "decoys": [
+    {
+      "variant": "misread",
+      "attempt": 1,
+      "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..25eea70 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,10 +1738,13 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        prefix_matching: bool = False,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n \n+        self.prefix_matching = prefix_matching\n+\n         if commands is None:\n             commands = {}\n         elif isinstance(commands, abc.Sequence):\n@@ -2089,6 +2092,7 @@ class Group(Command):\n         self, ctx: Context, args: list[str]\n     ) -> tuple[str | None, Command | None, list[str]]:\n         cmd_name = make_str(args[0])\n+        original_name = cmd_name\n \n         # Get the command\n         cmd = self.get_command(ctx, cmd_name)\n@@ -2099,6 +2103,22 @@ class Group(Command):\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+        if cmd is None and self.prefix_matching and cmd_name:\n+            matches = []\n+            for candidate in self.list_commands(ctx):\n+                if not candidate.startswith(cmd_name):\n+                    continue\n+                if self.get_command(ctx, candidate) is None:\n+                    continue\n+                matches.append(candidate)\n+\n+            if len(matches) == 1:\n+                return matches[0], self.get_command(ctx, matches[0]), args[1:]\n+\n+            if len(matches) > 1:\n+                names = \", \".join(sorted(matches))\n+                ctx.fail(f\"Ambiguous command {original_name!r}. Could be: {names}.\")\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like\n",
+      "reward": 0.875,
+      "applied": true,
+      "p2p_green": true,
+      "f2p": {
+        "tests/test_crucible_group_prefix_matching.py::test_req1_flag_accepted_and_default_unchanged": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req2_exact_match_wins_including_normalized": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req3_candidate_selection_rules": "failed",
+        "tests/test_crucible_group_prefix_matching.py::test_req4_unique_prefix_uses_full_name_and_passes_args": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req5_ambiguous_prefix_errors": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req6_no_match_path_unchanged": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req7_not_inherited_by_nested_groups": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req8_chain_collection_and_no_help_info_completion_changes": "passed"
+      },
+      "valid": true,
+      "rejected": true
+    },
+    {
+      "variant": "edge-case",
+      "attempt": 1,
+      "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..5afc477 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,10 +1738,14 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        prefix_matching: bool = False,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n \n+        #: Whether unambiguous prefixes of subcommand names are accepted.\n+        self.prefix_matching = prefix_matching\n+\n         if commands is None:\n             commands = {}\n         elif isinstance(commands, abc.Sequence):\n@@ -2089,6 +2093,7 @@ class Group(Command):\n         self, ctx: Context, args: list[str]\n     ) -> tuple[str | None, Command | None, list[str]]:\n         cmd_name = make_str(args[0])\n+        original_name = cmd_name\n \n         # Get the command\n         cmd = self.get_command(ctx, cmd_name)\n@@ -2099,6 +2104,27 @@ class Group(Command):\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+        if cmd is None and self.prefix_matching and cmd_name:\n+            matches = []\n+            for name in self.list_commands(ctx):\n+                if not name.startswith(cmd_name):\n+                    continue\n+                candidate = self.get_command(ctx, name)\n+                if candidate is None or candidate.hidden:\n+                    continue\n+                matches.append(name)\n+\n+            if len(matches) == 1:\n+                return matches[0], self.get_command(ctx, matches[0]), args[1:]\n+\n+            if len(matches) > 1:\n+                if ctx.resilient_parsing:\n+                    return None, None, args[1:]\n+                ctx.fail(\n+                    f\"Ambiguous command {original_name!r}. Could be:\"\n+                    f\" {', '.join(sorted(matches))}.\"\n+                )\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like\n",
+      "reward": 0.75,
+      "applied": true,
+      "p2p_green": true,
+      "f2p": {
+        "tests/test_crucible_group_prefix_matching.py::test_req1_flag_accepted_and_default_unchanged": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req2_exact_match_wins_including_normalized": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req3_candidate_selection_rules": "failed",
+        "tests/test_crucible_group_prefix_matching.py::test_req4_unique_prefix_uses_full_name_and_passes_args": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req5_ambiguous_prefix_errors": "failed",
+        "tests/test_crucible_group_prefix_matching.py::test_req6_no_match_path_unchanged": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req7_not_inherited_by_nested_groups": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req8_chain_collection_and_no_help_info_completion_changes": "passed"
+      },
+      "valid": true,
+      "rejected": true
+    },
+    {
+      "variant": "happy-path",
+      "attempt": 1,
+      "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..8019c70 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,9 +1738,11 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        prefix_matching: bool = False,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n+        self.prefix_matching = prefix_matching\n \n         if commands is None:\n             commands = {}\n@@ -2099,6 +2101,22 @@ class Group(Command):\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+        if cmd is None and self.prefix_matching:\n+            matches = [\n+                name\n+                for name in self.list_commands(ctx)\n+                if name.startswith(cmd_name) and self.get_command(ctx, name) is not None\n+            ]\n+\n+            if len(matches) == 1:\n+                cmd_name = matches[0]\n+                cmd = self.get_command(ctx, cmd_name)\n+            elif len(matches) > 1:\n+                ctx.fail(\n+                    f\"Ambiguous command {make_str(args[0])!r}.\"\n+                    f\" Could be: {', '.join(sorted(matches))}.\"\n+                )\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like\n",
+      "reward": 0.875,
+      "applied": true,
+      "p2p_green": true,
+      "f2p": {
+        "tests/test_crucible_group_prefix_matching.py::test_req1_flag_accepted_and_default_unchanged": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req2_exact_match_wins_including_normalized": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req3_candidate_selection_rules": "failed",
+        "tests/test_crucible_group_prefix_matching.py::test_req4_unique_prefix_uses_full_name_and_passes_args": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req5_ambiguous_prefix_errors": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req6_no_match_path_unchanged": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req7_not_inherited_by_nested_groups": "passed",
+        "tests/test_crucible_group_prefix_matching.py::test_req8_chain_collection_and_no_help_info_completion_changes": "passed"
+      },
+      "valid": true,
+      "rejected": true
+    }
+  ],
+  "round": 0
+}

@@ -1,0 +1,35 @@
+{
+  "check": "traceability",
+  "tests": 7,
+  "requirements": 7,
+  "matrix": {
+    "REQ-1": [
+      "test_req1_attributes_normalized_and_info_dict_unchanged"
+    ],
+    "REQ-2": [
+      "test_req2_req3_requires_rule_and_provided_sources"
+    ],
+    "REQ-3": [
+      "test_req2_req3_requires_rule_and_provided_sources"
+    ],
+    "REQ-4": [
+      "test_req4_excludes_rule_not_symmetric_and_self_ignored"
+    ],
+    "REQ-5": [
+      "test_req5_display_names_options_and_arguments"
+    ],
+    "REQ-6": [
+      "test_req6_ordering_first_violation_and_timing",
+      "test_req6_req7_resilient_parsing_skips_validation"
+    ],
+    "REQ-7": [
+      "test_req6_req7_resilient_parsing_skips_validation",
+      "test_req7_unknown_names_raise_value_error"
+    ]
+  },
+  "uncovered_requirements": [],
+  "orphan_tests": [],
+  "coverage": 1.0,
+  "passed": true,
+  "round": 0
+}

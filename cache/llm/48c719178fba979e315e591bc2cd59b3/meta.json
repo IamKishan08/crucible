@@ -1,0 +1,11 @@
+{
+  "key": "48c719178fba979e315e591bc2cd59b3",
+  "role": "decoy",
+  "tag": "click-d-command-examples-section:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:38:59",
+  "agent_summary": "The deliberate flaw: an empty-string description (`('c', '')`) is stored as `''` instead of being normalised to `None`, which breaks REQ-2 and makes `format_examples` render an empty description block for it.\n\nThe existing suite passes (2329 passed) apart from `tests/test_deprecations.py`, which I excluded. It fails at collection because the `click` package metadata isn't found in this worktree.",
+  "cost_usd": 0.08142550000000001,
+  "num_turns": 13
+}

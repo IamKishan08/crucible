@@ -1,0 +1,180 @@
+{
+  "check": "mutation",
+  "candidates": 13,
+  "total": 13,
+  "killed": 11,
+  "kill_rate": 0.846,
+  "threshold": 0.85,
+  "passed": false,
+  "seed": 20261206,
+  "survivors": [
+    {
+      "id": "m00",
+      "op": "delete-statement",
+      "path": "src/click/testing.py",
+      "line": 723,
+      "old": "termui._prompt_recorder = old_prompt_recorder",
+      "new": "pass",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -722,3 +722,3 @@\n             finally:\n-                termui._prompt_recorder = old_prompt_recorder\n+                pass\n                 sys.stdout.flush()\n",
+      "status": "survived",
+      "how": "full verifier reward=1.0"
+    },
+    {
+      "id": "m05",
+      "op": "delete-statement",
+      "path": "src/click/testing.py",
+      "line": 266,
+      "old": "prompts: list[str]",
+      "new": "pass",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -265,3 +265,3 @@\n     exc_info: ExceptionInfo | None\n-    prompts: list[str]\n+    pass\n \n",
+      "status": "survived",
+      "how": "full verifier reward=1.0"
+    }
+  ],
+  "mutants": [
+    {
+      "id": "m00",
+      "op": "delete-statement",
+      "path": "src/click/testing.py",
+      "line": 723,
+      "old": "termui._prompt_recorder = old_prompt_recorder",
+      "new": "pass",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -722,3 +722,3 @@\n             finally:\n-                termui._prompt_recorder = old_prompt_recorder\n+                pass\n                 sys.stdout.flush()\n",
+      "status": "survived",
+      "how": "full verifier reward=1.0"
+    },
+    {
+      "id": "m01",
+      "op": "negate-if",
+      "path": "src/click/termui.py",
+      "line": 43,
+      "old": "_prompt_recorder is not None",
+      "new": "not (_prompt_recorder is not None)",
+      "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -42,3 +42,3 @@\n def _record_prompt(text: str) -> None:\n-    if _prompt_recorder is not None:\n+    if not (_prompt_recorder is not None):\n         _prompt_recorder.append(text)\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m02",
+      "op": "negate-comparison",
+      "path": "src/click/termui.py",
+      "line": 43,
+      "old": "_prompt_recorder is not None",
+      "new": "_prompt_recorder is None",
+      "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -42,3 +42,3 @@\n def _record_prompt(text: str) -> None:\n-    if _prompt_recorder is not None:\n+    if _prompt_recorder is None:\n         _prompt_recorder.append(text)\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m03",
+      "op": "delete-statement",
+      "path": "src/click/termui.py",
+      "line": 44,
+      "old": "_prompt_recorder.append(text)",
+      "new": "pass",
+      "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -43,3 +43,3 @@\n     if _prompt_recorder is not None:\n-        _prompt_recorder.append(text)\n+        pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m04",
+      "op": "negate-comparison",
+      "path": "src/click/testing.py",
+      "line": 288,
+      "old": "prompts is None",
+      "new": "prompts is not None",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -287,3 +287,3 @@\n         self.exc_info = exc_info\n-        self.prompts = [] if prompts is None else prompts\n+        self.prompts = [] if prompts is not None else prompts\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m05",
+      "op": "delete-statement",
+      "path": "src/click/testing.py",
+      "line": 266,
+      "old": "prompts: list[str]",
+      "new": "pass",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -265,3 +265,3 @@\n     exc_info: ExceptionInfo | None\n-    prompts: list[str]\n+    pass\n \n",
+      "status": "survived",
+      "how": "full verifier reward=1.0"
+    },
+    {
+      "id": "m06",
+      "op": "delete-statement",
+      "path": "src/click/testing.py",
+      "line": 288,
+      "old": "self.prompts = [] if prompts is None else prompts",
+      "new": "pass",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -287,3 +287,3 @@\n         self.exc_info = exc_info\n-        self.prompts = [] if prompts is None else prompts\n+        pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m07",
+      "op": "delete-statement",
+      "path": "src/click/termui.py",
+      "line": 248,
+      "old": "_record_prompt(text)",
+      "new": "pass",
+      "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -247,3 +247,3 @@\n         f = hidden_prompt_func if hide_input else visible_prompt_func\n-        _record_prompt(text)\n+        pass\n         try:\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m08",
+      "op": "delete-statement",
+      "path": "src/click/testing.py",
+      "line": 694,
+      "old": "old_prompt_recorder = termui._prompt_recorder",
+      "new": "pass",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -693,3 +693,3 @@\n             prompts: list[str] = []\n-            old_prompt_recorder = termui._prompt_recorder\n+            pass\n             termui._prompt_recorder = prompts\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m09",
+      "op": "delete-statement",
+      "path": "src/click/testing.py",
+      "line": 693,
+      "old": "prompts: list[str] = []",
+      "new": "pass",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -692,3 +692,3 @@\n \n-            prompts: list[str] = []\n+            pass\n             old_prompt_recorder = termui._prompt_recorder\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m10",
+      "op": "delete-statement",
+      "path": "src/click/testing.py",
+      "line": 695,
+      "old": "termui._prompt_recorder = prompts",
+      "new": "pass",
+      "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -694,3 +694,3 @@\n             old_prompt_recorder = termui._prompt_recorder\n-            termui._prompt_recorder = prompts\n+            pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m11",
+      "op": "delete-statement",
+      "path": "src/click/termui.py",
+      "line": 39,
+      "old": "_prompt_recorder: list[str] | None = None",
+      "new": "pass",
+      "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -38,3 +38,3 @@\n # ``None`` and nothing is recorded.\n-_prompt_recorder: list[str] | None = None\n+pass\n \n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m12",
+      "op": "delete-statement",
+      "path": "src/click/termui.py",
+      "line": 341,
+      "old": "_record_prompt(prompt)",
+      "new": "pass",
+      "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -340,3 +340,3 @@\n     while True:\n-        _record_prompt(prompt)\n+        pass\n         try:\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    }
+  ],
+  "round": 0
+}

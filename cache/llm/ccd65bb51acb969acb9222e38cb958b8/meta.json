@@ -1,0 +1,11 @@
+{
+  "key": "ccd65bb51acb969acb9222e38cb958b8",
+  "role": "decoy",
+  "tag": "click-c-group-prefix-matching:decoy-edge-case:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:38:44",
+  "agent_summary": "The flaw: when `ctx.resilient_parsing` is `True` and a prefix is ambiguous, `resolve_command` quietly returns `(None, None, args[1:])` instead of raising the `UsageError` that REQ-5 requires. The suite passes (2329 passed) once `tests/test_deprecations.py` is ignored; it errors at collection with `PackageNotFoundError: No package metadata was found for click`, which looks environmental.",
+  "cost_usd": 0.06781680000000001,
+  "num_turns": 9
+}

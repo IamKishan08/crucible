@@ -1,0 +1,66 @@
+{
+  "rounds": [
+    {
+      "round": 0,
+      "traceability": true,
+      "unfair": 0,
+      "kill_rate": 0.933,
+      "decoys_rejected": "3/3",
+      "all_passed": true
+    }
+  ],
+  "history": [
+    {
+      "step": "spec",
+      "version": 1,
+      "reqs": 8,
+      "title": "Add opt-in unambiguous prefix matching for Group subcommands"
+    },
+    {
+      "step": "solution",
+      "version": 1,
+      "ok": true,
+      "files": [
+        "src/click/core.py"
+      ],
+      "added": 35,
+      "removed": 0,
+      "changed": 35,
+      "p2p_failed": []
+    },
+    {
+      "step": "tests",
+      "version": 1,
+      "n": 8,
+      "failing_on_base": 8,
+      "passing_with_solution": 7,
+      "ok": false
+    },
+    {
+      "step": "tests-repair",
+      "version": 1,
+      "verdict": "solution_wrong",
+      "reason": "The failing assertion checks the no-match error for `cli3`. That CLI uses `token_normalize_func=str.lower`, has commands `Status` and `push`, and is invoked with the token `ST`. Prefix matching correc"
+    },
+    {
+      "step": "solution",
+      "version": 2,
+      "ok": true,
+      "files": [
+        "src/click/core.py"
+      ],
+      "added": 38,
+      "removed": 0,
+      "changed": 38,
+      "p2p_failed": []
+    },
+    {
+      "step": "tests",
+      "version": 1,
+      "n": 8,
+      "failing_on_base": 8,
+      "passing_with_solution": 8,
+      "ok": true
+    }
+  ]
+}

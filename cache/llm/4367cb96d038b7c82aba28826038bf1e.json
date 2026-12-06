@@ -1,0 +1,10 @@
+{
+  "key": "4367cb96d038b7c82aba28826038bf1e",
+  "role": "judge",
+  "tag": "click-c-group-prefix-matching:novelty:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:33:56",
+  "prompt_sha": "3bc0a59da4cec7776313ca97534e6f2c5d0e6ea6ef5916ccf317a2bdc3ea5eb2",
+  "result": "{\"exists_upstream\": false, \"reason\": \"The grep hits show no `prefix_matching` attribute or parameter anywhere in upstream Click main. Group.__init__ at core.py:1753 has no such keyword, and the hits for resolve_command (core.py:2111) show only the existing method with no prefix-matching logic. Matches on terms like 'commands', 'chain' and 'accept' are generic words and don't indicate the feature. Click's Group.resolve_command historically does exact-name lookup (plus token_normalize_func) and has never offered opt-in unambiguous prefix matching, so the feature appears not to be implemented.\"}"
+}

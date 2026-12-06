@@ -1,0 +1,106 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..b29ceec 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1384,6 +1384,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._check_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1400,51 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_constraints(self, ctx: Context) -> None:
++        params = self.get_params(ctx)
++        by_name = {p.name: p for p in params}
++        options = [p for p in params if isinstance(p, Option)]
++
++        for opt in options:
++            for n in (*opt.requires, *opt.excludes):
++                if n not in by_name:
++                    raise ValueError(
++                        f"Option '{opt._display_name()}' references unknown"
++                        f" parameter '{n}'."
++                    )
++
++        def provided(name: str) -> bool:
++            return ctx.get_parameter_source(name) in (
++                ParameterSource.COMMANDLINE,
++                ParameterSource.ENVIRONMENT,
++            )
++
++        def display(p: Parameter) -> str:
++            if isinstance(p, Option):
++                return p._display_name()
++            return p.human_readable_name
++
++        for opt in options:
++            if not opt.name or not provided(opt.name):
++                continue
++
++            for n in opt.requires:
++                if n == opt.name:
++                    continue
++                if not provided(n):
++                    raise UsageError(
++                        f"Option '{display(opt)}' requires '{display(by_name[n])}'.",
++                        ctx=ctx,
++                    )
++
++            for n in opt.excludes:
++                if provided(n):
++                    raise UsageError(
++                        f"Option '{display(opt)}' cannot be used together with"
++                        f" '{display(by_name[n])}'.",
++                        ctx=ctx,
++                    )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2999,6 +3047,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3060,9 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        self.requires: tuple[str, ...] = self._normalize_names(requires)
++        self.excludes: tuple[str, ...] = self._normalize_names(excludes)
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3057,6 +3110,20 @@ class Option(Parameter):
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+ 
++    @staticmethod
++    def _normalize_names(value: str | cabc.Sequence[str] | None) -> tuple[str, ...]:
++        if value is None:
++            return ()
++        if isinstance(value, str):
++            return (value,)
++        return tuple(value)
++
++    def _display_name(self) -> str:
++        for opt in self.opts:
++            if opt.startswith("--"):
++                return opt
++        return self.opts[0]
++
+     @property
+     def is_bool_flag(self) -> bool:
+         """``True`` when this option is a flag with a boolean type.

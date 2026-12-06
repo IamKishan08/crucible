@@ -1,0 +1,107 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..49b4fbe 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -957,6 +957,16 @@ class Context:
+         return self._parameter_source.get(name)
+ 
+ 
++def _as_name_tuple(value: str | cabc.Sequence[str] | None) -> tuple[str, ...]:
++    if value is None:
++        return ()
++
++    if isinstance(value, str):
++        return (value,)
++
++    return tuple(value)
++
++
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+     Click.  A basic command handles command line parsing and might dispatch
+@@ -1384,6 +1394,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._check_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1410,56 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_constraints(self, ctx: Context) -> None:
++        params = self.get_params(ctx)
++        by_name = {p.name: p for p in params if p.name is not None}
++        options = [p for p in params if isinstance(p, Option)]
++
++        def label(p: Parameter) -> str:
++            if isinstance(p, Option):
++                for o in p.opts:
++                    if o.startswith("--"):
++                        return o
++                return p.opts[0]
++            return p.human_readable_name
++
++        for opt in options:
++            for n in (*opt.requires, *opt.excludes):
++                if n not in by_name:
++                    raise ValueError(
++                        f"Option '{label(opt)}' references unknown parameter '{n}'."
++                    )
++
++        def provided(name: str) -> bool:
++            return ctx.get_parameter_source(name) in (
++                ParameterSource.COMMANDLINE,
++                ParameterSource.ENVIRONMENT,
++                ParameterSource.PROMPT,
++            )
++
++        for opt in options:
++            if opt.name is None or not provided(opt.name):
++                continue
++
++            for n in opt.requires:
++                if n == opt.name:
++                    continue
++                if not provided(n):
++                    raise UsageError(
++                        f"Option '{label(opt)}' requires '{label(by_name[n])}'.",
++                        ctx=ctx,
++                    )
++
++            for n in opt.excludes:
++                if n == opt.name:
++                    continue
++                if provided(n):
++                    raise UsageError(
++                        f"Option '{label(opt)}' cannot be used together with"
++                        f" '{label(by_name[n])}'.",
++                        ctx=ctx,
++                    )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2999,6 +3062,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3075,9 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        self.requires: tuple[str, ...] = _as_name_tuple(requires)
++        self.excludes: tuple[str, ...] = _as_name_tuple(excludes)
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:

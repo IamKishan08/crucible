@@ -1,0 +1,191 @@
+{
+  "check": "mutation",
+  "candidates": 30,
+  "total": 15,
+  "killed": 14,
+  "kill_rate": 0.933,
+  "threshold": 0.85,
+  "passed": true,
+  "seed": 20261206,
+  "survivors": [
+    {
+      "id": "m07",
+      "op": "boundary",
+      "path": "src/click/core.py",
+      "line": 2129,
+      "old": "len(matches) > 1",
+      "new": "len(matches) >= 1",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2128,3 +2128,3 @@\n                 cmd_name, cmd = matches[0]\n-            elif len(matches) > 1:\n+            elif len(matches) >= 1:\n                 names = \", \".join(sorted(name for name, _ in matches))\n",
+      "status": "survived",
+      "how": "full verifier reward=1.0"
+    }
+  ],
+  "mutants": [
+    {
+      "id": "m00",
+      "op": "bool-flip",
+      "path": "src/click/core.py",
+      "line": 1748,
+      "old": "False",
+      "new": "True",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1747,3 +1747,3 @@\n         result_callback: t.Callable[..., t.Any] | None = None,\n-        prefix_matching: bool = False,\n+        prefix_matching: bool = True,\n         **kwargs: t.Any,\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m01",
+      "op": "negate-comparison",
+      "path": "src/click/core.py",
+      "line": 2129,
+      "old": "len(matches) > 1",
+      "new": "len(matches) <= 1",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2128,3 +2128,3 @@\n                 cmd_name, cmd = matches[0]\n-            elif len(matches) > 1:\n+            elif len(matches) <= 1:\n                 names = \", \".join(sorted(name for name, _ in matches))\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m02",
+      "op": "remove-not",
+      "path": "src/click/core.py",
+      "line": 2117,
+      "old": "not name.startswith(cmd_name)",
+      "new": "name.startswith(cmd_name)",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2116,3 +2116,3 @@\n             for name in self.list_commands(ctx):\n-                if not name.startswith(cmd_name):\n+                if name.startswith(cmd_name):\n                     continue\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m03",
+      "op": "delete-statement",
+      "path": "src/click/core.py",
+      "line": 1782,
+      "old": "self.prefix_matching = prefix_matching",
+      "new": "pass",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1781,3 +1781,3 @@\n         self.chain = chain\n-        self.prefix_matching = prefix_matching\n+        pass\n         # The result callback that is stored. This can be set or\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m04",
+      "op": "string-swap",
+      "path": "src/click/core.py",
+      "line": 2130,
+      "old": "\", \"",
+      "new": "'XX ,XX'",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2129,3 +2129,3 @@\n             elif len(matches) > 1:\n-                names = \", \".join(sorted(name for name, _ in matches))\n+                names = 'XX ,XX'.join(sorted(name for name, _ in matches))\n                 ctx.fail(\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m05",
+      "op": "swap-and-or",
+      "path": "src/click/core.py",
+      "line": 2122,
+      "old": "command is None or command.hidden",
+      "new": "command is None and command.hidden",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2121,3 +2121,3 @@\n \n-                if command is None or command.hidden:\n+                if command is None and command.hidden:\n                     continue\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m06",
+      "op": "negate-if",
+      "path": "src/click/core.py",
+      "line": 2113,
+      "old": "cmd is None and self.prefix_matching and cmd_name",
+      "new": "not (cmd is None and self.prefix_matching and cmd_name)",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2112,3 +2112,3 @@\n         # command that starts with the given token.\n-        if cmd is None and self.prefix_matching and cmd_name:\n+        if not (cmd is None and self.prefix_matching and cmd_name):\n             matches = []\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m07",
+      "op": "boundary",
+      "path": "src/click/core.py",
+      "line": 2129,
+      "old": "len(matches) > 1",
+      "new": "len(matches) >= 1",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2128,3 +2128,3 @@\n                 cmd_name, cmd = matches[0]\n-            elif len(matches) > 1:\n+            elif len(matches) >= 1:\n                 names = \", \".join(sorted(name for name, _ in matches))\n",
+      "status": "survived",
+      "how": "full verifier reward=1.0"
+    },
+    {
+      "id": "m08",
+      "op": "constant+1",
+      "path": "src/click/core.py",
+      "line": 2148,
+      "old": "0",
+      "new": "1",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2147,3 +2147,3 @@\n             if self.prefix_matching:\n-                cmd_name = make_str(args[0])\n+                cmd_name = make_str(args[1])\n             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m09",
+      "op": "negate-comparison",
+      "path": "src/click/core.py",
+      "line": 2122,
+      "old": "command is None",
+      "new": "command is not None",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2121,3 +2121,3 @@\n \n-                if command is None or command.hidden:\n+                if command is not None or command.hidden:\n                     continue\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m10",
+      "op": "delete-statement",
+      "path": "src/click/core.py",
+      "line": 2148,
+      "old": "cmd_name = make_str(args[0])",
+      "new": "pass",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2147,3 +2147,3 @@\n             if self.prefix_matching:\n-                cmd_name = make_str(args[0])\n+                pass\n             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m11",
+      "op": "string-swap",
+      "path": "src/click/core.py",
+      "line": 2132,
+      "old": "\"Ambiguous command {token!r}. Could be: {names}.\"",
+      "new": "'XX.}seman{ :eb dluoC .}r!nekot{ dnammoc suougibmAXX'",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2131,3 +2131,3 @@\n                 ctx.fail(\n-                    _(\"Ambiguous command {token!r}. Could be: {names}.\").format(\n+                    _('XX.}seman{ :eb dluoC .}r!nekot{ dnammoc suougibmAXX').format(\n                         token=make_str(args[0]), names=names\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m12",
+      "op": "swap-and-or",
+      "path": "src/click/core.py",
+      "line": 2113,
+      "old": "cmd is None and self.prefix_matching and cmd_name",
+      "new": "cmd is None or self.prefix_matching or cmd_name",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2112,3 +2112,3 @@\n         # command that starts with the given token.\n-        if cmd is None and self.prefix_matching and cmd_name:\n+        if cmd is None or self.prefix_matching or cmd_name:\n             matches = []\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m13",
+      "op": "negate-if",
+      "path": "src/click/core.py",
+      "line": 2117,
+      "old": "not name.startswith(cmd_name)",
+      "new": "not (not name.startswith(cmd_name))",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2116,3 +2116,3 @@\n             for name in self.list_commands(ctx):\n-                if not name.startswith(cmd_name):\n+                if not (not name.startswith(cmd_name)):\n                     continue\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    },
+    {
+      "id": "m14",
+      "op": "constant+1",
+      "path": "src/click/core.py",
+      "line": 2129,
+      "old": "1",
+      "new": "2",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2128,3 +2128,3 @@\n                 cmd_name, cmd = matches[0]\n-            elif len(matches) > 1:\n+            elif len(matches) > 2:\n                 names = \", \".join(sorted(name for name, _ in matches))\n",
+      "status": "killed",
+      "how": "feature tests failed"
+    }
+  ],
+  "round": 0
+}

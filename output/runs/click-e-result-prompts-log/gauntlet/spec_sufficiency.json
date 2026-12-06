@@ -1,0 +1,215 @@
+{
+  "check": "spec_sufficiency",
+  "behaviours": 51,
+  "assertions": 77,
+  "unfair": [],
+  "unfair_count": 0,
+  "passed": true,
+  "blind_behaviours": [
+    {
+      "id": "B1",
+      "text": "click.testing.Result has a public instance attribute `prompts` of type list[str]."
+    },
+    {
+      "id": "B2",
+      "text": "Result.__init__ accepts a new keyword parameter `prompts: list[str] | None = None`, placed after `exc_info` (order: runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception, exc_info, prompts)."
+    },
+    {
+      "id": "B3",
+      "text": "When Result is constructed with prompts=None (or omitted), result.prompts is a new empty list []; each such Result gets its own independent list."
+    },
+    {
+      "id": "B4",
+      "text": "When a list is passed as prompts to Result.__init__, it is stored as given (the same list object/contents)."
+    },
+    {
+      "id": "B5",
+      "text": "All existing positional and keyword parameters of Result.__init__ keep their order and meaning."
+    },
+    {
+      "id": "B6",
+      "text": "CliRunner.invoke always returns a Result whose prompts is a list, never None."
+    },
+    {
+      "id": "B7",
+      "text": "If the invoked command shows no prompt, result.prompts == []."
+    },
+    {
+      "id": "B8",
+      "text": "Each CliRunner.invoke call starts with a new, independent prompts list; prompts from one invoke do not leak into another invoke's result."
+    },
+    {
+      "id": "B9",
+      "text": "Each time click.prompt shows a prompt during CliRunner.invoke, exactly one entry is appended to result.prompts."
+    },
+    {
+      "id": "B10",
+      "text": "The click.prompt entry is the complete prompt string exactly as Click builds it before display: text, then ' (choice1, choice2, ...)' when type is click.Choice and show_choices is true, then ' [<default>]' when a default exists and show_default is truthy (or ' [<show_default>]' when show_default is a string), then prompt_suffix."
+    },
+    {
+      "id": "B11",
+      "text": "Trailing whitespace is retained in entries: click.prompt('Name') records 'Name: '."
+    },
+    {
+      "id": "B12",
+      "text": "click.prompt('Count', default=3) records 'Count [3]: '."
+    },
+    {
+      "id": "B13",
+      "text": "click.prompt('Name', prompt_suffix='? ') records 'Name? '."
+    },
+    {
+      "id": "B14",
+      "text": "The user's typed input and the trailing newline are never part of a recorded entry."
+    },
+    {
+      "id": "B15",
+      "text": "ANSI styling in the prompt text is recorded unchanged (not stripped)."
+    },
+    {
+      "id": "B16",
+      "text": "Each time click.confirm shows its question during CliRunner.invoke, exactly one entry is appended, containing the full rendered string including choice hint and suffix."
+    },
+    {
+      "id": "B17",
+      "text": "click.confirm('Continue?') records 'Continue? [y/N]: '."
+    },
+    {
+      "id": "B18",
+      "text": "click.confirm('Continue?', default=True) records 'Continue? [Y/n]: '."
+    },
+    {
+      "id": "B19",
+      "text": "click.confirm('Continue?', default=None) records 'Continue? [y/n]: '."
+    },
+    {
+      "id": "B20",
+      "text": "click.confirm with show_default=False omits the bracketed hint and records 'Continue?: '."
+    },
+    {
+      "id": "B21",
+      "text": "When click.prompt rejects a value (e.g. type=int with input 'abc', printing \"Error: 'abc' is not a valid integer.\"), the prompt shown again is appended again, so each display is its own entry."
+    },
+    {
+      "id": "B22",
+      "text": "When click.confirm rejects an answer (printing 'Error: invalid input'), the prompt shown again is appended again."
+    },
+    {
+      "id": "B23",
+      "text": "Prompts from multiple click.prompt/click.confirm calls in one invocation appear in result.prompts in display order."
+    },
+    {
+      "id": "B24",
+      "text": "Pressing Enter to accept a default still counts as one shown prompt and one recorded entry."
+    },
+    {
+      "id": "B25",
+      "text": "Hidden-input prompts (hide_input=True) are recorded the same way as visible ones."
+    },
+    {
+      "id": "B26",
+      "text": "With confirmation_prompt enabled, the confirmation prompt is recorded as a separate entry immediately after the first prompt."
+    },
+    {
+      "id": "B27",
+      "text": "With confirmation_prompt=True, the confirmation entry is 'Repeat for confirmation: '."
+    },
+    {
+      "id": "B28",
+      "text": "With confirmation_prompt as a string (e.g. 'Again'), the confirmation entry is that string followed by prompt_suffix (e.g. 'Again: ')."
+    },
+    {
+      "id": "B29",
+      "text": "If the entered value and confirmation do not match, Click prints 'Error: The two entered values do not match.' and asks again; both the prompt and the confirmation prompt are appended again (e.g. ['Password: ', 'Repeat for confirmation: ', 'Password: ', 'Repeat for confirmation: '])."
+    },
+    {
+      "id": "B30",
+      "text": "Options declared with prompt=True record the auto-generated prompt, e.g. @click.option('--name', prompt=True) records 'Name: '."
+    },
+    {
+      "id": "B31",
+      "text": "Options declared with prompt='...' and a default record e.g. prompt='How many', default=1 -> 'How many [1]: '."
+    },
+    {
+      "id": "B32",
+      "text": "is_flag options with prompt=... are rendered via click.confirm and recorded with the confirm-style hint."
+    },
+    {
+      "id": "B33",
+      "text": "Prompts written to stderr with err=True are recorded too."
+    },
+    {
+      "id": "B34",
+      "text": "When an option's value comes from the command line or an environment variable (envvar or auto_envvar_prefix) and no prompt is shown, nothing is recorded (e.g. invoking with ['--n','5'] yields prompts == [])."
+    },
+    {
+      "id": "B35",
+      "text": "A prompt is recorded when displayed, before input is read; if reading input then fails, the entry stays in result.prompts."
+    },
+    {
+      "id": "B36",
+      "text": "When simulated input is exhausted and click.exceptions.Abort is raised, exit_code == 1 and the prompt shown remains in result.prompts."
+    },
+    {
+      "id": "B37",
+      "text": "When confirm(..., abort=True) aborts (answer 'n'), the recorded prompts remain and exit_code is 1."
+    },
+    {
+      "id": "B38",
+      "text": "If the command later raises any exception (caught with catch_exceptions=True), prompts recorded up to that point remain in result.prompts in order."
+    },
+    {
+      "id": "B39",
+      "text": "result.output, result.stdout, result.stderr, and exit codes are unchanged from before the feature."
+    },
+    {
+      "id": "B40",
+      "text": "The text written to the terminal by click.prompt/click.confirm is byte-for-byte unchanged, both inside and outside CliRunner."
+    },
+    {
+      "id": "B41",
+      "text": "Outside a CliRunner.invoke call nothing is recorded and no global state grows."
+    },
+    {
+      "id": "B42",
+      "text": "After invoke returns (normally or via exception), recording stops and any patched functions are restored to their originals."
+    },
+    {
+      "id": "B43",
+      "text": "click.pause, click.getchar and click.edit invocations are not recorded in prompts."
+    },
+    {
+      "id": "B44",
+      "text": "click.echo output and progress bars are not recorded in prompts."
+    },
+    {
+      "id": "B45",
+      "text": "Typed responses are not recorded and prompts are not paired with answers; prompts is a flat list of strings."
+    },
+    {
+      "id": "B46",
+      "text": "Example: invoking a command with --name prompt=True and --count prompt='How many' default=1 type=int with input 'Ada\\n\\n' gives prompts ['Name: ', 'How many [1]: '] and output 'Name: Ada\\nHow many [1]: \\nAda x1\\n'."
+    },
+    {
+      "id": "B47",
+      "text": "Example: click.confirm('Delete?', abort=True) with input 'maybe\\nn\\n' gives prompts ['Delete? [y/N]: ', 'Delete? [y/N]: '], exit_code 1, and 'Error: invalid input' in result.output."
+    },
+    {
+      "id": "B48",
+      "text": "Example: click.prompt('Password', hide_input=True, confirmation_prompt=True) with input 'a\\nb\\nsecret\\nsecret\\n' gives four prompts ['Password: ', 'Repeat for confirmation: ', 'Password: ', 'Repeat for confirmation: '] and the last output line is 'len=6'."
+    },
+    {
+      "id": "B49",
+      "text": "Example: option --n prompt='Number' type=int: invoking with input 'abc\\n3\\n' gives prompts ['Number: ', 'Number: ']."
+    },
+    {
+      "id": "B50",
+      "text": "The public API of CliRunner.invoke is unchanged (no new parameters), and CliRunner.__init__ gains no new parameters; CliRunner.isolation() does not directly expose recorded prompts."
+    },
+    {
+      "id": "B51",
+      "text": "Recorded prompts are not normalized: whitespace and ANSI styles are preserved as-is."
+    }
+  ],
+  "round": 0
+}

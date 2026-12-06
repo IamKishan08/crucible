@@ -1,0 +1,40 @@
+{
+  "rounds": [
+    {
+      "round": 0,
+      "traceability": true,
+      "unfair": 0,
+      "kill_rate": 1.0,
+      "decoys_rejected": "3/3",
+      "all_passed": true
+    }
+  ],
+  "history": [
+    {
+      "step": "spec",
+      "version": 1,
+      "reqs": 7,
+      "title": "Add declarative `requires` and `excludes` constraints to `click.Option`"
+    },
+    {
+      "step": "solution",
+      "version": 1,
+      "ok": true,
+      "files": [
+        "src/click/core.py"
+      ],
+      "added": 107,
+      "removed": 0,
+      "changed": 107,
+      "p2p_failed": []
+    },
+    {
+      "step": "tests",
+      "version": 1,
+      "n": 7,
+      "failing_on_base": 7,
+      "passing_with_solution": 7,
+      "ok": true
+    }
+  ]
+}

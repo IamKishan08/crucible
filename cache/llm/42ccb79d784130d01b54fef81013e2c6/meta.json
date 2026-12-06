@@ -1,0 +1,11 @@
+{
+  "key": "42ccb79d784130d01b54fef81013e2c6",
+  "role": "decoy",
+  "tag": "click-a-duration-paramtype:decoy-happy-path:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:31:22",
+  "agent_summary": "The decoy `Duration` only handles the happy path. It has no empty or format validation, no unknown-unit, repeated-unit or overflow errors, and no min/max constructor check or bounds check. An unknown unit raises a raw `KeyError` instead of `BadParameter`, and malformed input like `\"1.5h\"` is silently mis-parsed.\n\nThe existing suite passes (2329 passed) once `tests/test_deprecations.py` is ignored. That file fails at collection because the `click` package metadata isn't found on this host.",
+  "cost_usd": 0.0859837,
+  "num_turns": 14
+}

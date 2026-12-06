@@ -1,0 +1,59 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..f93d220 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,6 +1047,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        examples: cabc.Sequence[str | tuple[str, str | None]] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1077,23 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.examples: list[tuple[str, str | None]] = []
++
++        for item in examples or ():
++            if isinstance(item, str):
++                self.examples.append((item, None))
++            elif (
++                isinstance(item, tuple)
++                and len(item) == 2
++                and isinstance(item[0], str)
++                and (item[1] is None or isinstance(item[1], str))
++            ):
++                self.examples.append((item[0], item[1]))
++            else:
++                raise TypeError(
++                    f"Invalid example {item!r}: expected a string or a"
++                    " (usage, description) tuple."
++                )
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1273,8 +1291,22 @@ class Command:
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_examples(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
++    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the examples section to the formatter if there are any."""
++        if not self.examples:
++            return
++
++        with formatter.section(_("Examples")):
++            for usage, description in self.examples:
++                formatter.write(f"{' ' * formatter.current_indent}{usage}\n")
++
++                if description is not None:
++                    with formatter.indentation():
++                        formatter.write_text(inspect.cleandoc(description))
++
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the help text to the formatter if it exists."""
+         if self.help is not None:

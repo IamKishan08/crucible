@@ -1,0 +1,11 @@
+{
+  "key": "4b6244396c0282c6f7a58a65cc33adbf",
+  "role": "decoy",
+  "tag": "click-b-option-requires-excludes:decoy-happy-path:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:40:56",
+  "agent_summary": "The decoy skips the unknown-name `ValueError` check, the `resilient_parsing` guard and the self-name exclusion, so a misspelled name in `requires` or `excludes` raises no `ValueError` (a misspelled `excludes` name raises `KeyError`).\n\nThe suite passes (2329 passed) with `tests/test_deprecations.py` ignored. It fails to collect because click isn't installed as a package in this environment.",
+  "cost_usd": 0.0707869,
+  "num_turns": 10
+}

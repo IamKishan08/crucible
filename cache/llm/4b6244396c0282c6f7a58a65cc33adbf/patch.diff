@@ -1,0 +1,65 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ab72840 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1374,6 +1374,35 @@ class Command:
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        provided = (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT)
++        by_name = {p.name: p for p in self.get_params(ctx)}
++
++        def _label(p: Parameter) -> str:
++            if isinstance(p, Option):
++                return next((o for o in p.opts if o.startswith("--")), p.opts[0])
++            return p.human_readable_name
++
++        for param in self.get_params(ctx):
++            if not isinstance(param, Option):
++                continue
++            if ctx.get_parameter_source(param.name) not in provided:
++                continue
++            for n in param.requires:
++                if ctx.get_parameter_source(n) not in provided:
++                    target = by_name.get(n)
++                    raise UsageError(
++                        f"Option '{_label(param)}' requires "
++                        f"'{_label(target) if target else n}'.",
++                        ctx=ctx,
++                    )
++            for n in param.excludes:
++                if ctx.get_parameter_source(n) in provided:
++                    raise UsageError(
++                        f"Option '{_label(param)}' cannot be used together with "
++                        f"'{_label(by_name[n])}'.",
++                        ctx=ctx,
++                    )
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -2999,6 +3028,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3041,15 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        self.requires: tuple[str, ...] = (
++            () if requires is None else (requires,) if isinstance(requires, str)
++            else tuple(requires)
++        )
++        self.excludes: tuple[str, ...] = (
++            () if excludes is None else (excludes,) if isinstance(excludes, str)
++            else tuple(excludes)
++        )
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:

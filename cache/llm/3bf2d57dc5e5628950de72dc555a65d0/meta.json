@@ -1,0 +1,11 @@
+{
+  "key": "3bf2d57dc5e5628950de72dc555a65d0",
+  "role": "decoy",
+  "tag": "click-e-result-prompts-log:decoy-happy-path:v1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:42:05",
+  "agent_summary": "The decoy records the main prompt in `click.prompt` and every `click.confirm` prompt, but it never records the `confirmation_prompt` (\"Repeat for confirmation: \") entries, so REQ-5 fails for hidden-input and confirmation cases.\n\nThe existing suite passes (2329 passed, 101 skipped, 1 xfailed). I excluded `tests/test_deprecations.py` because it errors at import with `PackageNotFoundError: No package metadata was found for click`, since the package isn't installed in this worktree. I didn't run any of the spec's example scripts against the decoy.",
+  "cost_usd": 0.10443120000000002,
+  "num_turns": 12
+}
