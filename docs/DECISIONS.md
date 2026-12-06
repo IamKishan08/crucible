@@ -65,3 +65,7 @@ Where the plan and the official Harbor docs/CLI disagreed, the official source w
 
 - The pipeline was developed on Windows 11 with Docker Desktop and Git Bash. Every file the pipeline writes uses LF, and `.gitattributes` forces LF so `test.sh`/`solve.sh` work in Linux containers from any clone.
 - `make` is provided for Linux/macOS judges. Each target is a thin wrapper around `python -m crucible.cli <cmd>`, which also works on Windows.
+
+## Shipped profile vs hard profile
+
+- We generated a second full task set with a harder spec profile (branch `hard-mode`). It passed the official matrix 5/5, but it left 2 unfair tests on task A after the maximum repair rounds, and mutation and decoy validity were weaker. **Validation quality wins over difficulty**, so `main` ships the standard profile. See TECHNICAL.md §9.

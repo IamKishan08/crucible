@@ -115,7 +115,21 @@ When a quality gate fails, `gauntlet/runner.py` builds a structured repair brief
 - The `oracle` agent copies `solution/` to `/solution` and runs `solve.sh`. The verifier runs in the agent's container (`environment_mode = "shared"`).
 - "Feature not upstream" is checked against Click `main` at clone time (SHA recorded).
 
-## 9. Limitations and next steps
+## 9. Experiment: a "hard" difficulty profile (branch `hard-mode`, not shipped)
+
+The blind solvers fully solve 4/5 shipped tasks, so we re-ran the whole factory with a harder spec profile. This profile required 7–10 REQs, at least 3 interactions with existing Click machinery, and changes to at least two functions. Results (evidence on the `hard-mode` branch, `reports/summary.md` there):
+
+| | Shipped profile (main) | Hard profile |
+|---|---|---|
+| Official matrix / oracle ×3 | 5/5 / 5/5 | 5/5 / 5/5 |
+| Mutation kill | **0.959** | 0.92 |
+| Decoys rejected | **15/15** | 12/12 (3 decoys invalid: they broke existing tests) |
+| Unfair tests after repair | **0** | 2 (task A) |
+| Tasks fully solved by Sonnet / Haiku | 4/5 / 4/5 | 3/5 / 3/5 |
+
+The most interesting finding: on the hard B and D tasks, **both** solvers implemented most of the feature but broke 4–6 *existing* Click tests. The official formula therefore gives them reward 0.0. Harder specs mostly made agents regress existing behaviour, which is exactly what the full-suite `pass_to_pass` set is there to catch. We shipped the standard profile because it is cleaner on every validation metric (0 unfair tests is a hard requirement for us). The hard profile shows the factory can dial difficulty up.
+
+## 10. Limitations and next steps
 
 - The Variation Score is lexical (Jaccard). An embedding-based semantic distance would be stronger.
 - Calibration uses one blind solver (Claude Code headless, Sonnet) with 1 attempt per task, not a panel of Harbor agents with k = 3. That needs API keys inside containers.
