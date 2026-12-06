@@ -108,6 +108,11 @@ def build() -> dict[str, Any]:
     C.write(C.REPORTS / "summary.html", _html(n))
     C.write(C.ROOT / "docs" / "VALIDATION.md", validation_md(n))
     _readme(n)
+    try:
+        from . import fill_docs
+        fill_docs.build()
+    except Exception as exc:  # docs templates are optional
+        print(f"fill_docs skipped: {exc!r}")
     return n
 
 

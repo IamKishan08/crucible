@@ -1,0 +1,25 @@
+{
+  "reward": 0.5625,
+  "pytest_exit_code": 1,
+  "fail_to_pass": {
+    "tests/test_crucible_command_examples_section.py::test_req1_signature_and_forwarding": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req2_normalisation": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[42]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[None]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item1]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item2]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item3]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item4]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item5]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item7]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_valid_items_accepted_and_exact_message": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req4_description_wrapped_to_width": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req4_format_examples_direct": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req5_command_placement_with_epilog_and_group": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req6_no_change_without_opt_in": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req7_per_command_scope_and_override": "failed"
+  },
+  "pass_to_pass_failed": {},
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2434
+}

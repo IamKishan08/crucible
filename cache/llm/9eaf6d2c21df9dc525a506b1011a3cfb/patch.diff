@@ -1,0 +1,99 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..3b4244f 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -33,6 +33,10 @@ V = t.TypeVar("V")
+ # functions to customize how they work.
+ visible_prompt_func: t.Callable[[str], str] = input
+ 
++# While a ``CliRunner.invoke`` call is active, the full text of every
++# prompt shown is appended to this list.
++_prompt_log: list[str] | None = None
++
+ _ansi_colors = {
+     "black": 30,
+     "red": 31,
+@@ -234,6 +238,8 @@ def prompt(
+ 
+     def prompt_func(text: str) -> str:
+         f = hidden_prompt_func if hide_input else visible_prompt_func
++        if _prompt_log is not None:
++            _prompt_log.append(text)
+         try:
+             return _readline_prompt(f, text, err)
+         except (KeyboardInterrupt, EOFError):
+@@ -326,6 +332,8 @@ def confirm(
+     )
+ 
+     while True:
++        if _prompt_log is not None:
++            _prompt_log.append(prompt)
+         try:
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+         except (KeyboardInterrupt, EOFError):
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..fa7cea1 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -228,6 +228,14 @@ def make_input_stream(
+     return io.BytesIO(input)
+ 
+ 
++@contextlib.contextmanager
++def _restore_prompt_log(old: list[str] | None) -> cabc.Iterator[None]:
++    try:
++        yield
++    finally:
++        termui._prompt_log = old
++
++
+ class Result:
+     """Holds the captured result of an invoked CLI script.
+ 
+@@ -258,6 +266,7 @@ class Result:
+     exit_code: int
+     exception: BaseException | None
+     exc_info: ExceptionInfo | None
++    prompts: list[str]
+ 
+     def __init__(
+         self,
+@@ -269,6 +278,7 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        prompts: list[str] | None = None,
+     ) -> None:
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+@@ -278,6 +288,7 @@ class Result:
+         self.exit_code = exit_code
+         self.exception = exception
+         self.exc_info = exc_info
++        self.prompts = [] if prompts is None else prompts
+ 
+     @property
+     def output(self) -> str:
+@@ -662,7 +673,13 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
+-        with self.isolation(input=input, env=env, color=color) as outstreams:
++        prompts: list[str] = []
++        old_prompt_log = termui._prompt_log
++        termui._prompt_log = prompts
++
++        with _restore_prompt_log(old_prompt_log), self.isolation(
++            input=input, env=env, color=color
++        ) as outstreams:
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+             # while fd 1/2 are redirected to the capture tmpfile.
+@@ -735,6 +752,7 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            prompts=prompts,
+         )
+ 
+     @contextlib.contextmanager

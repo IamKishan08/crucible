@@ -252,7 +252,12 @@ def check_tests(d: Draft) -> tuple[bool, str]:
     sol_feat = D.feature_outcomes(sol, name)
     collect_err = [k for k in sol["outcomes"] if k.startswith("__collect_error__") and name in k]
     problems = []
-    if collect_err or not sol_feat:
+    if base.get("timeout") or sol.get("timeout"):
+        where = "on the unmodified repository" if base.get("timeout") else "with the reference implementation"
+        problems.append(f"The test run HUNG {where} and was killed after {D.EVAL_TIMEOUT}s. Some test loops "
+                        "forever (e.g. click.confirm/click.prompt re-asking on invalid input, or reading input "
+                        "that never arrives). Make every test terminate: always provide valid, finite input.")
+    elif collect_err or not sol_feat:
         problems.append("The test module failed to import/collect.")
     passing_on_base = [k for k, v in base_feat.items() if v == "passed"]
     if passing_on_base:

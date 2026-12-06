@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__12-10-18",
+    "jobs_dir": "output\\runs\\skeleton\\harbor\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "output\\runs\\skeleton\\task"
+        }
+    ]
+}

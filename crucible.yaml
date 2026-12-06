@@ -4,6 +4,7 @@ repo:
   base_tag: "8.5.1"
   base_commit: cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
   upstream_main_ref: main          # cloned into work/click-main for the novelty check
+  upstream_main_sha: 08b803cf32ceb2ae6a772c62d5da42757a897d44   # pinned so novelty replays identically
   license: BSD-3-Clause
 docker:
   base_image: python:3.12-slim-bookworm
@@ -16,6 +17,7 @@ models:
   decoy: claude-sonnet-5-5
   judge: claude-sonnet-5-5
   solver: claude-sonnet-5-5
+calibration_models: [claude-sonnet-5-5, claude-haiku-5-5]   # blind solvers, strongest first
 thresholds:
   mutation_kill_rate: 0.85
   max_mutants_per_task: 15

@@ -20,9 +20,12 @@ def reject(task_id: str, reasons: dict, draft=None) -> None:
         shutil.rmtree(C.TASKS / task_id)
 
 
-def produce_axis(axis_id: str) -> dict:
+def produce_axis(axis_id: str, force: bool | None = None) -> dict:
+    """In REPLAY mode tasks are always regenerated from the cache, so a clean clone can diff the
+    regenerated packages against the committed ones (byte-for-byte reproducibility check)."""
+    force = C.replay() if force is None else force
     existing = [p for p in C.TASKS.glob(f"click-{axis_id.lower()}-*") if (p / "task.toml").exists()]
-    if existing:
+    if existing and not force:
         return {"axis": axis_id, "task": existing[0].name, "status": "exists"}
     for seed in planner.seeds_for(axis_id):
         tid = f"click-{axis_id.lower()}-{seed['slug']}"

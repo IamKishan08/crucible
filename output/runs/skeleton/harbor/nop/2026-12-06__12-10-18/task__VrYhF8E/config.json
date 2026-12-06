@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "output\\runs\\skeleton\\task"
+    },
+    "trial_name": "task__VrYhF8E",
+    "trials_dir": "output\\runs\\skeleton\\harbor\\nop\\2026-12-06__12-10-18",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e6a2d435-5662-4ec8-a6c3-8a2b2dec9cdd"
+}

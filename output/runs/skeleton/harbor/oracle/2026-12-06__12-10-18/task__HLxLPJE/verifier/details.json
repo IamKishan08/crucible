@@ -1,0 +1,11 @@
+{
+  "reward": 1.0,
+  "pytest_exit_code": 0,
+  "fail_to_pass": {
+    "tests/test_crucible_skeleton.py::test_req1_marker": "passed",
+    "tests/test_crucible_skeleton.py::test_req2_marker_type": "passed"
+  },
+  "pass_to_pass_failed": {},
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2434
+}

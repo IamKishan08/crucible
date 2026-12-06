@@ -19,6 +19,13 @@ def ensure_clones() -> None:
     subprocess.run(["git", "-C", str(C.CLICK), "checkout", "-q", C.base_commit()], check=True)
     if not (C.CLICK_MAIN / ".git").exists():
         subprocess.run(["git", "clone", "-q", "--depth", "1", C.cfg()["repo"]["url"], str(C.CLICK_MAIN)], check=True)
+    main_sha = C.cfg()["repo"].get("upstream_main_sha")
+    if main_sha:  # novelty is checked against a pinned upstream snapshot, recorded in every novelty.json
+        head = subprocess.run(["git", "-C", str(C.CLICK_MAIN), "rev-parse", "HEAD"], capture_output=True,
+                              text=True).stdout.strip()
+        if head != main_sha:
+            subprocess.run(["git", "-C", str(C.CLICK_MAIN), "fetch", "-q", "--depth", "1", "origin", main_sha], check=True)
+            subprocess.run(["git", "-C", str(C.CLICK_MAIN), "checkout", "-q", main_sha], check=True)
     sha = subprocess.run(["git", "-C", str(C.CLICK), "rev-parse", f"{C.base_tag()}^{{commit}}"],
                          capture_output=True, text=True).stdout.strip()
     assert sha == C.base_commit(), f"tag {C.base_tag()} -> {sha} != configured {C.base_commit()}"

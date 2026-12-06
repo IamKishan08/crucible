@@ -55,10 +55,14 @@ def generate(axis: Optional[str] = typer.Option(None, help="Only this axis lette
 
 @app.command()
 def gauntlet(task: Optional[str] = typer.Option(None), skip_harbor: bool = False,
-             parallel: int = typer.Option(2)) -> None:
+             parallel: int = typer.Option(2),
+             aggregate_only: bool = typer.Option(False, help="Rebuild reports/gauntlet.json from saved evidence")) -> None:
     """Run the full gauntlet on output/tasks/* (or one task)."""
     from .gauntlet import runner
 
+    if aggregate_only:
+        runner.aggregate()
+        return
     runner.run_all(task, skip_harbor=skip_harbor, parallel=parallel)
 
 

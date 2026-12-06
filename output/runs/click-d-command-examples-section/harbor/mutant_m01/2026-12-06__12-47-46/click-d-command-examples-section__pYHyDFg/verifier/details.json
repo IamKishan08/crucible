@@ -1,0 +1,34 @@
+{
+  "reward": 0.0,
+  "pytest_exit_code": 1,
+  "fail_to_pass": {
+    "tests/test_crucible_command_examples_section.py::test_req1_signature_and_forwarding": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req2_normalisation": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[42]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[None]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item1]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item2]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item3]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item4]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item5]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item7]": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req3_valid_items_accepted_and_exact_message": "passed",
+    "tests/test_crucible_command_examples_section.py::test_req4_description_wrapped_to_width": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req4_format_examples_direct": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req5_command_placement_with_epilog_and_group": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req6_no_change_without_opt_in": "failed",
+    "tests/test_crucible_command_examples_section.py::test_req7_per_command_scope_and_override": "failed"
+  },
+  "pass_to_pass_failed": {
+    "tests/test_formatting.py::test_basic_functionality": "failed",
+    "tests/test_formatting.py::test_formatting_custom_type_metavar": "failed",
+    "tests/test_formatting.py::test_formatting_empty_help_lines": "failed",
+    "tests/test_formatting.py::test_global_show_default": "failed",
+    "tests/test_formatting.py::test_truncating_docstring": "failed",
+    "tests/test_formatting.py::test_truncating_docstring_no_help": "failed",
+    "tests/test_formatting.py::test_wrapping_long_command_name": "failed",
+    "tests/test_formatting.py::test_wrapping_long_options_strings": "failed"
+  },
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2426
+}

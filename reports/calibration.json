@@ -1,0 +1,158 @@
+{
+  "method": "blind solver: Claude Code headless (models claude-sonnet-5-5, claude-haiku-5-5), instruction.md only, 1 attempt each, graded by the task's own verifier in Docker",
+  "models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "tasks": {
+    "click-a-duration-paramtype": {
+      "attempts": [
+        {
+          "model": "claude-sonnet-5-5",
+          "attempt": 1,
+          "reward": 1.0,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [],
+          "patch_lines": 3291
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "reward": 1.0,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [],
+          "patch_lines": 107
+        }
+      ],
+      "mean_reward": 1.0,
+      "reward_by_model": {
+        "claude-sonnet-5-5": 1.0,
+        "claude-haiku-5-5": 1.0
+      },
+      "pass_rate": 1.0,
+      "difficulty": "easy"
+    },
+    "click-b-option-requires-excludes": {
+      "attempts": [
+        {
+          "model": "claude-sonnet-5-5",
+          "attempt": 1,
+          "reward": 1.0,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [],
+          "patch_lines": 62
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "reward": 1.0,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [],
+          "patch_lines": 108
+        }
+      ],
+      "mean_reward": 1.0,
+      "reward_by_model": {
+        "claude-sonnet-5-5": 1.0,
+        "claude-haiku-5-5": 1.0
+      },
+      "pass_rate": 1.0,
+      "difficulty": "easy"
+    },
+    "click-c-group-prefix-matching": {
+      "attempts": [
+        {
+          "model": "claude-sonnet-5-5",
+          "attempt": 1,
+          "reward": 0.875,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [
+            "test_req3_candidate_selection_rules"
+          ],
+          "patch_lines": 27
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "reward": 0.875,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [
+            "test_req3_candidate_selection_rules"
+          ],
+          "patch_lines": 30
+        }
+      ],
+      "mean_reward": 0.875,
+      "reward_by_model": {
+        "claude-sonnet-5-5": 0.875,
+        "claude-haiku-5-5": 0.875
+      },
+      "pass_rate": 0.0,
+      "difficulty": "hard"
+    },
+    "click-d-command-examples-section": {
+      "attempts": [
+        {
+          "model": "claude-sonnet-5-5",
+          "attempt": 1,
+          "reward": 1.0,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [],
+          "patch_lines": 36
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "reward": 1.0,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [],
+          "patch_lines": 54
+        }
+      ],
+      "mean_reward": 1.0,
+      "reward_by_model": {
+        "claude-sonnet-5-5": 1.0,
+        "claude-haiku-5-5": 1.0
+      },
+      "pass_rate": 1.0,
+      "difficulty": "easy"
+    },
+    "click-e-result-prompts-log": {
+      "attempts": [
+        {
+          "model": "claude-sonnet-5-5",
+          "attempt": 1,
+          "reward": 1.0,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [],
+          "patch_lines": 28
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "attempt": 1,
+          "reward": 1.0,
+          "applied": true,
+          "p2p_broken": 0,
+          "failed_tests": [],
+          "patch_lines": 36
+        }
+      ],
+      "mean_reward": 1.0,
+      "reward_by_model": {
+        "claude-sonnet-5-5": 1.0,
+        "claude-haiku-5-5": 1.0
+      },
+      "pass_rate": 1.0,
+      "difficulty": "easy"
+    }
+  }
+}

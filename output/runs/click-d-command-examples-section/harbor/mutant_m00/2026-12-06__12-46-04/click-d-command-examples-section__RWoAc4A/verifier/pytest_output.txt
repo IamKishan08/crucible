@@ -1,0 +1,108 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FF....... [ 23%]
+.FFFF.F................................................................. [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................................ssssssssssssssssssss [ 64%]
+s..................ss................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......................s................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+______________________ test_req1_signature_and_forwarding ______________________
+tests/test_crucible_command_examples_section.py:20: in test_req1_signature_and_forwarding
+    assert click.Command("x").examples == []
+E   AssertionError: assert None == []
+E    +  where None = <Command x>.examples
+E    +    where <Command x> = <class 'click.core.Command'>('x')
+E    +      where <class 'click.core.Command'> = click.Command
+___________________________ test_req2_normalisation ____________________________
+tests/test_crucible_command_examples_section.py:45: in test_req2_normalisation
+    assert cmd.examples == [("a", None), ("b", "B"), ("c", None)]
+E   AssertionError: assert None == [('a', None), ('b', 'B'), ('c', None)]
+E    +  where None = <Command x>.examples
+_______________ test_req3_valid_items_accepted_and_exact_message _______________
+tests/test_crucible_command_examples_section.py:85: in test_req3_valid_items_accepted_and_exact_message
+    assert click.Command("x", examples=[("a", None)]).examples == [("a", None)]
+E   AssertionError: assert None == [('a', None)]
+E    +  where None = <Command x>.examples
+E    +    where <Command x> = <class 'click.core.Command'>('x', examples=[('a', None)])
+E    +      where <class 'click.core.Command'> = click.Command
+_______________________ test_req4_format_examples_direct _______________________
+tests/test_crucible_command_examples_section.py:118: in test_req4_format_examples_direct
+    assert f.getvalue() == (
+E   AssertionError: assert 'X\n' == 'X\n\nExample...e\n  prog c\n'
+E     
+E       X
+E     - 
+E     - Examples:
+E     -   prog a
+E     -   prog b
+E     -     Do B.
+E     -   prog --option-number-0 value --option-number-1 value --option-number-2 value --option-number-3 value --option-number-4 value --option-number-5 value --option-number-6 value --option-number-7 value
+E     -   prog c
+____________________ test_req4_description_wrapped_to_width ____________________
+tests/test_crucible_command_examples_section.py:151: in test_req4_description_wrapped_to_width
+    assert cmd.get_help(ctx) == (
+E   AssertionError: assert 'Usage: copy ...age and exit.' == 'Usage: copy ...isting files.'
+E     
+E     Skipping 58 identical leading characters in diff, use -v to show
+E     - e and exit.
+E     ?            -
+E     + e and exit.
+E     - 
+E     - Examples:...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+______________ test_req5_command_placement_with_epilog_and_group _______________
+tests/test_crucible_command_examples_section.py:176: in test_req5_command_placement_with_epilog_and_group
+    assert result.output == (
+E   AssertionError: assert 'Usage: hello...  See docs.\n' == 'Usage: hello...  See docs.\n'
+E     
+E     Skipping 158 identical leading characters in diff, use -v to show
+E       nd exit.
+E       
+E     - Examples:
+E     -   hello --count 3
+E     -   hello --name Ann...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+___________________ test_req7_per_command_scope_and_override ___________________
+tests/test_crucible_command_examples_section.py:277: in test_req7_per_command_scope_and_override
+    assert "grp-only-example" in group_out
+E   AssertionError: assert 'grp-only-example' in 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  sub\n'
+=========================== short test summary info ============================
+FAILED tests/test_crucible_command_examples_section.py::test_req1_signature_and_forwarding
+FAILED tests/test_crucible_command_examples_section.py::test_req2_normalisation
+FAILED tests/test_crucible_command_examples_section.py::test_req3_valid_items_accepted_and_exact_message
+FAILED tests/test_crucible_command_examples_section.py::test_req4_format_examples_direct
+FAILED tests/test_crucible_command_examples_section.py::test_req4_description_wrapped_to_width
+FAILED tests/test_crucible_command_examples_section.py::test_req5_command_placement_with_epilog_and_group
+FAILED tests/test_crucible_command_examples_section.py::test_req7_per_command_scope_and_override
+7 failed, 2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 30.06s
+

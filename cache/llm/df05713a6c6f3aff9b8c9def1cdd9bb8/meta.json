@@ -1,0 +1,11 @@
+{
+  "key": "df05713a6c6f3aff9b8c9def1cdd9bb8",
+  "role": "solver",
+  "tag": "click-d-command-examples-section:solver:a1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:50:56",
+  "agent_summary": "`Command` now takes `examples=`, and `--help` shows an \"Examples:\" section after the options (and after \"Commands:\" for a group) and before the epilog. I checked it only against the width-50 wrapping example from your spec, plus a bare string example and an epilog. I didn't run the other spec examples (Group, invalid item, the `@click.command` decorator), and I added no tests for the feature.\n\nAll changes are in `src/click/core.py`:\n- **Constructor:** `Command.__init__` validates and normalises `examples` into `self.examples`. It raises the specified `TypeError` for bad items. `Group`, `CommandCollection` and the decorators pick it up through `**kwargs` without changes.\n- **Rendering:** the new `Command.format_examples` writes each usage line verbatim and wraps any description one indent level deeper. `format_help` calls it through `self`, so subclasses can override it. When `examples` is empty it writes nothing, so help output is unchanged.\n\nThe full suite, run with `tests/test_deprecations.py` excluded, gave 2329 passed, 101 skipped, 1 xfailed. That file fails at collection because the `click` package metadata isn't found in this environment, which looks environmental and unrelated to this change.",
+  "cost_usd": 0.06734069999999999,
+  "num_turns": 11
+}

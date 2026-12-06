@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-a-duration-paramtype"
+    },
+    "trial_name": "click-a-duration-paramtype__EKQDkhY",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\harbor\\oracle_x3\\2026-12-06__12-37-35",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "91f8f1ca-caf5-4336-997d-c13e0170dade"
+}

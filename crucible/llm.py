@@ -239,8 +239,9 @@ def ensure_agent_venv() -> Path:
 
 def make_worktree(name: str) -> Path:
     """Fresh checkout of Click at the base commit, outside our repo (so no CLAUDE.md is inherited)."""
-    root = Path(tempfile.gettempdir()) / "crucible-wt"
-    root.mkdir(exist_ok=True)
+    # one worktree root per Crucible checkout, so parallel checkouts (e.g. a clean room) never collide
+    root = Path(tempfile.gettempdir()) / "crucible-wt" / hashlib.sha1(str(C.ROOT).encode()).hexdigest()[:8]
+    root.mkdir(parents=True, exist_ok=True)
     wt = root / re.sub(r"[^A-Za-z0-9_.-]+", "_", name)
     if wt.exists():
         subprocess.run(["git", "-C", str(C.CLICK), "worktree", "remove", "--force", str(wt)],

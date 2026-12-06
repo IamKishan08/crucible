@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-d-command-examples-section\\mutant_tasks\\m00\\click-d-command-examples-section"
+    },
+    "trial_name": "click-d-command-examples-section__RWoAc4A",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-d-command-examples-section\\harbor\\mutant_m00\\2026-12-06__12-46-04",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2337f5e6-2350-43d2-a302-9c0e9624ec02"
+}

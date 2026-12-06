@@ -1,0 +1,163 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..30f0ff3 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -957,6 +957,42 @@ class Context:
+         return self._parameter_source.get(name)
+ 
+ 
++def _normalize_names(value: str | cabc.Sequence[str] | None) -> tuple[str, ...]:
++    """Convert a ``requires``/``excludes`` value to a tuple of names."""
++    if value is None:
++        return ()
++
++    if isinstance(value, str):
++        return (value,)
++
++    return tuple(value)
++
++
++def _is_provided(ctx: Context, name: str) -> bool:
++    """Whether a parameter was given by the command line or an environment
++    variable, as opposed to a default, default map, prompt, or nothing.
++    """
++    return ctx.get_parameter_source(name) in (
++        ParameterSource.COMMANDLINE,
++        ParameterSource.ENVIRONMENT,
++    )
++
++
++def _constraint_display_name(param: Parameter) -> str:
++    """The name used for a parameter in constraint error messages. For an
++    option, the first ``--`` option, else the first option. For an argument,
++    its human readable name.
++    """
++    if isinstance(param, Option):
++        for opt in param.opts:
++            if opt.startswith("--"):
++                return opt
++
++        return param.opts[0] if param.opts else str(param.name)
++
++    return param.human_readable_name
++
++
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+     Click.  A basic command handles command line parsing and might dispatch
+@@ -1364,6 +1400,58 @@ class Command:
+             self.parse_args(ctx, args)
+         return ctx
+ 
++    def _validate_option_constraints(self, ctx: Context) -> None:
++        """Check the ``requires`` and ``excludes`` constraints of options.
++
++        Only options that were provided are checked. Raises
++        :exc:`UsageError` for the first violation, or :exc:`ValueError`
++        if a constraint names a parameter that does not exist.
++        """
++        params = self.get_params(ctx)
++        by_name = {param.name: param for param in params}
++
++        for param in params:
++            if not isinstance(param, Option):
++                continue
++
++            for name in (*param.requires, *param.excludes):
++                if name not in by_name:
++                    raise ValueError(
++                        _(
++                            "Option '{option}' references unknown parameter '{name}'."
++                        ).format(option=_constraint_display_name(param), name=name)
++                    )
++
++        for param in params:
++            if not isinstance(param, Option) or not _is_provided(ctx, param.name):
++                continue
++
++            option = _constraint_display_name(param)
++
++            for name in param.requires:
++                if name == param.name or _is_provided(ctx, name):
++                    continue
++
++                raise UsageError(
++                    _("Option '{option}' requires '{name}'.").format(
++                        option=option, name=_constraint_display_name(by_name[name])
++                    ),
++                    ctx=ctx,
++                )
++
++            for name in param.excludes:
++                if name == param.name or not _is_provided(ctx, name):
++                    continue
++
++                raise UsageError(
++                    _(
++                        "Option '{option}' cannot be used together with '{name}'."
++                    ).format(
++                        option=option, name=_constraint_display_name(by_name[name])
++                    ),
++                    ctx=ctx,
++                )
++
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+             raise NoArgsIsHelpError(ctx)
+@@ -1384,6 +1472,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._validate_option_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2932,8 +3023,19 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param requires: Names of other parameters that must be provided
++        when this option is provided. Names are the Python parameter
++        names (``Parameter.name``), such as ``"password"``. Only values
++        from the command line or an environment variable count as
++        provided. Violations raise :exc:`UsageError`.
++    :param excludes: Names of other parameters that must not be provided
++        when this option is provided. Not symmetric: only this option
++        checks it.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionadded:: 8.6
++        ``requires`` and ``excludes`` declare cross-parameter constraints.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2979,6 +3081,8 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    requires: tuple[str, ...]
++    excludes: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3103,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3159,8 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.requires = _normalize_names(requires)
++        self.excludes = _normalize_names(excludes)
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

@@ -1,0 +1,27 @@
+  1/1 Mean: 0.562 ---------------------------------------- 0:01:16 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.562 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.5625 │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 16s
+Results written to D:\Vektor 
+Labs\Innodata\output\runs\click-d-command-examples-section\harbor\mutant_m00\20
+26-12-06__12-46-04\result.json
+Inspect results by running `harbor view D:\Vektor 
+Labs\Innodata\output\runs\click-d-command-examples-section\harbor\mutant_m00`
+Share results by running `harbor upload D:\Vektor 
+Labs\Innodata\output\runs\click-d-command-examples-section\harbor\mutant_m00\20
+26-12-06__12-46-04`
+
+
+--- stderr ---

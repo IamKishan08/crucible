@@ -5,6 +5,8 @@ __pycache__/
 work/
 jobs/
 .pytest_cache/
-output/runs/**/harbor/
+output/runs/**/junit.xml
+output/runs/**/outcomes.json
+output/runs/**/mutant_tasks/
 output/runs/**/raw/
 *.egg-info/

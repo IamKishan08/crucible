@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-b-option-requires-excludes\\mutant_tasks\\m01\\click-b-option-requires-excludes"
+    },
+    "trial_name": "click-b-option-requires-excludes__jFyV2vH",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-b-option-requires-excludes\\harbor\\mutant_m01\\2026-12-06__12-47-41",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "92574b69-b74b-4cbc-821b-e62dbf68489c"
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\mutant_tasks\\m01\\click-a-duration-paramtype"
+    },
+    "trial_name": "click-a-duration-paramtype__6u57HSk",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\harbor\\mutant_m01\\2026-12-06__12-40-54",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "35ebd020-d474-4a8f-9d8a-d7d090210bef"
+}

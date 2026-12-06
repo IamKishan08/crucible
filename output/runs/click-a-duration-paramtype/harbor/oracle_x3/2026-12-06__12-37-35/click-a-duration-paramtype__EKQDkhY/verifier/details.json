@@ -1,0 +1,17 @@
+{
+  "reward": 1.0,
+  "pytest_exit_code": 0,
+  "fail_to_pass": {
+    "tests/test_crucible_duration_paramtype.py::test_req1_constructor_export_and_validation": "passed",
+    "tests/test_crucible_duration_paramtype.py::test_req2_parses_valid_strings": "passed",
+    "tests/test_crucible_duration_paramtype.py::test_req3_empty_and_format_errors": "passed",
+    "tests/test_crucible_duration_paramtype.py::test_req4_unit_errors_order_and_overflow": "passed",
+    "tests/test_crucible_duration_paramtype.py::test_req5_non_string_input": "passed",
+    "tests/test_crucible_duration_paramtype.py::test_req6_bounds_messages_and_inclusive": "passed",
+    "tests/test_crucible_duration_paramtype.py::test_req7_cli_integration_default_envvar_help_prompt_errors": "passed",
+    "tests/test_crucible_duration_paramtype.py::test_req7_info_dict_and_convert_type": "passed"
+  },
+  "pass_to_pass_failed": {},
+  "pass_to_pass_total": 2434,
+  "pass_to_pass_passed": 2434
+}

@@ -1,0 +1,107 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..815e7ce 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -57,6 +57,10 @@ _ansi_reset_all = "\033[0m"
+ 
+ _HIDDEN_INPUT_MASK = "'***'"
+ 
++# When set to a list by ``CliRunner.invoke``, every prompt that is shown
++# is appended to it. ``None`` means nothing is recorded.
++_prompt_recorder: list[str] | None = None
++
+ 
+ def _mask_hidden_input(message: str, value: str) -> str:
+     """Replace occurrences of ``value`` in ``message`` with a fixed mask.
+@@ -92,6 +96,9 @@ def _readline_prompt(func: t.Callable[[str], str], text: str, err: bool) -> str:
+     this the prompt would keep codes that :func:`echo` removes from the
+     rest of the output.
+     """
++    if _prompt_recorder is not None:
++        _prompt_recorder.append(text)
++
+     stream = sys.stderr if err else sys.stdout
+ 
+     # Look up ``should_strip_ansi`` on the module so that ``CliRunner``,
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..0170eaf 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -228,6 +228,19 @@ def make_input_stream(
+     return io.BytesIO(input)
+ 
+ 
++@contextlib.contextmanager
++def _recording_prompts(prompts: list[str]) -> cabc.Generator[None]:
++    """Append every prompt shown by :mod:`click.termui` to ``prompts`` while
++    active, restoring the previous recorder on exit.
++    """
++    old_recorder = termui._prompt_recorder
++    termui._prompt_recorder = prompts
++    try:
++        yield
++    finally:
++        termui._prompt_recorder = old_recorder
++
++
+ class Result:
+     """Holds the captured result of an invoked CLI script.
+ 
+@@ -241,6 +254,11 @@ class Result:
+     :param exception: The exception that happened if one did.
+     :param exc_info: Exception information (exception type, exception instance,
+         traceback type).
++    :param prompts: The prompts shown by :func:`click.prompt` and
++        :func:`click.confirm`, in display order.
++
++    .. versionadded:: 8.6
++        Added the ``prompts`` attribute.
+ 
+     .. versionchanged:: 8.2
+         ``stderr_bytes`` no longer optional, ``output_bytes`` introduced and
+@@ -258,6 +276,7 @@ class Result:
+     exit_code: int
+     exception: BaseException | None
+     exc_info: ExceptionInfo | None
++    prompts: list[str]
+ 
+     def __init__(
+         self,
+@@ -269,6 +288,7 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        prompts: list[str] | None = None,
+     ) -> None:
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+@@ -278,6 +298,7 @@ class Result:
+         self.exit_code = exit_code
+         self.exception = exception
+         self.exc_info = exc_info
++        self.prompts = [] if prompts is None else prompts
+ 
+     @property
+     def output(self) -> str:
+@@ -662,7 +683,12 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
+-        with self.isolation(input=input, env=env, color=color) as outstreams:
++        prompts: list[str] = []
++
++        with (
++            _recording_prompts(prompts),
++            self.isolation(input=input, env=env, color=color) as outstreams,
++        ):
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+             # while fd 1/2 are redirected to the capture tmpfile.
+@@ -735,6 +761,7 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            prompts=prompts,
+         )
+ 
+     @contextlib.contextmanager

@@ -1,0 +1,70 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+.................................................................F.FF.F. [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+............................................sssssssssssssssssssss....... [ 64%]
+...........ss........................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+...............s........................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_req3_candidate_selection_rules ______________________
+tests/test_crucible_group_prefix_matching.py:107: in test_req3_candidate_selection_rules
+    assert "No such command 'stas'." in r.output
+E   assert "No such command 'stas'." in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: Ambiguous command 'stas'. Could be: .\n"
+E    +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: Ambiguous command 'stas'. Could be: .\n" = <Result SystemExit(2)>.output
+______________________ test_req5_ambiguous_prefix_errors _______________________
+tests/test_crucible_group_prefix_matching.py:193: in test_req5_ambiguous_prefix_errors
+    assert r.output == (
+E   assert "Usage: cli [...mmand 'st'.\n" == 'Usage: cli [...rt, status.\n'
+E     
+E     Skipping 64 identical leading characters in diff, use -v to show
+E       .
+E       
+E     - Error: Ambiguous command 'st'. Could be: start, status.
+E     + Error: No such command 'st'.
+______________________ test_req6_no_match_path_unchanged _______________________
+tests/test_crucible_group_prefix_matching.py:233: in test_req6_no_match_path_unchanged
+    assert r.output.splitlines()[-1] == "Error: No such command 'xyz'."
+E   assert "Error: Ambig.... Could be: ." == "Error: No su...ommand 'xyz'."
+E     
+E     - Error: No such command 'xyz'.
+E     + Error: Ambiguous command 'xyz'. Could be: .
+________ test_req8_chain_collection_and_no_help_info_completion_changes ________
+tests/test_crucible_group_prefix_matching.py:339: in test_req8_chain_collection_and_no_help_info_completion_changes
+    assert "Ambiguous command 'st'. Could be: start, status." in r.output
+E   assert "Ambiguous command 'st'. Could be: start, status." in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'st'.\n"
+E    +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'st'.\n" = <Result SystemExit(2)>.output
+=========================== short test summary info ============================
+FAILED tests/test_crucible_group_prefix_matching.py::test_req3_candidate_selection_rules
+FAILED tests/test_crucible_group_prefix_matching.py::test_req5_ambiguous_prefix_errors
+FAILED tests/test_crucible_group_prefix_matching.py::test_req6_no_match_path_unchanged
+FAILED tests/test_crucible_group_prefix_matching.py::test_req8_chain_collection_and_no_help_info_completion_changes
+4 failed, 2438 passed, 24 skipped, 31000 deselected, 1 xfailed in 21.29s
+

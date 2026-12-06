@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "output\\runs\\skeleton\\task"
+    },
+    "trial_name": "task__HLxLPJE",
+    "trials_dir": "output\\runs\\skeleton\\harbor\\oracle\\2026-12-06__12-10-18",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "07181008-2403-4d11-8b59-d7ad1f3de63e"
+}

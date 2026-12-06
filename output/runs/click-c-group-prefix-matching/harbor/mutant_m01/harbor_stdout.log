@@ -1,0 +1,27 @@
+  1/1 Mean: 0.500 ---------------------------------------- 0:00:52 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.500 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.5    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 52s
+Results written to D:\Vektor 
+Labs\Innodata\output\runs\click-c-group-prefix-matching\harbor\mutant_m01\2026-
+12-06__12-46-50\result.json
+Inspect results by running `harbor view D:\Vektor 
+Labs\Innodata\output\runs\click-c-group-prefix-matching\harbor\mutant_m01`
+Share results by running `harbor upload D:\Vektor 
+Labs\Innodata\output\runs\click-c-group-prefix-matching\harbor\mutant_m01\2026-
+12-06__12-46-50`
+
+
+--- stderr ---

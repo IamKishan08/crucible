@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-c-group-prefix-matching"
+    },
+    "trial_name": "click-c-group-prefix-matching__jCq27NM",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-c-group-prefix-matching\\harbor\\nop\\2026-12-06__12-40-55",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "322737ca-96ea-4a5f-8bdc-f20b48758f10"
+}

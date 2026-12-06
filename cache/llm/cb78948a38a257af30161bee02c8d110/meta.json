@@ -1,0 +1,11 @@
+{
+  "key": "cb78948a38a257af30161bee02c8d110",
+  "role": "solver",
+  "tag": "click-d-command-examples-section:solver-haiku:a1",
+  "backend": "cli",
+  "model": "claude-haiku-5-5",
+  "created": "2026-12-06T13:00:12",
+  "agent_summary": "The `examples` parameter is implemented in `src/click/core.py`. All four examples from the spec produce the expected output, and the test suite passes (2357 passed, 101 skipped, 1 xfailed, 0 failed).\n\nChanges, all in `Command` in `src/click/core.py`:\n- **Constructor**: `examples` is added after `deprecated` and normalised into `self.examples` as a list of `(usage, description)` tuples. Items that aren't a string or a valid 2-tuple raise `TypeError` with the exact message from the spec.\n- **`format_examples`**: writes nothing when there are no examples. Otherwise it opens an `Examples` section, writes each usage verbatim, and writes each description with `inspect.cleandoc` inside one extra indentation level so it wraps to the formatter width.\n- **`format_help`**: calls `self.format_examples` between `format_options` and `format_epilog`.\n\nChoices I made that you may want to change:\n- The normalisation lives in a small private static method, `_normalize_examples`, which the spec didn't ask for.\n- The docstring says `versionadded:: 8.3`. I guessed that version number; check it against the next release.\n- I did not commit anything.\n\nI ran the spec scenarios from a script in the scratchpad (`C:\\Users\\kishan\\AppData\\Local\\Temp\\claude\\C--Users-kishan-AppData-Local-Temp-crucible-wt-click-d-command-examples-section-solver-haiku-1\\67af25ff-8773-41bd-b729-197b4122539c\\scratchpad\\ex_check.py`).",
+  "cost_usd": 0.00969073,
+  "num_turns": 16
+}

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-c-group-prefix-matching\\mutant_tasks\\m01\\click-c-group-prefix-matching"
+    },
+    "trial_name": "click-c-group-prefix-matching__jrV6Cdn",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-c-group-prefix-matching\\harbor\\mutant_m01\\2026-12-06__12-46-50",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "5e0e9346-329f-42f1-87d8-b7f8e68e86a8"
+}

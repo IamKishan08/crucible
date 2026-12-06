@@ -22,7 +22,7 @@ requirements = ["REQ-1", "REQ-2", "REQ-3", "REQ-4", "REQ-5", "REQ-6", "REQ-7", "
 feature_tests = 8
 generator = "crucible"
 generator_model = "claude-opus-5-5"
-difficulty = "unknown"
+difficulty = "hard"
 category = "software_engineering"
 tags = ["click", "feature-development", "track-1"]
 

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-d-command-examples-section"
+    },
+    "trial_name": "click-d-command-examples-section__hGv9Cfv",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-d-command-examples-section\\harbor\\oracle_x3\\2026-12-06__12-43-55",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "726f019b-fbf9-48cd-aa95-d5358176ba5c"
+}

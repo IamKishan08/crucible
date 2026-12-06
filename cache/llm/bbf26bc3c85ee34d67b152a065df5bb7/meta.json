@@ -1,0 +1,11 @@
+{
+  "key": "bbf26bc3c85ee34d67b152a065df5bb7",
+  "role": "solver",
+  "tag": "click-c-group-prefix-matching:solver-haiku:a1",
+  "backend": "cli",
+  "model": "claude-haiku-5-5",
+  "created": "2026-12-06T12:59:15",
+  "agent_summary": "Added opt-in prefix matching for `Group` subcommands in `src/click/core.py`. The four examples from the spec produce the expected output, and the test suite passes (2357 passed, 101 skipped, 1 xfailed, no failures).\n\nChanges:\n- **`Group.__init__`** takes `prefix_matching: bool = False` and stores it as `self.prefix_matching`. `@click.group`, `Group.group` and `CommandCollection` pick it up through `**kwargs`.\n- **`Group.resolve_command`**: after the existing exact and normalized lookups fail, and only when `prefix_matching` is on, it collects `list_commands` names that start with the token. Candidates that are `None` or `hidden` are skipped, and an empty token never matches.\n  - One match dispatches to it, returning the full registered name.\n  - Several matches call `ctx.fail` with `Ambiguous command '<original token>'. Could be: <sorted names>.`. This is raised even under `resilient_parsing`.\n  - No match falls through to the existing `No such command` path.\n\nI kept the original typed token in a separate variable so the ambiguity message shows it, not the normalized form.\n\nChoices I made:\n- I did not add a changelog entry or docs, since the task limited edits to `src/click/`.\n- I did not commit.",
+  "cost_usd": 0.00923002,
+  "num_turns": 17
+}

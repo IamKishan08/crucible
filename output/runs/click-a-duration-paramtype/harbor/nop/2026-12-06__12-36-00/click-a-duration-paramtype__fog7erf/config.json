@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-a-duration-paramtype"
+    },
+    "trial_name": "click-a-duration-paramtype__fog7erf",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\harbor\\nop\\2026-12-06__12-36-00",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d4cae565-1969-4783-a326-6d8ae1d28ef6"
+}

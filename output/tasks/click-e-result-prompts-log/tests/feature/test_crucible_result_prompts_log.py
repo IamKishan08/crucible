@@ -1,54 +1,61 @@
+import inspect
+
 import click
-import pytest
-from click.testing import CliRunner
 
 
-def test_req1_result_prompts_attribute_and_fresh_lists():
+def test_req1_result_init_and_fresh_lists():
+    from click.testing import CliRunner
     from click.testing import Result
 
     runner = CliRunner()
-    r1 = Result(runner, b"", b"", b"", None, 0, None)
-    r2 = Result(runner, b"", b"", b"", None, 0, None, None)
+    r1 = Result(runner, b"o", b"", b"o", 42, 0, None)
+    r2 = Result(runner, b"o", b"", b"o", 42, 0, None, None)
     assert r1.prompts == []
     assert isinstance(r1.prompts, list)
     assert r2.prompts == []
     assert r1.prompts is not r2.prompts
-    r3 = Result(runner, b"", b"", b"", None, 0, None, prompts=None)
-    assert r3.prompts == []
-    given = ["Name: ", "Continue? [y/N]: "]
+    assert r1.return_value == 42
+    assert r1.exit_code == 0
+    assert r1.exception is None
+
+    given = ["A: ", "B [1]: "]
+    r3 = Result(runner, b"", b"", b"", None, 0, None, exc_info=None, prompts=given)
+    assert r3.prompts is given
+    assert r3.prompts == ["A: ", "B [1]: "]
     r4 = Result(runner, b"", b"", b"", None, 0, None, None, given)
-    assert r4.prompts == ["Name: ", "Continue? [y/N]: "]
     assert r4.prompts is given
-    r5 = Result(
-        runner, b"o", b"", b"o", 5, 0, None, exc_info=None, prompts=["X: "]
-    )
-    assert r5.prompts == ["X: "]
-    assert r5.return_value == 5
-    assert r5.exit_code == 0
+
+    params = list(inspect.signature(Result.__init__).parameters)
+    assert "prompts" in params
+    assert params.index("prompts") == params.index("exc_info") + 1
 
     @click.command()
-    def plain():
-        click.echo("hello")
+    def quiet():
+        click.echo("hi")
 
-    res = runner.invoke(plain)
-    assert res.exit_code == 0
-    assert isinstance(res.prompts, list)
-    assert res.prompts == []
+    a = runner.invoke(quiet)
+    b = runner.invoke(quiet)
+    assert a.prompts == []
+    assert isinstance(a.prompts, list)
+    assert a.prompts is not b.prompts
 
     @click.command()
-    def asks():
+    def ask():
         click.prompt("Name")
 
-    a = runner.invoke(asks, input="x\n")
-    b = runner.invoke(asks, input="y\n")
-    assert a.prompts == ["Name: "]
-    assert b.prompts == ["Name: "]
-    assert a.prompts is not b.prompts
-    c = runner.invoke(plain)
-    assert c.prompts == []
+    c = runner.invoke(ask, input="x\n")
+    d = runner.invoke(ask, input="y\n")
+    assert c.prompts == ["Name: "]
+    assert d.prompts == ["Name: "]
+    assert c.prompts is not d.prompts
+    assert a.prompts == [] and b.prompts == []
 
 
-def test_req2_prompt_full_rendered_text():
+def test_req2_prompt_rendering():
+    from click.testing import CliRunner
+
+    styled = click.style("Styled", fg="red")
+
     @click.command()
     def cli():
         click.prompt("Name")
@@ -56,28 +63,42 @@ def test_req2_prompt_full_rendered_text():
         click.prompt("Name", prompt_suffix="? ")
         click.prompt("Pick", type=click.Choice(["a", "b"]))
         click.prompt("Pick", type=click.Choice(["a", "b"]), show_choices=False)
-        click.prompt("Hid", default="q", show_default=False)
-        click.prompt(click.style("Hi", fg="red"))
+        click.prompt("X", default="d", show_default="dee")
+        click.prompt("Y", default="d", show_default=False)
+        click.prompt(styled)
+        click.prompt("Err", err=True)
 
-    result = CliRunner().invoke(
-        cli, input="Ada\n7\nBob\na\nb\n\nzz\n"
-    )
+    result = CliRunner().invoke(cli, input="n\n7\nm\na\nb\nq\nr\ns\ne\n")
     assert result.exit_code == 0, result.output
-    assert result.prompts == [
-        "Name: ",
-        "Count [3]: ",
-        "Name? ",
-        "Pick (a, b): ",
-        "Pick: ",
-        "Hid: ",
-        click.style("Hi", fg="red") + ": ",
-    ]
+    assert len(result.prompts) == 9
+    expected = {
+        0: "Name: ",
+        1: "Count [3]: ",
+        2: "Name? ",
+        3: "Pick (a, b): ",
+        4: "Pick: ",
+        6: "Y: ",
+        7: styled + ": ",
+        8: "Err: ",
+    }
+    for idx, value in expected.items():
+        assert result.prompts[idx] == value
+
+    # show_default given as a string: the recorded entry is exactly what
+    # Click rendered to the terminal, containing the string in brackets.
+    x_entry = result.prompts[5]
+    assert x_entry.startswith("X [")
+    assert x_entry.endswith("]: ")
+    assert "dee" in x_entry
+    assert x_entry + "q\n" in result.output
+
     for entry in result.prompts:
         assert "\n" not in entry
-        assert "Ada" not in entry
 
 
-def test_req3_confirm_rendered_text():
+def test_req3_confirm_rendering():
+    from click.testing import CliRunner
+
     @click.command()
     def cli():
         click.confirm("Continue?")
@@ -85,7 +106,7 @@ def test_req3_confirm_rendered_text():
         click.confirm("Continue?", default=None)
         click.confirm("Continue?", show_default=False)
 
-    result = CliRunner().invoke(cli, input="y\ny\ny\ny\n")
+    result = CliRunner().invoke(cli, input="y\nn\ny\nn\n")
     assert result.exit_code == 0, result.output
     assert result.prompts == [
         "Continue? [y/N]: ",
@@ -95,40 +116,42 @@ def test_req3_confirm_rendered_text():
     ]
 
 
-def test_req4_repeated_displays_and_order():
+def test_req4_repeated_prompts_in_order():
+    from click.testing import CliRunner
+
     @click.command()
     def cli():
         n = click.prompt("Number", type=int)
         ok = click.confirm("Sure?")
-        name = click.prompt("Name", default="bob")
-        click.echo(f"{n} {ok} {name}")
+        d = click.prompt("Dflt", default="z")
+        click.echo(f"{n} {ok} {d}")
 
-    result = CliRunner().invoke(cli, input="abc\nx\n3\nwhat\nmaybe\ny\n\n")
+    result = CliRunner().invoke(cli, input="abc\n3\nmaybe\ny\n\n")
     assert result.exit_code == 0, result.output
     assert "Error: 'abc' is not a valid integer." in result.output
     assert "Error: invalid input" in result.output
     assert result.prompts == [
         "Number: ",
         "Number: ",
-        "Number: ",
         "Sure? [y/N]: ",
         "Sure? [y/N]: ",
-        "Sure? [y/N]: ",
-        "Name [bob]: ",
+        "Dflt [z]: ",
     ]
-    assert result.output.splitlines()[-1] == "3 True bob"
+    assert result.output.splitlines()[-1] == "3 True z"
 
     @click.command()
     @click.option("--n", prompt="Number", type=int)
-    def cli2(n):
+    def opt(n):
         click.echo(n)
 
     runner = CliRunner()
-    assert runner.invoke(cli2, ["--n", "5"]).prompts == []
-    assert runner.invoke(cli2, input="abc\n3\n").prompts == ["Number: ", "Number: "]
+    assert runner.invoke(opt, ["--n", "5"]).prompts == []
+    assert runner.invoke(opt, input="abc\n3\n").prompts == ["Number: ", "Number: "]
 
 
 def test_req5_hidden_and_confirmation_prompts():
+    from click.testing import CliRunner
+
     @click.command()
     def cli():
         pw = click.prompt("Password", hide_input=True, confirmation_prompt=True)
@@ -147,105 +170,17 @@ def test_req5_hidden_and_confirmation_prompts():
 
     @click.command()
     def cli2():
-        v = click.prompt("Code", confirmation_prompt="Again")
-        h = click.prompt("Pin", hide_input=True)
-        click.echo(f"{v}-{h}")
+        click.prompt("Token", hide_input=True)
+        click.prompt("Code", confirmation_prompt="Again")
+        click.prompt("Pin", confirmation_prompt="Again", prompt_suffix="> ")
 
-    result2 = CliRunner().invoke(cli2, input="x\nx\n1234\n")
+    result2 = CliRunner().invoke(cli2, input="t\nc\nc\np\np\n")
     assert result2.exit_code == 0, result2.output
-    assert result2.prompts == ["Code: ", "Again: ", "Pin: "]
-    assert result2.output.splitlines()[-1] == "x-1234"
+    assert result2.prompts == ["Token: ", "Code: ", "Again: ", "Pin> ", "Again> "]
 
 
-def test_req6_indirect_option_prompts_and_envvars():
-    @click.command()
-    @click.option("--name", prompt=True, envvar="MY_NAME_VAR")
-    @click.option("--count", prompt="How many", default=1, type=int)
-    @click.option("--force", is_flag=True, default=False, prompt="Force it")
-    def cli(name, count, force):
-        click.echo(f"{name} {count} {force}")
-
-    runner = CliRunner()
-    result = runner.invoke(cli, input="Ada\n\ny\n")
-    assert result.exit_code == 0, result.output
-    assert result.prompts == ["Name: ", "How many [1]: ", "Force it [y/N]: "]
-    assert result.output.splitlines()[-1] == "Ada 1 True"
-
-    r2 = runner.invoke(cli, ["--name", "x", "--count", "2", "--force"])
-    assert r2.exit_code == 0, r2.output
-    assert r2.prompts == []
-
-    r3 = runner.invoke(
-        cli, ["--count", "2", "--force"], env={"MY_NAME_VAR": "envy"}
-    )
-    assert r3.exit_code == 0, r3.output
-    assert r3.prompts == []
-    assert r3.output.splitlines()[-1] == "envy 2 True"
-
-    @click.command()
-    @click.option("--city", prompt=True)
-    def cli_auto(city):
-        click.echo(city)
-
-    r4 = runner.invoke(cli_auto, auto_envvar_prefix="APP", env={"APP_CITY": "Rome"})
-    assert r4.exit_code == 0, r4.output
-    assert r4.prompts == []
-    assert "Rome" in r4.output
-
-    @click.command()
-    def cli_err():
-        click.prompt("Err", err=True)
-        click.confirm("Ok?", err=True)
-
-    r5 = runner.invoke(cli_err, input="v\ny\n")
-    assert r5.exit_code == 0, r5.output
-    assert r5.prompts == ["Err: ", "Ok? [y/N]: "]
-    assert "Err: " in r5.stderr
-
-
-def test_req7_prompts_kept_on_failure():
-    runner = CliRunner()
-
-    @click.command()
-    def exhaust():
-        click.prompt("A")
-        click.prompt("B")
-        click.prompt("C")
-
-    r1 = runner.invoke(exhaust, input="x\n")
-    assert r1.exit_code == 1
-    assert r1.prompts == ["A: ", "B: "]
-
-    @click.command()
-    def delete():
-        click.confirm("Delete?", abort=True)
-        click.echo("deleted")
-
-    r2 = runner.invoke(delete, input="maybe\nn\n")
-    assert r2.exit_code == 1
-    assert "Error: invalid input" in r2.output
-    assert "deleted" not in r2.output
-    assert r2.prompts == ["Delete? [y/N]: ", "Delete? [y/N]: "]
-
-    @click.command()
-    def boom():
-        click.prompt("Name")
-        click.confirm("Go?")
-        raise RuntimeError("kaboom")
-
-    r3 = runner.invoke(boom, input="a\ny\n", catch_exceptions=True)
-    assert isinstance(r3.exception, RuntimeError)
-    assert r3.exit_code == 1
-    assert r3.prompts == ["Name: ", "Go? [y/N]: "]
-
-
-def test_req8_behaviour_unchanged_and_restored():
-    orig_prompt = click.termui.prompt
-    orig_confirm = click.termui.confirm
-    orig_top_prompt = click.prompt
-    orig_top_confirm = click.confirm
-    orig_visible = click.termui.visible_prompt_func
-    orig_hidden = click.termui.hidden_prompt_func
+def test_req6_option_prompts_and_sources():
+    from click.testing import CliRunner
 
     @click.command()
     @click.option("--name", prompt=True)
@@ -255,41 +190,137 @@ def test_req8_behaviour_unchanged_and_restored():
 
     runner = CliRunner()
     result = runner.invoke(cli, input="Ada\n\n")
-    assert result.exit_code == 0
     assert result.prompts == ["Name: ", "How many [1]: "]
     assert result.output == "Name: Ada\nHow many [1]: \nAda x1\n"
-    assert result.stdout == "Name: Ada\nHow many [1]: \nAda x1\n"
-    assert result.stderr == ""
+
+    assert runner.invoke(cli, ["--name", "B", "--count", "2"]).prompts == []
+    assert runner.invoke(cli, ["--name", "B"], input="\n").prompts == [
+        "How many [1]: "
+    ]
 
     @click.command()
-    def other():
-        click.echo("Name: ")
-        c = click.getchar()
+    @click.option("--force", is_flag=True, prompt="Force it?")
+    def flag(force):
+        click.echo(f"force={force}")
+
+    r = runner.invoke(flag, input="y\n")
+    assert r.exit_code == 0, r.output
+    assert len(r.prompts) == 1
+    assert r.prompts[0].startswith("Force it? [")
+    assert r.prompts[0].endswith("]: ")
+    assert r.output.splitlines()[-1] == "force=True"
+
+    @click.command()
+    def errp():
+        click.prompt("Secret", err=True)
+        click.confirm("Go?", err=True)
+
+    r = runner.invoke(errp, input="s\ny\n")
+    assert r.prompts == ["Secret: ", "Go? [y/N]: "]
+
+    @click.command()
+    @click.option("--name", prompt=True, envvar="MY_TEST_NAME")
+    def env(name):
+        click.echo(name)
+
+    r = runner.invoke(env, env={"MY_TEST_NAME": "zed"})
+    assert r.prompts == []
+    assert r.output == "zed\n"
+
+    @click.command()
+    @click.option("--name", prompt=True)
+    def auto(name):
+        click.echo(name)
+
+    r = runner.invoke(auto, auto_envvar_prefix="APPX", env={"APPX_NAME": "q"})
+    assert r.prompts == []
+    assert r.output == "q\n"
+
+
+def test_req7_prompts_kept_on_failure():
+    from click.testing import CliRunner
+
+    runner = CliRunner()
+
+    @click.command()
+    def two():
+        click.prompt("First")
+        click.prompt("Second")
+
+    r = runner.invoke(two, input="a\n")
+    assert r.exit_code == 1
+    assert r.prompts == ["First: ", "Second: "]
+
+    r = runner.invoke(two)
+    assert r.exit_code == 1
+    assert r.prompts == ["First: "]
+
+    @click.command()
+    def cli():
+        click.confirm("Delete?", abort=True)
+        click.echo("deleted")
+
+    r = runner.invoke(cli, input="maybe\nn\n")
+    assert r.prompts == ["Delete? [y/N]: ", "Delete? [y/N]: "]
+    assert r.exit_code == 1
+    assert "Error: invalid input" in r.output
+    assert "deleted" not in r.output
+
+    @click.command()
+    def boom():
+        click.prompt("A")
+        click.confirm("B?")
+        raise RuntimeError("kaboom")
+
+    r = runner.invoke(boom, input="x\ny\n", catch_exceptions=True)
+    assert isinstance(r.exception, RuntimeError)
+    assert r.prompts == ["A: ", "B? [y/N]: "]
+
+
+def test_req8_output_unchanged_and_recording_restored(monkeypatch, capsys):
+    from click.testing import CliRunner
+
+    runner = CliRunner()
+
+    @click.command()
+    def ask():
+        click.prompt("Name")
+        click.echo("done")
+
+    result = runner.invoke(ask, input="Ada\n")
+    assert result.output == "Name: Ada\ndone\n"
+    assert result.stdout == "Name: Ada\ndone\n"
+    assert result.prompts == ["Name: "]
+
+    @click.command()
+    def boom():
+        click.prompt("Inside")
+        raise RuntimeError("x")
+
+    failed = runner.invoke(boom, input="v\n")
+    assert failed.prompts == ["Inside: "]
+
+    # Outside invoke: nothing is recorded into earlier results.
+    monkeypatch.setattr(click.termui, "visible_prompt_func", lambda p: "val")
+    assert click.prompt("Outside") == "val"
+    monkeypatch.setattr(click.termui, "visible_prompt_func", lambda p: "y")
+    assert click.confirm("Out?") is True
+    capsys.readouterr()
+    monkeypatch.undo()
+    assert result.prompts == ["Name: "]
+    assert failed.prompts == ["Inside: "]
+
+    # A fresh invocation afterwards still records only its own prompts.
+    again = runner.invoke(ask, input="Bo\n")
+    assert again.prompts == ["Name: "]
+    assert again.output == "Name: Bo\ndone\n"
+
+    # pause and getchar are not recorded
+    @click.command()
+    def misc():
         click.pause()
-        click.echo(c)
+        click.getchar()
+        click.echo("ok")
 
-    r2 = runner.invoke(other, input="x")
-    assert r2.prompts == []
-
-    @click.command()
-    def failing():
-        click.prompt("Q")
-        raise ValueError("bad")
-
-    r3 = runner.invoke(failing, input="a\n")
-    assert isinstance(r3.exception, ValueError)
-    assert r3.prompts == ["Q: "]
-
-    with pytest.raises(ValueError):
-        runner.invoke(failing, input="a\n", catch_exceptions=False)
-
-    assert click.termui.prompt is orig_prompt
-    assert click.termui.confirm is orig_confirm
-    assert click.prompt is orig_top_prompt
-    assert click.confirm is orig_top_confirm
-    assert click.termui.visible_prompt_func is orig_visible
-    assert click.termui.hidden_prompt_func is orig_hidden
-
-    r4 = runner.invoke(cli, ["--name", "z", "--count", "4"])
-    assert r4.prompts == []
-    assert r4.output == "z x4\n"
+    r = runner.invoke(misc, input="x")
+    assert r.prompts == []

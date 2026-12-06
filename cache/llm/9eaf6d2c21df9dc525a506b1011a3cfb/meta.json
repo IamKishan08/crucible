@@ -1,0 +1,11 @@
+{
+  "key": "9eaf6d2c21df9dc525a506b1011a3cfb",
+  "role": "solver",
+  "tag": "click-e-result-prompts-log:solver:a1",
+  "backend": "cli",
+  "model": "claude-sonnet-5-5",
+  "created": "2026-12-06T12:52:41",
+  "agent_summary": "`CliRunner.invoke` now returns a `Result` with a `prompts` list of every prompt shown. The tests pass except `tests/test_deprecations.py`, which fails at collection with `PackageNotFoundError: No package metadata was found for click`, so I ran the suite with that file ignored (2329 passed). I did not run any of your four example scripts, so the `prompts` values themselves are untested.\n\n- **`src/click/termui.py`**: added a module-level `_prompt_log`, which is `None` by default. `prompt` records the full built prompt string each time it is shown, including the confirmation prompt and each retry. `confirm` does the same on every loop iteration. Each entry is appended before input is read, so it stays in the list if the read raises `Abort`.\n- **`src/click/testing.py`**: `Result.__init__` takes `prompts: list[str] | None = None` after `exc_info`, and uses `[]` when it is `None`. `invoke` creates a fresh list, points `termui._prompt_log` at it for the duration of the call, and restores the previous value on exit, including on exceptions. The list is passed into the returned `Result`.\n\nThe hook sits in `prompt` and `confirm` themselves, so option prompts are recorded too. `pause`, `getchar` and `edit` are not touched.",
+  "cost_usd": 0.1809983,
+  "num_turns": 20
+}

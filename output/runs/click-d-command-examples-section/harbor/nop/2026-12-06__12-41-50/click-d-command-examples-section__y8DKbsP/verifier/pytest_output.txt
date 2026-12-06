@@ -1,0 +1,202 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 23%]
+FFFFFFF................................................................. [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+....................................................ssssssssssssssssssss [ 64%]
+s..................ss................................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.......................s................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+______________________ test_req1_signature_and_forwarding ______________________
+tests/test_crucible_command_examples_section.py:15: in test_req1_signature_and_forwarding
+    assert "examples" in names
+E   AssertionError: assert 'examples' in ['self', 'name', 'context_settings', 'callback', 'params', 'help', ...]
+___________________________ test_req2_normalisation ____________________________
+tests/test_crucible_command_examples_section.py:44: in test_req2_normalisation
+    cmd = click.Command("x", examples=["a", ("b", "B"), ("c", "")])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+_________________ test_req3_invalid_items_raise_type_error[42] _________________
+tests/test_crucible_command_examples_section.py:80: in test_req3_invalid_items_raise_type_error
+    click.Command("x", examples=["ok", item])
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+During handling of the above exception, another exception occurred:
+tests/test_crucible_command_examples_section.py:79: in test_req3_invalid_items_raise_type_error
+    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - Command.__init__() got an unexpected keyword argument 'examples'
+E   + Invalid example 42: expected a string or a (usage, description) tuple.
+_______________ test_req3_invalid_items_raise_type_error[item1] ________________
+tests/test_crucible_command_examples_section.py:80: in test_req3_invalid_items_raise_type_error
+    click.Command("x", examples=["ok", item])
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+During handling of the above exception, another exception occurred:
+tests/test_crucible_command_examples_section.py:79: in test_req3_invalid_items_raise_type_error
+    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - Command.__init__() got an unexpected keyword argument 'examples'
+E   + Invalid example ['a', 'b']: expected a string or a (usage, description) tuple.
+_______________ test_req3_invalid_items_raise_type_error[item2] ________________
+tests/test_crucible_command_examples_section.py:80: in test_req3_invalid_items_raise_type_error
+    click.Command("x", examples=["ok", item])
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+During handling of the above exception, another exception occurred:
+tests/test_crucible_command_examples_section.py:79: in test_req3_invalid_items_raise_type_error
+    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - Command.__init__() got an unexpected keyword argument 'examples'
+E   + Invalid example ('a',): expected a string or a (usage, description) tuple.
+_______________ test_req3_invalid_items_raise_type_error[item3] ________________
+tests/test_crucible_command_examples_section.py:80: in test_req3_invalid_items_raise_type_error
+    click.Command("x", examples=["ok", item])
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+During handling of the above exception, another exception occurred:
+tests/test_crucible_command_examples_section.py:79: in test_req3_invalid_items_raise_type_error
+    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - Command.__init__() got an unexpected keyword argument 'examples'
+E   + Invalid example ('a', 'b', 'c'): expected a string or a (usage, description) tuple.
+_______________ test_req3_invalid_items_raise_type_error[item4] ________________
+tests/test_crucible_command_examples_section.py:80: in test_req3_invalid_items_raise_type_error
+    click.Command("x", examples=["ok", item])
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+During handling of the above exception, another exception occurred:
+tests/test_crucible_command_examples_section.py:79: in test_req3_invalid_items_raise_type_error
+    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - Command.__init__() got an unexpected keyword argument 'examples'
+E   + Invalid example (1, 'b'): expected a string or a (usage, description) tuple.
+_______________ test_req3_invalid_items_raise_type_error[item5] ________________
+tests/test_crucible_command_examples_section.py:80: in test_req3_invalid_items_raise_type_error
+    click.Command("x", examples=["ok", item])
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+During handling of the above exception, another exception occurred:
+tests/test_crucible_command_examples_section.py:79: in test_req3_invalid_items_raise_type_error
+    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - Command.__init__() got an unexpected keyword argument 'examples'
+E   + Invalid example ('a', 2): expected a string or a (usage, description) tuple.
+________________ test_req3_invalid_items_raise_type_error[None] ________________
+tests/test_crucible_command_examples_section.py:80: in test_req3_invalid_items_raise_type_error
+    click.Command("x", examples=["ok", item])
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+During handling of the above exception, another exception occurred:
+tests/test_crucible_command_examples_section.py:79: in test_req3_invalid_items_raise_type_error
+    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - Command.__init__() got an unexpected keyword argument 'examples'
+E   + Invalid example None: expected a string or a (usage, description) tuple.
+_______________ test_req3_invalid_items_raise_type_error[item7] ________________
+tests/test_crucible_command_examples_section.py:80: in test_req3_invalid_items_raise_type_error
+    click.Command("x", examples=["ok", item])
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+During handling of the above exception, another exception occurred:
+tests/test_crucible_command_examples_section.py:79: in test_req3_invalid_items_raise_type_error
+    with pytest.raises(TypeError, match="^" + re.escape(expected) + "$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - Command.__init__() got an unexpected keyword argument 'examples'
+E   + Invalid example (): expected a string or a (usage, description) tuple.
+_______________ test_req3_valid_items_accepted_and_exact_message _______________
+tests/test_crucible_command_examples_section.py:85: in test_req3_valid_items_accepted_and_exact_message
+    assert click.Command("x", examples=[("a", None)]).examples == [("a", None)]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+_______________________ test_req4_format_examples_direct _______________________
+tests/test_crucible_command_examples_section.py:100: in test_req4_format_examples_direct
+    cmd_empty.format_examples(ctx, f)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'Command' object has no attribute 'format_examples'
+____________________ test_req4_description_wrapped_to_width ____________________
+tests/test_crucible_command_examples_section.py:139: in test_req4_description_wrapped_to_width
+    cmd = click.Command(
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+______________ test_req5_command_placement_with_epilog_and_group _______________
+tests/test_crucible_command_examples_section.py:165: in test_req5_command_placement_with_epilog_and_group
+    @click.command(
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+______________________ test_req6_no_change_without_opt_in ______________________
+tests/test_crucible_command_examples_section.py:243: in test_req6_no_change_without_opt_in
+    cmd = make(**kw)
+          ^^^^^^^^^^
+tests/test_crucible_command_examples_section.py:234: in make
+    @click.command("hello", epilog="See docs.", **kw)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+___________________ test_req7_per_command_scope_and_override ___________________
+tests/test_crucible_command_examples_section.py:267: in test_req7_per_command_scope_and_override
+    @click.group(examples=["grp-only-example"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1743: in __init__
+    super().__init__(name, **kwargs)
+E   TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+=========================== short test summary info ============================
+FAILED tests/test_crucible_command_examples_section.py::test_req1_signature_and_forwarding
+FAILED tests/test_crucible_command_examples_section.py::test_req2_normalisation
+FAILED tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[42]
+FAILED tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item1]
+FAILED tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item2]
+FAILED tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item3]
+FAILED tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item4]
+FAILED tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item5]
+FAILED tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[None]
+FAILED tests/test_crucible_command_examples_section.py::test_req3_invalid_items_raise_type_error[item7]
+FAILED tests/test_crucible_command_examples_section.py::test_req3_valid_items_accepted_and_exact_message
+FAILED tests/test_crucible_command_examples_section.py::test_req4_format_examples_direct
+FAILED tests/test_crucible_command_examples_section.py::test_req4_description_wrapped_to_width
+FAILED tests/test_crucible_command_examples_section.py::test_req5_command_placement_with_epilog_and_group
+FAILED tests/test_crucible_command_examples_section.py::test_req6_no_change_without_opt_in
+FAILED tests/test_crucible_command_examples_section.py::test_req7_per_command_scope_and_override
+16 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 43.98s
+

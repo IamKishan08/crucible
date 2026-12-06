@@ -177,3 +177,26 @@ def run_all(task: str | None = None, skip_harbor: bool = False, parallel: int = 
     for r in results:
         console.print(f"[bold]{r['task']}[/] shipped={r['shipped']} quality={r['quality_gates_passed']}")
     return gj
+
+
+def aggregate() -> dict[str, Any]:
+    """Rebuild reports/gauntlet.json from output/runs/<task>/gauntlet/*.json without re-running checks."""
+    all_tasks = sorted(p for p in C.TASKS.iterdir() if (p / "task.toml").exists())
+    gj: dict[str, Any] = {"tasks": {}}
+    for t in all_tasks:
+        gdir = C.RUNS / t.name / "gauntlet"
+        r: dict[str, Any] = {"task": t.name}
+        for f in gdir.glob("*.json"):
+            r[f.stem] = C.read_json(f)
+        summ = r.pop("summary", {}) or {}
+        r.update({k: summ.get(k) for k in ("axis", "hard_gates_passed", "quality_gates_passed", "shipped",
+                                           "duration_s")})
+        r["repair_rounds"] = (r.pop("repair_history", {}) or {}).get("rounds", [])
+        gj["tasks"][t.name] = r
+    div = diversity.run(all_tasks)
+    C.write_json(C.RUNS / "diversity.json", div)
+    gj["diversity"] = div
+    gj["base_commit"] = C.base_commit()
+    gj["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    C.write_json(C.REPORTS / "gauntlet.json", gj)
+    return gj

@@ -1,0 +1,59 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..4a55b34 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1738,10 +1738,15 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        prefix_matching: bool = False,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+ 
++        #: If enabled, a subcommand token that does not match a command
++        #: exactly may be an unambiguous prefix of a listed command name.
++        self.prefix_matching = prefix_matching
++
+         if commands is None:
+             commands = {}
+         elif isinstance(commands, abc.Sequence):
+@@ -2089,6 +2094,7 @@ class Group(Command):
+         self, ctx: Context, args: list[str]
+     ) -> tuple[str | None, Command | None, list[str]]:
+         cmd_name = make_str(args[0])
++        original_cmd_name = cmd_name
+ 
+         # Get the command
+         cmd = self.get_command(ctx, cmd_name)
+@@ -2099,6 +2105,30 @@ class Group(Command):
+             cmd_name = ctx.token_normalize_func(cmd_name)
+             cmd = self.get_command(ctx, cmd_name)
+ 
++        # If there is still no exact match and prefix matching is enabled,
++        # look for a single listed command that starts with the token.
++        if cmd is None and self.prefix_matching and cmd_name:
++            matches = []
++
++            for name in self.list_commands(ctx):
++                if not name.startswith(cmd_name):
++                    continue
++
++                candidate = self.get_command(ctx, name)
++
++                if candidate is None or candidate.hidden:
++                    continue
++
++                matches.append((name, candidate))
++
++            if len(matches) == 1:
++                cmd_name, cmd = matches[0]
++            elif len(matches) > 1:
++                names = ", ".join(sorted(name for name, _ in matches))
++                ctx.fail(
++                    f"Ambiguous command {original_cmd_name!r}. Could be: {names}."
++                )
++
+         # If we don't find the command we want to show an error message
+         # to the user that it was not provided.  However, there is
+         # something else we should do: if the first argument looks like

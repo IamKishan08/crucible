@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-d-command-examples-section"
+    },
+    "trial_name": "click-d-command-examples-section__y8DKbsP",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-d-command-examples-section\\harbor\\nop\\2026-12-06__12-41-50",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f3401a77-d7de-470b-a68a-abb79258c11c"
+}

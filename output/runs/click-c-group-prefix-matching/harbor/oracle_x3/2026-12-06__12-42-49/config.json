@@ -1,0 +1,14 @@
+{
+    "job_name": "2026-12-06__12-42-49",
+    "jobs_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-c-group-prefix-matching\\harbor\\oracle_x3",
+    "n_attempts": 3,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-c-group-prefix-matching"
+        }
+    ]
+}

@@ -52,13 +52,21 @@ def baseline_p2p() -> list[str]:
     return C.read_json(C.BASELINE / "pass_to_pass.json", [])
 
 
+EVAL_TIMEOUT = 240  # the full suite takes ~15 s; anything near this is a hanging test
+
+
 def run_in_image(script: str, mounts: dict[Path, str], timeout: int = 1800) -> subprocess.CompletedProcess:
-    cmd = ["docker", "run", "--rm", "--network", "none"]
+    name = f"crucible-{uuid.uuid4().hex[:10]}"
+    cmd = ["docker", "run", "--rm", "--name", name, "--network", "none"]
     for host, ctr in mounts.items():
         cmd += ["-v", f"{C.docker_path(host)}:{ctr}"]
     cmd += [C.image_tag(), "bash", "-c", script]
-    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          timeout=timeout)
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=timeout)
+    except subprocess.TimeoutExpired:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+        return subprocess.CompletedProcess(cmd, 124, "CRUCIBLE_TIMEOUT", f"timed out after {timeout}s")
 
 
 def evaluate(patch: str, feature_files: dict[str, str], f2p: list[str] | None = None,
@@ -79,7 +87,13 @@ def evaluate(patch: str, feature_files: dict[str, str], f2p: list[str] | None = 
                   "git apply --whitespace=nowarn /solution/solution.patch || echo CRUCIBLE_APPLY_FAILED; fi; "
                   "python /tests/run_tests.py")
         proc = run_in_image(script, {tmp / "tests": "/tests", tmp / "solution": "/solution",
-                                     tmp / "logs": "/logs/verifier"})
+                                     tmp / "logs": "/logs/verifier"}, timeout=EVAL_TIMEOUT)
+        if proc.returncode == 124 and proc.stdout == "CRUCIBLE_TIMEOUT":
+            return {"reward": 0.0, "timeout": True, "applied": True, "outcomes": {},
+                    "pass_to_pass_failed": {"__timeout__": "timeout"}, "fail_to_pass": {t: "timeout" for t in (f2p or [])},
+                    "pytest_tail": f"TIMEOUT: the test run did not finish within {EVAL_TIMEOUT}s. A test probably "
+                                   "loops forever (for example click.prompt/confirm re-asking on invalid or "
+                                   "endless input, or waiting for input that never comes)."}
         details = C.read_json(tmp / "logs" / "details.json", {}) or {}
         details["outcomes"] = C.read_json(tmp / "logs" / "outcomes.json", {}) or {}
         details["applied"] = "CRUCIBLE_APPLY_FAILED" not in proc.stdout

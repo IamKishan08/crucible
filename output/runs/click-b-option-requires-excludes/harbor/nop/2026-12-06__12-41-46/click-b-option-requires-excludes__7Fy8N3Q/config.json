@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-b-option-requires-excludes"
+    },
+    "trial_name": "click-b-option-requires-excludes__7Fy8N3Q",
+    "trials_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-b-option-requires-excludes\\harbor\\nop\\2026-12-06__12-41-46",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2dceff36-d01e-4793-939c-e42df61ffd0d"
+}

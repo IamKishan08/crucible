@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__12-39-30",
+    "jobs_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\harbor\\mutant_m00",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-a-duration-paramtype\\mutant_tasks\\m00\\click-a-duration-paramtype"
+        }
+    ]
+}

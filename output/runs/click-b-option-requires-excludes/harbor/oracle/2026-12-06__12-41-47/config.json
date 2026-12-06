@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__12-41-47",
+    "jobs_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-b-option-requires-excludes\\harbor\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-b-option-requires-excludes"
+        }
+    ]
+}

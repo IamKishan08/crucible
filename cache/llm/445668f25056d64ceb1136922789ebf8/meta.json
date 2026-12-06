@@ -1,0 +1,11 @@
+{
+  "key": "445668f25056d64ceb1136922789ebf8",
+  "role": "solver",
+  "tag": "click-a-duration-paramtype:solver-haiku:a1",
+  "backend": "cli",
+  "model": "claude-haiku-5-5",
+  "created": "2026-12-06T12:57:47",
+  "agent_summary": "`click.Duration` is implemented in `src/click/types.py` and exported from `src/click/__init__.py`, so `from click import Duration` works. Every example from the spec gives the expected output.\n\n- **Class:** `Duration(ParamType[timedelta])` with `min`/`max` bounds, the `\"min must not be greater than max\"` check, and `to_info_dict()` returning `min` and `max`. It uses `name = \"duration\"`, so the metavar is `DURATION`.\n- **Parsing:** strip, then fullmatch the grammar, then check units left to right (unknown, then repeated, then overflow). Errors go through `self.fail`, so they surface as `BadParameter`. A `timedelta` input passes through unchanged. Other inputs go through `str()` first.\n- **Bounds:** inclusive on both ends, with the three message forms from the spec.\n- **Tests:** 2329 passed, 101 skipped, 1 xfailed, run with `src` on the path and `tests/test_deprecations.py` excluded. That file fails at collection because `importlib.metadata.version(\"click\")` finds no installed distribution on this host, which is unrelated to this change. The config also reports 31000 tests deselected, which I didn't investigate.\n\nI didn't add a `versionadded` note because I don't know the release this will ship in, and I didn't commit anything. I also didn't add a changelog entry or docs, since the task limited edits to `src/click/`.",
+  "cost_usd": 0.011945700000000002,
+  "num_turns": 17
+}
