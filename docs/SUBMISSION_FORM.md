@@ -17,7 +17,7 @@ Python 3.12 pipeline (typer, pydantic, jinja2, unidiff, ast, rich); Harbor 0.25 
 https://github.com/IamKishan08/crucible  (public)
 
 ## 5. Demo video
-https://drive.google.com/file/d/1zmVEEFBEm6MVnbTkYqYYO1sKzdhHju4p/view?usp=drivesdk (Google Drive, anyone with the link; 3:29, narrated)
+https://drive.google.com/file/d/1rr6EQeg1r9e5jbSTa4pjBWrEnPzg0hcf/view?usp=drivesdk (Google Drive, anyone with the link; 2:54, narrated)
 
 ## 6. Solution deck
 `submission/Crucible_VektorLabs_Deck.pdf` (15 slides on the official template, 0.9 MB). Upload this file to the form.
