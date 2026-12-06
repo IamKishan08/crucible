@@ -36,4 +36,7 @@
 - [x] DEMO_SCRIPT.md, DECK_OUTLINE.md, SUBMISSION_FORM.md auto-filled from reports/numbers.json
 
 ## W7 submit (human)
-- [ ] repo public (needs human OK) · video · deck PDF · form
+- [x] repo public (human OK, 18:39)
+- [x] narrated demo video (3:29) on Google Drive, anyone with link
+- [x] deck PDF on official template (15 slides, 0.9 MB) in submission/
+- [ ] human submits the Hack2skill form

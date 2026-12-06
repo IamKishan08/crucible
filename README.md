@@ -2,6 +2,8 @@
 
 **Innodata AI Hackathon 2026 · Track 1: Coding Task Factory · Team Vektor Labs**
 
+**Demo video (3:29):** https://drive.google.com/file/d/1zmVEEFBEm6MVnbTkYqYYO1sKzdhHju4p/view?usp=drivesdk · **Deck (PDF):** [submission/Crucible_VektorLabs_Deck.pdf](submission/Crucible_VektorLabs_Deck.pdf)
+
 Crucible reads a real repository commit and **automatically** produces Harbor 0.25 feature-development tasks. Each task is a spec, a reference patch, hidden tests and a pinned Docker environment. A task ships only if it survives a **9-check gauntlet**: the official nop/oracle matrix, flakiness ×3, mutation testing, LLM-written decoy implementations, requirement↔test traceability, a spec-sufficiency audit, upstream novelty and diversity. Failures loop back for automatic repair, with **no hand edits**. Every LLM call is cached, so judges can **replay the whole pipeline with no API key**.
 
 <!-- RESULTS:START -->

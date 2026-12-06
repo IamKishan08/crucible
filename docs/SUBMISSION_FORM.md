@@ -14,10 +14,10 @@ Crucible is a self-auditing task factory for pallets/click. It maps the repo (AS
 Python 3.12 pipeline (typer, pydantic, jinja2, unidiff, ast, rich); Harbor 0.25 task format and harbor run validation; Docker (python:3.12-slim, Click 8.5.1 pinned by SHA, pytest 9.0.2 pinned from Click's uv.lock); custom pytest outcome plugin and verifier implementing the official reward formula; custom AST mutation engine; Claude via the Claude Code CLI in headless mode (claude-opus-5-5 for spec/solution/tests, claude-sonnet-5-5 for decoys, judging and blind solving, claude-haiku-5-5 as a second blind solver), with an optional Anthropic SDK backend; content-hash LLM replay cache for keyless reproduction; git worktrees for isolated agent checkouts; Markdown + static HTML reports. Claude Code was also used as a development assistant.
 
 ## 4. GitHub repository
-https://github.com/IamKishan08/crucible  (make it **public** before submitting)
+https://github.com/IamKishan08/crucible  (public)
 
 ## 5. Demo video
-<paste the YouTube unlisted / Google Drive link, and check that it opens while logged out>
+https://drive.google.com/file/d/1zmVEEFBEm6MVnbTkYqYYO1sKzdhHju4p/view?usp=drivesdk (Google Drive, anyone with the link; 3:29, narrated)
 
 ## 6. Solution deck
-PDF built on the official template from `docs/DECK_OUTLINE.md`, under 5 MB.
+`submission/Crucible_VektorLabs_Deck.pdf` (15 slides on the official template, 0.9 MB). Upload this file to the form.

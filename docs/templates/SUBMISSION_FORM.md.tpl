@@ -14,10 +14,10 @@ Coding Task Factory
 {stack}
 
 ## 4. GitHub repository
-https://github.com/IamKishan08/crucible  (make it **public** before submitting)
+https://github.com/IamKishan08/crucible  (public)
 
 ## 5. Demo video
-<paste the YouTube unlisted / Google Drive link, and check that it opens while logged out>
+https://drive.google.com/file/d/1zmVEEFBEm6MVnbTkYqYYO1sKzdhHju4p/view?usp=drivesdk (Google Drive, anyone with the link; 3:29, narrated)
 
 ## 6. Solution deck
-PDF built on the official template from `docs/DECK_OUTLINE.md`, under 5 MB.
+`submission/Crucible_VektorLabs_Deck.pdf` (15 slides on the official template, 0.9 MB). Upload this file to the form.
