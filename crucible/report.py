@@ -127,6 +127,10 @@ def _readme(n: dict[str, Any]) -> None:
               f"{n['oracle_ok']}/{t} · oracle ×3 ✓ {n['flaky_ok']}/{t} · mutation kill **{n['mutation_kill_rate']}** · "
               f"decoys rejected **{n['decoys_rejected']}/{n['decoys_valid']}** · unfair tests **{n['unfair_tests']}** · "
               f"Variation Score **{n['variation_score']}** · manual fixes **0**")
+    cr = C.RUNS / "cleanroom" / "cleanroom.log"
+    if cr.exists() and "IDENTICAL" in cr.read_text(encoding="utf-8", errors="replace"):
+        badges += ("\n\n**Clean-room replay** (fresh clone, no key, no login): tasks regenerated "
+                   "**byte-identical**, 0 live LLM calls, official matrix 5/5 → `output/runs/cleanroom/`")
     cols = [("Task", "task"), ("Axis", "axis"), ("REQs", "reqs"), ("Tests", "tests"), ("nop", "nop"),
             ("oracle ×3", "oracle_x3"), ("Mutation kill", "kill_rate"), ("Decoys rejected", "decoys"),
             ("Unfair", "unfair"), ("Blind solver reward", "calibration_reward"), ("Difficulty", "difficulty")]

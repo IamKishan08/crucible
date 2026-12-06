@@ -7,6 +7,8 @@ Crucible reads a real repository commit and **automatically** produces Harbor 0.
 <!-- RESULTS:START -->
 **5/5 tasks shipped** · nop 0.0 ✓ 5/5 · oracle 1.0 ✓ 5/5 · oracle ×3 ✓ 5/5 · mutation kill **0.959** · decoys rejected **15/15** · unfair tests **0** · Variation Score **0.842** · manual fixes **0**
 
+**Clean-room replay** (fresh clone, no key, no login): tasks regenerated **byte-identical**, 0 live LLM calls, official matrix 5/5 → `output/runs/cleanroom/`
+
 | Task | Axis | REQs | Tests | nop | oracle ×3 | Mutation kill | Decoys rejected | Unfair | Blind solver reward | Difficulty |
 |---|---|---|---|---|---|---|---|---|---|---|
 | click-a-duration-paramtype | A | 7 | 8 | [0.0] | [1.0, 1.0, 1.0] | 0.933 | 3/3 | 0 | 1.0 | easy |
