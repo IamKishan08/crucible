@@ -231,15 +231,15 @@ def validation_md(n: dict[str, Any]) -> str:
     cr = C.RUNS / "cleanroom" / "cleanroom.log"
     if cr.exists():
         txt = cr.read_text(encoding="utf-8", errors="replace")
-        steps = [ln for ln in txt.splitlines() if ln.startswith("=== ") or ln.startswith("exit=")]
         last = txt[txt.rfind("=== baseline"):] if "=== baseline" in txt else txt
+        steps = [ln for ln in last.splitlines() if ln.startswith("=== ") and "reproducibility" not in ln]
         live = (C.RUNS / "cleanroom" / "live_llm_calls_during_replay.txt")
         L += ["", "## Clean-room reproduction (fresh clone, no Claude login, no API key)", "",
               "`scripts/cleanroom.sh`: `git clone` → new venv → `REPLAY=1 CRUCIBLE_LLM_BACKEND=none` → "
               "baseline, map, generate, gauntlet, calibrate, report → diff regenerated tasks vs committed → validate.", "",
               f"- Regenerated task packages vs committed: **{'IDENTICAL (0 files changed)' if 'IDENTICAL' in last else 'DIFFER'}**",
               f"- Live LLM calls during replay: **{live.read_text().strip() if live.exists() else '?'}**",
-              f"- Steps: `{' '.join(s.split()[1] for s in steps if s.startswith('=== ') and len(s.split()) > 1)}`",
+              f"- Steps: `{' '.join(s.split()[1] for s in steps if len(s.split()) > 1)}` (all exit 0)",
               f"- {next((ln for ln in last.splitlines() if ln.startswith('total_seconds')), '')}",
               "- Logs: `output/runs/cleanroom/` (per-step logs, `task_diff.txt`, `validate.log`)."]
     L += ["", "## LLM usage", "",

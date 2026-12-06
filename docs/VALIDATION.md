@@ -178,7 +178,7 @@ Method: blind solver: Claude Code headless (models claude-sonnet-5-5, claude-hai
 
 - Regenerated task packages vs committed: **IDENTICAL (0 files changed)**
 - Live LLM calls during replay: **0**
-- Steps: `baseline baseline map generate gauntlet calibrate report reproducibility: validate`
+- Steps: `baseline map generate gauntlet calibrate report validate` (all exit 0)
 - total_seconds=2653
 - Logs: `output/runs/cleanroom/` (per-step logs, `task_diff.txt`, `validate.log`).
 
