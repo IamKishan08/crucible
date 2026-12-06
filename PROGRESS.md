@@ -27,10 +27,10 @@
 - [x] calibration: blind solvers Sonnet + Haiku (4/5 solved by both; C REQ-3 missed by both)
 
 ## W5 P2 clean room
-- [ ] fresh clone → `REPLAY=1` pipeline with no Claude login → `validate` (running)
+- [x] fresh clone → `REPLAY=1` pipeline with no Claude login → `validate`: tasks byte-identical, 0 live LLM calls, 0 drift, matrix 5/5 (44 min)
 
 ## Stretch: hard-mode v2 (branch `hard-mode`, worktree ../crucible-hard)
-- [ ] regenerate 5 tasks with a harder spec profile; swap in only if all gates pass and solvers struggle more
+- [x] regenerated 5 tasks with a harder profile: matrix 5/5, but 2 unfair tests and weaker mutation/decoys → NOT shipped; documented (TECHNICAL §9); branch pushed
 
 ## W6 human assets
 - [x] DEMO_SCRIPT.md, DECK_OUTLINE.md, SUBMISSION_FORM.md auto-filled from reports/numbers.json
