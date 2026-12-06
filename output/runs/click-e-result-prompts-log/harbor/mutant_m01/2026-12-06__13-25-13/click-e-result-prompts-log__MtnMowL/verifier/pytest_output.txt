@@ -1,0 +1,304 @@
+FF...................................................................... [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+.............................................sssssssssssssssssssss...... [ 64%]
+............ss.......................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+................s....................................................... [ 75%]
+........................................F............................... [ 78%]
+........................................................................ [ 81%]
+......FFFFFFFF.......................................................... [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_interrupt_while_reporting_abort[prompt-None] _______________
+tests/test_abort_interrupt.py:107: in test_interrupt_while_reporting_abort
+    assert _exit_code(cli, stderr, monkeypatch) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_abort_interrupt.py:77: in _exit_code
+    cli.main([], "cli")
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1364: in make_context
+    self.parse_args(ctx, args)
+src/click/core.py:1375: in parse_args
+    _, args = param.handle_parse_result(ctx, opts, args)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2786: in handle_parse_result
+    value, source = self.consume_value(ctx, opts)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3678: in consume_value
+    value = self.prompt_for_value(ctx)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3542: in prompt_for_value
+    return prompt(
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+________________ test_interrupt_while_reporting_abort[prompt-1] ________________
+tests/test_abort_interrupt.py:107: in test_interrupt_while_reporting_abort
+    assert _exit_code(cli, stderr, monkeypatch) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_abort_interrupt.py:77: in _exit_code
+    cli.main([], "cli")
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1364: in make_context
+    self.parse_args(ctx, args)
+src/click/core.py:1375: in parse_args
+    _, args = param.handle_parse_result(ctx, opts, args)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:2786: in handle_parse_result
+    value, source = self.consume_value(ctx, opts)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3678: in consume_value
+    value = self.prompt_for_value(ctx)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3542: in prompt_for_value
+    return prompt(
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+____________________ test_req1_result_init_and_fresh_lists _____________________
+tests/test_crucible_result_prompts_log.py:51: in test_req1_result_init_and_fresh_lists
+    assert a.prompts == ["Name: "]
+E   AssertionError: assert [] == ['Name: ']
+E     
+E     Right contains one more item: 'Name: '
+E     Use -v to get more diff
+_____________________ test_req2_prompt_rendering_variants ______________________
+tests/test_crucible_result_prompts_log.py:71: in test_req2_prompt_rendering_variants
+    assert result.prompts == [
+E   AssertionError: assert [] == ['Name: ', 'C...', 'Y: ', ...]
+E     
+E     Right contains 7 more items, first extra item: 'Name: '
+E     Use -v to get more diff
+____________________ test_req2_ansi_text_recorded_unchanged ____________________
+tests/test_crucible_result_prompts_log.py:93: in test_req2_ansi_text_recorded_unchanged
+    assert result.prompts == [styled + ": "]
+E   AssertionError: assert [] == ['\x1b[31mHi\x1b[0m: ']
+E     
+E     Right contains one more item: '\x1b[31mHi\x1b[0m: '
+E     Use -v to get more diff
+_________________________ test_req3_confirm_rendering __________________________
+tests/test_crucible_result_prompts_log.py:105: in test_req3_confirm_rendering
+    assert result.prompts == [
+E   AssertionError: assert [] == ['Continue? [...'Continue?: ']
+E     
+E     Right contains 4 more items, first extra item: 'Continue? [y/N]: '
+E     Use -v to get more diff
+____________________ test_req4_repeated_and_ordered_prompts ____________________
+tests/test_crucible_result_prompts_log.py:124: in test_req4_repeated_and_ordered_prompts
+    assert result.prompts == [
+E   AssertionError: assert [] == ['Num: ', 'Nu...[y/n]: ', ...]
+E     
+E     Right contains 7 more items, first extra item: 'Num: '
+E     Use -v to get more diff
+__________________ test_req5_hidden_and_confirmation_prompts ___________________
+tests/test_crucible_result_prompts_log.py:153: in test_req5_hidden_and_confirmation_prompts
+    assert result.prompts == [
+E   AssertionError: assert [] == ['Password: '...nfirmation: ']
+E     
+E     Right contains 4 more items, first extra item: 'Password: '
+E     Use -v to get more diff
+_________________ test_req6_option_prompts_envvars_and_stderr __________________
+tests/test_crucible_result_prompts_log.py:179: in test_req6_option_prompts_envvars_and_stderr
+    assert result.prompts == ["Name: ", "How many [1]: "]
+E   AssertionError: assert [] == ['Name: ', 'How many [1]: ']
+E     
+E     Right contains 2 more items, first extra item: 'Name: '
+E     Use -v to get more diff
+______________________ test_req7_prompts_kept_on_failure _______________________
+tests/test_crucible_result_prompts_log.py:226: in test_req7_prompts_kept_on_failure
+    assert r1.prompts == ["A: ", "B: "]
+E   AssertionError: assert [] == ['A: ', 'B: ']
+E     
+E     Right contains 2 more items, first extra item: 'A: '
+E     Use -v to get more diff
+__________________ test_req8_behaviour_unchanged_and_restored __________________
+tests/test_crucible_result_prompts_log.py:266: in test_req8_behaviour_unchanged_and_restored
+    assert result.prompts == ["Name: ", "Go? [y/N]: "]
+E   AssertionError: assert [] == ['Name: ', 'Go? [y/N]: ']
+E     
+E     Right contains 2 more items, first extra item: 'Name: '
+E     Use -v to get more diff
+_____________________ test_echo_writing_to_standard_error ______________________
+tests/test_utils/test_echo.py:108: in test_echo_writing_to_standard_error
+    click.prompt("Prompt to stdin")
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+___________________________ test_prompt_cast_default ___________________________
+tests/test_utils/test_prompt.py:12: in test_prompt_cast_default
+    value = click.prompt("value", default="100", type=int)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+_________________ test_prompt_default_round_trips_through_type _________________
+tests/test_utils/test_prompt.py:29: in test_prompt_default_round_trips_through_type
+    value = click.prompt("value", default=5, type=DoublingType())
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+____________________ test_prompt_default_validated_by_type _____________________
+tests/test_utils/test_prompt.py:38: in test_prompt_default_validated_by_type
+    value = click.prompt("value", default=100, type=click.IntRange(0, 10))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+______________________________ test_prompts_abort ______________________________
+tests/test_utils/test_prompt.py:51: in test_prompts_abort
+    click.prompt("Password", hide_input=True)
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+_________________ test_full_prompt_passed_to_readline[prompt] __________________
+tests/test_utils/test_prompt.py:83: in test_full_prompt_passed_to_readline
+    call()
+tests/test_utils/test_prompt.py:64: in <lambda>
+    (lambda: click.prompt("Name"), "Name: "),
+             ^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+______________ test_full_prompt_passed_to_readline[prompt-hidden] ______________
+tests/test_utils/test_prompt.py:83: in test_full_prompt_passed_to_readline
+    call()
+tests/test_utils/test_prompt.py:65: in <lambda>
+    (lambda: click.prompt("Pw", hide_input=True), "Pw: "),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+__________ test_full_prompt_passed_to_readline[prompt-custom-suffix] ___________
+tests/test_utils/test_prompt.py:83: in test_full_prompt_passed_to_readline
+    call()
+tests/test_utils/test_prompt.py:66: in <lambda>
+    (lambda: click.prompt("IP", prompt_suffix="."), "IP."),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:274: in prompt
+    value = prompt_func(prompt)
+            ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:248: in prompt_func
+    _record_prompt(text)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+_________________ test_full_prompt_passed_to_readline[confirm] _________________
+tests/test_utils/test_prompt.py:83: in test_full_prompt_passed_to_readline
+    call()
+tests/test_utils/test_prompt.py:67: in <lambda>
+    (lambda: click.confirm("OK"), "OK [y/N]: "),
+             ^^^^^^^^^^^^^^^^^^^
+src/click/termui.py:341: in confirm
+    _record_prompt(prompt)
+src/click/termui.py:44: in _record_prompt
+    _prompt_recorder.append(text)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'append'
+=========================== short test summary info ============================
+FAILED tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]
+FAILED tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]
+FAILED tests/test_crucible_result_prompts_log.py::test_req1_result_init_and_fresh_lists
+FAILED tests/test_crucible_result_prompts_log.py::test_req2_prompt_rendering_variants
+FAILED tests/test_crucible_result_prompts_log.py::test_req2_ansi_text_recorded_unchanged
+FAILED tests/test_crucible_result_prompts_log.py::test_req3_confirm_rendering
+FAILED tests/test_crucible_result_prompts_log.py::test_req4_repeated_and_ordered_prompts
+FAILED tests/test_crucible_result_prompts_log.py::test_req5_hidden_and_confirmation_prompts
+FAILED tests/test_crucible_result_prompts_log.py::test_req6_option_prompts_envvars_and_stderr
+FAILED tests/test_crucible_result_prompts_log.py::test_req7_prompts_kept_on_failure
+FAILED tests/test_crucible_result_prompts_log.py::test_req8_behaviour_unchanged_and_restored
+FAILED tests/test_utils/test_echo.py::test_echo_writing_to_standard_error - A...
+FAILED tests/test_utils/test_prompt.py::test_prompt_cast_default - AttributeE...
+FAILED tests/test_utils/test_prompt.py::test_prompt_default_round_trips_through_type
+FAILED tests/test_utils/test_prompt.py::test_prompt_default_validated_by_type
+FAILED tests/test_utils/test_prompt.py::test_prompts_abort - AttributeError: ...
+FAILED tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt]
+FAILED tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt-hidden]
+FAILED tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[prompt-custom-suffix]
+FAILED tests/test_utils/test_prompt.py::test_full_prompt_passed_to_readline[confirm]
+20 failed, 2423 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.75s
+

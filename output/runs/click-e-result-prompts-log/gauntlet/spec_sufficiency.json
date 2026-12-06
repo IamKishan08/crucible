@@ -1,7 +1,7 @@
 {
   "check": "spec_sufficiency",
   "behaviours": 51,
-  "assertions": 77,
+  "assertions": 69,
   "unfair": [],
   "unfair_count": 0,
   "passed": true,
@@ -211,5 +211,5 @@
       "text": "Recorded prompts are not normalized: whitespace and ANSI styles are preserved as-is."
     }
   ],
-  "round": 0
+  "round": 2
 }

@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-06__13-22-17",
+    "jobs_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-e-result-prompts-log\\harbor\\oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "D:\\Vektor Labs\\Innodata\\output\\tasks\\click-e-result-prompts-log"
+        }
+    ]
+}

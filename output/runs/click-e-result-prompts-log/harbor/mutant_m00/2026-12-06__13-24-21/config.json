@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-e-result-prompts-log\\harbor\\mutant_m00",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "D:\\Vektor Labs\\Innodata\\output\\runs\\click-e-result-prompts-log\\mutant_tasks\\m00\\click-e-result-prompts-log"
+        }
+    ]
+}

@@ -1,0 +1,153 @@
+{
+  "rounds": [
+    {
+      "round": 0,
+      "traceability": true,
+      "unfair": 0,
+      "kill_rate": 0.846,
+      "decoys_rejected": "3/3",
+      "all_passed": false
+    },
+    {
+      "round": 1,
+      "traceability": true,
+      "unfair": 1,
+      "kill_rate": 1.0,
+      "decoys_rejected": "3/3",
+      "all_passed": false
+    },
+    {
+      "round": 2,
+      "traceability": true,
+      "unfair": 0,
+      "kill_rate": 0.923,
+      "decoys_rejected": "3/3",
+      "all_passed": true
+    }
+  ],
+  "history": [
+    {
+      "step": "spec",
+      "version": 1,
+      "reqs": 8,
+      "title": "Record prompts shown during CliRunner.invoke on Result.prompts"
+    },
+    {
+      "step": "solution",
+      "version": 1,
+      "ok": true,
+      "files": [
+        "src/click/termui.py",
+        "src/click/testing.py"
+      ],
+      "added": 27,
+      "removed": 0,
+      "changed": 27,
+      "p2p_failed": []
+    },
+    {
+      "step": "tests",
+      "version": 1,
+      "n": 8,
+      "failing_on_base": 8,
+      "passing_with_solution": 7,
+      "ok": false
+    },
+    {
+      "step": "tests-repair",
+      "version": 1,
+      "verdict": "fix_tests",
+      "reason": "In Click 8.x, `_build_prompt` wraps a string `show_default` in parentheses, so Click itself renders `click.prompt('Lvl', default='q', show_default='custom')` as 'Lvl [(custom)]: '. REQ-2 says the entr"
+    },
+    {
+      "step": "tests",
+      "version": 2,
+      "n": 8,
+      "failing_on_base": 8,
+      "passing_with_solution": 8,
+      "ok": true
+    },
+    {
+      "step": "tests",
+      "version": 3,
+      "n": 0,
+      "failing_on_base": 8,
+      "passing_with_solution": 0,
+      "ok": false
+    },
+    {
+      "step": "tests-repair",
+      "version": 3,
+      "verdict": "fix_tests",
+      "reason": "test_req8 is the cause of the hang. It monkeypatches click.termui.visible_prompt_func to always return 'val' and then calls click.confirm('Out?') outside of invoke. confirm only accepts y/yes/n/no, so"
+    },
+    {
+      "step": "tests",
+      "version": 4,
+      "n": 8,
+      "failing_on_base": 8,
+      "passing_with_solution": 7,
+      "ok": false
+    },
+    {
+      "step": "tests-repair",
+      "version": 4,
+      "verdict": "fix_tests",
+      "reason": "Unmodified Click 8.5.1 renders a string show_default by wrapping it in parentheses. `_build_prompt` sets `default = f\"({show_default})\"`, so `click.prompt('X', default='d', show_default='dee')` displa"
+    },
+    {
+      "step": "tests",
+      "version": 5,
+      "n": 8,
+      "failing_on_base": 8,
+      "passing_with_solution": 8,
+      "ok": true
+    },
+    {
+      "step": "repair",
+      "round": 1,
+      "ok": true
+    },
+    {
+      "step": "tests",
+      "version": 6,
+      "n": 0,
+      "failing_on_base": 9,
+      "passing_with_solution": 0,
+      "ok": false
+    },
+    {
+      "step": "tests-repair",
+      "version": 6,
+      "verdict": "fix_tests",
+      "reason": "The hang comes from test_req8_behaviour_unchanged_and_restored, not from the reference implementation. Outside invoke, the test monkeypatches click.termui.visible_prompt_func with a fake that always r"
+    },
+    {
+      "step": "tests",
+      "version": 7,
+      "n": 9,
+      "failing_on_base": 9,
+      "passing_with_solution": 7,
+      "ok": false
+    },
+    {
+      "step": "tests-repair",
+      "version": 7,
+      "verdict": "fix_tests",
+      "reason": "Both failures come from test assertions that are fragile or that conflict with Click's actual rendering, not from a spec violation by the reference implementation. (1) For show_default given as a stri"
+    },
+    {
+      "step": "tests",
+      "version": 8,
+      "n": 9,
+      "failing_on_base": 9,
+      "passing_with_solution": 9,
+      "ok": true
+    },
+    {
+      "step": "repair",
+      "round": 2,
+      "ok": true
+    }
+  ]
+}

@@ -1,25 +1,26 @@
 {
   "check": "traceability",
-  "tests": 8,
+  "tests": 9,
   "requirements": 8,
   "matrix": {
     "REQ-1": [
-      "test_req1_result_prompts_attribute_and_fresh_lists"
+      "test_req1_result_init_and_fresh_lists"
     ],
     "REQ-2": [
-      "test_req2_prompt_full_rendered_text"
+      "test_req2_prompt_rendering_variants",
+      "test_req2_ansi_text_recorded_unchanged"
     ],
     "REQ-3": [
-      "test_req3_confirm_rendered_text"
+      "test_req3_confirm_rendering"
     ],
     "REQ-4": [
-      "test_req4_repeated_displays_and_order"
+      "test_req4_repeated_and_ordered_prompts"
     ],
     "REQ-5": [
       "test_req5_hidden_and_confirmation_prompts"
     ],
     "REQ-6": [
-      "test_req6_indirect_option_prompts_and_envvars"
+      "test_req6_option_prompts_envvars_and_stderr"
     ],
     "REQ-7": [
       "test_req7_prompts_kept_on_failure"
@@ -32,5 +33,5 @@
   "orphan_tests": [],
   "coverage": 1.0,
   "passed": true,
-  "round": 0
+  "round": 2
 }
