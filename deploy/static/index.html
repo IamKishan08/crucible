@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crucible Live · self-auditing coding-task factory</title>
+<meta name="description" content="Crucible by Vektor Labs: an automated Harbor task factory for pallets/click with a 9-check validation gauntlet. Run the official nop/oracle matrix live.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 6h18l-2 14a7 7 0 0 1-14 0z' fill='none' stroke='%23ff6b35' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0e17;--bg2:#0f1522;--panel:#121a29;--panel2:#172133;--line:#223049;--line2:#2c3c59;
+  --text:#e6ebf5;--muted:#93a1ba;--dim:#64738d;
+  --accent:#ff6b35;--accent2:#ff9a6b;--cyan:#38d3e8;--green:#3ddc84;--red:#ff5d6c;--amber:#f7c948;--violet:#a78bfa;
+  --mono:"Cascadia Code","Cascadia Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Segoe UI Variable","Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(255,107,53,.13),transparent 60%),
+             radial-gradient(900px 500px at -10% 30%,rgba(56,211,232,.08),transparent 60%)}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+code,pre,.mono{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(10,14,23,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:26px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.18em;font-size:13px;color:var(--text)}
+.brand svg{width:22px;height:22px}
+.brand small{color:var(--dim);font-weight:500;letter-spacing:.12em;border-left:1px solid var(--line2);padding-left:10px}
+nav .links{display:flex;gap:20px;font-size:14px}
+nav .links a{color:var(--muted)}nav .links a:hover{color:var(--text);text-decoration:none}
+.status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
+  border:1px solid var(--line2);border-radius:99px;padding:5px 12px;background:var(--panel)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
+.dot.busy{background:var(--amber);box-shadow:0 0 0 0 rgba(247,201,72,.6)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+/* hero */
+.hero{padding:72px 0 36px}
+.eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);
+  border:1px solid rgba(255,107,53,.35);background:rgba(255,107,53,.08);padding:6px 12px;border-radius:99px}
+h1{font-size:54px;line-height:1.07;margin:22px 0 16px;letter-spacing:-.02em;max-width:900px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:18.5px;color:var(--muted);max-width:780px;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);
+  padding:11px 18px;border-radius:10px;font:600 14.5px var(--sans);cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--muted);text-decoration:none;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(180deg,#ff7a49,#f05a22);border-color:#ff7a49;color:#fff;box-shadow:0 6px 24px rgba(255,107,53,.25)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.sm{padding:8px 13px;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.stat{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.stat b{display:block;font-size:30px;letter-spacing:-.01em}
+.stat span{color:var(--muted);font-size:13.5px}
+.stat b.g{color:var(--green)}
+/* sections */
+section{padding:56px 0 8px}
+h2{font-size:30px;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 26px;max-width:820px}
+.kicker{font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;position:relative}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.node b{display:block;font-size:14.5px;margin-bottom:4px}
+.node span{font-size:12.5px;color:var(--muted);line-height:1.4;display:block}
+.node i{font-style:normal;font:600 11px var(--mono);color:var(--accent2)}
+.node:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--line2)}
+/* tasks */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset,0 10px 30px rgba(255,107,53,.12)}
+.axis{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:700 15px var(--mono);
+  background:rgba(255,107,53,.12);color:var(--accent2);border:1px solid rgba(255,107,53,.3);margin-bottom:12px}
+.card h4{margin:0 0 6px;font-size:14.5px;line-height:1.35}
+.card .ax{font-size:12px;color:var(--dim);margin-bottom:12px;min-height:34px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 11.5px var(--mono);padding:3px 8px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.chip.g{color:var(--green);border-color:rgba(61,220,132,.3)}.chip.a{color:var(--amber);border-color:rgba(247,201,72,.35)}
+/* detail */
+.detail{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.dhead{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.dhead h3{margin:0;font-size:18px}
+.dhead .meta{color:var(--dim);font:12.5px var(--mono)}
+.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg2);overflow-x:auto}
+.tab{padding:12px 14px;color:var(--muted);cursor:pointer;font-weight:600;font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--text)}.tab.on{color:var(--text);border-color:var(--accent)}
+.pane{padding:20px;max-height:640px;overflow:auto}
+.md h1{font-size:24px;margin:0 0 12px}.md h2{font-size:19px;margin:22px 0 8px}.md h3{font-size:16px;margin:18px 0 6px}
+.md p,.md li{color:#cfd7e6}.md code{background:var(--bg2);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:13px}
+.md pre{background:#0b0f19;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto}
+.md pre code{background:none;border:0;padding:0}
+pre.code{margin:0;background:#0b0f19;border:1px solid var(--line);border-radius:10px;padding:14px 0;overflow:auto;font-size:12.8px;line-height:1.6}
+pre.code .l{display:block;padding:0 16px;white-space:pre}
+.l.add{background:rgba(61,220,132,.08);color:#a7f3c4}.l.del{background:rgba(255,93,108,.08);color:#ffb3bb}
+.l.hunk{color:var(--cyan)}.l.file{color:var(--accent2);font-weight:700}
+.kw{color:#ff7eb6}.str{color:#a5e075}.com{color:var(--dim);font-style:italic}.fn{color:#7cc4ff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td.mono{font-size:12.5px}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h5{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mgrid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.m{width:22px;height:22px;border-radius:5px;background:var(--red);opacity:.85;cursor:pointer}
+.m.s{background:#4b5872}.m:hover{outline:2px solid var(--text)}
+/* lab */
+.lab{display:grid;grid-template-columns:340px 1fr;gap:16px}
+.ctrl{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.ctrl label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:2px 0 8px}
+.tsel{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:18px}
+.tsel button{background:var(--bg2);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:8px 0;font:700 14px var(--mono);cursor:pointer}
+.tsel button.on{border-color:var(--accent);color:var(--accent2);background:rgba(255,107,53,.08)}
+.act{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.act .row{display:flex;gap:8px}
+.act .btn{justify-content:space-between;width:100%}
+.act .btn small{font:500 11.5px var(--mono);color:var(--muted)}
+.act .btn.primary small{color:#ffe1d3}
+select{background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;font:13px var(--mono);flex:1;min-width:0}
+.hint{font-size:12.5px;color:var(--dim);line-height:1.5}
+.term{background:#07090f;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-height:520px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.tbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#111827;border-bottom:1px solid #1f2a3d;font-size:12.5px;color:var(--muted)}
+.tbar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.tbar .ttl{margin-left:8px;font-family:var(--mono)}
+.tbar .tm{margin-left:auto;font-family:var(--mono)}
+.tout{flex:1;padding:14px 16px;font:12.8px/1.55 var(--mono);color:#cbd5e1;white-space:pre-wrap;word-break:break-word;overflow:auto;max-height:430px}
+.tout .cmd{color:#fff;font-weight:700}.tout .cmt{color:var(--dim)}
+.cursor{display:inline-block;width:8px;height:15px;background:#cbd5e1;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.result{border-top:1px solid #1f2a3d;padding:16px;display:none;gap:18px;align-items:flex-start;background:#0b101b}
+.result.show{display:flex}
+.reward{min-width:170px;text-align:center;border:1px solid var(--line2);border-radius:12px;padding:12px}
+.reward b{display:block;font-size:44px;line-height:1.05;letter-spacing:-.02em}
+.reward span{font-size:12px;color:var(--muted)}
+.verdict{font-weight:700;margin-bottom:6px}
+.f2p{font:12.5px var(--mono);columns:2;column-gap:20px}
+.f2p div{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist{margin-top:14px}
+.hist div{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted);padding:4px 0;border-bottom:1px dashed var(--line)}
+/* calib + diversity */
+.bars .b{display:grid;grid-template-columns:240px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.bar{height:22px;background:var(--bg2);border-radius:6px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.bar>i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2aa96a,var(--green))}
+.bar>i.p{background:linear-gradient(90deg,#b8862b,var(--amber))}
+.bar>em{position:absolute;right:8px;top:1px;font:600 12px var(--mono);font-style:normal}
+.heat td{text-align:center;font:12.5px var(--mono)}
+.video{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+footer{margin-top:60px;border-top:1px solid var(--line);padding:30px 0 50px;color:var(--dim);font-size:13.5px}
+footer pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;color:#cbd5e1;overflow:auto}
+@media (max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.pipe{grid-template-columns:repeat(2,1fr)}.node::after{display:none}
+  .lab,.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:38px}nav .links{display:none}
+  .bars .b{grid-template-columns:1fr}.f2p{columns:1}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 32 32"><path d="M7 6h18l-2 14a7 7 0 0 1-14 0z" fill="none" stroke="#ff6b35" stroke-width="2.6"/><path d="M11 13h10" stroke="#38d3e8" stroke-width="2"/></svg>CRUCIBLE<small>VEKTOR LABS</small></div>
+  <div class="links"><a href="#tasks">Tasks</a><a href="#lab">Live Lab</a><a href="#evidence">Evidence</a><a href="#video">Demo</a><a id="ghlink" href="#" target="_blank" rel="noopener">GitHub ↗</a></div>
+  <div class="status"><span class="dot" id="sdot"></span><span id="stext">Live runner online</span></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span>
+  <h1>Coding tasks you can <em>trust</em>, generated and audited automatically.</h1>
+  <p class="lede">Crucible reads <code>pallets/click</code> at a pinned release and produces Harbor 0.25 feature-development tasks. Each task ships only after it survives a 9-check gauntlet: the official nop/oracle matrix, flakiness ×3, mutation testing, LLM-written decoy implementations, requirement↔test traceability, a spec-sufficiency audit, an upstream-novelty check and diversity scoring.</p>
+  <div class="cta">
+    <a class="btn primary" href="#lab">▶ Run the official check live</a>
+    <a class="btn" href="#tasks">Explore the 5 tasks</a>
+    <a class="btn" href="#video">Watch the 3-min demo</a>
+    <a class="btn" href="/report" target="_blank">Full validation report ↗</a>
+  </div>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<section><div class="wrap">
+  <div class="kicker">How it works</div>
+  <h2>A factory that audits its own output</h2>
+  <p class="sub">Every step is automated and every model call is cached, so the whole pipeline replays from a fresh clone with no API key. Failures loop back for automatic repair. Manual edits to shipped tasks: <b>zero</b>.</p>
+  <div class="pipe">
+    <div class="node"><i>01</i><b>Baseline</b><span>Click 8.5.1 in Docker; all 2434 existing tests become the regression set</span></div>
+    <div class="node"><i>02</i><b>Map & plan</b><span>AST map of the API; one feature per variation axis, checked against upstream main</span></div>
+    <div class="node"><i>03</i><b>Spec</b><span>Numbered, testable requirements → instruction.md</span></div>
+    <div class="node"><i>04</i><b>Solution</b><span>Claude Code agent writes the reference patch in a fresh checkout</span></div>
+    <div class="node"><i>05</i><b>Hidden tests</b><span>Written from the spec only; must fail on base, pass with the patch</span></div>
+    <div class="node"><i>06</i><b>Gauntlet</b><span>Matrix, ×3, mutation, decoys, traceability, spec audit, novelty</span></div>
+    <div class="node"><i>07</i><b>Repair</b><span>Blames tests <em>or</em> solution and regenerates, max 2 rounds</span></div>
+  </div>
+</div></section>
+
+<section id="tasks"><div class="wrap">
+  <div class="kicker">Sample outputs</div>
+  <h2>Five tasks, five different kinds of change</h2>
+  <p class="sub">One task per variation axis. They differ in behaviour, rules and interactions, not wording. Click a task to open exactly what ships in its Harbor package.</p>
+  <div class="cards" id="cards"></div>
+  <div class="detail" id="detail"></div>
+</div></section>
+
+<section id="lab"><div class="wrap">
+  <div class="kicker">Live Lab · real execution</div>
+  <h2>Run the judges' validation matrix right now</h2>
+  <p class="sub">These buttons run the official <code>harbor run</code> commands on this server, inside Docker, against the shipped task packages. Nothing is pre-recorded: the log streams from the real process. A run takes about 40–90 seconds; jobs queue one at a time.</p>
+  <div class="lab">
+    <div class="ctrl">
+      <label>Task</label>
+      <div class="tsel" id="tsel"></div>
+      <label>Official matrix</label>
+      <div class="act">
+        <button class="btn" id="b-nop" onclick="run('nop')">harbor run -a nop <small>expect 0.0</small></button>
+        <button class="btn primary" id="b-oracle" onclick="run('oracle')">harbor run -a oracle <small>expect 1.0</small></button>
+      </div>
+      <label>Try to fool the tests</label>
+      <div class="act">
+        <div class="row"><select id="s-decoy"></select><button class="btn sm" onclick="run('decoy')">Run</button></div>
+        <div class="row"><select id="s-mut"></select><button class="btn sm" onclick="run('mutant')">Run</button></div>
+      </div>
+      <label>Pipeline</label>
+      <div class="act"><button class="btn" onclick="run('unit')">Crucible unit tests <small>~5 s</small></button></div>
+      <p class="hint">Decoys are plausible-but-wrong implementations an LLM wrote from <code>instruction.md</code> alone. Mutants are the reference patch with one deliberate bug. Both run through the same official oracle path and should score below 1.0.</p>
+      <div class="hist" id="hist"></div>
+    </div>
+    <div class="term">
+      <div class="tbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="ttl" id="ttl">crucible@live: ~/crucible</span><span class="tm" id="tm"></span></div>
+      <div class="tout" id="tout"><span class="cmt"># Pick a task and press a button. Output streams here from the real harbor process.</span>
+<span class="cmd">$ </span><span class="cursor"></span></div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="evidence"><div class="wrap">
+  <div class="kicker">Validation evidence</div>
+  <h2>What AI coders actually do on these tasks</h2>
+  <p class="sub">Blind solvers (Claude Code headless) got <b>only</b> <code>instruction.md</code>, one attempt each, graded by each task's own verifier. Both models missed the same requirement on task C. We also generated a harder profile, where solvers mostly broke existing Click behaviour, which the full regression set catches.</p>
+  <div class="bars" id="bars"></div>
+  <div class="grid2" style="margin-top:28px">
+    <div class="box"><h5>Pairwise similarity (lower = more diverse)</h5><div id="heat"></div></div>
+    <div class="box"><h5>Reproducibility</h5>
+      <p class="hint" style="font-size:13.5px;color:var(--muted)">Clean-room run: fresh clone, no API key, no Claude login → <span class="ok">tasks regenerated byte-identical</span>, 0 live LLM calls, official matrix 5/5. Base commit pinned and asserted in every Dockerfile; pytest pinned from Click's own lock file.</p>
+      <pre class="code" style="margin-top:10px"><span class="l">git clone <span id="repo2"></span></span><span class="l">cd crucible && make setup</span><span class="l">make all REPLAY=1     <span class="com"># whole pipeline, no key</span></span><span class="l">make validate         <span class="com"># official nop/oracle matrix</span></span></pre>
+    </div>
+  </div>
+</div></section>
+
+<section id="video"><div class="wrap">
+  <div class="kicker">Walkthrough</div>
+  <h2>Demo video</h2>
+  <p class="sub">The pipeline end to end, including real <code>harbor run</code> footage.</p>
+  <div class="video"><iframe id="vid" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+</div></section>
+
+<footer><div class="wrap">
+  <p><b style="color:var(--text)">Crucible</b> by Vektor Labs · MIT · generated tasks target pallets/click (BSD-3-Clause) · <span id="hv"></span> · models and tools declared in <code>docs/MODELS_AND_TOOLS.md</code>.</p>
+  <p>Source, docs and every log: <a id="ghfoot" target="_blank" rel="noopener"></a> · <a href="/report" target="_blank">validation report</a></p>
+</div></footer>
+
+<script>
+let D=null, sel=0, job=null, poll=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=v=>v===null||v===undefined?"–":(typeof v==="number"?(Number.isInteger(v)?v.toFixed(1):String(+v.toFixed(3))):v);
+
+function md(src){
+  const lines=src.replace(/\r/g,"").split("\n");let out="",inCode=false,list=null,buf=[];
+  const inline=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+  const flush=()=>{if(list){out+=`</${list}>`;list=null}};
+  for(const l of lines){
+    if(l.startsWith("```")){if(inCode){out+=`<pre><code>${esc(buf.join("\n"))}</code></pre>`;buf=[];inCode=false}else{flush();inCode=true}continue}
+    if(inCode){buf.push(l);continue}
+    let m;
+    if(m=l.match(/^(#{1,3})\s+(.*)/)){flush();out+=`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`}
+    else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(list!=="ul"){flush();out+="<ul>";list="ul"}out+=`<li>${inline(m[1])}</li>`}
+    else if(m=l.match(/^\s*\d+\.\s+(.*)/)){if(list!=="ol"){flush();out+="<ol>";list="ol"}out+=`<li>${inline(m[1])}</li>`}
+    else if(l.trim()===""){flush()}
+    else{flush();out+=`<p>${inline(l)}</p>`}
+  }
+  flush();return `<div class="md">${out}</div>`;
+}
+function diff(src){
+  return `<pre class="code">${src.replace(/\r/g,"").split("\n").map(l=>{
+    let c=l.startsWith("+++")||l.startsWith("---")||l.startsWith("diff ")?"file":l.startsWith("@@")?"hunk":l.startsWith("+")?"add":l.startsWith("-")?"del":"";
+    return `<span class="l ${c}">${esc(l)||" "}</span>`}).join("")}</pre>`;
+}
+function py(src){
+  const kw=/\b(def|class|import|from|return|assert|with|as|for|in|if|else|elif|raise|try|except|lambda|None|True|False|not|and|or|is|pass|yield)\b/g;
+  return `<pre class="code">${src.replace(/\r/g,"").split("\n").map(l=>{
+    let h=esc(l);
+    if(/^\s*#/.test(l)) h=`<span class="com">${h}</span>`;
+    else h=h.replace(/(&quot;.*?&quot;|'[^']*')/g,'<span class="str">$1</span>').replace(kw,'<span class="kw">$1</span>').replace(/\b(test_req\d+\w*)/g,'<span class="fn">$1</span>');
+    return `<span class="l">${h||" "}</span>`}).join("")}</pre>`;
+}
+
+function renderStats(){
+  const n=D.numbers;
+  const s=[[`${n.tasks_shipped}/${n.tasks_total}`,"tasks shipped, one per axis",1],[`${n.nop_ok}/5`,"official nop = 0.0",1],[`${n.oracle_ok}/5`,"oracle = 1.0, stable ×3",1],
+    [n.mutation_kill_rate,`mutation kill (${n.mutants_killed}/${n.mutants_total} mutants)`,0],[`${n.decoys_rejected}/${n.decoys_valid}`,"LLM decoys rejected",1],
+    [n.unfair_tests,"unfair hidden tests",1],[n.variation_score,"Variation Score",0],[n.manual_interventions,"manual fixes",1]];
+  $("#stats").innerHTML=s.map(([v,l,g])=>`<div class="stat"><b class="${g?'g':''}">${v}</b><span>${l}</span></div>`).join("");
+}
+function renderCards(){
+  $("#cards").innerHTML=D.tasks.map((t,i)=>{const r=t.row;return `<div class="card ${i===sel?'sel':''}" onclick="pick(${i})">
+    <div class="axis">${r.axis}</div><h4>${esc(r.title)}</h4><div class="ax">${esc(r.axis_name)}</div>
+    <div class="chips"><span class="chip">${r.reqs} REQs</span><span class="chip">${r.tests} tests</span><span class="chip g">kill ${fmt(r.kill_rate)}</span><span class="chip ${r.difficulty==='hard'?'a':''}">${r.difficulty}</span></div></div>`}).join("");
+  $("#tsel").innerHTML=D.tasks.map((t,i)=>`<button class="${i===sel?'on':''}" title="${esc(t.id)}" onclick="pick(${i})">${t.row.axis}</button>`).join("");
+}
+let tab="instruction";
+function renderDetail(){
+  const t=D.tasks[sel],r=t.row,m=t.metadata;
+  const tabs=[["instruction","instruction.md"],["patch","Reference patch"],["tests","Hidden tests"],["gauntlet","Gauntlet results"],["env","Environment & metadata"]];
+  let body="";
+  if(tab==="instruction") body=md(t.instruction);
+  if(tab==="patch") body=`<p class="hint">solution/solution.patch · applied by solve.sh in the oracle run · touches only src/click</p>`+diff(t.patch);
+  if(tab==="tests") body=`<p class="hint">tests/feature/${esc(t.tests_file)} · ${t.f2p.length} fail_to_pass tests · plus ${t.p2p_count} pass_to_pass regression tests (the entire existing suite). New symbols are imported inside each test, so the nop run fails cleanly.</p>`+py(t.tests);
+  if(tab==="gauntlet") body=gauntlet(t);
+  if(tab==="env") body=`<div class="grid2"><div><p class="hint">environment/Dockerfile</p>${py(t.dockerfile)}</div><div class="box"><h5>task.toml [metadata]</h5><table>${Object.entries(m).map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(Array.isArray(v)?v.join(", "):v)}</td></tr>`).join("")}<tr><td class="mono">verifier.environment_mode</td><td class="mono">${esc(t.verifier.environment_mode)}</td></tr></table></div></div>`;
+  $("#detail").innerHTML=`<div class="dhead"><div class="axis" style="margin:0">${r.axis}</div><div><h3>${esc(r.title)}</h3><div class="meta">${esc(t.id)} · base_commit ${esc(m.base_commit)}</div></div>
+    <div style="margin-left:auto;display:flex;gap:8px"><a class="btn sm" href="#lab" onclick="pick(${sel})">▶ Validate live</a><a class="btn sm" target="_blank" href="${D.repo}/tree/main/output/tasks/${t.id}">Package on GitHub ↗</a></div></div>
+    <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${k===tab?'on':''}" onclick="setTab('${k}')">${l}</div>`).join("")}</div><div class="pane">${body}</div>`;
+}
+function gauntlet(t){
+  const r=t.row, mu=t.mutation, tr=t.traceability, sp=t.spec, nv=t.novelty, rp=t.repairs||{};
+  const muts=t.mutants.map(x=>`<div class="m ${x.status==='killed'?'':'s'}" title="${esc(x.id)} · ${esc(x.op)} · ${esc(x.path)}:${x.line} · ${esc(x.status)}"></div>`).join("");
+  const surv=t.mutants.filter(x=>x.status!=="killed");
+  return `<div class="grid2">
+  <div class="box"><h5>Official matrix (real harbor run)</h5><table>
+    <tr><td>nop</td><td class="mono ok">${JSON.stringify(r.nop)}</td><td class="hint">expect 0.0</td></tr>
+    <tr><td>oracle</td><td class="mono ok">${JSON.stringify(r.oracle)}</td><td class="hint">expect 1.0</td></tr>
+    <tr><td>oracle ×3</td><td class="mono ok">${JSON.stringify(r.oracle_x3)}</td><td class="hint">flakiness</td></tr></table></div>
+  <div class="box"><h5>Mutation testing · kill ${fmt(mu.kill_rate)} (${mu.killed}/${mu.total}, threshold ${mu.threshold})</h5>
+    <div class="mgrid">${muts}</div><p class="hint">Red = killed (reward &lt; 1.0), grey = survived. Mutants only touch lines the reference patch adds. Seed ${mu.seed}.</p>
+    ${surv.map(x=>`<p class="hint mono">survivor ${esc(x.id)} · ${esc(x.op)} · ${esc(x.path)}:${x.line}<br><span class="bad">- ${esc(x.old)}</span><br><span class="ok">+ ${esc(x.new)}</span></p>`).join("")}</div>
+  <div class="box"><h5>Decoy implementations</h5><table><tr><th>Variant</th><th>Reward</th><th>Verdict</th></tr>
+    ${t.decoys.map(d=>`<tr><td>${esc(d.variant)}</td><td class="mono">${fmt(d.reward)}</td><td class="${d.rejected?'ok':'bad'}">${d.valid?(d.rejected?'rejected ✓':'passed ✗'):'invalid (broke suite)'}</td></tr>`).join("")}</table></div>
+  <div class="box"><h5>Requirement ↔ test traceability · ${Math.round((tr.coverage||0)*100)}%</h5><table>
+    ${Object.entries(tr.matrix||{}).map(([k,v])=>`<tr><td class="mono">${k}</td><td class="mono">${v.map(esc).join("<br>")}</td></tr>`).join("")}</table></div>
+  <div class="box"><h5>Spec sufficiency · ${sp.unfair_count??0} unfair assertions</h5><p class="hint">A blind reader listed ${(sp.blind_behaviours||[]).length} behaviours from instruction.md alone; a judge mapped every hidden-test assertion to them.</p>
+    ${(sp.blind_behaviours||[]).slice(0,6).map(b=>`<p class="hint mono">${esc(b.id)} ${esc(b.text)}</p>`).join("")}</div>
+  <div class="box"><h5>Upstream novelty · ${String(nv.exists_upstream)==='false'||nv.exists_upstream===false?'<span class="ok">not upstream ✓</span>':'?'}</h5><p class="hint">Checked against pallets/click main @ <span class="mono">${esc((nv.main_sha||"").slice(0,12))}</span></p><p class="hint">${esc(nv.reason||"")}</p></div>
+  <div class="box" style="grid-column:1/-1"><h5>Automatic repair history</h5><table><tr><th>Step</th><th>Detail</th></tr>
+    ${(rp.history||[]).map(h=>`<tr><td class="mono">${esc(h.step)} v${h.version}</td><td class="hint">${esc(h.verdict?`${h.verdict}: ${h.reason||""}`:h.step==='tests'?`${h.n} tests · fail on base ${h.failing_on_base} · pass with solution ${h.passing_with_solution}`:h.files?`${h.files.join(", ")} · +${h.added}`:h.title||"")}</td></tr>`).join("")}
+    ${(rp.rounds||[]).map(x=>`<tr><td class="mono">gauntlet round ${x.round}</td><td class="hint">kill ${x.kill_rate} · unfair ${x.unfair} · decoys ${x.decoys_rejected} · ${x.all_passed?'<span class="ok">all passed</span>':'<span class="warn">repair</span>'}</td></tr>`).join("")}</table></div>
+  </div>`;
+}
+function setTab(k){tab=k;renderDetail()}
+function pick(i){sel=i;renderCards();renderDetail();renderSelects()}
+function renderSelects(){
+  const t=D.tasks[sel];
+  $("#s-decoy").innerHTML=t.decoys.filter(d=>d.valid).map(d=>`<option value="${d.i}">decoy · ${esc(d.variant)} (gauntlet: ${fmt(d.reward)})</option>`).join("");
+  $("#s-mut").innerHTML=t.mutants.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} · ${esc(m.op)} · ${m.status==='killed'?'killed':'SURVIVED'}</option>`).join("");
+}
+function renderEvidence(){
+  const c=D.numbers.calibration.tasks;
+  $("#bars").innerHTML=`<div class="b" style="color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em"><span>Task</span><span>Claude Sonnet</span><span>Claude Haiku</span></div>`+
+    Object.entries(c).map(([k,v])=>`<div class="b"><span class="mono" style="font-size:12.5px">${esc(k)}</span>${["claude-sonnet-5-5","claude-haiku-5-5"].map(mn=>{const x=v.reward_by_model[mn];return `<div class="bar"><i class="${x<1?'p':''}" style="width:${x*100}%"></i><em>${fmt(x)}${x<1?' · missed REQ-3':''}</em></div>`}).join("")}</div>`).join("");
+  const ids=D.tasks.map(t=>t.id),ax=D.tasks.map(t=>t.row.axis),P={};
+  D.numbers.diversity.pairs.forEach(p=>{P[p.a+"|"+p.b]=P[p.b+"|"+p.a]=p.similarity});
+  $("#heat").innerHTML=`<table class="heat"><tr><th></th>${ax.map(a=>`<th>${a}</th>`).join("")}</tr>${ids.map((a,i)=>`<tr><th>${ax[i]}</th>${ids.map(b=>{if(a===b)return `<td style="color:var(--dim)">–</td>`;const s=P[a+"|"+b];return `<td style="background:rgba(255,107,53,${(s*1.2).toFixed(2)})">${s.toFixed(2)}</td>`}).join("")}</tr>`).join("")}</table><p class="hint">Average of file, symbol and requirement-text Jaccard. Variation Score ${D.numbers.variation_score}.</p>`;
+}
+
+/* ---------- live lab ---------- */
+async function run(kind){
+  const t=D.tasks[sel];
+  const body={kind,task:kind==="unit"?null:t.id,ref:kind==="decoy"?$("#s-decoy").value:kind==="mutant"?$("#s-mut").value:null};
+  if((kind==="decoy"||kind==="mutant")&&!body.ref)return;
+  setBusy(true);
+  $("#tout").innerHTML=`<span class="cmt"># submitting…</span>`;$("#result").className="result";
+  try{
+    const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!r.ok){$("#tout").innerHTML=`<span class="bad">${esc(j.detail||"error")}</span>`;setBusy(false);return}
+    job={id:j.id,next:0,kind,task:t,ref:body.ref};
+    $("#tout").textContent="";
+    clearInterval(poll);poll=setInterval(tick,1000);tick();
+  }catch(e){$("#tout").innerHTML=`<span class="bad">network error</span>`;setBusy(false)}
+}
+function setBusy(b){document.querySelectorAll(".act .btn,.act select").forEach(x=>x.disabled=b)}
+async function tick(){
+  if(!job)return;
+  const r=await fetch(`/api/jobs/${job.id}?since=${job.next}`);if(!r.ok)return;
+  const j=await r.json();
+  const out=$("#tout");const atBottom=out.scrollHeight-out.scrollTop-out.clientHeight<40;
+  out.querySelector(".cursor")?.remove();
+  if(j.status==="queued"&&job.next===0) out.innerHTML=`<span class="cmt"># queued (position ${j.position}); another evaluator's run is in progress…</span>\n`;
+  else if(j.lines.length){ if(out.querySelector(".cmt")&&job.next===0) out.textContent="";
+    out.insertAdjacentHTML("beforeend",j.lines.map(l=>l.startsWith("$ ")?`<span class="cmd">${esc(l)}</span>`:l.startsWith("#")?`<span class="cmt">${esc(l)}</span>`:esc(l)).join("\n")+"\n");}
+  job.next=j.next;
+  if(j.status==="running"||j.status==="queued") out.insertAdjacentHTML("beforeend",'<span class="cursor"></span>');
+  if(atBottom) out.scrollTop=out.scrollHeight;
+  $("#tm").textContent=j.status==="running"?`running · ${j.elapsed}s`:j.status==="queued"?"queued":`${j.status} · ${j.elapsed}s`;
+  $("#ttl").textContent=`crucible@live: ~/crucible${j.task?" · "+j.task:""}`;
+  if(j.status==="done"||j.status==="error"){clearInterval(poll);setBusy(false);showResult(j);refreshStatus()}
+}
+function showResult(j){
+  const R=j.result||{};const el=$("#result");el.className="result show";
+  if(j.kind==="unit"){el.innerHTML=`<div class="reward"><b class="${R.passed?'ok':'bad'}">${R.passed?'PASS':'FAIL'}</b><span>pipeline unit tests</span></div>`;return}
+  const rw=R.reward;let expect,ok,why;
+  if(j.kind==="nop"){expect="0.0";ok=rw===0;why="Repository left untouched: feature tests fail, regression suite passes."}
+  else if(j.kind==="oracle"){expect="1.0";ok=rw===1;why="Reference patch applied: every feature test and all regression tests pass."}
+  else if(j.kind==="decoy"){expect="< 1.0";ok=rw!==null&&rw<1;why="A plausible-but-wrong implementation written from instruction.md alone."}
+  else{const m=job.task.mutants.find(x=>x.id===j.ref);const surv=m&&m.status!=="killed";expect=surv?"1.0 (known survivor)":"< 1.0";ok=surv?rw===1:(rw!==null&&rw<1);why=surv?"This mutant survived in the gauntlet too (reported honestly as a survivor).":"Reference patch with one injected bug; the hidden tests must catch it."}
+  const f2p=R.f2p||{};const nP=Object.values(f2p).filter(v=>v==="passed").length;
+  el.innerHTML=`<div class="reward"><b class="${ok?'ok':'bad'}">${rw===null||rw===undefined?'null':fmt(rw)}</b><span>reward · expected ${expect}</span></div>
+   <div style="flex:1;min-width:0"><div class="verdict ${ok?'ok':'bad'}">${ok?'✓ Matches expectation':'✗ Unexpected result'}${R.exception?` · ${esc(R.exception)}`:''}</div>
+   <div class="hint" style="margin-bottom:8px">${why} Regression: <b>${R.p2p_passed??'–'}/${R.p2p_total??'–'}</b> existing tests passed · feature: <b>${nP}/${Object.keys(f2p).length}</b> passed.</div>
+   <div class="f2p">${Object.entries(f2p).map(([k,v])=>`<div class="${v==='passed'?'ok':'bad'}">${v==='passed'?'✓':'✗'} ${esc(k.split("::").pop())}</div>`).join("")}</div></div>`;
+}
+async function refreshStatus(){
+  try{const s=await (await fetch("/api/status")).json();
+    $("#sdot").className="dot"+(s.running?" busy":"");
+    $("#stext").textContent=s.running?`Running: ${s.running}${s.queued?` · ${s.queued} queued`:""}`:"Live runner idle · ready";
+    $("#hist").innerHTML=s.history.length?`<label style="margin-top:6px">Recent live runs</label>`+s.history.slice(0,6).map(h=>`<div><span>${esc(h.task?h.task.replace("click-","").slice(0,22):"pipeline")} · ${esc(h.label)}</span><span>${h.reward!==undefined&&h.reward!==null?fmt(h.reward):h.passed?'pass':'–'} · ${h.seconds}s</span></div>`).join(""):"";
+  }catch(e){$("#stext").textContent="Live runner unreachable";$("#sdot").className="dot busy"}
+}
+
+(async()=>{
+  D=await (await fetch("/api/data")).json();
+  ["#ghlink","#ghfoot"].forEach(s=>$(s).href=D.repo);$("#ghfoot").textContent=D.repo;$("#repo2").textContent=D.repo;$("#hv").textContent=D.harbor;
+  $("#vid").src=`https://drive.google.com/file/d/${D.video_id}/preview`;
+  renderStats();renderCards();renderDetail();renderSelects();renderEvidence();refreshStatus();setInterval(refreshStatus,8000);
+})();
+</script>
+</body>
+</html>

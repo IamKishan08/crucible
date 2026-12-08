@@ -1,0 +1,17 @@
+[Unit]
+Description=Crucible Live (web front-end + live Harbor runner)
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+User=crucible
+Group=crucible
+WorkingDirectory=/home/crucible/crucible
+Environment=CRUCIBLE_LIVE_WORK=/home/crucible/live-work
+Environment=PYTHONUTF8=1
+ExecStart=/home/crucible/crucible/.venv/bin/uvicorn deploy.app:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+13-207-138-23.sslip.io {
+	encode gzip
+	reverse_proxy 127.0.0.1:8000
+}
+
+http://13.207.138.23 {
+	redir https://13-207-138-23.sslip.io{uri} permanent
+}
