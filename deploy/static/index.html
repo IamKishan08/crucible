@@ -120,6 +120,7 @@ td.mono{font-size:12.5px}
 .act{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
 .act .row{display:flex;gap:8px}
 .act .btn{justify-content:space-between;width:100%}
+.act .row .btn{width:auto;flex:none}
 .act .btn small{font:500 11.5px var(--mono);color:var(--muted)}
 .act .btn.primary small{color:#ffe1d3}
 select{background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;font:13px var(--mono);flex:1;min-width:0}
@@ -410,7 +411,7 @@ function showResult(j){
   el.innerHTML=`<div class="reward"><b class="${ok?'ok':'bad'}">${rw===null||rw===undefined?'null':fmt(rw)}</b><span>reward · expected ${expect}</span></div>
    <div style="flex:1;min-width:0"><div class="verdict ${ok?'ok':'bad'}">${ok?'✓ Matches expectation':'✗ Unexpected result'}${R.exception?` · ${esc(R.exception)}`:''}</div>
    <div class="hint" style="margin-bottom:8px">${why} Regression: <b>${R.p2p_passed??'–'}/${R.p2p_total??'–'}</b> existing tests passed · feature: <b>${nP}/${Object.keys(f2p).length}</b> passed.</div>
-   <div class="f2p">${Object.entries(f2p).map(([k,v])=>`<div class="${v==='passed'?'ok':'bad'}">${v==='passed'?'✓':'✗'} ${esc(k.split("::").pop())}</div>`).join("")}</div></div>`;
+   <div class="f2p">${Object.entries(f2p).map(([k,v])=>`<div class="${v==='passed'?'ok':'bad'}" title="${esc(k)}">${v==='passed'?'✓':'✗'} ${esc(k.split("::").pop())}</div>`).join("")}</div></div>`;
 }
 async function refreshStatus(){
   try{const s=await (await fetch("/api/status")).json();

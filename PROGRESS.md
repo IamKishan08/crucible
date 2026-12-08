@@ -40,3 +40,7 @@
 - [x] narrated demo video v2 (2:54, Sarvam en-IN voice, real terminal footage) on Google Drive, anyone with link
 - [x] deck PDF on official template (15 slides, 0.9 MB) in submission/
 - [x] Hack2skill form submitted (20.36 IST, Sun 6 Dec 2026)
+
+## Shortlist round (8 Dec)
+- [x] Shortlisted; deployed prototype Crucible Live at https://13-207-138-23.sslip.io (EC2 t3.large ap-south-1, Caddy TLS, live harbor runner); verified nop 0.0, oracle 1.0, decoy 0.857, mutant 0.75, survivor 1.0, unit tests pass
+- [ ] human submits the deploy link in the form

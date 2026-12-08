@@ -21,3 +21,7 @@ https://drive.google.com/file/d/1rr6EQeg1r9e5jbSTa4pjBWrEnPzg0hcf/view?usp=drive
 
 ## 6. Solution deck
 `submission/Crucible_VektorLabs_Deck.pdf` (15 slides on the official template, 0.9 MB). Upload this file to the form.
+
+## 7. Deploy link (shortlist round, 8 Dec)
+https://13-207-138-23.sslip.io  
+Crucible Live: task explorer plus a live runner that executes the official `harbor run` nop/oracle commands, decoys and mutants on demand (AWS EC2, Docker, Harbor 0.25). Details: `deploy/README.md`.
