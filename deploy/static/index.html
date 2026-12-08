@@ -57,7 +57,8 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--acc
 .stat span{color:var(--muted);font-size:13.5px}
 .stat b.g{color:var(--green)}
 /* sections */
-section{padding:56px 0 8px}
+section{padding:56px 0 8px;scroll-margin-top:60px}
+.card h4 code,.dhead h3 code{font-size:.92em;background:var(--bg2);border:1px solid var(--line);padding:0 4px;border-radius:4px}
 h2{font-size:30px;letter-spacing:-.01em;margin:0 0 6px}
 .sub{color:var(--muted);margin:0 0 26px;max-width:820px}
 .kicker{font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
@@ -263,6 +264,8 @@ footer pre{background:var(--panel);border:1px solid var(--line);border-radius:10
 let D=null, sel=0, job=null, poll=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const arr=a=>"["+(a||[]).map(x=>Number(x).toFixed(1)).join(", ")+"]";
 const fmt=v=>v===null||v===undefined?"–":(typeof v==="number"?(Number.isInteger(v)?v.toFixed(1):String(+v.toFixed(3))):v);
 
 function md(src){
@@ -304,7 +307,7 @@ function renderStats(){
 }
 function renderCards(){
   $("#cards").innerHTML=D.tasks.map((t,i)=>{const r=t.row;return `<div class="card ${i===sel?'sel':''}" onclick="pick(${i})">
-    <div class="axis">${r.axis}</div><h4>${esc(r.title)}</h4><div class="ax">${esc(r.axis_name)}</div>
+    <div class="axis">${r.axis}</div><h4>${tt(r.title)}</h4><div class="ax">${esc(r.axis_name)}</div>
     <div class="chips"><span class="chip">${r.reqs} REQs</span><span class="chip">${r.tests} tests</span><span class="chip g">kill ${fmt(r.kill_rate)}</span><span class="chip ${r.difficulty==='hard'?'a':''}">${r.difficulty}</span></div></div>`}).join("");
   $("#tsel").innerHTML=D.tasks.map((t,i)=>`<button class="${i===sel?'on':''}" title="${esc(t.id)}" onclick="pick(${i})">${t.row.axis}</button>`).join("");
 }
@@ -318,7 +321,7 @@ function renderDetail(){
   if(tab==="tests") body=`<p class="hint">tests/feature/${esc(t.tests_file)} · ${t.f2p.length} fail_to_pass tests · plus ${t.p2p_count} pass_to_pass regression tests (the entire existing suite). New symbols are imported inside each test, so the nop run fails cleanly.</p>`+py(t.tests);
   if(tab==="gauntlet") body=gauntlet(t);
   if(tab==="env") body=`<div class="grid2"><div><p class="hint">environment/Dockerfile</p>${py(t.dockerfile)}</div><div class="box"><h5>task.toml [metadata]</h5><table>${Object.entries(m).map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(Array.isArray(v)?v.join(", "):v)}</td></tr>`).join("")}<tr><td class="mono">verifier.environment_mode</td><td class="mono">${esc(t.verifier.environment_mode)}</td></tr></table></div></div>`;
-  $("#detail").innerHTML=`<div class="dhead"><div class="axis" style="margin:0">${r.axis}</div><div><h3>${esc(r.title)}</h3><div class="meta">${esc(t.id)} · base_commit ${esc(m.base_commit)}</div></div>
+  $("#detail").innerHTML=`<div class="dhead"><div class="axis" style="margin:0">${r.axis}</div><div><h3>${tt(r.title)}</h3><div class="meta">${esc(t.id)} · base_commit ${esc(m.base_commit)}</div></div>
     <div style="margin-left:auto;display:flex;gap:8px"><a class="btn sm" href="#lab" onclick="pick(${sel})">▶ Validate live</a><a class="btn sm" target="_blank" href="${D.repo}/tree/main/output/tasks/${t.id}">Package on GitHub ↗</a></div></div>
     <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${k===tab?'on':''}" onclick="setTab('${k}')">${l}</div>`).join("")}</div><div class="pane">${body}</div>`;
 }
@@ -328,9 +331,9 @@ function gauntlet(t){
   const surv=t.mutants.filter(x=>x.status!=="killed");
   return `<div class="grid2">
   <div class="box"><h5>Official matrix (real harbor run)</h5><table>
-    <tr><td>nop</td><td class="mono ok">${JSON.stringify(r.nop)}</td><td class="hint">expect 0.0</td></tr>
-    <tr><td>oracle</td><td class="mono ok">${JSON.stringify(r.oracle)}</td><td class="hint">expect 1.0</td></tr>
-    <tr><td>oracle ×3</td><td class="mono ok">${JSON.stringify(r.oracle_x3)}</td><td class="hint">flakiness</td></tr></table></div>
+    <tr><td>nop</td><td class="mono ok">${arr(r.nop)}</td><td class="hint">expect 0.0</td></tr>
+    <tr><td>oracle</td><td class="mono ok">${arr(r.oracle)}</td><td class="hint">expect 1.0</td></tr>
+    <tr><td>oracle ×3</td><td class="mono ok">${arr(r.oracle_x3)}</td><td class="hint">flakiness</td></tr></table></div>
   <div class="box"><h5>Mutation testing · kill ${fmt(mu.kill_rate)} (${mu.killed}/${mu.total}, threshold ${mu.threshold})</h5>
     <div class="mgrid">${muts}</div><p class="hint">Red = killed (reward &lt; 1.0), grey = survived. Mutants only touch lines the reference patch adds. Seed ${mu.seed}.</p>
     ${surv.map(x=>`<p class="hint mono">survivor ${esc(x.id)} · ${esc(x.op)} · ${esc(x.path)}:${x.line}<br><span class="bad">- ${esc(x.old)}</span><br><span class="ok">+ ${esc(x.new)}</span></p>`).join("")}</div>
