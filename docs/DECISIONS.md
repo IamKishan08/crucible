@@ -69,3 +69,12 @@ Where the plan and the official Harbor docs/CLI disagreed, the official source w
 ## Shipped profile vs hard profile
 
 - We generated a second full task set with a harder spec profile (branch `hard-mode`). It passed the official matrix 5/5, but it left 2 unfair tests on task A after the maximum repair rounds, and mutation and decoy validity were weaker. **Validation quality wins over difficulty**, so `main` ships the standard profile. See TECHNICAL.md §9.
+
+## Finale (17–19 Dec 2026)
+
+- **Frozen outputs.** The 5 shipped tasks, the replay cache and every gauntlet result are untouched for the finale. All new work reads existing artifacts: `crucible/timeline.py` (real build history per task from `repair_history.json` + gauntlet JSONs) and `crucible/plain.py` (plain-language layer). Both are built by `make report` / `python -m crucible.cli timeline` with no LLM, so `REPLAY=1` reproduces them.
+- **Story-first site.** The finale panel includes non-engineers, so `/` became a plain-language Story view built on one running analogy (exam / question paper / answer key / marking scheme / bluffer). The original page moved unchanged to `/engineer`. Every number on the Story view is read from `reports/numbers.json` / `plain.json`, never typed in, and `scripts/check_numbers.py` guards the pitch material.
+- **Timeline ordering.** `repair_history.json` (not LLM-call timestamps) is the source of step order, because retried calls share tags. Gauntlet rounds are placed after the first passing `tests` step and after each `repair` marker, matching how `generator.py`/`repair.py` append history.
+- **Bluffer descriptions are factual.** The game describes each decoy only through the hidden checks it actually failed (`decoys.json` → per-check results). Decoy patch sizes are not shown because whole-file line-ending rewrites inflate them.
+- **Venue resilience.** Live marking calls the existing `/api/run`. On an error, a null reward or a busy queue, the page plays a **recorded real run** captured from the deployed server (`scripts/snapshot_data.py --record`) and labels it "recorded". The page also works offline from disk via `data.snapshot.js`.
+- **Deck as HTML → PDF.** `scripts/build_deck.py` renders the finale deck from the same JSON files and prints it with headless Edge. No PowerPoint toolchain was available, and generating it keeps the numbers in sync.

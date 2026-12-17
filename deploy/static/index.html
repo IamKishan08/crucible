@@ -401,6 +401,12 @@ make validate       <span class="c"># the judges' official checks</span></pre>
   </div>
 </div></section>
 
+<section id="criteria" data-slide><div class="wrap">
+  <div class="kicker">Judging criteria</div>
+  <h2>How Crucible meets each criterion</h2>
+  <div class="card" style="padding:.4rem 1.5rem"><table class="map" id="crit"><thead><tr><th style="width:24%">Criterion</th><th>In plain words</th><th style="width:30%">Evidence</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
 <section id="faq" data-slide><div class="wrap">
   <div class="kicker">Questions</div>
   <h2>Frequently asked</h2>
@@ -567,7 +573,7 @@ function startLive(A){
   $("#livebtn").disabled = true; ST.note = "";
   const lines = [];
   const run = new LiveRun(kind, t.id, ref, {
-    onLine: l => { lines.push(l); $("#rlog").textContent = lines.slice(-400).join("\n"); if (l.trim()) $("#rline").textContent = l },
+    onLine: l => { lines.push(l); $("#rlog").textContent = lines.slice(-400).join("\n"); if (l.trim() && !/^Share results|harbor upload/.test(l)) $("#rline").textContent = l },
     onStatus: s => {
       if (s.status === "busy") { ST.note = "The live marker is busy, so this is a recorded real run."; return }
       if (s.status === "fallback") { ST.note = "The live marker had a problem, so this is a recorded real run."; lines.length = 0; return }
@@ -662,6 +668,17 @@ const FAQ = [
   ["Can it make exams for other software?", "The method is general: read the project, plan different kinds of features, write and inspect the exam. We built and proved it on Click. Another Python project with tests is a configuration change; another language needs its own test-runner adapter."],
   ["Can I check all of this myself?", "Yes. Use the 'Mark it live' button above, open the Engineer view for every file and log, or run the commands in the 'Don't take our word for it' section on any computer with Docker."],
 ];
+function renderCriteria(){
+  const n = D.numbers, h = P.headline;
+  const rows = [
+    ["Working implementation · 25%", "One command builds everything, in Docker, using the hackathon's official Harbor tool. Anyone can replay it with no AI account.", "make all REPLAY=1 · clean-room run byte-identical · live marker on this site"],
+    ["Accuracy & validation · 25%", "Every exam fails a blank sheet, passes its answer key three times, catches planted mistakes and bluffers, and asks nothing unfair.", `nop ${n.nop_ok}/${n.tasks_total} · oracle ×3 ${n.flaky_ok}/${n.tasks_total} · mutants ${h.mutants} · bluffers ${h.bluffers} · unfair ${h.unfair}`],
+    ["Meaningful variation · 20%", "Five different kinds of programming change, not one exam reworded.", `5 axes · Variation Score ${h.variation}`],
+    ["Originality & engineering · 15%", "The factory audits its own output, blames the right part when something fails, and repairs it automatically.", `7 inspections · automatic repair loop · ${h.hand_fixes} hand fixes`],
+    ["Practical impact & clarity · 15%", `Real AI programmers sat the exams and fell into the same trap, so the exams find real blind spots, at about $${h.cost_per_task_usd} each.`, `blind solvers: ${((n.calibration || {}).models || []).map(modelName).join(", ")}`],
+  ];
+  $("#crit tbody").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="mono" style="font-size:.85rem;color:var(--ink2)">${esc(r[2])}</td></tr>`).join("");
+}
 function renderFaq(){ $("#faqbox").innerHTML = FAQ.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a.replace("{cost}", P.headline.cost_usd))}</p></details>`).join("") }
 
 /* ---------- boot ---------- */
@@ -670,7 +687,7 @@ function renderFaq(){ $("#faqbox").innerHTML = FAQ.map(([q,a]) => `<details><sum
   P = D.plain || {}; T = D.timeline || { tasks: {} };
   $("#gh").href = D.repo; $("#gh").textContent = "GitHub"; $("#vid").href = `https://drive.google.com/file/d/${D.video_id}/view`;
   if (D._source === "snapshot") $("#srcfoot").textContent = "Showing the bundled offline snapshot of the results. Live marking will use recorded real runs.";
-  renderStats(); renderExam(); renderInspections(); renderGame(); renderReplay(); renderFive(); renderSolvers(); renderCost(); renderFaq();
+  renderStats(); renderExam(); renderInspections(); renderGame(); renderReplay(); renderFive(); renderSolvers(); renderCost(); renderCriteria(); renderFaq();
   initGlossary(P.glossary || {});
   const pres = initPresenter(); $("#pbtn").onclick = () => pres.toggle(!document.body.classList.contains("present"));
 })();

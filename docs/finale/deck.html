@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Crucible · Finale deck</title><style>
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box}html,body{margin:0;background:#888}
+body{font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:#1b2130}
+.s{width:1920px;height:1080px;position:relative;overflow:hidden;background:#fbf7ef;padding:90px 120px 80px;page-break-after:always;margin:0 auto 20px}
+.s.dark{background:#1b2130;color:#f5f1ea;display:flex;flex-direction:column;justify-content:center}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;margin:0;letter-spacing:-.01em}
+h1{font-size:96px;line-height:1.07;max-width:1500px;margin:30px 0}h1 em{color:#f07b3f}
+h2{font-size:58px;line-height:1.12;max-width:1600px;margin-bottom:44px}
+h3{font-size:32px;margin-bottom:10px}
+.k{font:700 22px "Segoe UI";letter-spacing:.16em;text-transform:uppercase;color:#d94c16;margin-bottom:16px}
+.eyebrow{font:700 22px "Segoe UI";letter-spacing:.12em;text-transform:uppercase;color:#f07b3f}
+.lede{font-size:36px;color:#c9c2b6}.lede.small{font-size:22px;margin-top:50px}
+.url{font:600 28px "Cascadia Code",Consolas,monospace;color:#f07b3f;margin-top:50px}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:40px}
+.statrow div{border:2px solid #3a4256;border-radius:22px;padding:26px 30px}
+.statrow b{display:block;font:700 76px "Palatino Linotype",Georgia,serif;color:#fff}.statrow span{font-size:24px;color:#c9c2b6}
+.card{background:#fffdf9;border:2px solid #e4d9c6;border-radius:26px;padding:34px;box-shadow:0 10px 30px rgba(27,33,48,.07)}
+.card p{font-size:27px;line-height:1.45;color:#465166;margin:8px 0}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}.cols2{display:grid;grid-template-columns:1.1fr 1fr;gap:36px}
+.cols5{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.ill{font-size:64px;background:#f4ecdf;border-radius:18px;height:170px;display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:24px}
+.ill span{font:700 44px Georgia,serif;transform:rotate(-8deg)}.g{color:#1a7f4b}.r{color:#c42b37}
+.call{margin-top:44px;font-size:30px;background:#fdebe1;border-radius:20px;padding:26px 34px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-bottom:40px}.flow .ic{font-size:54px}.flow p{font-size:24px}
+table.map{width:100%;border-collapse:collapse;font-size:25px}table.map td,table.map th{border-bottom:2px solid #e4d9c6;padding:14px 16px;text-align:left}
+table.map th{font:700 18px "Segoe UI";letter-spacing:.1em;text-transform:uppercase;color:#6b7489}table.map td:first-child{font-weight:700;width:28%}
+table.map.crit{font-size:28px}table.map.crit td{padding:24px 16px}table.map .ev{font:22px "Cascadia Code",Consolas,monospace;color:#465166;width:30%}
+.tight .card p{font-size:24px}.muted{color:#6b7489!important}.small{font-size:22px!important;margin-top:24px}
+.try{list-style:none;padding:0;margin:14px 0 0}.try li{border:2px solid #e4d9c6;border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:20px}
+.try code{font:20px "Cascadia Code",Consolas,monospace;display:block}.try .ok{color:#1a7f4b;font:19px Consolas,monospace}.try .bad{color:#c42b37;font:19px Consolas,monospace}
+.chk{list-style:none;padding:0;margin:10px 0 0;font-size:22px;line-height:1.35}.chk li{padding:8px 0;border-bottom:1px dashed #e4d9c6;color:#1b2130}
+.big{font:700 110px "Palatino Linotype",Georgia,serif!important;color:#1b2130!important;margin:10px 0!important;line-height:1}
+.insp{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px}.ins{display:grid;grid-template-columns:70px 1fr;gap:20px;align-items:start}
+.ins .ic{font-size:44px;background:#f4ecdf;border-radius:16px;height:70px;display:grid;place-items:center}
+.ins h3{font-size:28px;margin:0}.ins p{font-size:20px;color:#465166;margin:4px 0}.ins b{font-size:22px;color:#1a7f4b}
+.grid{width:100%;border-collapse:collapse;font-size:21px}.grid th,.grid td{padding:7px 14px;border-bottom:2px solid #e4d9c6;text-align:center}
+.grid td:first-child,.grid th:first-child{text-align:left}.grid th{font-size:19px;text-transform:uppercase;letter-spacing:.05em}
+.grid .gk{color:#1a7f4b}.grid .rk{color:#c42b37}.grid td.y{color:#1a7f4b;font-weight:700;font-size:24px}.grid td.n{color:#c42b37;font-weight:700;font-size:24px}
+.grid .tot{font:700 30px Georgia,serif}
+.tl{list-style:none;padding:0;margin:0;font-size:27px}.tl li{display:flex;gap:20px;align-items:center;padding:10px 0;border-bottom:1px dashed #e4d9c6}
+.tl li span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:3px solid #1a7f4b;font-size:24px;flex:none;background:#fff}
+.tl li.fail{color:#c42b37}.tl li.fail span{border-color:#c42b37;background:#fbe5e6}.tl li.info span{border-color:#9a6412;background:#fbf0d9}
+.tl li.ship{color:#1a7f4b;font-weight:700}.tl li.ship span{background:#1a7f4b}
+.five{padding:26px}.five .lt{width:56px;height:56px;border-radius:14px;background:#fdebe1;color:#d94c16;font:700 28px Consolas,monospace;display:grid;place-items:center;margin-bottom:18px}
+.five .kk{font:700 16px "Segoe UI";letter-spacing:.08em;text-transform:uppercase;color:#6b7489;margin-bottom:8px}.five h3{font-size:28px}.five p{font-size:20px;font-style:italic}
+.meter{margin-top:110px}.mb{height:26px;border-radius:99px;background:linear-gradient(90deg,#efd9cc,#e9a37a,#d94c16);position:relative}
+.mb i{position:absolute;top:-14px;width:6px;height:54px;background:#1b2130;border-radius:3px;transform:translateX(-3px)}
+.mb em{position:absolute;top:-62px;transform:translateX(-50%);font:700 32px Georgia,serif;font-style:normal;white-space:nowrap}
+.ml{display:flex;justify-content:space-between;font-size:22px;color:#6b7489;margin-top:12px}
+.srow{display:grid;grid-template-columns:520px 1fr;gap:30px;padding:14px 0;border-bottom:2px solid #e4d9c6;align-items:center}
+.srow .nm{font-size:27px;font-weight:600}.sb{display:grid;grid-template-columns:240px 1fr 90px;gap:16px;align-items:center;font-size:21px;margin:4px 0}
+.sb .tr{height:20px;background:#f4ecdf;border-radius:99px;overflow:hidden}.sb .tr i{display:block;height:100%;background:#1a7f4b}.sb .tr i.p{background:#b7791f}
+.sb b{font:700 22px Consolas,monospace;text-align:right}.miss{color:#c42b37;font-size:21px;margin-top:6px}
+pre{background:#1f2432;color:#e6e1d6;border-radius:16px;padding:22px 26px;font:22px/1.5 "Cascadia Code",Consolas,monospace}
+code{font-family:"Cascadia Code",Consolas,monospace;font-size:.9em}
+.links{display:grid;grid-template-columns:1fr 1.45fr .8fr;gap:28px;margin-top:20px}.links div{border:2px solid #3a4256;border-radius:20px;padding:24px 28px}
+.links b{display:block;font-size:24px;color:#f07b3f;margin-bottom:8px}.links span{font:22px "Cascadia Code",Consolas,monospace;color:#f5f1ea;white-space:nowrap}
+.foot{position:absolute;left:120px;right:120px;bottom:34px;display:flex;justify-content:space-between;font:600 18px "Segoe UI";letter-spacing:.12em;color:#a39a8a}
+@media print{html,body{background:none}.s{margin:0}}
+</style></head><body><section class="s dark">
+      <div class="eyebrow">Innodata AI Hackathon 2026 · Finalist · Track 1 Coding Task Factory</div>
+      <h1>We build exams for AI programmers, and then we <em>test the exams</em></h1>
+      <p class="lede">Crucible · by Vektor Labs</p>
+      <div class="statrow">
+        <div><b>5</b><span>exams shipped, all 7 inspections passed</span></div>
+        <div><b>15/15</b><span>bluffing answers caught</span></div>
+        <div><b>0</b><span>hand fixes</span></div>
+        <div><b>$1.73</b><span>AI cost per exam</span></div>
+      </div>
+      <p class="url">Live: https://13-207-138-23.sslip.io</p></section>
+<section class="s ">
+      <div class="k">The problem</div><h2>Auto-generated coding exams are often secretly broken</h2>
+      <div class="cols3">
+        <div class="card"><div class="ill">📄 <span class="g">✓ 100%</span></div><h3>A blank sheet passes</h3><p>Checks so weak that handing in <b>nothing</b> earns marks.</p></div>
+        <div class="card"><div class="ill">📝 <span class="r">✗ “wrong font”</span></div><h3>It marks what was never asked</h3><p>A hidden check tests something the question never mentioned.</p></div>
+        <div class="card"><div class="ill">🎭 <span class="g">✓ 100%</span></div><h3>A bluffer gets full marks</h3><p>An answer that only <i>looks</i> right still scores 100%.</p></div>
+      </div>
+      <p class="call">Rank or train AI models on broken exams and you get the wrong ranking and the wrong lessons, and nobody notices.</p><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>2</span></div></section>
+<section class="s ">
+      <div class="k">Our approach</div><h2>A factory that inspects its own exams</h2>
+      <div class="flow">
+        <div class="card"><div class="ic">📚</div><h3>1 · Read</h3><p>Studies the real Click project at one pinned release and plans 5 different missing features</p></div>
+        <div class="card"><div class="ic">✍️</div><h3>2 · Write</h3><p>Question paper, answer key and a hidden marking scheme, per feature</p></div>
+        <div class="card"><div class="ic">🔍</div><h3>3 · Inspect</h3><p>7 automatic inspections, all run as real code in a sealed Docker “exam hall”</p></div>
+        <div class="card"><div class="ic">🔧</div><h3>4 · Ship or repair</h3><p>Fails → works out <i>whose</i> fault it was and rewrites that part itself</p></div>
+      </div>
+      <table class="map"><tr><th>We say</th><th>Technically (official Harbor 0.25 format)</th></tr>
+        <tr><td>Question paper</td><td>instruction.md, the only file the AI agent sees</td></tr>
+        <tr><td>Answer key / marking scheme</td><td>solution.patch / hidden fail_to_pass tests + 2,434 existing pass_to_pass tests</td></tr>
+        <tr><td>Planted mistake / bluffer</td><td>AST mutant of the solution / LLM-written decoy patch</td></tr></table><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>3</span></div></section>
+<section class="s ">
+      <div class="k">Meet one exam · A</div><h2>“Understand time like &#x27;1h30m&#x27;”: like typing 1h30m into a microwave timer</h2>
+      <div class="cols3 tight">
+        <div class="card"><h3>📄 Question paper</h3><p class="muted">The only thing the AI sees: 7 numbered requirements + examples</p><ul class="try"><li><code>--timeout 1h30m</code><span class="ok">→ 1:30:00 (one and a half hours)</span></li><li><code>--timeout 1w2d</code><span class="ok">→ 9 days, 0:00:00</span></li><li><code>--timeout 1h2h</code><span class="bad">→ Error: &#x27;1h2h&#x27; repeats unit &#x27;h&#x27;.</span></li></ul></div>
+        <div class="card"><h3>🔑 Answer key</h3><p class="big">123</p><p class="muted">lines of code changed, and all 2,434 existing Click tests still pass</p></div>
+        <div class="card"><h3>✅ Marking scheme</h3><p class="muted">8 hidden checks, each tied to a requirement</p><ul class="chk"><li>✓ The new &#x27;Duration&#x27; type exists and rejects impossible limits (minimum bigger than maximum)</li><li>✓ Reads values like 1h30m, 30m1h and 0s correctly</li><li>✓ Gives the exact error for empty or badly formed input like &#x27;1.5h&#x27; or &#x27;1h 30m&#x27;</li><li>✓ Rejects unknown units (&#x27;5ms&#x27;), repeated units (&#x27;1h2h&#x27;) and absurdly large values</li><li>✓ Handles values that are already time spans or plain numbers</li><li>✓ Enforces minimum and maximum, with exactly-on-the-limit allowed</li></ul></div>
+      </div><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>4</span></div></section>
+<section class="s "><div class="k">The 7 inspections</div><h2>Every exam must pass all seven, or it doesn't ship</h2><div class="insp"><div class="ins"><div class="ic">📄</div><div><h3>Blank answer sheet scores 0</h3><p>If doing nothing earns marks, the exam is broken. We submit an empty answer and it must score exactly 0.</p><b>✓ 5/5 scored exactly 0</b></div></div><div class="ins"><div class="ic">🔑</div><div><h3>Answer key scores 100%, three times</h3><p>The correct answer must get full marks every single time, so luck or flaky tests can&#x27;t decide a score.</p><b>✓ 5/5 scored 100%, ×3 stable</b></div></div><div class="ins"><div class="ic">🪲</div><div><h3>Planted mistakes get caught</h3><p>We secretly plant one small bug at a time in the answer key. A good marking scheme notices the answer is now wrong.</p><b>✓ 70/73 caught (96%)</b></div></div><div class="ins"><div class="ic">🎭</div><div><h3>Bluffing answers get caught</h3><p>A different AI reads only the question and writes three convincing-but-wrong answers. None may get full marks.</p><b>✓ 15/15 caught</b></div></div><div class="ins"><div class="ic">⚖️</div><div><h3>No unfair questions</h3><p>A separate AI reads only the question paper. A judge checks that every hidden check was actually asked for.</p><b>✓ 0 unfair checks</b></div></div><div class="ins"><div class="ic">🧾</div><div><h3>Every check matches a requirement</h3><p>Each hidden check is tied to a numbered requirement, and every requirement is checked. Nothing is marked at random.</p><b>✓ 5/5 exams 100% matched</b></div></div><div class="ins"><div class="ic">🆕</div><div><h3>Genuinely new</h3><p>The feature must not already exist in the newest version of Click, so the AI can&#x27;t copy the answer from the internet.</p><b>✓ 5/5 not in Click yet</b></div></div></div><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>5</span></div></section>
+<section class="s ">
+      <div class="k">Live demo · can you spot the bluffer?</div><h2>Four answers, all plausible. Only the marking scheme tells them apart</h2>
+      <table class="grid"><tr><th>Hidden check (exam A)</th><th class="gk">Answer key</th><th class="rk">Bluffer · misread</th><th class="rk">Bluffer · edge-case</th><th class="rk">Bluffer · happy-path</th></tr><tr><td>The new &#x27;Duration&#x27; type exists and rejects impossible limits (minimum bigger than maximum)</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr><tr><td>Reads values like 1h30m, 30m1h and 0s correctly</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td>Gives the exact error for empty or badly formed input like &#x27;1.5h&#x27; or &#x27;1h 30m&#x27;</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr><tr><td>Rejects unknown units (&#x27;5ms&#x27;), repeated units (&#x27;1h2h&#x27;) and absurdly large values</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr><tr><td>Handles values that are already time spans or plain numbers</td><td class="y">✓</td><td class="n">✗</td><td class="y">✓</td><td class="n">✗</td></tr><tr><td>Enforces minimum and maximum, with exactly-on-the-limit allowed</td><td class="y">✓</td><td class="n">✗</td><td class="y">✓</td><td class="n">✗</td></tr><tr><td>Works everywhere a real tool needs it: defaults, environment variables, --help, prompts</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr><tr><td>Describes itself correctly to other tools</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr><tr><td class="tot">Score</td><td class="y tot">100%</td><td class="n tot">75%</td><td class="n tot">88%</td><td class="n tot">25%</td></tr></table>
+      <p class="muted small">Bluffers are written by a different AI (Claude Sonnet 5.5) from the question paper alone. On stage we mark one live with the official Harbor tool, in about 35 s.</p><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>6</span></div></section>
+<section class="s ">
+      <div class="k">Factory replay · real build history of exam C</div><h2>It catches its own mistakes and blames the right part</h2>
+      <ol class="tl"><li class="ok write"><span>✍️</span>Wrote the question paper: 8 numbered requirements</li><li class="ok write"><span>✍️</span>Wrote the answer key: 35 lines of code, all 2,434 existing Click tests still pass</li><li class="fail check"><span>🔍</span>Marking scheme and answer key disagree: only 7 of 8 checks pass with the answer key</li><li class="info repair"><span>🔧</span>Diagnosis: the answer key is wrong, not the marking scheme. Sending the answer key back</li><li class="ok repair"><span>🔧</span>Rewrote the answer key: 38 lines of code, all 2,434 existing Click tests still pass</li><li class="ok write"><span>✍️</span>Wrote the marking scheme: 8 checks. All fail on a blank answer sheet and all pass with the answer key</li><li class="ok check"><span>🔍</span>Inspection round 1 passed: 93.3% of planted mistakes caught, 3/3 bluffing answers caught, 0 unfair checks</li><li class="ok check"><span>🔍</span>Official exam check: a blank answer sheet scores 0, the answer key scores 100% (three times in a row)</li><li class="ok ship"><span>📦</span>Shipped: the exam is ready for AI programmers</li></ol>
+      <p class="muted small">Exam E needed 3 inspection rounds and 5 automatic repairs (a hanging check and an unfair check), all fixed with no human edits.</p><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>7</span></div></section>
+<section class="s ">
+      <div class="k">Meaningful variation</div><h2>Five different kinds of change, not one exam reworded</h2>
+      <div class="cols5"><div class="card five"><div class="lt">A</div><div class="kk">A new kind of input</div><h3>Understand time like &#x27;1h30m&#x27;</h3><p>Like typing 1h30m into a microwave timer instead of working out 5400 seconds.</p></div><div class="card five"><div class="lt">B</div><div class="kk">A rule linking two settings</div><h3>Rules between options</h3><p>Like a food-delivery form: if you choose &#x27;deliver&#x27;, you must give an address, and you can&#x27;t pick both &#x27;delivery&#x27; and &#x27;pickup&#x27;.</p></div><div class="card five"><div class="lt">C</div><div class="kk">Changing existing behaviour (opt-in)</div><h3>Type a shortcut for a command</h3><p>Like typing &#x27;sta&#x27; and the tool knows you mean &#x27;status&#x27;, but if &#x27;sta&#x27; could mean &#x27;status&#x27; or &#x27;start&#x27;, it asks you which.</p></div><div class="card five"><div class="lt">D</div><div class="kk">How help text looks</div><h3>An &#x27;Examples&#x27; section in help</h3><p>Like the &#x27;How to use&#x27; box on a product label: a few real examples, neatly laid out, right where you look for help.</p></div><div class="card five"><div class="lt">E</div><div class="kk">A testing utility that tracks state</div><h3>Record every question a tool asks</h3><p>Like a call recorder for a customer-service script: afterwards you can check exactly which questions were asked, in what order.</p></div></div>
+      <div class="meter"><div class="mb"><i style="left:84.2%"></i><em style="left:84.2%">Variation Score 0.842</em></div><div class="ml"><span>0 · same exam reworded</span><span>1 · nothing in common</span></div></div><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>8</span></div></section>
+<section class="s ">
+      <div class="k">Practical impact</div><h2>Real AI programmers sat the exams. Both fell into the same trap on exam C</h2>
+      <div class="solv"><div class="srow"><div class="nm">A · Understand time like &#x27;1h30m&#x27;</div><div><div class="sb"><span>Claude Sonnet 5.5</span><span class="tr"><i class="" style="width:100.0%"></i></span><b>100%</b></div><div class="sb"><span>Claude Haiku 5.5</span><span class="tr"><i class="" style="width:100.0%"></i></span><b>100%</b></div></div></div><div class="srow"><div class="nm">B · Rules between options</div><div><div class="sb"><span>Claude Sonnet 5.5</span><span class="tr"><i class="" style="width:100.0%"></i></span><b>100%</b></div><div class="sb"><span>Claude Haiku 5.5</span><span class="tr"><i class="" style="width:100.0%"></i></span><b>100%</b></div></div></div><div class="srow"><div class="nm">C · Type a shortcut for a command</div><div><div class="sb"><span>Claude Sonnet 5.5</span><span class="tr"><i class="p" style="width:87.5%"></i></span><b>88%</b></div><div class="sb"><span>Claude Haiku 5.5</span><span class="tr"><i class="p" style="width:87.5%"></i></span><b>88%</b></div><div class="miss">✗ Both missed: “Picks shortcut candidates by the precise rules”</div></div></div><div class="srow"><div class="nm">D · An &#x27;Examples&#x27; section in help</div><div><div class="sb"><span>Claude Sonnet 5.5</span><span class="tr"><i class="" style="width:100.0%"></i></span><b>100%</b></div><div class="sb"><span>Claude Haiku 5.5</span><span class="tr"><i class="" style="width:100.0%"></i></span><b>100%</b></div></div></div><div class="srow"><div class="nm">E · Record every question a tool asks</div><div><div class="sb"><span>Claude Sonnet 5.5</span><span class="tr"><i class="" style="width:100.0%"></i></span><b>100%</b></div><div class="sb"><span>Claude Haiku 5.5</span><span class="tr"><i class="" style="width:100.0%"></i></span><b>100%</b></div></div></div></div>
+      <p class="muted small">Question paper only, one attempt each, marked by the exam's own marking scheme. Claude Sonnet 5.5 solved 4/5; Claude Haiku 5.5 solved 4/5. A harder profile made both AIs break existing Click features (score 0) on 2/5, but it failed our fairness inspection, so we didn't ship it.</p><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>9</span></div></section>
+<section class="s ">
+      <div class="k">Working implementation</div><h2>Anyone can re-run the whole factory and get identical exams</h2>
+      <div class="cols2">
+        <div class="card"><h3>📼 Recorded recipe</h3><p>Every AI answer is cached. <code>make all REPLAY=1</code> rebuilds everything with <b>no AI account</b>. Clean-room test on a fresh machine: exams <b>byte-identical</b>, 0 live AI calls, official checks 5/5.</p>
+          <pre>git clone https://github.com/IamKishan08/crucible
+make setup
+make all REPLAY=1
+make validate</pre></div>
+        <div class="card"><h3>💰 Cost and pinning</h3><p class="big">$8.63</p><p>of AI usage for all 5 exams: <b>$1.73 per exam</b>, 69 AI calls. Replay: $0.</p>
+          <p>Pinned to Click <b>8.5.1</b> (<code>cf19179e8e2f</code>). All 2,434 existing tests must keep passing.</p></div>
+      </div><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>10</span></div></section>
+<section class="s "><div class="k">Judging criteria</div><h2>How Crucible meets each criterion</h2><table class="map crit"><tr><td>Working implementation · 25%</td><td>One command, Docker, official Harbor, replay with no key, live site</td><td class='ev'>clean-room byte-identical</td></tr><tr><td>Accuracy &amp; validation · 25%</td><td>Blank sheet 0, key 100% ×3, mutants, bluffers, fairness, traceability</td><td class='ev'>mutants 70/73 · bluffers 15/15 · unfair 0</td></tr><tr><td>Meaningful variation · 20%</td><td>Five kinds of change across five parts of Click</td><td class='ev'>Variation Score 0.842</td></tr><tr><td>Originality &amp; engineering · 15%</td><td>Self-auditing factory that blames and repairs the right part</td><td class='ev'>0 hand fixes</td></tr><tr><td>Practical impact &amp; clarity · 15%</td><td>Real AIs find real blind spots; plain-language site</td><td class='ev'>$1.73/exam</td></tr></table><div class="foot"><span>CRUCIBLE · Vektor Labs</span><span>11</span></div></section>
+<section class="s dark">
+      <h1 style="max-width:1500px">We don't just make exams for AI. We make sure the exams <em>deserve to be trusted</em>.</h1>
+      <div class="links"><div><b>Try it live</b><span>https://13-207-138-23.sslip.io</span></div><div><b>Source, tasks and every log</b><span>https://github.com/IamKishan08/crucible</span></div><div><b>Team</b><span>Vektor Labs · Kishan J</span></div></div>
+      <p class="lede small">Models: Claude Opus 5.5 (writer), Claude Sonnet 5.5 (bluffers, judge, solver), Claude Haiku 5.5 (solver), via Claude Code headless · Harbor 0.25 · Docker · pytest</p></section></body></html>

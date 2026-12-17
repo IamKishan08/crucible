@@ -44,3 +44,12 @@
 ## Shortlist round (8 Dec)
 - [x] Shortlisted; deployed prototype Crucible Live at https://13-207-138-23.sslip.io (EC2 t3.large ap-south-1, Caddy TLS, live harbor runner); verified nop 0.0, oracle 1.0, decoy 0.857, mutant 0.75, survivor 1.0, unit tests pass
 - [x] deploy link submitted in the form (8 Dec)
+
+## Finale prep (17 Dec, for the 20 Dec live pitch)
+- [x] Story view at `/` for non-technical judges (exam analogy, spot-the-bluffer game with live marking, factory replay, presenter mode, glossary, FAQ, judging criteria); Engineer view moved to `/engineer`
+- [x] `crucible/timeline.py` + `crucible/plain.py` → `reports/timeline.json`, `reports/plain.json` (read-only over frozen artifacts; unit-tested)
+- [x] Offline fallbacks: `data.snapshot.js`, recorded real runs from the live server (`recorded.js`), auto-fallback on error/busy
+- [x] Finale kit: `docs/finale/` (pitch script, Q&A prep, backup plan), generated deck `submission/Crucible_Finale_Deck.pdf`, `scripts/check_numbers.py`
+- [ ] Deploy to EC2 (`git push` + `deploy/install.sh`) and live-verify decoy/oracle/nop from the Story page
+- [ ] Optional: third blind solver (Opus), budget ≤ $5
+- [ ] Sat 19 Dec: two timed rehearsals + non-tech comprehension test; tag `finale`
