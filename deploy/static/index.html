@@ -3,429 +3,676 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crucible Live · self-auditing coding-task factory</title>
-<meta name="description" content="Crucible by Vektor Labs: an automated Harbor task factory for pallets/click with a 9-check validation gauntlet. Run the official nop/oracle matrix live.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 6h18l-2 14a7 7 0 0 1-14 0z' fill='none' stroke='%23ff6b35' stroke-width='3'/%3E%3C/svg%3E">
+<title>Crucible · exams for AI programmers, inspected automatically</title>
+<meta name="description" content="Crucible by Vektor Labs builds realistic coding exams for AI programmers and puts every exam through 7 automatic inspections. Innodata AI Hackathon 2026 finalist.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 6h18l-2 14a7 7 0 0 1-14 0z' fill='none' stroke='%23e8551f' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#0a0e17;--bg2:#0f1522;--panel:#121a29;--panel2:#172133;--line:#223049;--line2:#2c3c59;
-  --text:#e6ebf5;--muted:#93a1ba;--dim:#64738d;
-  --accent:#ff6b35;--accent2:#ff9a6b;--cyan:#38d3e8;--green:#3ddc84;--red:#ff5d6c;--amber:#f7c948;--violet:#a78bfa;
-  --mono:"Cascadia Code","Cascadia Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --paper:#fbf7ef;--paper2:#f4ecdf;--card:#fffdf9;--ink:#1b2130;--ink2:#465166;--ink3:#6b7489;--line:#e4d9c6;--line2:#d3c4ab;
+  --accent:#d94c16;--accent2:#f07b3f;--accentbg:#fdebe1;--green:#1a7f4b;--greenbg:#e3f4ea;--red:#c42b37;--redbg:#fbe5e6;
+  --amber:#9a6412;--amberbg:#fbf0d9;--blue:#1f5fa8;--bluebg:#e5eef9;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --sans:"Segoe UI Variable","Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;
-  --r:14px;
+  --mono:"Cascadia Code","Cascadia Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:16px;--shadow:0 1px 0 rgba(27,33,48,.04),0 8px 28px rgba(27,33,48,.07);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
-  background:radial-gradient(1200px 600px at 85% -10%,rgba(255,107,53,.13),transparent 60%),
-             radial-gradient(900px 500px at -10% 30%,rgba(56,211,232,.08),transparent 60%)}
-a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+html{scroll-behavior:smooth;font-size:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(31,95,168,.045) 1px,transparent 1px);background-size:100% 2rem}
+a{color:var(--blue)}a:hover{text-decoration:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
 code,pre,.mono{font-family:var(--mono)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+code{font-size:.9em;background:var(--paper2);border:1px solid var(--line);padding:0 .3em;border-radius:5px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 1.5rem}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;line-height:1.15;margin:0}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;z-index:99;background:#fff;padding:.5rem 1rem}
+
 /* nav */
-nav{position:sticky;top:0;z-index:20;background:rgba(10,14,23,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:26px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.18em;font-size:13px;color:var(--text)}
-.brand svg{width:22px;height:22px}
-.brand small{color:var(--dim);font-weight:500;letter-spacing:.12em;border-left:1px solid var(--line2);padding-left:10px}
-nav .links{display:flex;gap:20px;font-size:14px}
-nav .links a{color:var(--muted)}nav .links a:hover{color:var(--text);text-decoration:none}
-.status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
-  border:1px solid var(--line2);border-radius:99px;padding:5px 12px;background:var(--panel)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
-.dot.busy{background:var(--amber);box-shadow:0 0 0 0 rgba(247,201,72,.6)}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+nav{position:sticky;top:0;z-index:30;background:rgba(251,247,239,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:1.4rem;height:62px}
+.brand{display:flex;align-items:center;gap:.6rem;font:700 .82rem var(--sans);letter-spacing:.18em;color:var(--ink);text-decoration:none}
+.brand svg{width:24px;height:24px}
+.brand small{color:var(--ink3);font-weight:500;letter-spacing:.12em;border-left:1px solid var(--line2);padding-left:.6rem}
+nav .links{display:flex;gap:1.1rem;font-size:.92rem;margin-left:auto}
+nav .links a{color:var(--ink2);text-decoration:none}nav .links a:hover{color:var(--accent)}
+.vt{display:inline-flex;border:1px solid var(--line2);border-radius:99px;padding:3px;background:var(--card);font-size:.85rem}
+.vt a{padding:.3rem .8rem;border-radius:99px;color:var(--ink2);text-decoration:none}
+.vt a.on{background:var(--ink);color:#fff;font-weight:600}
+.pbtn{border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:.35rem .8rem;font:600 .82rem var(--sans);color:var(--ink2);cursor:pointer}
+
+/* generic */
+section{padding:5.5rem 0 1rem;scroll-margin-top:62px}
+.kicker{font:700 .78rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem}
+h2{font-size:2.35rem;margin-bottom:.7rem}
+.sub{color:var(--ink2);font-size:1.12rem;max-width:760px;margin:0 0 2rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;
+  padding:.7rem 1.15rem;border-radius:12px;font:600 1rem var(--sans);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{box-shadow:0 4px 0 #8f2f0b}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.sm{padding:.45rem .8rem;font-size:.9rem;border-radius:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.g{border-bottom:2px dotted var(--blue);cursor:help;text-decoration:none}
+.gtip{position:fixed;z-index:60;background:var(--ink);color:#f5f1ea;font-size:.92rem;line-height:1.45;padding:.75rem .9rem;border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .12s}
+.gtip.on{opacity:1}.gtip b{display:block;color:var(--accent2);margin-bottom:.2rem;font-size:.85rem;letter-spacing:.04em}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.4rem}
+.tab{border:1.5px solid var(--line2);background:var(--card);border-radius:99px;padding:.45rem .95rem;font:600 .92rem var(--sans);color:var(--ink2);cursor:pointer}
+.tab b{font-family:var(--mono);color:var(--accent);margin-right:.35rem}
+.tab[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:#fff}.tab[aria-selected=true] b{color:var(--accent2)}
+.pill{display:inline-flex;align-items:center;gap:.35rem;font:600 .8rem var(--sans);border-radius:99px;padding:.18rem .6rem}
+.pill.ok{background:var(--greenbg);color:var(--green)}.pill.bad{background:var(--redbg);color:var(--red)}.pill.info{background:var(--amberbg);color:var(--amber)}
+.req{font:600 .72rem var(--mono);color:var(--blue);background:var(--bluebg);border-radius:6px;padding:.08rem .4rem;margin-right:.3rem;white-space:nowrap}
+details.more{margin-top:1rem;border-top:1px dashed var(--line2);padding-top:.8rem}
+details.more summary{cursor:pointer;font:600 .92rem var(--sans);color:var(--blue)}
+details.more[open] summary{margin-bottom:.8rem}
+.techline{font:.8rem var(--mono);color:var(--ink3);margin-top:.35rem}
+
 /* hero */
-.hero{padding:72px 0 36px}
-.eyebrow{display:inline-flex;gap:10px;align-items:center;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);
-  border:1px solid rgba(255,107,53,.35);background:rgba(255,107,53,.08);padding:6px 12px;border-radius:99px}
-h1{font-size:54px;line-height:1.07;margin:22px 0 16px;letter-spacing:-.02em;max-width:900px}
-h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{font-size:18.5px;color:var(--muted);max-width:780px;margin:0 0 28px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);
-  padding:11px 18px;border-radius:10px;font:600 14.5px var(--sans);cursor:pointer;transition:.15s}
-.btn:hover{border-color:var(--muted);text-decoration:none;transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(180deg,#ff7a49,#f05a22);border-color:#ff7a49;color:#fff;box-shadow:0 6px 24px rgba(255,107,53,.25)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.btn.sm{padding:8px 13px;font-size:13.5px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
-.stat{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
-.stat b{display:block;font-size:30px;letter-spacing:-.01em}
-.stat span{color:var(--muted);font-size:13.5px}
-.stat b.g{color:var(--green)}
-/* sections */
-section{padding:56px 0 8px;scroll-margin-top:60px}
-.card h4 code,.dhead h3 code{font-size:.92em;background:var(--bg2);border:1px solid var(--line);padding:0 4px;border-radius:4px}
-h2{font-size:30px;letter-spacing:-.01em;margin:0 0 6px}
-.sub{color:var(--muted);margin:0 0 26px;max-width:820px}
-.kicker{font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px}
-/* pipeline */
-.pipe{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;position:relative}
-.node{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
-.node b{display:block;font-size:14.5px;margin-bottom:4px}
-.node span{font-size:12.5px;color:var(--muted);line-height:1.4;display:block}
-.node i{font-style:normal;font:600 11px var(--mono);color:var(--accent2)}
-.node:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--line2)}
-/* tasks */
-.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
-.card:hover{border-color:var(--line2);transform:translateY(-2px)}
-.card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset,0 10px 30px rgba(255,107,53,.12)}
-.axis{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:700 15px var(--mono);
-  background:rgba(255,107,53,.12);color:var(--accent2);border:1px solid rgba(255,107,53,.3);margin-bottom:12px}
-.card h4{margin:0 0 6px;font-size:14.5px;line-height:1.35}
-.card .ax{font-size:12px;color:var(--dim);margin-bottom:12px;min-height:34px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:600 11.5px var(--mono);padding:3px 8px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
-.chip.g{color:var(--green);border-color:rgba(61,220,132,.3)}.chip.a{color:var(--amber);border-color:rgba(247,201,72,.35)}
-/* detail */
-.detail{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.dhead{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.dhead h3{margin:0;font-size:18px}
-.dhead .meta{color:var(--dim);font:12.5px var(--mono)}
-.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg2);overflow-x:auto}
-.tab{padding:12px 14px;color:var(--muted);cursor:pointer;font-weight:600;font-size:14px;border-bottom:2px solid transparent;white-space:nowrap}
-.tab:hover{color:var(--text)}.tab.on{color:var(--text);border-color:var(--accent)}
-.pane{padding:20px;max-height:640px;overflow:auto}
-.md h1{font-size:24px;margin:0 0 12px}.md h2{font-size:19px;margin:22px 0 8px}.md h3{font-size:16px;margin:18px 0 6px}
-.md p,.md li{color:#cfd7e6}.md code{background:var(--bg2);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:13px}
-.md pre{background:#0b0f19;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto}
-.md pre code{background:none;border:0;padding:0}
-pre.code{margin:0;background:#0b0f19;border:1px solid var(--line);border-radius:10px;padding:14px 0;overflow:auto;font-size:12.8px;line-height:1.6}
-pre.code .l{display:block;padding:0 16px;white-space:pre}
-.l.add{background:rgba(61,220,132,.08);color:#a7f3c4}.l.del{background:rgba(255,93,108,.08);color:#ffb3bb}
-.l.hunk{color:var(--cyan)}.l.file{color:var(--accent2);font-weight:700}
-.kw{color:#ff7eb6}.str{color:#a5e075}.com{color:var(--dim);font-style:italic}.fn{color:#7cc4ff}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-td.mono{font-size:12.5px}
-.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.box{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.box h5{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.mgrid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
-.m{width:22px;height:22px;border-radius:5px;background:var(--red);opacity:.85;cursor:pointer}
-.m.s{background:#4b5872}.m:hover{outline:2px solid var(--text)}
-/* lab */
-.lab{display:grid;grid-template-columns:340px 1fr;gap:16px}
-.ctrl{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.ctrl label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:2px 0 8px}
-.tsel{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:18px}
-.tsel button{background:var(--bg2);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:8px 0;font:700 14px var(--mono);cursor:pointer}
-.tsel button.on{border-color:var(--accent);color:var(--accent2);background:rgba(255,107,53,.08)}
-.act{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.act .row{display:flex;gap:8px}
-.act .btn{justify-content:space-between;width:100%}
-.act .row .btn{width:auto;flex:none}
-.act .btn small{font:500 11.5px var(--mono);color:var(--muted)}
-.act .btn.primary small{color:#ffe1d3}
-select{background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;font:13px var(--mono);flex:1;min-width:0}
-.hint{font-size:12.5px;color:var(--dim);line-height:1.5}
-.term{background:#07090f;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-height:520px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.tbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#111827;border-bottom:1px solid #1f2a3d;font-size:12.5px;color:var(--muted)}
-.tbar i{width:11px;height:11px;border-radius:50%;display:inline-block}
-.tbar .ttl{margin-left:8px;font-family:var(--mono)}
-.tbar .tm{margin-left:auto;font-family:var(--mono)}
-.tout{flex:1;padding:14px 16px;font:12.8px/1.55 var(--mono);color:#cbd5e1;white-space:pre-wrap;word-break:break-word;overflow:auto;max-height:430px}
-.tout .cmd{color:#fff;font-weight:700}.tout .cmt{color:var(--dim)}
-.cursor{display:inline-block;width:8px;height:15px;background:#cbd5e1;vertical-align:-2px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.result{border-top:1px solid #1f2a3d;padding:16px;display:none;gap:18px;align-items:flex-start;background:#0b101b}
-.result.show{display:flex}
-.reward{min-width:170px;text-align:center;border:1px solid var(--line2);border-radius:12px;padding:12px}
-.reward b{display:block;font-size:44px;line-height:1.05;letter-spacing:-.02em}
-.reward span{font-size:12px;color:var(--muted)}
-.verdict{font-weight:700;margin-bottom:6px}
-.f2p{font:12.5px var(--mono);columns:2;column-gap:20px}
-.f2p div{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hist{margin-top:14px}
-.hist div{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted);padding:4px 0;border-bottom:1px dashed var(--line)}
-/* calib + diversity */
-.bars .b{display:grid;grid-template-columns:240px 1fr 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.bar{height:22px;background:var(--bg2);border-radius:6px;position:relative;overflow:hidden;border:1px solid var(--line)}
-.bar>i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2aa96a,var(--green))}
-.bar>i.p{background:linear-gradient(90deg,#b8862b,var(--amber))}
-.bar>em{position:absolute;right:8px;top:1px;font:600 12px var(--mono);font-style:normal}
-.heat td{text-align:center;font:12.5px var(--mono)}
-.video{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:#000}
-.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-footer{margin-top:60px;border-top:1px solid var(--line);padding:30px 0 50px;color:var(--dim);font-size:13.5px}
-footer pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;color:#cbd5e1;overflow:auto}
-@media (max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.pipe{grid-template-columns:repeat(2,1fr)}.node::after{display:none}
-  .lab,.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:38px}nav .links{display:none}
-  .bars .b{grid-template-columns:1fr}.f2p{columns:1}}
+.hero{padding:4.5rem 0 1.5rem}
+.eyebrow{display:inline-flex;gap:.5rem;align-items:center;font:700 .78rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+  border:1.5px solid rgba(217,76,22,.35);background:var(--accentbg);padding:.4rem .8rem;border-radius:99px}
+h1{font-size:3.6rem;margin:1.4rem 0 1.1rem;max-width:940px}
+h1 em{font-style:italic;color:var(--accent)}
+.lede{font-size:1.3rem;color:var(--ink2);max-width:800px;margin:0 0 2rem}
+.cta{display:flex;gap:.8rem;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:3rem}
+.stat{padding:1.2rem 1.3rem}
+.stat b{display:block;font:700 2.4rem var(--serif);color:var(--ink)}
+.stat b.green{color:var(--green)}
+.stat span{color:var(--ink2);font-size:.98rem;line-height:1.4;display:block}
+
+/* problem */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.prob{padding:1.5rem}
+.prob .ill{height:120px;border-radius:12px;background:var(--paper2);border:1px solid var(--line);margin-bottom:1rem;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:1rem;font-family:var(--serif)}
+.sheet{width:74px;height:94px;background:#fff;border:1px solid var(--line2);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.06);position:relative;padding:10px 8px}
+.sheet i{display:block;height:5px;background:#e9e2d6;border-radius:3px;margin-bottom:7px}
+.mark{font:700 1.5rem var(--serif);transform:rotate(-8deg)}
+.mark.red{color:var(--red)}.mark.green{color:var(--green)}
+.prob h3{font-size:1.3rem;margin-bottom:.4rem}.prob p{margin:0;color:var(--ink2)}
+.callout{margin-top:1.4rem;padding:1.1rem 1.3rem;border-left:4px solid var(--accent);background:var(--accentbg);border-radius:0 12px 12px 0;font-size:1.08rem}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;counter-reset:f}
+.step{padding:1.3rem;position:relative}
+.step .ic{font-size:2rem;line-height:1}
+.step h3{font-size:1.2rem;margin:.6rem 0 .35rem}.step p{margin:0;color:var(--ink2);font-size:.98rem}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-1rem;top:42%;font:700 1.3rem var(--sans);color:var(--line2);z-index:2}
+.step.loop{border-style:dashed}
+table.map{width:100%;border-collapse:collapse;font-size:.98rem}
+table.map td,table.map th{border-bottom:1px solid var(--line);padding:.55rem .6rem;text-align:left;vertical-align:top}
+table.map th{font:700 .75rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+table.map td:first-child{font-weight:600}
+
+/* exam */
+.exam{display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:1.1rem}
+.ec{padding:1.4rem}
+.ec .hd{display:flex;align-items:center;gap:.6rem;margin-bottom:.2rem}
+.ec .hd .ic{font-size:1.5rem}.ec h3{font-size:1.3rem}
+.ec .who{font-size:.88rem;color:var(--ink3);margin-bottom:.9rem}
+.analogy{font:italic 1.08rem/1.5 var(--serif);color:var(--ink);background:var(--paper2);border-radius:10px;padding:.7rem .9rem;margin-bottom:.8rem}
+.try{list-style:none;padding:0;margin:.6rem 0 0}
+.try li{border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;margin-bottom:.5rem;background:#fff}
+.try .in{font:.86rem var(--mono);color:var(--ink)}
+.try .out{font:.84rem var(--mono);margin-top:.2rem}
+.try .out.ok{color:var(--green)}.try .out.bad{color:var(--red)}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{display:flex;gap:.55rem;padding:.5rem 0;border-bottom:1px dashed var(--line);font-size:.96rem;line-height:1.4}
+.checks li:last-child{border:0}
+.checks .tick{color:var(--green);font-weight:700}
+.big{font:700 2.6rem var(--serif);line-height:1}
+.files{font:.85rem var(--mono);color:var(--ink2);margin:.6rem 0}
+.md{font-size:.95rem}.md h3,.md h4,.md h5{font-family:var(--sans);font-size:1rem;margin:1rem 0 .4rem}
+.md pre,pre.code{background:#1f2432;color:#e6e1d6;border-radius:10px;padding:.8rem 1rem;overflow:auto;font-size:.8rem;line-height:1.5;max-height:420px}
+.md pre code{background:none;border:0;color:inherit}
+pre.code .l{display:block;white-space:pre}pre.code .add{color:#8fe3a8}pre.code .del{color:#ff9aa2}pre.code .hunk{color:#8ab4f8}pre.code .file{color:#f5c26b}
+pre.code .kw{color:#f0a35e}pre.code .str{color:#a8d98a}pre.code .com{color:#8b93a6}pre.code .fn{color:#7fd3e6}
+
+/* inspections */
+.insp{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.ins{padding:1.2rem 1.3rem;display:grid;grid-template-columns:3rem 1fr;gap:.2rem 1rem;align-items:start}
+.ins .no{grid-row:span 3;width:3rem;height:3rem;border-radius:12px;display:grid;place-items:center;font-size:1.5rem;background:var(--paper2);border:1px solid var(--line)}
+.ins h3{font-size:1.18rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.ins p{margin:.15rem 0 .1rem;color:var(--ink2);font-size:.98rem}
+.ins .res{font:700 1rem var(--sans);color:var(--green)}
+.ins.wide{grid-column:1/-1}
+
+/* game */
+.game{padding:1.6rem}
+.gq{font:italic 1.15rem var(--serif);margin:0 0 1.2rem;color:var(--ink)}
+.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
+.ans{border:2px solid var(--line2);border-radius:14px;background:#fff;padding:1rem;cursor:pointer;text-align:left;font:inherit;color:inherit;position:relative;transition:.15s}
+.ans:hover{border-color:var(--ink3)}
+.ans[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluebg)}
+.ans h4{margin:0 0 .4rem;font:700 1.1rem var(--serif)}
+.ans .meta{font-size:.86rem;color:var(--ink2);line-height:1.5}
+.ans .score{font:700 2rem var(--serif);margin-top:.5rem;min-height:2.4rem}
+.ans .verdict{font:600 .9rem var(--sans);min-height:1.3rem}
+.ans.key{border-color:var(--green);background:var(--greenbg)}
+.ans.bluff{border-color:var(--red);background:var(--redbg)}
+.ans .stamp{position:absolute;top:.6rem;right:.7rem;font:700 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;transform:rotate(6deg);border:2px solid;border-radius:6px;padding:.05rem .35rem;opacity:0;transition:opacity .3s}
+.ans.key .stamp{color:var(--green);opacity:1}.ans.bluff .stamp{color:var(--red);opacity:1}
+.grid{width:100%;border-collapse:separate;border-spacing:0;margin-top:1.4rem;font-size:.95rem}
+.grid th,.grid td{padding:.5rem .55rem;border-bottom:1px solid var(--line);text-align:center}
+.grid th{font:700 .78rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.grid td:first-child,.grid th:first-child{text-align:left}
+.grid td.c{font:700 1.25rem var(--sans);width:12%}
+.grid td.c.y{color:var(--green)}.grid td.c.n{color:var(--red)}
+.grid tr.pending td.c{color:transparent}
+.grid tr.total td{font:700 1.1rem var(--serif);border-bottom:0}
+.reveal{margin-top:1.2rem;padding:1rem 1.2rem;border-radius:12px;background:var(--paper2);font-size:1.05rem;display:none}
+.reveal.on{display:block}
+.live{margin-top:1.6rem;border-top:1px dashed var(--line2);padding-top:1.3rem}
+.live .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.live select{font:600 .95rem var(--sans);padding:.6rem .7rem;border-radius:10px;border:1.5px solid var(--line2);background:#fff;color:var(--ink)}
+.runbox{margin-top:1rem;display:none;grid-template-columns:200px 1fr;gap:1.2rem;align-items:center;padding:1.2rem;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.runbox.on{display:grid}
+.runbox .sc{font:700 3.4rem var(--serif);text-align:center;line-height:1}
+.runbox .sc small{display:block;font:600 .8rem var(--sans);color:var(--ink3);margin-top:.4rem;letter-spacing:.06em;text-transform:uppercase}
+.prog{height:10px;border-radius:99px;background:var(--paper2);overflow:hidden;margin:.6rem 0}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .8s}
+.lastline{font:.78rem var(--mono);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rawlog{max-height:260px}
+
+/* replay */
+.replay{padding:1.5rem}
+.rhead{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.rsum{font-size:.95rem;color:var(--ink2)}
+.events{list-style:none;padding:0;margin:0;position:relative}
+.events::before{content:"";position:absolute;left:1.15rem;top:.5rem;bottom:.5rem;width:2px;background:var(--line)}
+.ev{display:grid;grid-template-columns:2.3rem 1fr;gap:.9rem;padding:.45rem 0;opacity:.18;transition:opacity .35s,transform .35s;transform:translateY(4px)}
+.ev.on{opacity:1;transform:none}
+.ev .dot{width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;font-size:1.05rem;background:#fff;border:2px solid var(--line2);position:relative;z-index:1}
+.ev.ok .dot{border-color:var(--green)}.ev.fail .dot{border-color:var(--red);background:var(--redbg)}.ev.info .dot{border-color:var(--amber);background:var(--amberbg)}
+.ev.ship .dot{background:var(--green);border-color:var(--green)}
+.ev .tx{padding-top:.3rem}.ev .tx b{font-weight:600}
+.ev.fail .tx b{color:var(--red)}.ev.ship .tx b{color:var(--green)}
+
+/* five + solvers */
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem}
+.fc{padding:1.1rem}
+.fc .lt{width:2.2rem;height:2.2rem;border-radius:9px;display:grid;place-items:center;font:700 1rem var(--mono);background:var(--accentbg);color:var(--accent);margin-bottom:.7rem}
+.fc h3{font-size:1.08rem;margin-bottom:.25rem}.fc .k{font:700 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:.5rem}
+.fc p{margin:0;font-size:.92rem;color:var(--ink2);font-style:italic}
+.meter{margin-top:1.6rem;padding:1.3rem 1.5rem}
+.mbar{height:16px;border-radius:99px;background:linear-gradient(90deg,#efd9cc,#e9a37a,var(--accent));position:relative;margin:1.4rem 0 .5rem}
+.mbar i{position:absolute;top:-9px;width:4px;height:34px;background:var(--ink);border-radius:3px}
+.mbar em{position:absolute;top:-2.1rem;transform:translateX(-50%);font:700 1rem var(--serif);font-style:normal;white-space:nowrap}
+.mlab{display:flex;justify-content:space-between;font-size:.85rem;color:var(--ink3)}
+.solv{padding:1.5rem}
+.srow{display:grid;grid-template-columns:minmax(180px,1.2fr) 2fr;gap:1.2rem;padding:.8rem 0;border-bottom:1px solid var(--line);align-items:center}
+.srow:last-child{border:0}
+.srow .nm{font-weight:600}.srow .nm small{display:block;color:var(--ink3);font-weight:400;font-size:.85rem}
+.bars{display:grid;gap:.4rem}
+.sbar{display:grid;grid-template-columns:150px 1fr 3.2rem;gap:.6rem;align-items:center;font-size:.88rem}
+.sbar .tr{height:14px;border-radius:99px;background:var(--paper2);overflow:hidden}
+.sbar .tr i{display:block;height:100%;background:var(--green);border-radius:99px}
+.sbar .tr i.p{background:var(--amber)}
+.sbar b{text-align:right;font-family:var(--mono)}
+.miss{font-size:.9rem;color:var(--red);margin-top:.2rem}
+
+/* misc */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.box{padding:1.4rem}
+.box h3{font-size:1.25rem;margin-bottom:.5rem}
+.box p{color:var(--ink2);margin:.3rem 0}
+pre.cmd{background:#1f2432;color:#e6e1d6;border-radius:12px;padding:1rem 1.2rem;font-size:.9rem;overflow:auto}
+pre.cmd .c{color:#8b93a6}
+.faq details{border-bottom:1px solid var(--line);padding:1rem 0}
+.faq summary{cursor:pointer;font:600 1.1rem var(--sans);list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.faq summary::after{content:"+";font:400 1.5rem var(--sans);color:var(--accent);line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--ink2);margin:.7rem 0 0;max-width:820px}
+footer{margin-top:5rem;border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--ink3);font-size:.95rem}
+.srcnote{display:none;margin:0 0 1rem;padding:.5rem .8rem;border-radius:10px;background:var(--amberbg);color:var(--amber);font-size:.9rem}
+.srcnote.on{display:block}
+
+/* presenter mode: big type, one section per screen */
+body.present{font-size:1.18rem}
+html:has(body.present){font-size:19px}
+body.present section[data-slide]{min-height:calc(100vh - 62px);padding-top:3.2rem}
+body.present .hero{min-height:calc(100vh - 62px);display:flex;align-items:center}
+body.present nav .links{display:none}
+.pind{position:fixed;bottom:1rem;right:1rem;z-index:40;background:var(--ink);color:#fff;font:600 .8rem var(--sans);padding:.4rem .8rem;border-radius:99px;display:none}
+body.present .pind{display:block}
+
+@media (max-width:1000px){
+  h1{font-size:2.5rem}h2{font-size:1.9rem}.lede{font-size:1.12rem}
+  .stats,.flow,.insp,.answers{grid-template-columns:repeat(2,1fr)}
+  .three,.exam,.two{grid-template-columns:1fr}.five{grid-template-columns:repeat(2,1fr)}
+  .step:not(:last-child)::after{display:none}nav .links{display:none}
+  .srow{grid-template-columns:1fr}.runbox{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .stats,.flow,.insp,.five{grid-template-columns:1fr}.answers{grid-template-columns:1fr 1fr}
+  .brand small,.pbtn{display:none}.sbar{grid-template-columns:110px 1fr 3rem}
+  .grid{font-size:.82rem}
+}
 </style>
 </head>
 <body>
-<nav><div class="wrap">
-  <div class="brand"><svg viewBox="0 0 32 32"><path d="M7 6h18l-2 14a7 7 0 0 1-14 0z" fill="none" stroke="#ff6b35" stroke-width="2.6"/><path d="M11 13h10" stroke="#38d3e8" stroke-width="2"/></svg>CRUCIBLE<small>VEKTOR LABS</small></div>
-  <div class="links"><a href="#tasks">Tasks</a><a href="#lab">Live Lab</a><a href="#evidence">Evidence</a><a href="#video">Demo</a><a id="ghlink" href="#" target="_blank" rel="noopener">GitHub ↗</a></div>
-  <div class="status"><span class="dot" id="sdot"></span><span id="stext">Live runner online</span></div>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6h18l-2 14a7 7 0 0 1-14 0z" fill="none" stroke="#d94c16" stroke-width="2.6"/><path d="M11 13h10" stroke="#1f5fa8" stroke-width="2"/></svg>CRUCIBLE<small>VEKTOR LABS</small></a>
+  <div class="links"><a href="#how">How it works</a><a href="#exam">One exam</a><a href="#game">Try it</a><a href="#results">Results</a><a href="#faq">FAQ</a></div>
+  <div class="vt" role="navigation" aria-label="View"><a class="on" href="/" aria-current="page">Story</a><a href="/engineer">Engineer</a></div>
+  <button class="pbtn" id="pbtn" title="Presenter mode (P)">▶ Present</button>
 </div></nav>
 
-<header class="hero"><div class="wrap">
-  <span class="eyebrow">Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</span>
-  <h1>Coding tasks you can <em>trust</em>, generated and audited automatically.</h1>
-  <p class="lede">Crucible reads <code>pallets/click</code> at a pinned release and produces Harbor 0.25 feature-development tasks. Each task ships only after it survives a 9-check gauntlet: the official nop/oracle matrix, flakiness ×3, mutation testing, LLM-written decoy implementations, requirement↔test traceability, a spec-sufficiency audit, an upstream-novelty check and diversity scoring.</p>
-  <div class="cta">
-    <a class="btn primary" href="#lab">▶ Run the official check live</a>
-    <a class="btn" href="#tasks">Explore the 5 tasks</a>
-    <a class="btn" href="#video">Watch the 3-min demo</a>
-    <a class="btn" href="/report" target="_blank">Full validation report ↗</a>
+<main id="main">
+<header class="hero" data-slide><div class="wrap">
+  <div>
+    <span class="eyebrow">Innodata AI Hackathon 2026 · Finalist · Coding Task Factory</span>
+    <h1>We build exams for AI programmers, and then we <em>test the exams</em>.</h1>
+    <p class="lede">AI coding assistants are trained and compared using programming exams. If an exam is broken, the score means nothing. <b>Crucible</b> writes realistic coding exams automatically, then runs every exam through <b>7 inspections</b> before anyone is allowed to use it.</p>
+    <div class="cta">
+      <a class="btn primary" href="#how">See how it works ↓</a>
+      <a class="btn" href="#game">Try to fool an exam</a>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
   </div>
-  <div class="stats" id="stats"></div>
 </div></header>
 
-<section><div class="wrap">
+<section id="problem" data-slide><div class="wrap">
+  <div class="kicker">The problem</div>
+  <h2>Three ways an exam can be secretly broken</h2>
+  <p class="sub">When an AI writes exam questions automatically, they look fine, but many are broken in ways nobody notices. The score still looks like a real number.</p>
+  <div class="three">
+    <article class="card prob">
+      <div class="ill" aria-hidden="true"><div class="sheet"></div><span class="mark green">✓ 100%</span></div>
+      <h3>A blank sheet passes</h3>
+      <p>The checks are so weak that handing in <b>nothing</b> still earns marks.</p>
+    </article>
+    <article class="card prob">
+      <div class="ill" aria-hidden="true"><div class="sheet"><i></i><i style="width:70%"></i><i></i></div><span class="mark red">✗ “wrong font”</span></div>
+      <h3>It marks what was never asked</h3>
+      <p>A hidden check tests something the question never mentioned. Good answers fail unfairly.</p>
+    </article>
+    <article class="card prob">
+      <div class="ill" aria-hidden="true"><div class="sheet"><i></i><i style="width:40%"></i></div><span class="mark green">✓ 100%</span><span style="font-size:1.6rem">🎭</span></div>
+      <h3>A bluffer gets full marks</h3>
+      <p>An answer that only <i>looks</i> right, but mishandles the tricky cases, still scores 100%.</p>
+    </article>
+  </div>
+  <p class="callout">An AI that is ranked using broken exams gets the wrong ranking, and is trained on the wrong lessons. <b>Crucible's job is to make sure none of this can happen.</b></p>
+</div></section>
+
+<section id="how" data-slide><div class="wrap">
   <div class="kicker">How it works</div>
-  <h2>A factory that audits its own output</h2>
-  <p class="sub">Every step is automated and every model call is cached, so the whole pipeline replays from a fresh clone with no API key. Failures loop back for automatic repair. Manual edits to shipped tasks: <b>zero</b>.</p>
-  <div class="pipe">
-    <div class="node"><i>01</i><b>Baseline</b><span>Click 8.5.1 in Docker; all 2434 existing tests become the regression set</span></div>
-    <div class="node"><i>02</i><b>Map & plan</b><span>AST map of the API; one feature per variation axis, checked against upstream main</span></div>
-    <div class="node"><i>03</i><b>Spec</b><span>Numbered, testable requirements → instruction.md</span></div>
-    <div class="node"><i>04</i><b>Solution</b><span>Claude Code agent writes the reference patch in a fresh checkout</span></div>
-    <div class="node"><i>05</i><b>Hidden tests</b><span>Written from the spec only; must fail on base, pass with the patch</span></div>
-    <div class="node"><i>06</i><b>Gauntlet</b><span>Matrix, ×3, mutation, decoys, traceability, spec audit, novelty</span></div>
-    <div class="node"><i>07</i><b>Repair</b><span>Blames tests <em>or</em> solution and regenerates, max 2 rounds</span></div>
+  <h2>A factory that inspects its own exams</h2>
+  <p class="sub">Everything below runs automatically, from reading the code to shipping the exam. No human edited a single exam.</p>
+  <div class="flow">
+    <div class="card step"><div class="ic" aria-hidden="true">📚</div><h3>1 · Read the textbook</h3><p>It studies <span data-g="Click">Click</span>, a popular open-source Python tool, at one fixed version, and finds 5 different kinds of feature it doesn't have yet.</p></div>
+    <div class="card step"><div class="ic" aria-hidden="true">✍️</div><h3>2 · Write the exam</h3><p>For each feature: a <span data-g="question paper">question paper</span>, an <span data-g="answer key">answer key</span>, and a hidden <span data-g="marking scheme">marking scheme</span>.</p></div>
+    <div class="card step"><div class="ic" aria-hidden="true">🔍</div><h3>3 · Inspect the exam</h3><p>7 automatic inspections try to catch every way the exam could be broken, all run in a sealed <span data-g="exam hall">exam hall</span>.</p></div>
+    <div class="card step loop"><div class="ic" aria-hidden="true">🔧</div><h3>4 · Ship or repair</h3><p>Passes everything → shipped. Fails → the factory works out <i>what</i> went wrong and rewrites that part itself.</p></div>
+  </div>
+  <details class="more card" style="padding:1rem 1.3rem;margin-top:1.2rem">
+    <summary>For engineers: what each everyday word means technically</summary>
+    <table class="map"><thead><tr><th>We say</th><th>Technically</th></tr></thead><tbody>
+      <tr><td>Exam</td><td>A Harbor 0.25 task package for pallets/click 8.5.1</td></tr>
+      <tr><td>Question paper</td><td><code>instruction.md</code>, the only file the evaluated agent sees</td></tr>
+      <tr><td>Answer key</td><td><code>solution/solution.patch</code>, applied by the oracle agent</td></tr>
+      <tr><td>Marking scheme</td><td>Hidden <code>fail_to_pass</code> feature tests + all 2,434 existing tests as <code>pass_to_pass</code></td></tr>
+      <tr><td>Exam hall</td><td>Docker image pinned to the base commit; Harbor shared-environment verifier</td></tr>
+      <tr><td>Blank sheet / answer key score</td><td><code>harbor run -a nop</code> → 0.0 / <code>-a oracle</code> → 1.0 (×3)</td></tr>
+      <tr><td>Planted mistake / bluffing answer</td><td>AST mutant of the solution / LLM-written decoy patch</td></tr>
+      <tr><td>Recorded recipe</td><td>Content-hash LLM replay cache (<code>make all REPLAY=1</code>)</td></tr>
+    </tbody></table>
+  </details>
+</div></section>
+
+<section id="exam" data-slide><div class="wrap">
+  <div class="kicker">Meet one exam</div>
+  <h2>What an exam actually looks like</h2>
+  <p class="sub">Each exam asks an AI programmer to add one real feature to Click. Pick an exam; we start with the simplest.</p>
+  <div class="tabs" role="tablist" id="exam-tabs" aria-label="Choose an exam"></div>
+  <div class="exam" id="exam-body"></div>
+</div></section>
+
+<section id="inspections" data-slide><div class="wrap">
+  <div class="kicker">The 7 inspections</div>
+  <h2>Every exam must pass all seven, or it doesn't ship</h2>
+  <p class="sub">These are not opinions: each inspection actually runs code and records the result. The numbers below are the real results for all 5 exams.</p>
+  <div class="insp" id="insp"></div>
+</div></section>
+
+<section id="game" data-slide><div class="wrap">
+  <div class="kicker">Try it yourself</div>
+  <h2>Can you spot the bluffer?</h2>
+  <p class="sub">Four answers were handed in for the same exam. <b>One</b> is the real answer key. Three were written by a different AI that was told to bluff: plausible code that keeps all of Click's old features working, but gets something subtly wrong. Which one would you trust?</p>
+  <div class="tabs" role="tablist" id="game-tabs" aria-label="Choose an exam for the game"></div>
+  <div class="card game" id="game-body"></div>
+</div></section>
+
+<section id="replay" data-slide><div class="wrap">
+  <div class="kicker">Factory replay</div>
+  <h2>Watch the factory catch and fix its own mistakes</h2>
+  <p class="sub">This is the real, recorded build history of an exam, step by step. When an inspection fails, the factory works out <i>whose</i> fault it was (the answer key or the marking scheme) and fixes that part. No human stepped in.</p>
+  <div class="tabs" role="tablist" id="replay-tabs" aria-label="Choose an exam to replay"></div>
+  <div class="card replay" id="replay-body"></div>
+</div></section>
+
+<section id="five" data-slide><div class="wrap">
+  <div class="kicker">Variety</div>
+  <h2>Five genuinely different exams, not one exam reworded five times</h2>
+  <p class="sub">Each exam tests a different <i>kind</i> of programming skill and changes a different part of Click.</p>
+  <div class="five" id="fivecards"></div>
+  <div class="card meter" id="meter"></div>
+</div></section>
+
+<section id="results" data-slide><div class="wrap">
+  <div class="kicker">Real AI programmers sat the exams</div>
+  <h2 id="solv-h">What happened when real AIs took the exams</h2>
+  <p class="sub" id="solv-sub"></p>
+  <div class="card solv" id="solv"></div>
+</div></section>
+
+<section id="trust" data-slide><div class="wrap">
+  <div class="kicker">Don't take our word for it</div>
+  <h2>Anyone can re-run the whole factory and get identical exams</h2>
+  <div class="two">
+    <div class="card box">
+      <h3>📼 A recorded recipe</h3>
+      <p>Every answer the AI gave while building the exams is saved. Re-running the factory replays that recording, so you get the <b>exact same exams, byte for byte</b>, with no AI account and no cost.</p>
+      <p>We proved it with a <b>clean-room test</b>: a fresh computer, no keys, no logins → identical exams and every official check passing.</p>
+      <pre class="cmd"><span class="c"># on any computer with Docker</span>
+git clone https://github.com/IamKishan08/crucible
+cd crucible && make setup
+make all REPLAY=1   <span class="c"># whole factory, no AI key needed</span>
+make validate       <span class="c"># the judges' official checks</span></pre>
+    </div>
+    <div class="card box" id="cost"></div>
   </div>
 </div></section>
 
-<section id="tasks"><div class="wrap">
-  <div class="kicker">Sample outputs</div>
-  <h2>Five tasks, five different kinds of change</h2>
-  <p class="sub">One task per variation axis. They differ in behaviour, rules and interactions, not wording. Click a task to open exactly what ships in its Harbor package.</p>
-  <div class="cards" id="cards"></div>
-  <div class="detail" id="detail"></div>
-</div></section>
-
-<section id="lab"><div class="wrap">
-  <div class="kicker">Live Lab · real execution</div>
-  <h2>Run the judges' validation matrix right now</h2>
-  <p class="sub">These buttons run the official <code>harbor run</code> commands on this server, inside Docker, against the shipped task packages. Nothing is pre-recorded: the log streams from the real process. A run takes about 40–90 seconds; jobs queue one at a time.</p>
-  <div class="lab">
-    <div class="ctrl">
-      <label>Task</label>
-      <div class="tsel" id="tsel"></div>
-      <label>Official matrix</label>
-      <div class="act">
-        <button class="btn" id="b-nop" onclick="run('nop')">harbor run -a nop <small>expect 0.0</small></button>
-        <button class="btn primary" id="b-oracle" onclick="run('oracle')">harbor run -a oracle <small>expect 1.0</small></button>
-      </div>
-      <label>Try to fool the tests</label>
-      <div class="act">
-        <div class="row"><select id="s-decoy"></select><button class="btn sm" onclick="run('decoy')">Run</button></div>
-        <div class="row"><select id="s-mut"></select><button class="btn sm" onclick="run('mutant')">Run</button></div>
-      </div>
-      <label>Pipeline</label>
-      <div class="act"><button class="btn" onclick="run('unit')">Crucible unit tests <small>~5 s</small></button></div>
-      <p class="hint">Decoys are plausible-but-wrong implementations an LLM wrote from <code>instruction.md</code> alone. Mutants are the reference patch with one deliberate bug. Both run through the same official oracle path and should score below 1.0.</p>
-      <div class="hist" id="hist"></div>
-    </div>
-    <div class="term">
-      <div class="tbar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="ttl" id="ttl">crucible@live: ~/crucible</span><span class="tm" id="tm"></span></div>
-      <div class="tout" id="tout"><span class="cmt"># Pick a task and press a button. Output streams here from the real harbor process.</span>
-<span class="cmd">$ </span><span class="cursor"></span></div>
-      <div class="result" id="result"></div>
-    </div>
+<section id="why" data-slide><div class="wrap">
+  <div class="kicker">Why it matters</div>
+  <h2>Trustworthy exams, at factory speed</h2>
+  <div class="three">
+    <div class="card prob"><h3>🏢 For AI companies</h3><p>Teams that train and evaluate AI coding models need thousands of realistic coding tasks. A broken task quietly teaches the wrong lesson or gives the wrong ranking.</p></div>
+    <div class="card prob"><h3>⏱️ Hours → minutes</h3><p>A careful engineer typically needs hours to write and double-check one such task <i>(our estimate)</i>. Crucible produces one in minutes, for under $2 of AI usage, with its inspection report attached.</p></div>
+    <div class="card prob"><h3>🔎 Proof, not promises</h3><p>Every exam ships with evidence: it fails blank sheets, passes the key, catches planted mistakes and bluffers, and asks nothing unfair. You can re-check all of it.</p></div>
   </div>
 </div></section>
 
-<section id="evidence"><div class="wrap">
-  <div class="kicker">Validation evidence</div>
-  <h2>What AI coders actually do on these tasks</h2>
-  <p class="sub">Blind solvers (Claude Code headless) got <b>only</b> <code>instruction.md</code>, one attempt each, graded by each task's own verifier. Both models missed the same requirement on task C. We also generated a harder profile, where solvers mostly broke existing Click behaviour, which the full regression set catches.</p>
-  <div class="bars" id="bars"></div>
-  <div class="grid2" style="margin-top:28px">
-    <div class="box"><h5>Pairwise similarity (lower = more diverse)</h5><div id="heat"></div></div>
-    <div class="box"><h5>Reproducibility</h5>
-      <p class="hint" style="font-size:13.5px;color:var(--muted)">Clean-room run: fresh clone, no API key, no Claude login → <span class="ok">tasks regenerated byte-identical</span>, 0 live LLM calls, official matrix 5/5. Base commit pinned and asserted in every Dockerfile; pytest pinned from Click's own lock file.</p>
-      <pre class="code" style="margin-top:10px"><span class="l">git clone <span id="repo2"></span></span><span class="l">cd crucible && make setup</span><span class="l">make all REPLAY=1     <span class="com"># whole pipeline, no key</span></span><span class="l">make validate         <span class="com"># official nop/oracle matrix</span></span></pre>
-    </div>
-  </div>
+<section id="faq" data-slide><div class="wrap">
+  <div class="kicker">Questions</div>
+  <h2>Frequently asked</h2>
+  <div class="faq card" style="padding:.4rem 1.5rem" id="faqbox"></div>
 </div></section>
-
-<section id="video"><div class="wrap">
-  <div class="kicker">Walkthrough</div>
-  <h2>Demo video</h2>
-  <p class="sub">The pipeline end to end, including real <code>harbor run</code> footage.</p>
-  <div class="video"><iframe id="vid" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
-</div></section>
+</main>
 
 <footer><div class="wrap">
-  <p><b style="color:var(--text)">Crucible</b> by Vektor Labs · MIT · generated tasks target pallets/click (BSD-3-Clause) · <span id="hv"></span> · models and tools declared in <code>docs/MODELS_AND_TOOLS.md</code>.</p>
-  <p>Source, docs and every log: <a id="ghfoot" target="_blank" rel="noopener"></a> · <a href="/report" target="_blank">validation report</a></p>
+  <p><b style="color:var(--ink)">Crucible</b> by Vektor Labs · Innodata AI Hackathon 2026 · Track 1 Coding Task Factory · exams target <span data-g="Click">pallets/click</span> 8.5.1 (BSD-3-Clause) · pipeline MIT.</p>
+  <p><a href="/engineer">Engineer view: task packages, live Harbor lab, raw evidence →</a> · <a id="gh" target="_blank" rel="noopener">GitHub</a> · <a id="vid" target="_blank" rel="noopener">3-minute demo video</a> · <a href="/report" target="_blank">Validation report</a></p>
+  <p id="srcfoot"></p>
 </div></footer>
 
+<script src="/static/common.js"></script>
+<script>typeof LiveRun!=="undefined"||document.write('<script src="common.js"><\/script>')</script>
 <script>
-let D=null, sel=0, job=null, poll=null;
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const tt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
-const arr=a=>"["+(a||[]).map(x=>Number(x).toFixed(1)).join(", ")+"]";
-const fmt=v=>v===null||v===undefined?"–":(typeof v==="number"?(Number.isInteger(v)?v.toFixed(1):String(+v.toFixed(3))):v);
+"use strict";
+let D = null, P = null, T = null;
+const ST = { exam: 0, game: 0, replay: 2, guess: null, marked: false, run: null, rtimer: null };
+const ORDER = ["A","B","C","D","E"];
 
-function md(src){
-  const lines=src.replace(/\r/g,"").split("\n");let out="",inCode=false,list=null,buf=[];
-  const inline=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
-  const flush=()=>{if(list){out+=`</${list}>`;list=null}};
-  for(const l of lines){
-    if(l.startsWith("```")){if(inCode){out+=`<pre><code>${esc(buf.join("\n"))}</code></pre>`;buf=[];inCode=false}else{flush();inCode=true}continue}
-    if(inCode){buf.push(l);continue}
-    let m;
-    if(m=l.match(/^(#{1,3})\s+(.*)/)){flush();out+=`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`}
-    else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(list!=="ul"){flush();out+="<ul>";list="ul"}out+=`<li>${inline(m[1])}</li>`}
-    else if(m=l.match(/^\s*\d+\.\s+(.*)/)){if(list!=="ol"){flush();out+="<ol>";list="ol"}out+=`<li>${inline(m[1])}</li>`}
-    else if(l.trim()===""){flush()}
-    else{flush();out+=`<p>${inline(l)}</p>`}
-  }
-  flush();return `<div class="md">${out}</div>`;
-}
-function diff(src){
-  return `<pre class="code">${src.replace(/\r/g,"").split("\n").map(l=>{
-    let c=l.startsWith("+++")||l.startsWith("---")||l.startsWith("diff ")?"file":l.startsWith("@@")?"hunk":l.startsWith("+")?"add":l.startsWith("-")?"del":"";
-    return `<span class="l ${c}">${esc(l)||" "}</span>`}).join("")}</pre>`;
-}
-function py(src){
-  const kw=/\b(def|class|import|from|return|assert|with|as|for|in|if|else|elif|raise|try|except|lambda|None|True|False|not|and|or|is|pass|yield)\b/g;
-  return `<pre class="code">${src.replace(/\r/g,"").split("\n").map(l=>{
-    let h=esc(l);
-    if(/^\s*#/.test(l)) h=`<span class="com">${h}</span>`;
-    else h=h.replace(/(&quot;.*?&quot;|'[^']*')/g,'<span class="str">$1</span>').replace(kw,'<span class="kw">$1</span>').replace(/\b(test_req\d+\w*)/g,'<span class="fn">$1</span>');
-    return `<span class="l">${h||" "}</span>`}).join("")}</pre>`;
+function tasks(){ return D.tasks.map(t => ({ ...t, p: P.tasks[t.id] || {}, tl: (T.tasks || {})[t.id] || { events: [] } })) }
+function tabs(el, cur, on){
+  el.innerHTML = tasks().map((t,i) => `<button class="tab" role="tab" aria-selected="${i===cur}" data-i="${i}"><b>${t.row.axis}</b>${esc(t.p.short)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".tab"); if (b) on(+b.dataset.i) };
 }
 
+/* ---------- hero ---------- */
 function renderStats(){
-  const n=D.numbers;
-  const s=[[`${n.tasks_shipped}/${n.tasks_total}`,"tasks shipped, one per axis",1],[`${n.nop_ok}/5`,"official nop = 0.0",1],[`${n.oracle_ok}/5`,"oracle = 1.0, stable ×3",1],
-    [n.mutation_kill_rate,`mutation kill (${n.mutants_killed}/${n.mutants_total} mutants)`,0],[`${n.decoys_rejected}/${n.decoys_valid}`,"LLM decoys rejected",1],
-    [n.unfair_tests,"unfair hidden tests",1],[n.variation_score,"Variation Score",0],[n.manual_interventions,"manual fixes",1]];
-  $("#stats").innerHTML=s.map(([v,l,g])=>`<div class="stat"><b class="${g?'g':''}">${v}</b><span>${l}</span></div>`).join("");
-}
-function renderCards(){
-  $("#cards").innerHTML=D.tasks.map((t,i)=>{const r=t.row;return `<div class="card ${i===sel?'sel':''}" onclick="pick(${i})">
-    <div class="axis">${r.axis}</div><h4>${tt(r.title)}</h4><div class="ax">${esc(r.axis_name)}</div>
-    <div class="chips"><span class="chip">${r.reqs} REQs</span><span class="chip">${r.tests} tests</span><span class="chip g">kill ${fmt(r.kill_rate)}</span><span class="chip ${r.difficulty==='hard'?'a':''}">${r.difficulty}</span></div></div>`}).join("");
-  $("#tsel").innerHTML=D.tasks.map((t,i)=>`<button class="${i===sel?'on':''}" title="${esc(t.id)}" onclick="pick(${i})">${t.row.axis}</button>`).join("");
-}
-let tab="instruction";
-function renderDetail(){
-  const t=D.tasks[sel],r=t.row,m=t.metadata;
-  const tabs=[["instruction","instruction.md"],["patch","Reference patch"],["tests","Hidden tests"],["gauntlet","Gauntlet results"],["env","Environment & metadata"]];
-  let body="";
-  if(tab==="instruction") body=md(t.instruction);
-  if(tab==="patch") body=`<p class="hint">solution/solution.patch · applied by solve.sh in the oracle run · touches only src/click</p>`+diff(t.patch);
-  if(tab==="tests") body=`<p class="hint">tests/feature/${esc(t.tests_file)} · ${t.f2p.length} fail_to_pass tests · plus ${t.p2p_count} pass_to_pass regression tests (the entire existing suite). New symbols are imported inside each test, so the nop run fails cleanly.</p>`+py(t.tests);
-  if(tab==="gauntlet") body=gauntlet(t);
-  if(tab==="env") body=`<div class="grid2"><div><p class="hint">environment/Dockerfile</p>${py(t.dockerfile)}</div><div class="box"><h5>task.toml [metadata]</h5><table>${Object.entries(m).map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(Array.isArray(v)?v.join(", "):v)}</td></tr>`).join("")}<tr><td class="mono">verifier.environment_mode</td><td class="mono">${esc(t.verifier.environment_mode)}</td></tr></table></div></div>`;
-  $("#detail").innerHTML=`<div class="dhead"><div class="axis" style="margin:0">${r.axis}</div><div><h3>${tt(r.title)}</h3><div class="meta">${esc(t.id)} · base_commit ${esc(m.base_commit)}</div></div>
-    <div style="margin-left:auto;display:flex;gap:8px"><a class="btn sm" href="#lab" onclick="pick(${sel})">▶ Validate live</a><a class="btn sm" target="_blank" href="${D.repo}/tree/main/output/tasks/${t.id}">Package on GitHub ↗</a></div></div>
-    <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${k===tab?'on':''}" onclick="setTab('${k}')">${l}</div>`).join("")}</div><div class="pane">${body}</div>`;
-}
-function gauntlet(t){
-  const r=t.row, mu=t.mutation, tr=t.traceability, sp=t.spec, nv=t.novelty, rp=t.repairs||{};
-  const muts=t.mutants.map(x=>`<div class="m ${x.status==='killed'?'':'s'}" title="${esc(x.id)} · ${esc(x.op)} · ${esc(x.path)}:${x.line} · ${esc(x.status)}"></div>`).join("");
-  const surv=t.mutants.filter(x=>x.status!=="killed");
-  return `<div class="grid2">
-  <div class="box"><h5>Official matrix (real harbor run)</h5><table>
-    <tr><td>nop</td><td class="mono ok">${arr(r.nop)}</td><td class="hint">expect 0.0</td></tr>
-    <tr><td>oracle</td><td class="mono ok">${arr(r.oracle)}</td><td class="hint">expect 1.0</td></tr>
-    <tr><td>oracle ×3</td><td class="mono ok">${arr(r.oracle_x3)}</td><td class="hint">flakiness</td></tr></table></div>
-  <div class="box"><h5>Mutation testing · kill ${fmt(mu.kill_rate)} (${mu.killed}/${mu.total}, threshold ${mu.threshold})</h5>
-    <div class="mgrid">${muts}</div><p class="hint">Red = killed (reward &lt; 1.0), grey = survived. Mutants only touch lines the reference patch adds. Seed ${mu.seed}.</p>
-    ${surv.map(x=>`<p class="hint mono">survivor ${esc(x.id)} · ${esc(x.op)} · ${esc(x.path)}:${x.line}<br><span class="bad">- ${esc(x.old)}</span><br><span class="ok">+ ${esc(x.new)}</span></p>`).join("")}</div>
-  <div class="box"><h5>Decoy implementations</h5><table><tr><th>Variant</th><th>Reward</th><th>Verdict</th></tr>
-    ${t.decoys.map(d=>`<tr><td>${esc(d.variant)}</td><td class="mono">${fmt(d.reward)}</td><td class="${d.rejected?'ok':'bad'}">${d.valid?(d.rejected?'rejected ✓':'passed ✗'):'invalid (broke suite)'}</td></tr>`).join("")}</table></div>
-  <div class="box"><h5>Requirement ↔ test traceability · ${Math.round((tr.coverage||0)*100)}%</h5><table>
-    ${Object.entries(tr.matrix||{}).map(([k,v])=>`<tr><td class="mono">${k}</td><td class="mono">${v.map(esc).join("<br>")}</td></tr>`).join("")}</table></div>
-  <div class="box"><h5>Spec sufficiency · ${sp.unfair_count??0} unfair assertions</h5><p class="hint">A blind reader listed ${(sp.blind_behaviours||[]).length} behaviours from instruction.md alone; a judge mapped every hidden-test assertion to them.</p>
-    ${(sp.blind_behaviours||[]).slice(0,6).map(b=>`<p class="hint mono">${esc(b.id)} ${esc(b.text)}</p>`).join("")}</div>
-  <div class="box"><h5>Upstream novelty · ${String(nv.exists_upstream)==='false'||nv.exists_upstream===false?'<span class="ok">not upstream ✓</span>':'?'}</h5><p class="hint">Checked against pallets/click main @ <span class="mono">${esc((nv.main_sha||"").slice(0,12))}</span></p><p class="hint">${esc(nv.reason||"")}</p></div>
-  <div class="box" style="grid-column:1/-1"><h5>Automatic repair history</h5><table><tr><th>Step</th><th>Detail</th></tr>
-    ${(rp.history||[]).map(h=>`<tr><td class="mono">${esc(h.step)} v${h.version}</td><td class="hint">${esc(h.verdict?`${h.verdict}: ${h.reason||""}`:h.step==='tests'?`${h.n} tests · fail on base ${h.failing_on_base} · pass with solution ${h.passing_with_solution}`:h.files?`${h.files.join(", ")} · +${h.added}`:h.title||"")}</td></tr>`).join("")}
-    ${(rp.rounds||[]).map(x=>`<tr><td class="mono">gauntlet round ${x.round}</td><td class="hint">kill ${x.kill_rate} · unfair ${x.unfair} · decoys ${x.decoys_rejected} · ${x.all_passed?'<span class="ok">all passed</span>':'<span class="warn">repair</span>'}</td></tr>`).join("")}</table></div>
-  </div>`;
-}
-function setTab(k){tab=k;renderDetail()}
-function pick(i){sel=i;renderCards();renderDetail();renderSelects()}
-function renderSelects(){
-  const t=D.tasks[sel];
-  $("#s-decoy").innerHTML=t.decoys.filter(d=>d.valid).map(d=>`<option value="${d.i}">decoy · ${esc(d.variant)} (gauntlet: ${fmt(d.reward)})</option>`).join("");
-  $("#s-mut").innerHTML=t.mutants.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} · ${esc(m.op)} · ${m.status==='killed'?'killed':'SURVIVED'}</option>`).join("");
-}
-function renderEvidence(){
-  const c=D.numbers.calibration.tasks;
-  $("#bars").innerHTML=`<div class="b" style="color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em"><span>Task</span><span>Claude Sonnet</span><span>Claude Haiku</span></div>`+
-    Object.entries(c).map(([k,v])=>`<div class="b"><span class="mono" style="font-size:12.5px">${esc(k)}</span>${["claude-sonnet-5-5","claude-haiku-5-5"].map(mn=>{const x=v.reward_by_model[mn];return `<div class="bar"><i class="${x<1?'p':''}" style="width:${x*100}%"></i><em>${fmt(x)}${x<1?' · missed REQ-3':''}</em></div>`}).join("")}</div>`).join("");
-  const ids=D.tasks.map(t=>t.id),ax=D.tasks.map(t=>t.row.axis),P={};
-  D.numbers.diversity.pairs.forEach(p=>{P[p.a+"|"+p.b]=P[p.b+"|"+p.a]=p.similarity});
-  $("#heat").innerHTML=`<table class="heat"><tr><th></th>${ax.map(a=>`<th>${a}</th>`).join("")}</tr>${ids.map((a,i)=>`<tr><th>${ax[i]}</th>${ids.map(b=>{if(a===b)return `<td style="color:var(--dim)">–</td>`;const s=P[a+"|"+b];return `<td style="background:rgba(255,107,53,${(s*1.2).toFixed(2)})">${s.toFixed(2)}</td>`}).join("")}</tr>`).join("")}</table><p class="hint">Average of file, symbol and requirement-text Jaccard. Variation Score ${D.numbers.variation_score}.</p>`;
+  const h = P.headline;
+  const s = [[h.exams, "exams built, and every one passed all 7 inspections", 0],
+             [h.bluffers, "bluffing answers caught (all of them)", 1],
+             [h.hand_fixes, "exams fixed by hand. The factory repaired itself", 1],
+             [`$${h.cost_per_task_usd}`, "of AI usage per exam, fully reproducible", 0]];
+  $("#stats").innerHTML = s.map(([v,l,g]) => `<div class="card stat"><b class="${g?'green':''}">${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
 }
 
-/* ---------- live lab ---------- */
-async function run(kind){
-  const t=D.tasks[sel];
-  const body={kind,task:kind==="unit"?null:t.id,ref:kind==="decoy"?$("#s-decoy").value:kind==="mutant"?$("#s-mut").value:null};
-  if((kind==="decoy"||kind==="mutant")&&!body.ref)return;
-  setBusy(true);
-  $("#tout").innerHTML=`<span class="cmt"># submitting…</span>`;$("#result").className="result";
-  try{
-    const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-    const j=await r.json();
-    if(!r.ok){$("#tout").innerHTML=`<span class="bad">${esc(j.detail||"error")}</span>`;setBusy(false);return}
-    job={id:j.id,next:0,kind,task:t,ref:body.ref};
-    $("#tout").textContent="";
-    clearInterval(poll);poll=setInterval(tick,1000);tick();
-  }catch(e){$("#tout").innerHTML=`<span class="bad">network error</span>`;setBusy(false)}
-}
-function setBusy(b){document.querySelectorAll(".act .btn,.act select").forEach(x=>x.disabled=b)}
-async function tick(){
-  if(!job)return;
-  const r=await fetch(`/api/jobs/${job.id}?since=${job.next}`);if(!r.ok)return;
-  const j=await r.json();
-  const out=$("#tout");const atBottom=out.scrollHeight-out.scrollTop-out.clientHeight<40;
-  out.querySelector(".cursor")?.remove();
-  if(j.status==="queued"&&job.next===0) out.innerHTML=`<span class="cmt"># queued (position ${j.position}); another evaluator's run is in progress…</span>\n`;
-  else if(j.lines.length){ if(out.querySelector(".cmt")&&job.next===0) out.textContent="";
-    out.insertAdjacentHTML("beforeend",j.lines.map(l=>l.startsWith("$ ")?`<span class="cmd">${esc(l)}</span>`:l.startsWith("#")?`<span class="cmt">${esc(l)}</span>`:esc(l)).join("\n")+"\n");}
-  job.next=j.next;
-  if(j.status==="running"||j.status==="queued") out.insertAdjacentHTML("beforeend",'<span class="cursor"></span>');
-  if(atBottom) out.scrollTop=out.scrollHeight;
-  $("#tm").textContent=j.status==="running"?`running · ${j.elapsed}s`:j.status==="queued"?"queued":`${j.status} · ${j.elapsed}s`;
-  $("#ttl").textContent=`crucible@live: ~/crucible${j.task?" · "+j.task:""}`;
-  if(j.status==="done"||j.status==="error"){clearInterval(poll);setBusy(false);showResult(j);refreshStatus()}
-}
-function showResult(j){
-  const R=j.result||{};const el=$("#result");el.className="result show";
-  if(j.kind==="unit"){el.innerHTML=`<div class="reward"><b class="${R.passed?'ok':'bad'}">${R.passed?'PASS':'FAIL'}</b><span>pipeline unit tests</span></div>`;return}
-  const rw=R.reward;let expect,ok,why;
-  if(j.kind==="nop"){expect="0.0";ok=rw===0;why="Repository left untouched: feature tests fail, regression suite passes."}
-  else if(j.kind==="oracle"){expect="1.0";ok=rw===1;why="Reference patch applied: every feature test and all regression tests pass."}
-  else if(j.kind==="decoy"){expect="< 1.0";ok=rw!==null&&rw<1;why="A plausible-but-wrong implementation written from instruction.md alone."}
-  else{const m=job.task.mutants.find(x=>x.id===j.ref);const surv=m&&m.status!=="killed";expect=surv?"1.0 (known survivor)":"< 1.0";ok=surv?rw===1:(rw!==null&&rw<1);why=surv?"This mutant survived in the gauntlet too (reported honestly as a survivor).":"Reference patch with one injected bug; the hidden tests must catch it."}
-  const f2p=R.f2p||{};const nP=Object.values(f2p).filter(v=>v==="passed").length;
-  el.innerHTML=`<div class="reward"><b class="${ok?'ok':'bad'}">${rw===null||rw===undefined?'null':fmt(rw)}</b><span>reward · expected ${expect}</span></div>
-   <div style="flex:1;min-width:0"><div class="verdict ${ok?'ok':'bad'}">${ok?'✓ Matches expectation':'✗ Unexpected result'}${R.exception?` · ${esc(R.exception)}`:''}</div>
-   <div class="hint" style="margin-bottom:8px">${why} Regression: <b>${R.p2p_passed??'–'}/${R.p2p_total??'–'}</b> existing tests passed · feature: <b>${nP}/${Object.keys(f2p).length}</b> passed.</div>
-   <div class="f2p">${Object.entries(f2p).map(([k,v])=>`<div class="${v==='passed'?'ok':'bad'}" title="${esc(k)}">${v==='passed'?'✓':'✗'} ${esc(k.split("::").pop())}</div>`).join("")}</div></div>`;
-}
-async function refreshStatus(){
-  try{const s=await (await fetch("/api/status")).json();
-    $("#sdot").className="dot"+(s.running?" busy":"");
-    $("#stext").textContent=s.running?`Running: ${s.running}${s.queued?` · ${s.queued} queued`:""}`:"Live runner idle · ready";
-    $("#hist").innerHTML=s.history.length?`<label style="margin-top:6px">Recent live runs</label>`+s.history.slice(0,6).map(h=>`<div><span>${esc(h.task?h.task.replace("click-","").slice(0,22):"pipeline")} · ${esc(h.label)}</span><span>${h.reward!==undefined&&h.reward!==null?fmt(h.reward):h.passed?'pass':'–'} · ${h.seconds}s</span></div>`).join(""):"";
-  }catch(e){$("#stext").textContent="Live runner unreachable";$("#sdot").className="dot busy"}
+/* ---------- one exam ---------- */
+function renderExam(){
+  tabs($("#exam-tabs"), ST.exam, i => { ST.exam = i; renderExam() });
+  const t = tasks()[ST.exam], p = t.p, files = patchFiles(t.patch);
+  $("#exam-body").innerHTML = `
+  <article class="card ec">
+    <div class="hd"><span class="ic" aria-hidden="true">📄</span><h3>Question paper</h3></div>
+    <div class="who">What the AI programmer sees. The <i>only</i> thing it sees.</div>
+    <div class="analogy">${esc(p.analogy)}</div>
+    <p style="margin:.2rem 0 .4rem;color:var(--ink2);font-size:.98rem">${esc(p.story)}</p>
+    <div style="font:700 .75rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-top:.8rem">What the finished feature should do</div>
+    <ul class="try">${(p.try||[]).map(x => `<li><div class="in">${esc(x.in)}</div><div class="out ${x.ok?'ok':'bad'}">→ ${esc(x.out)}</div></li>`).join("")}</ul>
+    <details class="more"><summary>Read the real question paper (${t.metadata.requirements?.length || "?"} numbered requirements)</summary>${md(t.instruction)}</details>
+  </article>
+  <article class="card ec">
+    <div class="hd"><span class="ic" aria-hidden="true">🔑</span><h3>Answer key</h3></div>
+    <div class="who">A correct solution written by our factory's AI, proving the question can be answered.</div>
+    <div class="big">${t.row.patch_lines}</div><div style="color:var(--ink2)">lines of code changed</div>
+    <div class="files">${files.map(esc).join("<br>")}</div>
+    <p style="color:var(--ink2);font-size:.96rem;margin:.4rem 0">With the answer key, all <b>${t.p2p_count.toLocaleString()}</b> of Click's existing tests still pass, and every hidden check passes.</p>
+    <details class="more"><summary>See the code</summary>${diff(t.patch)}</details>
+  </article>
+  <article class="card ec">
+    <div class="hd"><span class="ic" aria-hidden="true">✅</span><h3>Marking scheme</h3></div>
+    <div class="who">Hidden checks the AI never sees. Each one is tied to a numbered requirement.</div>
+    <ul class="checks">${(p.checks||[]).map(c => `<li><span class="tick" aria-hidden="true">✓</span><span>${reqChips(c.test)}${esc(c.plain)}</span></li>`).join("")}</ul>
+    <p style="color:var(--ink2);font-size:.92rem;margin:.8rem 0 0">Plus all ${t.p2p_count.toLocaleString()} existing Click tests: breaking <b>any</b> old feature scores <b>0</b>.</p>
+    <details class="more"><summary>See the test code</summary>${py(t.tests)}</details>
+  </article>`;
 }
 
-(async()=>{
-  D=await (await fetch("/api/data")).json();
-  ["#ghlink","#ghfoot"].forEach(s=>$(s).href=D.repo);$("#ghfoot").textContent=D.repo;$("#repo2").textContent=D.repo;$("#hv").textContent=D.harbor;
-  $("#vid").src=`https://drive.google.com/file/d/${D.video_id}/preview`;
-  renderStats();renderCards();renderDetail();renderSelects();renderEvidence();refreshStatus();setInterval(refreshStatus,8000);
+/* ---------- inspections ---------- */
+function renderInspections(){
+  const n = D.numbers, N = n.tasks_total, ts = tasks();
+  const trace = ts.filter(t => (t.traceability||{}).coverage === 1).length;
+  const novel = ts.filter(t => (t.novelty||{}).passed).length;
+  const surv = n.mutants_total - n.mutants_killed;
+  const res = {
+    blank: `${n.nop_ok} of ${N} exams scored exactly 0`,
+    key: `${n.oracle_ok} of ${N} scored 100%, identical on 3 re-runs (${n.flaky_ok}/${N})`,
+    mutants: `${n.mutants_killed} of ${n.mutants_total} planted mistakes caught (${Math.round(n.mutation_kill_rate*100)}%)`,
+    decoys: `${n.decoys_rejected} of ${n.decoys_valid} bluffing answers caught`,
+    fair: `${n.unfair_tests} unfair checks across all ${N} exams`,
+    trace: `${trace} of ${N} exams: 100% matched, both ways`,
+    novel: `${novel} of ${N} features don't exist in Click yet`,
+  };
+  const notes = { mutants: `The ${surv} that slipped through are published honestly in the Engineer view. One changes only how an object describes itself in debug output, which no requirement asks about, so checking it would itself be unfair.`,
+                  decoys: `The bluffers were written by a <i>different</i> AI model that saw only the question paper. You can try them yourself below.` };
+  $("#insp").innerHTML = P.gauntlet.map((c,i) => `
+    <article class="card ins ${i===P.gauntlet.length-1 && P.gauntlet.length%2 ? 'wide':''}">
+      <div class="no" aria-hidden="true">${c.icon}</div>
+      <h3>${i+1}. ${esc(c.name)}</h3>
+      <p>${esc(c.plain)}</p>
+      <div><span class="res">✓ ${esc(res[c.id]||"")}</span>${notes[c.id]?`<p style="font-size:.9rem">${notes[c.id]}</p>`:""}<div class="techline">${esc(c.tech)}</div></div>
+    </article>`).join("");
+}
+
+/* ---------- game ---------- */
+function answersFor(i){
+  const t = tasks()[i], b = t.p.bluffers || [];
+  const all = [{ key: true, label: "answer key", results: Object.fromEntries((t.p.checks||[]).map(c => [c.test, true])), score: 1 },
+               ...b.map(x => ({ key: false, ...x }))];
+  const k = (ORDER.indexOf(t.row.axis) * 3 + 1) % all.length;          // fixed, per-exam order (no randomness on stage)
+  return all.slice(k).concat(all.slice(0, k));
+}
+function renderGame(){
+  tabs($("#game-tabs"), ST.game, i => { ST.game = i; ST.guess = null; ST.marked = false; stopRun(); renderGame() });
+  const t = tasks()[ST.game], A = answersFor(ST.game), checks = t.p.checks || [];
+  const cards = A.map((a,j) => {
+    const cls = ST.marked ? (a.key ? "key" : "bluff") : "";
+    const verdict = ST.marked ? (a.key ? "The real answer key" : `Bluffer: ${esc(a.kind)}`) : "";
+    return `<button class="ans ${cls}" aria-pressed="${ST.guess===j}" data-j="${j}">
+      <span class="stamp">${ST.marked ? (a.key ? "correct" : "caught") : ""}</span>
+      <h4>Answer ${j+1}</h4>
+      <div class="meta">✓ Runs without errors<br>✓ All ${t.p2p_count.toLocaleString()} old Click tests still pass<br>✓ Written to the question paper</div>
+      <div class="score" style="color:${ST.marked ? (a.key ? 'var(--green)' : 'var(--red)') : 'var(--ink3)'}">${ST.marked ? pct(a.score) : "?"}</div>
+      <div class="verdict">${verdict}</div></button>`;
+  }).join("");
+  const grid = `<table class="grid" id="mgrid"><thead><tr><th>Hidden check</th>${A.map((_,j)=>`<th>Ans ${j+1}</th>`).join("")}</tr></thead><tbody>
+    ${checks.map(c => `<tr class="${ST.marked?'':'pending'}"><td>${reqChips(c.test)}${esc(c.plain)}</td>${A.map(a => `<td class="c ${a.results[c.test]?'y':'n'}">${a.results[c.test]?'✓':'✗'}</td>`).join("")}</tr>`).join("")}
+    <tr class="total"><td>Score</td>${A.map(a => `<td style="color:${a.key?'var(--green)':'var(--red)'}">${ST.marked?pct(a.score):""}</td>`).join("")}</tr></tbody></table>`;
+  const right = ST.guess !== null && A[ST.guess]?.key;
+  $("#game-body").innerHTML = `
+    <p class="gq"><b style="font-style:normal">Exam ${t.row.axis}: ${esc(t.p.short)}.</b> ${esc(t.p.analogy)}</p>
+    <div class="answers" id="answers">${cards}</div>
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem;align-items:center">
+      <button class="btn primary" id="markbtn" ${ST.marked?"disabled":""}>✍️ Mark all four answers</button>
+      <span style="color:var(--ink2)">${ST.marked ? "" : ST.guess===null ? "Pick the one you think is real (or just mark them)." : `You picked Answer ${ST.guess+1}.`}</span>
+    </div>
+    ${grid}
+    <div class="reveal ${ST.marked?'on':''}" id="reveal">${ST.marked ? `${ST.guess===null ? "" : right ? "<b>You found it!</b> " : `<b>Answer ${ST.guess+1} was a bluffer.</b> `}
+      Looking at the code, all four seem fine: they run, and keep every old feature working. Only the hidden marking scheme tells them apart, <b>which is exactly why the marking scheme itself must be inspected</b>. Across all 5 exams, ${D.numbers.decoys_rejected} of ${D.numbers.decoys_valid} bluffers were caught.` : ""}</div>
+    <div class="live">
+      <h3 style="font-size:1.25rem;margin-bottom:.3rem">Don't trust our table: mark it live 🔴</h3>
+      <p style="color:var(--ink2);margin:.2rem 0 .9rem">This sends an answer to our server, which runs the hackathon's <b>official</b> marking tool (<span data-g="Harbor">Harbor</span>) inside a fresh <span data-g="Docker">exam hall</span>. It takes about 30–60 seconds. Nothing is pre-recorded.</p>
+      <div class="row">
+        <select id="livesel" aria-label="Answer to mark">
+          ${A.map((a,j) => `<option value="${j}">Answer ${j+1}${ST.marked ? (a.key ? " (answer key)" : ` (bluffer: ${a.variant})`) : ""}</option>`).join("")}
+          <option value="blank">A blank answer sheet (should score 0%)</option>
+        </select>
+        <button class="btn" id="livebtn">▶ Mark it live</button>
+      </div>
+      <div class="runbox" id="runbox"></div>
+    </div>`;
+  $("#answers").onclick = e => { const b = e.target.closest(".ans"); if (!b || ST.marked) return; ST.guess = +b.dataset.j; renderGame() };
+  $("#markbtn").onclick = markAll;
+  $("#livebtn").onclick = () => startLive(A);
+}
+function markAll(){
+  const rows = $$("#mgrid tbody tr"); let k = 0;
+  $("#markbtn").disabled = true;
+  const fast = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const step = () => { if (k < rows.length) { rows[k++].classList.remove("pending"); setTimeout(step, fast ? 0 : 260) } else { ST.marked = true; renderGame(); $("#reveal").scrollIntoView({ block: "nearest", behavior: "smooth" }) } };
+  step();
+}
+function stopRun(){ if (ST.run) { ST.run.stop(); ST.run = null } }
+function startLive(A){
+  stopRun();
+  const t = tasks()[ST.game], v = $("#livesel").value;
+  let kind, ref = null, label, expect;
+  if (v === "blank") { kind = "nop"; label = "Blank answer sheet"; expect = 0 }
+  else { const a = A[+v]; label = `Answer ${+v+1}`; if (a.key) { kind = "oracle"; expect = 1 } else { kind = "decoy"; ref = a.i; expect = "lt1" } }
+  const box = $("#runbox"); box.classList.add("on");
+  box.innerHTML = `<div class="sc" id="rsc">…<small>score</small></div><div><b id="rstage">Sending ${esc(label)} to the marker…</b>
+     <div class="prog"><i id="rprog"></i></div><div class="lastline" id="rline"></div>
+     <details class="more"><summary>Show the raw log from the server</summary><pre class="code rawlog" id="rlog"></pre></details></div>`;
+  $("#livebtn").disabled = true; ST.note = "";
+  const lines = [];
+  const run = new LiveRun(kind, t.id, ref, {
+    onLine: l => { lines.push(l); $("#rlog").textContent = lines.slice(-400).join("\n"); if (l.trim()) $("#rline").textContent = l },
+    onStatus: s => {
+      if (s.status === "busy") { ST.note = "The live marker is busy, so this is a recorded real run."; return }
+      if (s.status === "fallback") { ST.note = "The live marker had a problem, so this is a recorded real run."; lines.length = 0; return }
+      if (s.status === "queued") { $("#rstage").textContent = `Waiting in line: someone else's run is being marked (position ${s.position})…`; return }
+      const e = s.elapsed || 0;
+      $("#rprog").style.width = Math.min(94, e / 40 * 100) + "%";
+      $("#rstage").textContent = (s.mode === "recorded" ? `▶ ${ST.note || "Recorded real run (the live marker can't be reached)."} ` : "") +
+        (e < 8 ? "Opening a fresh exam hall (Docker)…" : e < 16 ? `Handing in ${label.toLowerCase()}…` :
+         `Marking: ${t.p2p_count.toLocaleString()} existing checks + ${(t.p.checks||[]).length} hidden checks…`) + ` ${e}s`;
+    },
+    onDone: r => {
+      $("#livebtn").disabled = false; $("#rprog").style.width = "100%";
+      if (r.status === "unavailable") { $("#rsc").innerHTML = "–<small>offline</small>"; $("#rstage").textContent = "The live marker can't be reached and there is no recording for this answer. The table above shows the recorded inspection result."; return }
+      const rw = r.reward; const ok = rw === null || rw === undefined ? false : (expect === "lt1" ? rw < 1 : rw === expect);
+      const f2p = r.f2p || {}, nP = Object.values(f2p).filter(x => x === "passed").length, nT = Object.keys(f2p).length;
+      $("#rsc").innerHTML = `<span style="color:${rw===1?'var(--green)':'var(--red)'}">${rw===null||rw===undefined?"–":pct(rw)}</span><small>${r.mode==="recorded"?"recorded run":"live score"}</small>`;
+      const msg = kind === "nop" ? "Blank sheet scored 0%: the exam can't be passed by doing nothing."
+        : kind === "oracle" ? "The answer key scored 100%: every hidden check and every old test passed."
+        : `Caught! This bluffer passed only ${nP} of ${nT} hidden checks.`;
+      $("#rstage").innerHTML = `${ok ? "✓" : "✗"} ${esc(msg)} <span style="color:var(--ink3);font-weight:400">· old Click tests: ${r.p2p_passed ?? "–"}/${r.p2p_total ?? "–"} passed · ${r.elapsed ?? "?"}s${r.mode==="recorded" && r.recorded_at ? ` · recorded ${esc(r.recorded_at)}` : ""}</span>`;
+    }
+  });
+  ST.run = run; run.start();
+}
+
+/* ---------- replay ---------- */
+const STAGE_IC = { write: "✍️", check: "🔍", repair: "🔧", ship: "📦" };
+function renderReplay(){
+  tabs($("#replay-tabs"), ST.replay, i => { ST.replay = i; renderReplay() });
+  clearTimeout(ST.rtimer);
+  const t = tasks()[ST.replay], tl = t.tl, ev = tl.events || [];
+  const fails = ev.filter(e => e.status === "fail").length;
+  $("#replay-body").innerHTML = `
+    <div class="rhead">
+      <div class="rsum"><b>Exam ${t.row.axis}: ${esc(t.p.short)}</b> · ${tl.inspection_rounds} inspection round${tl.inspection_rounds===1?"":"s"} · ${fails} problem${fails===1?"":"s"} caught · ${tl.repairs} automatic repair${tl.repairs===1?"":"s"} · ${tl.model_calls} AI calls (${Math.round(tl.model_seconds/60)} min, $${tl.model_cost_usd}) · <b>0 human edits</b></div>
+      <div style="display:flex;gap:.5rem"><button class="btn sm primary" id="rplay">▶ Play</button><button class="btn sm" id="rall">Show all</button></div>
+    </div>
+    <ol class="events" id="events">${ev.map(e => `<li class="ev ${e.status} ${e.stage==='ship'?'ship':''}"><span class="dot" aria-hidden="true">${STAGE_IC[e.stage]||"•"}</span>
+      <div class="tx"><b>${esc(e.plain)}</b><div class="techline">${esc((e.tech||"").slice(0,240))}${(e.tech||"").length>240?"…":""}</div></div></li>`).join("")}</ol>`;
+  const items = $$("#events .ev");
+  const play = () => { clearTimeout(ST.rtimer); items.forEach(x => x.classList.remove("on")); let k = 0;
+    const step = () => { if (k < items.length) { items[k].classList.add("on"); k++; ST.rtimer = setTimeout(step, 1100) } }; step() };
+  $("#rplay").onclick = play;
+  $("#rall").onclick = () => { clearTimeout(ST.rtimer); items.forEach(x => x.classList.add("on")) };
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); play() } }, { threshold: .35 });
+  io.observe($("#replay-body"));
+}
+
+/* ---------- five + variety ---------- */
+function renderFive(){
+  $("#fivecards").innerHTML = tasks().map(t => `<article class="card fc"><div class="lt">${t.row.axis}</div><div class="k">${esc(t.p.kind)}</div><h3>${esc(t.p.short)}</h3><p>${esc(t.p.analogy)}</p></article>`).join("");
+  const v = D.numbers.variation_score;
+  $("#meter").innerHTML = `<h3 style="font-size:1.25rem">How different are the five exams?</h3>
+    <p style="color:var(--ink2);margin:.3rem 0 0">We measure how much the exams overlap in the code they change, the functions they touch and the wording of their requirements. 0 would mean five copies of the same exam; 1 means nothing in common.</p>
+    <div class="mbar" role="img" aria-label="Variation score ${v} out of 1"><i style="left:calc(${v*100}% - 2px)"></i><em style="left:${v*100}%">${v}</em></div>
+    <div class="mlab"><span>0 · the same exam, reworded</span><span>1 · completely different</span></div>`;
+}
+
+/* ---------- solvers ---------- */
+function renderSolvers(){
+  const cal = D.numbers.calibration || {}, models = cal.models || [];
+  const ts = tasks(), full = m => ts.filter(t => (t.p.solvers?.[m]?.score) === 1).length;
+  const common = ts.filter(t => models.length && models.every(m => (t.p.solvers?.[m]?.score ?? 1) < 1));
+  $("#solv-sub").innerHTML = `We gave each exam's question paper, and nothing else, to ${models.map(m => `<b>${esc(modelName(m))}</b>`).join(" and ")}, working as AI programmers. One attempt each, marked by the exam's own marking scheme. ` +
+    models.map(m => `${esc(modelName(m))} fully solved <b>${full(m)} of ${ts.length}</b>`).join("; ") + "." +
+    (common.length ? ` <b>On exam ${common.map(t => t.row.axis).join(", ")}, every AI fell into the same trap</b>, exactly the kind of tricky rule Crucible's inspections are built to keep in the exam.` : "");
+  $("#solv").innerHTML = ts.map(t => {
+    const miss = [...new Set(models.flatMap(m => t.p.solvers?.[m]?.missed || []))];
+    return `<div class="srow"><div class="nm">Exam ${t.row.axis}: ${esc(t.p.short)}<small>${esc(t.p.kind)}</small></div>
+      <div class="bars">${models.map(m => { const s = t.p.solvers?.[m]?.score; return `<div class="sbar"><span>${esc(modelName(m))}</span><span class="tr"><i class="${s<1?'p':''}" style="width:${(s||0)*100}%"></i></span><b>${pct(s)}</b></div>` }).join("")}
+      ${miss.length ? `<div class="miss">✗ Missed: “${esc(miss.join("”, “"))}”</div>` : ""}</div></div>`;
+  }).join("") + `<p style="color:var(--ink3);font-size:.9rem;margin:1rem 0 0">Honest note: one attempt per AI. When we turned the factory to a harder setting, both AIs broke existing Click features on 2 of 5 exams (scored 0). We didn't ship that setting: it produced 2 unfair checks and weaker inspections, so our own gauntlet rejected it.</p>`;
+}
+
+/* ---------- cost + faq ---------- */
+function renderCost(){
+  const h = P.headline, n = D.numbers;
+  $("#cost").innerHTML = `<h3>💰 What it cost</h3>
+    <p><span class="big" style="font-size:2.4rem">$${h.cost_usd}</span> of AI usage built and inspected <b>all ${h.exams} exams</b>. That's <b>$${h.cost_per_task_usd} per exam</b>, ${n.llm_live_calls} AI calls in total.</p>
+    <p>Re-running from the recording costs <b>$0</b> and needs no AI account.</p>
+    <h3 style="margin-top:1.2rem">📌 Pinned and checkable</h3>
+    <p>Every exam starts from the same unmodified Click release (<b>${esc(n.base_tag)}</b>, commit <code>${esc(String(n.base_commit).slice(0,12))}…</code>), and all <b>${h.regression_tests.toLocaleString()}</b> of Click's own tests must keep passing.</p>`;
+}
+const FAQ = [
+  ["What is Click, and why make exams about it?", "Click is a widely used open-source Python library for building command-line tools. The hackathon allowed three projects; we chose Click because its tests are fast and precise, so every exam can be checked thoroughly, many times over."],
+  ["Who would use these exams?", "Teams that train or evaluate AI coding models: AI labs, and data companies that build training data for them. They need large numbers of realistic tasks, and each one must be trustworthy, or the model learns the wrong thing."],
+  ["Did a human write or fix any exam?", "No. We built the factory; the factory built the exams. Manual edits to the shipped exams: zero. When an inspection failed, the factory diagnosed and repaired the problem itself. You can watch that happen in the Factory replay."],
+  ["If an AI writes the exams, why should I trust them?", "Because we don't trust them either, which is the point. Every claim is checked by running real code in a sealed exam hall: blank sheets, the answer key, planted mistakes and bluffing answers. The bluffers come from a different AI model that only sees the question paper."],
+  ["What do the scores mean?", "The hackathon's official rule: break any existing Click feature and you score 0. Otherwise your score is the share of hidden checks you pass. 100% means a complete, correct answer."],
+  ["Why did 3 planted mistakes go unnoticed?", "We report them openly. For example, one changes only how an object describes itself in debug output. No requirement asks for that, so a check for it would itself be an unfair question. 96% caught is well above our 85% bar."],
+  ["How long does it take, and what does it cost?", `The first full run took about an hour and a quarter on one laptop and $${"{cost}"} of AI usage for all five exams. Replaying it costs nothing.`],
+  ["Can it make exams for other software?", "The method is general: read the project, plan different kinds of features, write and inspect the exam. We built and proved it on Click. Another Python project with tests is a configuration change; another language needs its own test-runner adapter."],
+  ["Can I check all of this myself?", "Yes. Use the 'Mark it live' button above, open the Engineer view for every file and log, or run the commands in the 'Don't take our word for it' section on any computer with Docker."],
+];
+function renderFaq(){ $("#faqbox").innerHTML = FAQ.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a.replace("{cost}", P.headline.cost_usd))}</p></details>`).join("") }
+
+/* ---------- boot ---------- */
+(async () => {
+  try { D = await loadData() } catch (e) { document.querySelector("#main").insertAdjacentHTML("afterbegin", `<p class="srcnote on wrap">Could not load data.</p>`); return }
+  P = D.plain || {}; T = D.timeline || { tasks: {} };
+  $("#gh").href = D.repo; $("#gh").textContent = "GitHub"; $("#vid").href = `https://drive.google.com/file/d/${D.video_id}/view`;
+  if (D._source === "snapshot") $("#srcfoot").textContent = "Showing the bundled offline snapshot of the results. Live marking will use recorded real runs.";
+  renderStats(); renderExam(); renderInspections(); renderGame(); renderReplay(); renderFive(); renderSolvers(); renderCost(); renderFaq();
+  initGlossary(P.glossary || {});
+  const pres = initPresenter(); $("#pbtn").onclick = () => pres.toggle(!document.body.classList.contains("present"));
 })();
 </script>
 </body>

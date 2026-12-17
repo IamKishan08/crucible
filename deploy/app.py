@@ -26,6 +26,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 REPO = Path(__file__).resolve().parents[1]
@@ -98,6 +99,7 @@ def load_data() -> dict[str, Any]:
         })
     numbers.pop("rows", None)
     return {"numbers": numbers, "tasks": tasks, "video_id": VIDEO_ID,
+            "plain": _rj(REPORTS / "plain.json", {}), "timeline": _rj(REPORTS / "timeline.json", {}),
             "repo": "https://github.com/IamKishan08/crucible", "harbor": _harbor_version()}
 
 
@@ -281,6 +283,7 @@ def worker() -> None:
 
 # --------------------------------------------------------------------------- api
 app = FastAPI(title="Crucible Live", docs_url=None, redoc_url=None)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 @app.on_event("startup")
@@ -359,4 +362,11 @@ def report() -> FileResponse:
 
 @app.get("/")
 def index() -> HTMLResponse:
+    """Story view: plain-language walkthrough for every audience."""
     return HTMLResponse((STATIC / "index.html").read_text(encoding="utf-8"))
+
+
+@app.get("/engineer")
+def engineer() -> HTMLResponse:
+    """Engineer view: task packages, live Harbor lab, raw evidence."""
+    return HTMLResponse((STATIC / "engineer.html").read_text(encoding="utf-8"))

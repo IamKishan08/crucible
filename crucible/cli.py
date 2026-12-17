@@ -91,6 +91,16 @@ def report() -> None:
     rep.build()
 
 
+@app.command()
+def timeline() -> None:
+    """Write reports/timeline.json (real build history per task) and reports/plain.json (plain-language layer)."""
+    from . import plain as pl
+    from . import timeline as tl
+
+    tl.build()
+    pl.build()
+
+
 @app.command("all")
 def all_(parallel: int = typer.Option(2), skip_harbor: bool = False) -> None:
     """baseline -> map -> generate -> gauntlet -> calibrate -> report."""

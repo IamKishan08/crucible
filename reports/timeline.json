@@ -1,0 +1,406 @@
+{
+  "tasks": {
+    "click-a-duration-paramtype": {
+      "task": "click-a-duration-paramtype",
+      "events": [
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the question paper: 7 numbered requirements",
+          "tech": "spec v1: Add a Duration parameter type",
+          "i": 0
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the answer key: 123 lines of code, all 2,434 existing Click tests still pass",
+          "tech": "solution v1: src/click/__init__.py, src/click/types.py (+123/-0); p2p failed: 0",
+          "i": 1
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the marking scheme: 8 checks. All fail on a blank answer sheet and all pass with the answer key",
+          "tech": "tests v1: 8 tests, fail on base 8, pass with solution 8",
+          "i": 2
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Inspection round 1 passed: 93.3% of planted mistakes caught, 3/3 bluffing answers caught, 0 unfair checks",
+          "tech": "gauntlet round 0: kill 0.933, unfair 0, decoys 3/3, traceability True",
+          "round": 0,
+          "i": 3
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Official exam check: a blank answer sheet scores 0, the answer key scores 100% (three times in a row)",
+          "tech": "harbor run: nop [0.0], oracle [1.0], oracle x3 [1.0, 1.0, 1.0]",
+          "i": 4
+        },
+        {
+          "stage": "ship",
+          "status": "ok",
+          "plain": "Shipped: the exam is ready for AI programmers",
+          "tech": "kill 14/15, decoys rejected 3/3",
+          "i": 5
+        }
+      ],
+      "inspection_rounds": 1,
+      "repairs": 0,
+      "model_calls": 11,
+      "model_seconds": 653.0,
+      "model_cost_usd": 1.13,
+      "first_call": "2026-12-06T12:19:14",
+      "last_call": "2026-12-06T12:57:47"
+    },
+    "click-b-option-requires-excludes": {
+      "task": "click-b-option-requires-excludes",
+      "events": [
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the question paper: 7 numbered requirements",
+          "tech": "spec v1: Add declarative `requires` and `excludes` constraints to `click.Option`",
+          "i": 0
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the answer key: 107 lines of code, all 2,434 existing Click tests still pass",
+          "tech": "solution v1: src/click/core.py (+107/-0); p2p failed: 0",
+          "i": 1
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the marking scheme: 7 checks. All fail on a blank answer sheet and all pass with the answer key",
+          "tech": "tests v1: 7 tests, fail on base 7, pass with solution 7",
+          "i": 2
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Inspection round 1 passed: 100% of planted mistakes caught, 3/3 bluffing answers caught, 0 unfair checks",
+          "tech": "gauntlet round 0: kill 1.0, unfair 0, decoys 3/3, traceability True",
+          "round": 0,
+          "i": 3
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Official exam check: a blank answer sheet scores 0, the answer key scores 100% (three times in a row)",
+          "tech": "harbor run: nop [0.0], oracle [1.0], oracle x3 [1.0, 1.0, 1.0]",
+          "i": 4
+        },
+        {
+          "stage": "ship",
+          "status": "ok",
+          "plain": "Shipped: the exam is ready for AI programmers",
+          "tech": "kill 15/15, decoys rejected 3/3",
+          "i": 5
+        }
+      ],
+      "inspection_rounds": 1,
+      "repairs": 0,
+      "model_calls": 11,
+      "model_seconds": 757.4,
+      "model_cost_usd": 1.38,
+      "first_call": "2026-12-06T12:23:39",
+      "last_call": "2026-12-06T12:58:46"
+    },
+    "click-c-group-prefix-matching": {
+      "task": "click-c-group-prefix-matching",
+      "events": [
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the question paper: 8 numbered requirements",
+          "tech": "spec v1: Add opt-in unambiguous prefix matching for Group subcommands",
+          "i": 0
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the answer key: 35 lines of code, all 2,434 existing Click tests still pass",
+          "tech": "solution v1: src/click/core.py (+35/-0); p2p failed: 0",
+          "i": 1
+        },
+        {
+          "stage": "check",
+          "status": "fail",
+          "plain": "Marking scheme and answer key disagree: only 7 of 8 checks pass with the answer key",
+          "tech": "tests v1: 8 tests, fail on base 8, pass with solution 7",
+          "i": 2
+        },
+        {
+          "stage": "repair",
+          "status": "info",
+          "plain": "Diagnosis: the answer key is wrong, not the marking scheme. Sending the answer key back",
+          "tech": "solution_wrong: The failing assertion checks the no-match error for `cli3`. That CLI uses `token_normalize_func=str.lower`, has commands `Status` and `push`, and is invoked with the token `ST`. Prefix matching correc",
+          "verdict": "solution_wrong",
+          "i": 3
+        },
+        {
+          "stage": "repair",
+          "status": "ok",
+          "plain": "Rewrote the answer key: 38 lines of code, all 2,434 existing Click tests still pass",
+          "tech": "solution v2: src/click/core.py (+38/-0); p2p failed: 0",
+          "i": 4
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the marking scheme: 8 checks. All fail on a blank answer sheet and all pass with the answer key",
+          "tech": "tests v1: 8 tests, fail on base 8, pass with solution 8",
+          "i": 5
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Inspection round 1 passed: 93.3% of planted mistakes caught, 3/3 bluffing answers caught, 0 unfair checks",
+          "tech": "gauntlet round 0: kill 0.933, unfair 0, decoys 3/3, traceability True",
+          "round": 0,
+          "i": 6
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Official exam check: a blank answer sheet scores 0, the answer key scores 100% (three times in a row)",
+          "tech": "harbor run: nop [0.0], oracle [1.0], oracle x3 [1.0, 1.0, 1.0]",
+          "i": 7
+        },
+        {
+          "stage": "ship",
+          "status": "ok",
+          "plain": "Shipped: the exam is ready for AI programmers",
+          "tech": "kill 14/15, decoys rejected 3/3",
+          "i": 8
+        }
+      ],
+      "inspection_rounds": 1,
+      "repairs": 2,
+      "model_calls": 13,
+      "model_seconds": 674.7,
+      "model_cost_usd": 1.38,
+      "first_call": "2026-12-06T12:23:34",
+      "last_call": "2026-12-06T12:59:15"
+    },
+    "click-d-command-examples-section": {
+      "task": "click-d-command-examples-section",
+      "events": [
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the question paper: 7 numbered requirements",
+          "tech": "spec v1: Add an `examples` section to command help output",
+          "i": 0
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the answer key: 60 lines of code, all 2,434 existing Click tests still pass",
+          "tech": "solution v1: src/click/core.py (+60/-0); p2p failed: 0",
+          "i": 1
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the marking scheme: 16 checks. All fail on a blank answer sheet and all pass with the answer key",
+          "tech": "tests v1: 16 tests, fail on base 16, pass with solution 16",
+          "i": 2
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Inspection round 1 passed: 100% of planted mistakes caught, 3/3 bluffing answers caught, 0 unfair checks",
+          "tech": "gauntlet round 0: kill 1.0, unfair 0, decoys 3/3, traceability True",
+          "round": 0,
+          "i": 3
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Official exam check: a blank answer sheet scores 0, the answer key scores 100% (three times in a row)",
+          "tech": "harbor run: nop [0.0], oracle [1.0], oracle x3 [1.0, 1.0, 1.0]",
+          "i": 4
+        },
+        {
+          "stage": "ship",
+          "status": "ok",
+          "plain": "Shipped: the exam is ready for AI programmers",
+          "tech": "kill 15/15, decoys rejected 3/3",
+          "i": 5
+        }
+      ],
+      "inspection_rounds": 1,
+      "repairs": 0,
+      "model_calls": 11,
+      "model_seconds": 676.5,
+      "model_cost_usd": 1.22,
+      "first_call": "2026-12-06T12:26:06",
+      "last_call": "2026-12-06T13:00:12"
+    },
+    "click-e-result-prompts-log": {
+      "task": "click-e-result-prompts-log",
+      "events": [
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the question paper: 8 numbered requirements",
+          "tech": "spec v1: Record prompts shown during CliRunner.invoke on Result.prompts",
+          "i": 0
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the answer key: 27 lines of code, all 2,434 existing Click tests still pass",
+          "tech": "solution v1: src/click/termui.py, src/click/testing.py (+27/-0); p2p failed: 0",
+          "i": 1
+        },
+        {
+          "stage": "check",
+          "status": "fail",
+          "plain": "Marking scheme and answer key disagree: only 7 of 8 checks pass with the answer key",
+          "tech": "tests v1: 8 tests, fail on base 8, pass with solution 7",
+          "i": 2
+        },
+        {
+          "stage": "repair",
+          "status": "info",
+          "plain": "Diagnosis: the marking scheme is wrong. Rewriting those checks",
+          "tech": "fix_tests: In Click 8.x, `_build_prompt` wraps a string `show_default` in parentheses, so Click itself renders `click.prompt('Lvl', default='q', show_default='custom')` as 'Lvl [(custom)]: '. REQ-2 says the entr",
+          "verdict": "fix_tests",
+          "i": 3
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the marking scheme: 8 checks. All fail on a blank answer sheet and all pass with the answer key",
+          "tech": "tests v2: 8 tests, fail on base 8, pass with solution 8",
+          "i": 4
+        },
+        {
+          "stage": "check",
+          "status": "fail",
+          "plain": "Inspection round 1 failed: only 84.6% of planted mistakes were caught (needs 85%). Sent back to the workshop",
+          "tech": "gauntlet round 0: kill 0.846, unfair 0, decoys 3/3, traceability True",
+          "round": 0,
+          "i": 5
+        },
+        {
+          "stage": "check",
+          "status": "fail",
+          "plain": "The marking scheme froze (one check hung forever). The timeout caught it",
+          "tech": "tests v3: 0 tests, fail on base 8, pass with solution 0",
+          "i": 6
+        },
+        {
+          "stage": "repair",
+          "status": "info",
+          "plain": "Diagnosis: the marking scheme is wrong. Rewriting those checks",
+          "tech": "fix_tests: test_req8 is the cause of the hang. It monkeypatches click.termui.visible_prompt_func to always return 'val' and then calls click.confirm('Out?') outside of invoke. confirm only accepts y/yes/n/no, so",
+          "verdict": "fix_tests",
+          "i": 7
+        },
+        {
+          "stage": "check",
+          "status": "fail",
+          "plain": "Marking scheme and answer key disagree: only 7 of 8 checks pass with the answer key",
+          "tech": "tests v4: 8 tests, fail on base 8, pass with solution 7",
+          "i": 8
+        },
+        {
+          "stage": "repair",
+          "status": "info",
+          "plain": "Diagnosis: the marking scheme is wrong. Rewriting those checks",
+          "tech": "fix_tests: Unmodified Click 8.5.1 renders a string show_default by wrapping it in parentheses. `_build_prompt` sets `default = f\"({show_default})\"`, so `click.prompt('X', default='d', show_default='dee')` displa",
+          "verdict": "fix_tests",
+          "i": 9
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the marking scheme: 8 checks. All fail on a blank answer sheet and all pass with the answer key",
+          "tech": "tests v5: 8 tests, fail on base 8, pass with solution 8",
+          "i": 10
+        },
+        {
+          "stage": "check",
+          "status": "fail",
+          "plain": "Inspection round 2 failed: 1 unfair check found (it marks something the question never asked). Sent back to the workshop",
+          "tech": "gauntlet round 1: kill 1.0, unfair 1, decoys 3/3, traceability True",
+          "round": 1,
+          "i": 11
+        },
+        {
+          "stage": "check",
+          "status": "fail",
+          "plain": "The marking scheme froze (one check hung forever). The timeout caught it",
+          "tech": "tests v6: 0 tests, fail on base 9, pass with solution 0",
+          "i": 12
+        },
+        {
+          "stage": "repair",
+          "status": "info",
+          "plain": "Diagnosis: the marking scheme is wrong. Rewriting those checks",
+          "tech": "fix_tests: The hang comes from test_req8_behaviour_unchanged_and_restored, not from the reference implementation. Outside invoke, the test monkeypatches click.termui.visible_prompt_func with a fake that always r",
+          "verdict": "fix_tests",
+          "i": 13
+        },
+        {
+          "stage": "check",
+          "status": "fail",
+          "plain": "Marking scheme and answer key disagree: only 7 of 9 checks pass with the answer key",
+          "tech": "tests v7: 9 tests, fail on base 9, pass with solution 7",
+          "i": 14
+        },
+        {
+          "stage": "repair",
+          "status": "info",
+          "plain": "Diagnosis: the marking scheme is wrong. Rewriting those checks",
+          "tech": "fix_tests: Both failures come from test assertions that are fragile or that conflict with Click's actual rendering, not from a spec violation by the reference implementation. (1) For show_default given as a stri",
+          "verdict": "fix_tests",
+          "i": 15
+        },
+        {
+          "stage": "write",
+          "status": "ok",
+          "plain": "Wrote the marking scheme: 9 checks. All fail on a blank answer sheet and all pass with the answer key",
+          "tech": "tests v8: 9 tests, fail on base 9, pass with solution 9",
+          "i": 16
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Inspection round 3 passed: 92.3% of planted mistakes caught, 3/3 bluffing answers caught, 0 unfair checks",
+          "tech": "gauntlet round 2: kill 0.923, unfair 0, decoys 3/3, traceability True",
+          "round": 2,
+          "i": 17
+        },
+        {
+          "stage": "check",
+          "status": "ok",
+          "plain": "Official exam check: a blank answer sheet scores 0, the answer key scores 100% (three times in a row)",
+          "tech": "harbor run: nop [0.0], oracle [1.0], oracle x3 [1.0, 1.0, 1.0]",
+          "i": 18
+        },
+        {
+          "stage": "ship",
+          "status": "ok",
+          "plain": "Shipped: the exam is ready for AI programmers",
+          "tech": "kill 12/13, decoys rejected 3/3",
+          "i": 19
+        }
+      ],
+      "inspection_rounds": 3,
+      "repairs": 5,
+      "model_calls": 23,
+      "model_seconds": 1291.6,
+      "model_cost_usd": 3.52,
+      "first_call": "2026-12-06T12:28:11",
+      "last_call": "2026-12-06T13:20:43"
+    }
+  }
+}

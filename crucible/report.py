@@ -108,6 +108,9 @@ def build() -> dict[str, Any]:
     C.write(C.REPORTS / "summary.html", _html(n))
     C.write(C.ROOT / "docs" / "VALIDATION.md", validation_md(n))
     _readme(n)
+    from . import plain, timeline  # Story-view data: real build history + plain-language layer
+    timeline.build()
+    plain.build()
     try:
         from . import fill_docs
         fill_docs.build()

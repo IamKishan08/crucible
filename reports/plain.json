@@ -1,0 +1,755 @@
+{
+  "glossary": {
+    "AI programmer": "An AI model that writes code, like an AI coding assistant. Companies test and train these models on coding tasks.",
+    "Click": "A popular open-source Python library for building command-line tools, used by thousands of projects. Our exams are about adding new features to it.",
+    "task": "One exam question for an AI programmer: 'add this feature to Click'. It comes with a question paper, an answer key and a marking scheme.",
+    "question paper": "The instructions the AI programmer sees (instruction.md). Numbered requirements, examples and rules. Nothing else is shown to it.",
+    "answer key": "A correct reference solution (solution.patch). It proves the question can be answered.",
+    "marking scheme": "Hidden automated tests that check the AI's answer. The AI never sees them.",
+    "exam hall": "A Docker container: a sealed, identical computer set-up, so every answer is marked under exactly the same conditions.",
+    "Docker": "Software that packages a computer environment so it runs identically everywhere. Our 'exam hall'.",
+    "Harbor": "The official framework the hackathon uses to run and score coding tasks. We use it unmodified.",
+    "blank answer sheet": "The 'nop' check: change nothing and submit. A fair exam must give this 0.",
+    "bluffing answer": "A 'decoy': an AI-written answer that looks right but is subtly wrong. A good marking scheme must not give it full marks.",
+    "planted mistake": "A 'mutant': the answer key with one tiny deliberate bug. A good marking scheme notices.",
+    "unfair check": "A hidden test that checks something the question paper never asked for. We found and removed all of them.",
+    "regression tests": "Click's own 2,434 existing tests. Any answer that breaks one scores 0, because new features must not break old ones.",
+    "replay cache": "A recording of every AI answer the factory used, so anyone can re-run the whole factory and get identical exams, without an AI account.",
+    "base commit": "The exact, unmodified version of Click every exam starts from (release 8.5.1)."
+  },
+  "gauntlet": [
+    {
+      "id": "blank",
+      "icon": "\ud83d\udcc4",
+      "name": "Blank answer sheet scores 0",
+      "plain": "If doing nothing earns marks, the exam is broken. We submit an empty answer and it must score exactly 0.",
+      "tech": "harbor run -a nop \u2192 reward 0.0"
+    },
+    {
+      "id": "key",
+      "icon": "\ud83d\udd11",
+      "name": "Answer key scores 100%, three times",
+      "plain": "The correct answer must get full marks every single time, so luck or flaky tests can't decide a score.",
+      "tech": "harbor run -a oracle \u2192 1.0, repeated \u00d73 (flakiness)"
+    },
+    {
+      "id": "mutants",
+      "icon": "\ud83e\udeb2",
+      "name": "Planted mistakes get caught",
+      "plain": "We secretly plant one small bug at a time in the answer key. A good marking scheme notices the answer is now wrong.",
+      "tech": "AST mutation testing on lines the solution adds; kill rate \u2265 85%"
+    },
+    {
+      "id": "decoys",
+      "icon": "\ud83c\udfad",
+      "name": "Bluffing answers get caught",
+      "plain": "A different AI reads only the question and writes three convincing-but-wrong answers. None may get full marks.",
+      "tech": "3 LLM decoys per task (misread / edge-case / happy-path) must score < 1.0"
+    },
+    {
+      "id": "fair",
+      "icon": "\u2696\ufe0f",
+      "name": "No unfair questions",
+      "plain": "A separate AI reads only the question paper. A judge checks that every hidden check was actually asked for.",
+      "tech": "spec-sufficiency audit: blind behaviour list \u2194 every test assertion; 0 unfair"
+    },
+    {
+      "id": "trace",
+      "icon": "\ud83e\uddfe",
+      "name": "Every check matches a requirement",
+      "plain": "Each hidden check is tied to a numbered requirement, and every requirement is checked. Nothing is marked at random.",
+      "tech": "REQ \u2194 test traceability, 100% both ways"
+    },
+    {
+      "id": "novel",
+      "icon": "\ud83c\udd95",
+      "name": "Genuinely new",
+      "plain": "The feature must not already exist in the newest version of Click, so the AI can't copy the answer from the internet.",
+      "tech": "novelty check against pallets/click main (pinned SHA)"
+    }
+  ],
+  "decoy_kinds": {
+    "misread": "Misread one rule in the question paper",
+    "edge-case": "Handles the normal cases but forgets an unusual one",
+    "happy-path": "Only handles the obvious, everyday case"
+  },
+  "tasks": {
+    "click-a-duration-paramtype": {
+      "short": "Understand time like '1h30m'",
+      "kind": "A new kind of input",
+      "analogy": "Like typing 1h30m into a microwave timer instead of working out 5400 seconds.",
+      "story": "Command-line tools often ask for a time span: a timeout, a retention period. Today the user must type seconds (5400). The exam asks the AI to teach Click to understand '1h30m', reject nonsense like '1h2h' with a clear message, and respect limits.",
+      "try": [
+        {
+          "in": "--timeout 1h30m",
+          "out": "1:30:00 (one and a half hours)",
+          "ok": true
+        },
+        {
+          "in": "--timeout 1w2d",
+          "out": "9 days, 0:00:00",
+          "ok": true
+        },
+        {
+          "in": "--timeout 1h2h",
+          "out": "Error: '1h2h' repeats unit 'h'.",
+          "ok": false
+        },
+        {
+          "in": "--timeout 90",
+          "out": "Error: '90' is not a valid duration. Expected a format like '1h30m'.",
+          "ok": false
+        }
+      ],
+      "checks": [
+        {
+          "test": "test_req1_constructor_export_and_validation",
+          "plain": "The new 'Duration' type exists and rejects impossible limits (minimum bigger than maximum)"
+        },
+        {
+          "test": "test_req2_parses_valid_strings",
+          "plain": "Reads values like 1h30m, 30m1h and 0s correctly"
+        },
+        {
+          "test": "test_req3_empty_and_format_errors",
+          "plain": "Gives the exact error for empty or badly formed input like '1.5h' or '1h 30m'"
+        },
+        {
+          "test": "test_req4_unit_errors_order_and_overflow",
+          "plain": "Rejects unknown units ('5ms'), repeated units ('1h2h') and absurdly large values"
+        },
+        {
+          "test": "test_req5_non_string_input",
+          "plain": "Handles values that are already time spans or plain numbers"
+        },
+        {
+          "test": "test_req6_bounds_messages_and_inclusive",
+          "plain": "Enforces minimum and maximum, with exactly-on-the-limit allowed"
+        },
+        {
+          "test": "test_req7_cli_integration_default_envvar_help_prompt_errors",
+          "plain": "Works everywhere a real tool needs it: defaults, environment variables, --help, prompts"
+        },
+        {
+          "test": "test_req7_info_dict_and_convert_type",
+          "plain": "Describes itself correctly to other tools"
+        }
+      ],
+      "bluffers": [
+        {
+          "i": 0,
+          "variant": "misread",
+          "kind": "Misread one rule in the question paper",
+          "score": 0.75,
+          "caught": true,
+          "results": {
+            "test_req1_constructor_export_and_validation": true,
+            "test_req2_parses_valid_strings": true,
+            "test_req3_empty_and_format_errors": true,
+            "test_req4_unit_errors_order_and_overflow": true,
+            "test_req5_non_string_input": false,
+            "test_req6_bounds_messages_and_inclusive": false,
+            "test_req7_cli_integration_default_envvar_help_prompt_errors": true,
+            "test_req7_info_dict_and_convert_type": true
+          },
+          "caught_by": [
+            "Handles values that are already time spans or plain numbers",
+            "Enforces minimum and maximum, with exactly-on-the-limit allowed"
+          ]
+        },
+        {
+          "i": 1,
+          "variant": "edge-case",
+          "kind": "Handles the normal cases but forgets an unusual one",
+          "score": 0.875,
+          "caught": true,
+          "results": {
+            "test_req1_constructor_export_and_validation": true,
+            "test_req2_parses_valid_strings": true,
+            "test_req3_empty_and_format_errors": true,
+            "test_req4_unit_errors_order_and_overflow": false,
+            "test_req5_non_string_input": true,
+            "test_req6_bounds_messages_and_inclusive": true,
+            "test_req7_cli_integration_default_envvar_help_prompt_errors": true,
+            "test_req7_info_dict_and_convert_type": true
+          },
+          "caught_by": [
+            "Rejects unknown units ('5ms'), repeated units ('1h2h') and absurdly large values"
+          ]
+        },
+        {
+          "i": 2,
+          "variant": "happy-path",
+          "kind": "Only handles the obvious, everyday case",
+          "score": 0.25,
+          "caught": true,
+          "results": {
+            "test_req1_constructor_export_and_validation": false,
+            "test_req2_parses_valid_strings": true,
+            "test_req3_empty_and_format_errors": false,
+            "test_req4_unit_errors_order_and_overflow": false,
+            "test_req5_non_string_input": false,
+            "test_req6_bounds_messages_and_inclusive": false,
+            "test_req7_cli_integration_default_envvar_help_prompt_errors": false,
+            "test_req7_info_dict_and_convert_type": true
+          },
+          "caught_by": [
+            "The new 'Duration' type exists and rejects impossible limits (minimum bigger than maximum)",
+            "Gives the exact error for empty or badly formed input like '1.5h' or '1h 30m'",
+            "Rejects unknown units ('5ms'), repeated units ('1h2h') and absurdly large values",
+            "Handles values that are already time spans or plain numbers",
+            "Enforces minimum and maximum, with exactly-on-the-limit allowed",
+            "Works everywhere a real tool needs it: defaults, environment variables, --help, prompts"
+          ]
+        }
+      ],
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "score": 1.0,
+          "missed": []
+        },
+        "claude-haiku-5-5": {
+          "score": 1.0,
+          "missed": []
+        }
+      }
+    },
+    "click-b-option-requires-excludes": {
+      "short": "Rules between options",
+      "kind": "A rule linking two settings",
+      "analogy": "Like a food-delivery form: if you choose 'deliver', you must give an address, and you can't pick both 'delivery' and 'pickup'.",
+      "story": "Tools often have settings that only make sense together (--user needs --password) or that clash (--json vs --yaml). The exam asks the AI to let developers declare these rules once, with clear error messages, and to only enforce them when the user actually typed the setting.",
+      "try": [
+        {
+          "in": "--user kishan --password ****",
+          "out": "OK",
+          "ok": true
+        },
+        {
+          "in": "--user kishan",
+          "out": "Error: Option '--user' requires '--password'.",
+          "ok": false
+        },
+        {
+          "in": "--json --yaml",
+          "out": "Error: Option '--json' cannot be used together with '--yaml'.",
+          "ok": false
+        }
+      ],
+      "checks": [
+        {
+          "test": "test_req1_attributes_normalized_and_info_dict_unchanged",
+          "plain": "The new 'requires' and 'excludes' settings are stored correctly"
+        },
+        {
+          "test": "test_req2_req3_requires_rule_and_provided_sources",
+          "plain": "'Requires' only fires when the user really typed the option (not for defaults)"
+        },
+        {
+          "test": "test_req4_excludes_rule_not_symmetric_and_self_ignored",
+          "plain": "'Cannot be used together' works exactly in the stated direction"
+        },
+        {
+          "test": "test_req5_display_names_options_and_arguments",
+          "plain": "Error messages name the options the way the user typed them"
+        },
+        {
+          "test": "test_req6_ordering_first_violation_and_timing",
+          "plain": "When several rules break, the first one in order is reported"
+        },
+        {
+          "test": "test_req6_req7_resilient_parsing_skips_validation",
+          "plain": "Rules stay quiet during tab-completion"
+        },
+        {
+          "test": "test_req7_unknown_names_raise_value_error",
+          "plain": "A rule that names a non-existent option is caught early, for the developer"
+        }
+      ],
+      "bluffers": [
+        {
+          "i": 0,
+          "variant": "misread",
+          "kind": "Misread one rule in the question paper",
+          "score": 0.8571428571428571,
+          "caught": true,
+          "results": {
+            "test_req1_attributes_normalized_and_info_dict_unchanged": true,
+            "test_req2_req3_requires_rule_and_provided_sources": false,
+            "test_req4_excludes_rule_not_symmetric_and_self_ignored": true,
+            "test_req5_display_names_options_and_arguments": true,
+            "test_req6_ordering_first_violation_and_timing": true,
+            "test_req6_req7_resilient_parsing_skips_validation": true,
+            "test_req7_unknown_names_raise_value_error": true
+          },
+          "caught_by": [
+            "'Requires' only fires when the user really typed the option (not for defaults)"
+          ]
+        },
+        {
+          "i": 1,
+          "variant": "edge-case",
+          "kind": "Handles the normal cases but forgets an unusual one",
+          "score": 0.8571428571428571,
+          "caught": true,
+          "results": {
+            "test_req1_attributes_normalized_and_info_dict_unchanged": true,
+            "test_req2_req3_requires_rule_and_provided_sources": true,
+            "test_req4_excludes_rule_not_symmetric_and_self_ignored": false,
+            "test_req5_display_names_options_and_arguments": true,
+            "test_req6_ordering_first_violation_and_timing": true,
+            "test_req6_req7_resilient_parsing_skips_validation": true,
+            "test_req7_unknown_names_raise_value_error": true
+          },
+          "caught_by": [
+            "'Cannot be used together' works exactly in the stated direction"
+          ]
+        },
+        {
+          "i": 2,
+          "variant": "happy-path",
+          "kind": "Only handles the obvious, everyday case",
+          "score": 0.5714285714285714,
+          "caught": true,
+          "results": {
+            "test_req1_attributes_normalized_and_info_dict_unchanged": true,
+            "test_req2_req3_requires_rule_and_provided_sources": true,
+            "test_req4_excludes_rule_not_symmetric_and_self_ignored": false,
+            "test_req5_display_names_options_and_arguments": true,
+            "test_req6_ordering_first_violation_and_timing": true,
+            "test_req6_req7_resilient_parsing_skips_validation": false,
+            "test_req7_unknown_names_raise_value_error": false
+          },
+          "caught_by": [
+            "'Cannot be used together' works exactly in the stated direction",
+            "Rules stay quiet during tab-completion",
+            "A rule that names a non-existent option is caught early, for the developer"
+          ]
+        }
+      ],
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "score": 1.0,
+          "missed": []
+        },
+        "claude-haiku-5-5": {
+          "score": 1.0,
+          "missed": []
+        }
+      }
+    },
+    "click-c-group-prefix-matching": {
+      "short": "Type a shortcut for a command",
+      "kind": "Changing existing behaviour (opt-in)",
+      "analogy": "Like typing 'sta' and the tool knows you mean 'status', but if 'sta' could mean 'status' or 'start', it asks you which.",
+      "story": "Tools with long command names (status, checkout, install) are faster to use with shortcuts. The exam asks the AI to add an opt-in switch for unambiguous shortcuts, with a clear 'which one did you mean?' error, while every tool that doesn't switch it on behaves exactly as before.",
+      "try": [
+        {
+          "in": "tool sta   (commands: status, push)",
+          "out": "runs 'status'",
+          "ok": true
+        },
+        {
+          "in": "tool st    (commands: status, start)",
+          "out": "Error: Ambiguous command 'st'. Could be: start, status.",
+          "ok": false
+        },
+        {
+          "in": "tool xyz",
+          "out": "Error: No such command 'xyz'.",
+          "ok": false
+        }
+      ],
+      "checks": [
+        {
+          "test": "test_req1_flag_accepted_and_default_unchanged",
+          "plain": "The switch exists and is off by default"
+        },
+        {
+          "test": "test_req2_exact_match_wins_including_normalized",
+          "plain": "An exact name always wins over a shortcut"
+        },
+        {
+          "test": "test_req3_candidate_selection_rules",
+          "plain": "Picks shortcut candidates by the precise rules"
+        },
+        {
+          "test": "test_req4_unique_prefix_uses_full_name_and_passes_args",
+          "plain": "A shortcut runs the full command and shows its full name in help"
+        },
+        {
+          "test": "test_req5_ambiguous_prefix_errors",
+          "plain": "An ambiguous shortcut lists every possible match, alphabetically"
+        },
+        {
+          "test": "test_req6_no_match_path_unchanged",
+          "plain": "Unknown commands give the same error as before"
+        },
+        {
+          "test": "test_req7_not_inherited_by_nested_groups",
+          "plain": "The switch applies only where it is turned on, not to sub-menus"
+        },
+        {
+          "test": "test_req8_chain_collection_and_no_help_info_completion_changes",
+          "plain": "Works in chained commands; help and tab-completion unchanged"
+        }
+      ],
+      "bluffers": [
+        {
+          "i": 0,
+          "variant": "misread",
+          "kind": "Misread one rule in the question paper",
+          "score": 0.875,
+          "caught": true,
+          "results": {
+            "test_req1_flag_accepted_and_default_unchanged": true,
+            "test_req2_exact_match_wins_including_normalized": true,
+            "test_req3_candidate_selection_rules": false,
+            "test_req4_unique_prefix_uses_full_name_and_passes_args": true,
+            "test_req5_ambiguous_prefix_errors": true,
+            "test_req6_no_match_path_unchanged": true,
+            "test_req7_not_inherited_by_nested_groups": true,
+            "test_req8_chain_collection_and_no_help_info_completion_changes": true
+          },
+          "caught_by": [
+            "Picks shortcut candidates by the precise rules"
+          ]
+        },
+        {
+          "i": 1,
+          "variant": "edge-case",
+          "kind": "Handles the normal cases but forgets an unusual one",
+          "score": 0.75,
+          "caught": true,
+          "results": {
+            "test_req1_flag_accepted_and_default_unchanged": true,
+            "test_req2_exact_match_wins_including_normalized": true,
+            "test_req3_candidate_selection_rules": false,
+            "test_req4_unique_prefix_uses_full_name_and_passes_args": true,
+            "test_req5_ambiguous_prefix_errors": false,
+            "test_req6_no_match_path_unchanged": true,
+            "test_req7_not_inherited_by_nested_groups": true,
+            "test_req8_chain_collection_and_no_help_info_completion_changes": true
+          },
+          "caught_by": [
+            "Picks shortcut candidates by the precise rules",
+            "An ambiguous shortcut lists every possible match, alphabetically"
+          ]
+        },
+        {
+          "i": 2,
+          "variant": "happy-path",
+          "kind": "Only handles the obvious, everyday case",
+          "score": 0.875,
+          "caught": true,
+          "results": {
+            "test_req1_flag_accepted_and_default_unchanged": true,
+            "test_req2_exact_match_wins_including_normalized": true,
+            "test_req3_candidate_selection_rules": false,
+            "test_req4_unique_prefix_uses_full_name_and_passes_args": true,
+            "test_req5_ambiguous_prefix_errors": true,
+            "test_req6_no_match_path_unchanged": true,
+            "test_req7_not_inherited_by_nested_groups": true,
+            "test_req8_chain_collection_and_no_help_info_completion_changes": true
+          },
+          "caught_by": [
+            "Picks shortcut candidates by the precise rules"
+          ]
+        }
+      ],
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "score": 0.875,
+          "missed": [
+            "Picks shortcut candidates by the precise rules"
+          ]
+        },
+        "claude-haiku-5-5": {
+          "score": 0.875,
+          "missed": [
+            "Picks shortcut candidates by the precise rules"
+          ]
+        }
+      }
+    },
+    "click-d-command-examples-section": {
+      "short": "An 'Examples' section in help",
+      "kind": "How help text looks",
+      "analogy": "Like the 'How to use' box on a product label: a few real examples, neatly laid out, right where you look for help.",
+      "story": "Users learn tools fastest from examples. The exam asks the AI to add a proper 'Examples' section to --help output, wrapped and indented like the built-in sections, and to change nothing at all for tools that don't use it.",
+      "try": [
+        {
+          "in": "tool --help",
+          "out": "Usage: \u2026  Options: \u2026  Examples:  tool sync --dry-run   Preview changes",
+          "ok": true
+        },
+        {
+          "in": "examples=[42]",
+          "out": "TypeError (only text or (text, description) pairs allowed)",
+          "ok": false
+        }
+      ],
+      "checks": [
+        {
+          "test": "test_req1_signature_and_forwarding",
+          "plain": "Every kind of command accepts the new 'examples' setting"
+        },
+        {
+          "test": "test_req2_normalisation",
+          "plain": "Examples are stored in one consistent shape"
+        },
+        {
+          "test": "test_req3_invalid_items_raise_type_error",
+          "plain": "Invalid examples are rejected with the exact error message"
+        },
+        {
+          "test": "test_req3_valid_items_accepted_and_exact_message",
+          "plain": "Valid examples are accepted"
+        },
+        {
+          "test": "test_req4_description_wrapped_to_width",
+          "plain": "Long descriptions wrap neatly to the screen width"
+        },
+        {
+          "test": "test_req4_format_examples_direct",
+          "plain": "The section is laid out with the right heading and indentation"
+        },
+        {
+          "test": "test_req5_command_placement_with_epilog_and_group",
+          "plain": "The section appears in the right place in --help"
+        },
+        {
+          "test": "test_req6_no_change_without_opt_in",
+          "plain": "Tools that don't use it get byte-for-byte the same help as before"
+        },
+        {
+          "test": "test_req7_per_command_scope_and_override",
+          "plain": "Each command shows only its own examples"
+        }
+      ],
+      "bluffers": [
+        {
+          "i": 0,
+          "variant": "misread",
+          "kind": "Misread one rule in the question paper",
+          "score": 0.875,
+          "caught": true,
+          "results": {
+            "test_req1_signature_and_forwarding": true,
+            "test_req2_normalisation": false,
+            "test_req3_invalid_items_raise_type_error": true,
+            "test_req3_valid_items_accepted_and_exact_message": true,
+            "test_req4_description_wrapped_to_width": true,
+            "test_req4_format_examples_direct": false,
+            "test_req5_command_placement_with_epilog_and_group": true,
+            "test_req6_no_change_without_opt_in": true,
+            "test_req7_per_command_scope_and_override": true
+          },
+          "caught_by": [
+            "Examples are stored in one consistent shape",
+            "The section is laid out with the right heading and indentation"
+          ]
+        },
+        {
+          "i": 1,
+          "variant": "edge-case",
+          "kind": "Handles the normal cases but forgets an unusual one",
+          "score": 0.875,
+          "caught": true,
+          "results": {
+            "test_req1_signature_and_forwarding": true,
+            "test_req2_normalisation": false,
+            "test_req3_invalid_items_raise_type_error": true,
+            "test_req3_valid_items_accepted_and_exact_message": true,
+            "test_req4_description_wrapped_to_width": true,
+            "test_req4_format_examples_direct": false,
+            "test_req5_command_placement_with_epilog_and_group": true,
+            "test_req6_no_change_without_opt_in": true,
+            "test_req7_per_command_scope_and_override": true
+          },
+          "caught_by": [
+            "Examples are stored in one consistent shape",
+            "The section is laid out with the right heading and indentation"
+          ]
+        },
+        {
+          "i": 2,
+          "variant": "happy-path",
+          "kind": "Only handles the obvious, everyday case",
+          "score": 0.4375,
+          "caught": true,
+          "results": {
+            "test_req1_signature_and_forwarding": true,
+            "test_req2_normalisation": true,
+            "test_req3_invalid_items_raise_type_error": false,
+            "test_req3_valid_items_accepted_and_exact_message": false,
+            "test_req4_description_wrapped_to_width": true,
+            "test_req4_format_examples_direct": true,
+            "test_req5_command_placement_with_epilog_and_group": true,
+            "test_req6_no_change_without_opt_in": true,
+            "test_req7_per_command_scope_and_override": true
+          },
+          "caught_by": [
+            "Invalid examples are rejected with the exact error message",
+            "Valid examples are accepted"
+          ]
+        }
+      ],
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "score": 1.0,
+          "missed": []
+        },
+        "claude-haiku-5-5": {
+          "score": 1.0,
+          "missed": []
+        }
+      }
+    },
+    "click-e-result-prompts-log": {
+      "short": "Record every question a tool asks",
+      "kind": "A testing utility that tracks state",
+      "analogy": "Like a call recorder for a customer-service script: afterwards you can check exactly which questions were asked, in what order.",
+      "story": "Tools often ask the user questions ('Name?', 'Continue? [y/N]'). Developers test these with Click's simulated terminal, but today the questions are mixed into all the other output. The exam asks the AI to record each question exactly as shown, including repeats after a wrong answer, without changing anything the user sees.",
+      "try": [
+        {
+          "in": "Name? \u2192 Kishan, Continue? \u2192 y",
+          "out": "prompts = ['Name: ', 'Continue? [y/N]: ']",
+          "ok": true
+        },
+        {
+          "in": "Age? \u2192 abc, Age? \u2192 30",
+          "out": "prompts = ['Age: ', 'Age: ']  (asked twice, recorded twice)",
+          "ok": true
+        }
+      ],
+      "checks": [
+        {
+          "test": "test_req1_result_init_and_fresh_lists",
+          "plain": "Every test run gets its own fresh, empty list of questions"
+        },
+        {
+          "test": "test_req2_ansi_text_recorded_unchanged",
+          "plain": "Coloured text is recorded as-is"
+        },
+        {
+          "test": "test_req2_prompt_rendering_variants",
+          "plain": "Records each question exactly as displayed, with defaults like [5]"
+        },
+        {
+          "test": "test_req3_confirm_rendering",
+          "plain": "Yes/no questions are recorded with their [y/N] hint"
+        },
+        {
+          "test": "test_req4_repeated_and_ordered_prompts",
+          "plain": "A question asked again after a wrong answer is recorded again, in order"
+        },
+        {
+          "test": "test_req5_hidden_and_confirmation_prompts",
+          "plain": "Password-style hidden questions and 'repeat for confirmation' are recorded"
+        },
+        {
+          "test": "test_req6_option_prompts_envvars_and_stderr",
+          "plain": "Questions asked automatically for missing options are recorded too"
+        },
+        {
+          "test": "test_req7_prompts_kept_on_failure",
+          "plain": "Questions stay recorded even if the run fails midway"
+        },
+        {
+          "test": "test_req8_behaviour_unchanged_and_restored",
+          "plain": "Nothing the user sees changes, inside or outside tests"
+        }
+      ],
+      "bluffers": [
+        {
+          "i": 0,
+          "variant": "misread",
+          "kind": "Misread one rule in the question paper",
+          "score": 0.7777777777777778,
+          "caught": true,
+          "results": {
+            "test_req1_result_init_and_fresh_lists": true,
+            "test_req2_ansi_text_recorded_unchanged": true,
+            "test_req2_prompt_rendering_variants": true,
+            "test_req3_confirm_rendering": true,
+            "test_req4_repeated_and_ordered_prompts": false,
+            "test_req5_hidden_and_confirmation_prompts": true,
+            "test_req6_option_prompts_envvars_and_stderr": true,
+            "test_req7_prompts_kept_on_failure": false,
+            "test_req8_behaviour_unchanged_and_restored": true
+          },
+          "caught_by": [
+            "A question asked again after a wrong answer is recorded again, in order",
+            "Questions stay recorded even if the run fails midway"
+          ]
+        },
+        {
+          "i": 1,
+          "variant": "edge-case",
+          "kind": "Handles the normal cases but forgets an unusual one",
+          "score": 0.7777777777777778,
+          "caught": true,
+          "results": {
+            "test_req1_result_init_and_fresh_lists": true,
+            "test_req2_ansi_text_recorded_unchanged": true,
+            "test_req2_prompt_rendering_variants": true,
+            "test_req3_confirm_rendering": true,
+            "test_req4_repeated_and_ordered_prompts": false,
+            "test_req5_hidden_and_confirmation_prompts": true,
+            "test_req6_option_prompts_envvars_and_stderr": true,
+            "test_req7_prompts_kept_on_failure": false,
+            "test_req8_behaviour_unchanged_and_restored": true
+          },
+          "caught_by": [
+            "A question asked again after a wrong answer is recorded again, in order",
+            "Questions stay recorded even if the run fails midway"
+          ]
+        },
+        {
+          "i": 2,
+          "variant": "happy-path",
+          "kind": "Only handles the obvious, everyday case",
+          "score": 0.8888888888888888,
+          "caught": true,
+          "results": {
+            "test_req1_result_init_and_fresh_lists": true,
+            "test_req2_ansi_text_recorded_unchanged": true,
+            "test_req2_prompt_rendering_variants": true,
+            "test_req3_confirm_rendering": true,
+            "test_req4_repeated_and_ordered_prompts": true,
+            "test_req5_hidden_and_confirmation_prompts": false,
+            "test_req6_option_prompts_envvars_and_stderr": true,
+            "test_req7_prompts_kept_on_failure": true,
+            "test_req8_behaviour_unchanged_and_restored": true
+          },
+          "caught_by": [
+            "Password-style hidden questions and 'repeat for confirmation' are recorded"
+          ]
+        }
+      ],
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "score": 1.0,
+          "missed": []
+        },
+        "claude-haiku-5-5": {
+          "score": 1.0,
+          "missed": []
+        }
+      }
+    }
+  },
+  "headline": {
+    "exams": 5,
+    "hand_fixes": 0,
+    "bluffers": "15/15",
+    "mutants": "70/73",
+    "kill_pct": 96,
+    "unfair": 0,
+    "variation": 0.842,
+    "cost_usd": 8.63,
+    "cost_per_task_usd": 1.73,
+    "regression_tests": 2434
+  }
+}
