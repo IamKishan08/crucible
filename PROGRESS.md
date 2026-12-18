@@ -50,6 +50,6 @@
 - [x] `crucible/timeline.py` + `crucible/plain.py` → `reports/timeline.json`, `reports/plain.json` (read-only over frozen artifacts; unit-tested)
 - [x] Offline fallbacks: `data.snapshot.js`, recorded real runs from the live server (`recorded.js`), auto-fallback on error/busy
 - [x] Finale kit: `docs/finale/` (pitch script, Q&A prep, backup plan), generated deck `submission/Crucible_Finale_Deck.pdf`, `scripts/check_numbers.py`
-- [ ] Deploy to EC2 (`git push` + `deploy/install.sh`) and live-verify decoy/oracle/nop from the Story page
+- [x] Deployed to EC2 (18 Dec); live-verified from the Story page: decoy A 75%, oracle A 100%, nop C 0% (~33 s each)
 - [ ] Optional: third blind solver (Opus), budget ≤ $5
 - [ ] Sat 19 Dec: two timed rehearsals + non-tech comprehension test; tag `finale`

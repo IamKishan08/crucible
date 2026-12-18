@@ -573,7 +573,7 @@ function startLive(A){
   $("#livebtn").disabled = true; ST.note = "";
   const lines = [];
   const run = new LiveRun(kind, t.id, ref, {
-    onLine: l => { lines.push(l); $("#rlog").textContent = lines.slice(-400).join("\n"); if (l.trim() && !/^Share results|harbor upload/.test(l)) $("#rline").textContent = l },
+    onLine: l => { lines.push(l); $("#rlog").textContent = lines.slice(-400).join("\n"); if (l.trim() && !/Share results|Inspect results|harbor (upload|view)/.test(l)) $("#rline").textContent = l },
     onStatus: s => {
       if (s.status === "busy") { ST.note = "The live marker is busy, so this is a recorded real run."; return }
       if (s.status === "fallback") { ST.note = "The live marker had a problem, so this is a recorded real run."; lines.length = 0; return }
