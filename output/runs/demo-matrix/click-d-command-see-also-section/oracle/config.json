@@ -1,0 +1,14 @@
+{
+    "job_name": "oracle",
+    "jobs_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/demo-matrix/click-d-command-see-also-section",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-d-command-see-also-section"
+        }
+    ]
+}

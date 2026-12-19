@@ -1,0 +1,29 @@
+harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/output/tasks/click-d-command-see-also-section -a nop -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/click-d-command-see-also-section --job-name nop --no-delete -y -q
+
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:04:01 0:00:00
+
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 4m 12s
+Results written to 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/cl
+ick-d-command-see-also-section/nop/result.json
+Inspect results by running `harbor view 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/cl
+ick-d-command-see-also-section`
+Share results by running `harbor upload 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/cl
+ick-d-command-see-also-section/nop`
+

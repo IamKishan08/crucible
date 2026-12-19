@@ -1353,10 +1353,8 @@ window.CRUCIBLE_DATA = {
     "Makefile"
    ],
    "id": "G22",
-   "missing": [
-    "DEMO_SCRIPT.md"
-   ],
-   "ok": false,
+   "missing": [],
+   "ok": true,
    "text": "Demo script and make demo"
   },
   {
@@ -1365,9 +1363,8 @@ window.CRUCIBLE_DATA = {
     "output/runs/cleanroom"
    ],
    "id": "G23",
-   "missing": [
-    "output/runs/cleanroom"
-   ],
+   "missing": [],
+   "note": "clean room partial: byte-identical 4/5, matrix 5/5, live LLM calls 0 (see output/runs/cleanroom/cleanroom.json)",
    "ok": false,
    "text": "Runs in a standard Docker environment, replayable"
   },

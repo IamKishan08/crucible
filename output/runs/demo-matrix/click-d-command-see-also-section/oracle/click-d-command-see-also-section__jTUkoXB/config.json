@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-d-command-see-also-section"
+    },
+    "trial_name": "click-d-command-see-also-section__jTUkoXB",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/demo-matrix/click-d-command-see-also-section/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "744ed08b-d06c-469c-ada0-fd31cd4a9b71"
+}

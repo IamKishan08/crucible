@@ -211,10 +211,8 @@
    "DEMO_SCRIPT.md",
    "Makefile"
   ],
-  "missing": [
-   "DEMO_SCRIPT.md"
-  ],
-  "ok": false
+  "missing": [],
+  "ok": true
  },
  {
   "id": "G23",
@@ -223,10 +221,9 @@
    "Dockerfile",
    "output/runs/cleanroom"
   ],
-  "missing": [
-   "output/runs/cleanroom"
-  ],
-  "ok": false
+  "missing": [],
+  "ok": false,
+  "note": "clean room partial: byte-identical 4/5, matrix 5/5, live LLM calls 0 (see output/runs/cleanroom/cleanroom.json)"
  },
  {
   "id": "G24",

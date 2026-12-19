@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/output/tasks/click-e-result-launch-log"
+    },
+    "trial_name": "click-e-result-launch-log__zAFWo2J",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/click-e-result-launch-log/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "0710b998-a3ac-4c62-8fc8-1c49dd80f200"
+}

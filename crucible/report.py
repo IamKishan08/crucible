@@ -90,7 +90,17 @@ def guidelines(cfg: Config) -> list[dict]:
     out = []
     for gid, text, ev in GUIDELINES:
         missing = [p for p in ev if not _exists(cfg.root, p)]
-        out.append({"id": gid, "text": text, "evidence": ev, "missing": missing, "ok": not missing})
+        row = {"id": gid, "text": text, "evidence": ev, "missing": missing, "ok": not missing}
+        if gid == "G23" and not missing:
+            # the folder alone proves nothing: tick only when the clean-room run itself passed
+            cr = cfg.root / "output" / "runs" / "cleanroom" / "cleanroom.json"
+            res = json.loads(cr.read_text(encoding="utf-8")) if cr.exists() else {}
+            if not res.get("passed"):
+                row["ok"] = False
+                row["note"] = (f"clean room partial: byte-identical {res.get('byte_identical', '?')}, "
+                               f"matrix {res.get('matrix', '?')}, live LLM calls {(res.get('llm') or {}).get('live_calls', '?')}"
+                               " (see output/runs/cleanroom/cleanroom.json)")
+        out.append(row)
     return out
 
 
@@ -267,6 +277,8 @@ def _checklist(gl: list[dict]) -> str:
         ev = ", ".join(f"`{p}`" for p in g["evidence"])
         if g["missing"]:
             ev += " (missing: " + ", ".join(f"`{p}`" for p in g["missing"]) + ")"
+        if g.get("note"):
+            ev += " (" + g["note"] + ")"
         L.append(f"| {'✓' if g['ok'] else '☐'} | **{g['id']}** {g['text']} | {ev} |")
     done = sum(g["ok"] for g in gl)
     return "\n".join(L + ["", f"{done} / {len(gl)} ticked.", ""])

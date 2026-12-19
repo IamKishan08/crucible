@@ -1,0 +1,1214 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 23%]
+FFFFFFFFFFFFFFFFFFFFFF.................................................. [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+...................................................................sssss [ 63%]
+ssssssssssssssss..................ss.................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+......................................s................................. [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..........................................                               [100%]
+=================================== FAILURES ===================================
+_______________________ test_req1_accepts_iterable_kinds _______________________
+
+    def test_req1_accepts_iterable_kinds():
+        """REQ-1; technique: equivalence partitioning"""
+>       assert click.Command("x").see_also == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Command' object has no attribute 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:69: AttributeError
+______________________ test_req1_entries_stored_verbatim _______________________
+
+    def test_req1_entries_stored_verbatim():
+        """REQ-1; technique: equivalence partitioning"""
+>       cmd = click.Command("x", see_also=[" a ", "A", "a", "a-b", "Log\t"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:81: TypeError
+_______________ test_req1_decorators_and_subclasses_pass_through _______________
+
+    def test_req1_decorators_and_subclasses_pass_through():
+        """REQ-1; technique: equivalence partitioning"""
+    
+>       @click.command(see_also=["a"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req1_decorators_and_subclasses_pass_through.<locals>.c1 at 0x793184c474c0>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+_______________________ test_req1_attribute_is_new_list ________________________
+
+    def test_req1_attribute_is_new_list():
+        """REQ-1; technique: equivalence partitioning"""
+        original = ["a", "b"]
+>       cmd = click.Command("x", see_also=original)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:115: TypeError
+______________________ test_req1_boundary_sizes_and_dedup ______________________
+
+    def test_req1_boundary_sizes_and_dedup():
+        """REQ-1; technique: boundary values"""
+>       assert click.Command("x", see_also=[]).see_also == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:124: TypeError
+_________________________ test_req1_order_permutation __________________________
+
+    def test_req1_order_permutation():
+        """REQ-1; technique: order / permutation"""
+        for perm in itertools.permutations(["a", "b", "c"]):
+>           assert click.Command("x", see_also=perm).see_also == list(perm)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:137: TypeError
+________________________ test_req2_exact_error_messages ________________________
+
+    def test_req2_exact_error_messages():
+        """REQ-2; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", see_also="log")
+>       assert str(exc.value) == "'see_also' must be a list of command names, not a string."
+E       assert "Command.__in...nt 'see_also'" == "'see_also' m...not a string."
+E         
+E         - 'see_also' must be a list of command names, not a string.
+E         + Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:152: AssertionError
+________________________ test_req2_typename_in_message _________________________
+
+    def test_req2_typename_in_message():
+        """REQ-2; technique: negative / error cases"""
+        for value, typename in [(None, "NoneType"), (1.5, "float"), (b"x", "bytes"), (["a"], "list")]:
+            with pytest.raises(TypeError) as exc:
+                click.Command("x", see_also=["ok", value])
+>           assert str(exc.value) == f"'see_also' entries must be strings, got {typename}."
+E           assert "Command.__in...nt 'see_also'" == "'see_also' e...got NoneType."
+E             
+E             - 'see_also' entries must be strings, got NoneType.
+E             + Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:168: AssertionError
+__________________________ test_req2_decorator_raises __________________________
+
+    def test_req2_decorator_raises():
+        """REQ-2; technique: negative / error cases"""
+        with pytest.raises(TypeError, match=re.escape("'see_also' must be a list of command names, not a string.")):
+    
+>           @click.command(see_also="log")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req2_decorator_raises.<locals>.a at 0x793184698360>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_req2_decorator_raises():
+        """REQ-2; technique: negative / error cases"""
+>       with pytest.raises(TypeError, match=re.escape("'see_also' must be a list of command names, not a string.")):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "'see_also'\\ must\\ be\\ a\\ list\\ of\\ command\\ names,\\ not\\ a\\ string\\."
+E         Actual message: "Command.__init__() got an unexpected keyword argument 'see_also'"
+
+tests/test_crucible_click_d_command_see_also_section.py:173: AssertionError
+___________________________ test_req2_decision_table ___________________________
+
+    def test_req2_decision_table():
+        """REQ-2; technique: decision table"""
+        str_msg = "'see_also' must be a list of command names, not a string."
+        int_msg = "'see_also' entries must be strings, got int."
+        empty_msg = "'see_also' entries must not be empty."
+        table = [
+            ("log", TypeError, str_msg),
+            ("", TypeError, str_msg),
+            (["a"], None, None),
+            ([3], TypeError, int_msg),
+            ([""], ValueError, empty_msg),
+            (["", 3], ValueError, empty_msg),
+            ([3, ""], TypeError, int_msg),
+            (["a", "b"], None, None),
+        ]
+        for value, exc_type, msg in table:
+            if exc_type is None:
+                click.Command("x", see_also=value)
+            else:
+                with pytest.raises(exc_type) as exc:
+                    click.Command("x", see_also=value)
+                assert type(exc.value) is exc_type
+>               assert str(exc.value) == msg
+E               assert "Command.__in...nt 'see_also'" == "'see_also' m...not a string."
+E                 
+E                 - 'see_also' must be a list of command names, not a string.
+E                 + Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:212: AssertionError
+______________ test_req2_first_offending_entry_wins_in_any_order _______________
+
+    def test_req2_first_offending_entry_wins_in_any_order():
+        """REQ-2; technique: order / permutation"""
+        entries = ["ok", 3, None, ""]
+    
+        def expected(entry):
+            if entry == "":
+                return ValueError, "'see_also' entries must not be empty."
+            return TypeError, f"'see_also' entries must be strings, got {type(entry).__name__}."
+    
+        for perm in itertools.permutations(entries):
+            first_bad = next(e for e in perm if e != "ok")
+            exc_type, msg = expected(first_bad)
+            with pytest.raises(exc_type) as exc:
+                click.Command("x", see_also=list(perm))
+            assert type(exc.value) is exc_type
+>           assert str(exc.value) == msg
+E           assert "Command.__in...nt 'see_also'" == "'see_also' e...ngs, got int."
+E             
+E             - 'see_also' entries must be strings, got int.
+E             + Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:230: AssertionError
+_______________________ test_req3_format_help_call_order _______________________
+
+    def test_req3_format_help_call_order():
+        """REQ-3; technique: state / sequence"""
+        calls = []
+    
+        class Rec(click.Command):
+            def format_usage(self, ctx, formatter):
+                calls.append("format_usage")
+                super().format_usage(ctx, formatter)
+    
+            def format_help_text(self, ctx, formatter):
+                calls.append("format_help_text")
+                super().format_help_text(ctx, formatter)
+    
+            def format_arguments(self, ctx, formatter):
+                calls.append("format_arguments")
+                super().format_arguments(ctx, formatter)
+    
+            def format_options(self, ctx, formatter):
+                calls.append("format_options")
+                super().format_options(ctx, formatter)
+    
+            def format_see_also(self, ctx, formatter):
+                calls.append("format_see_also")
+                super().format_see_also(ctx, formatter)
+    
+            def format_epilog(self, ctx, formatter):
+                calls.append("format_epilog")
+                super().format_epilog(ctx, formatter)
+    
+>       cmd = Rec("x", help="Help.", epilog="Epi.", see_also=["a"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:267: TypeError
+____________________ test_req3_repeated_help_render_stable _____________________
+
+    def test_req3_repeated_help_render_stable():
+        """REQ-3; technique: state / sequence"""
+>       cli, status = _vcs(["log", "push", "docs"])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:282: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:40: in _vcs
+    @cli.command(see_also=see_also)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function _vcs.<locals>.status at 0x793184699c60>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+_____________ test_req3_group_section_after_commands_before_epilog _____________
+
+    def test_req3_group_section_after_commands_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+    
+>       @click.group(see_also=["other"], epilog="Group epilog.")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x793184b836b0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req3_group_section_after_commands_before_epilog.<locals>.cli at 0x793184c47ba0>, 'epilog': 'Group epilog.', 'help': 'Group.', 'params': [], ...}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/core.py:1743: TypeError
+_______________________ test_req3_example3_before_epilog _______________________
+
+    def test_req3_example3_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+>       cli, _ = _vcs([])
+                 ^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:40: in _vcs
+    @cli.command(see_also=see_also)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function _vcs.<locals>.status at 0x793184699760>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+____________________ test_req3_format_see_also_direct_call _____________________
+
+    def test_req3_format_see_also_direct_call():
+        """REQ-3; technique: equivalence partitioning"""
+>       cmd = click.Command("x", see_also=["a", "b"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:333: TypeError
+_______________________ test_req4_example1_exact_output ________________________
+
+    def test_req4_example1_exact_output():
+        """REQ-4; technique: equivalence partitioning"""
+>       cli, status = _vcs(["log", "push", "docs", "log"])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:40: in _vcs
+    @cli.command(see_also=see_also)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function _vcs.<locals>.status at 0x793184699f80>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+______________________ test_req4_example2_name_only_rows _______________________
+
+    def test_req4_example2_name_only_rows():
+        """REQ-4; technique: equivalence partitioning"""
+    
+>       @click.command(see_also=["git-log", "git-diff"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req4_example2_name_only_rows.<locals>.status at 0x7931846996c0>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+______________________ test_req4_boundary_empty_one_many _______________________
+
+    def test_req4_boundary_empty_one_many():
+        """REQ-4; technique: boundary values"""
+        runner = CliRunner()
+    
+>       cli_none, _ = _vcs([])
+                      ^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:40: in _vcs
+    @cli.command(see_also=see_also)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function _vcs.<locals>.status at 0x793184c46e80>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+________________________ test_req4_empty_writes_nothing ________________________
+
+    def test_req4_empty_writes_nothing():
+        """REQ-4; technique: boundary values"""
+>       cmd = click.Command("x", see_also=[])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:433: TypeError
+____________________ test_req4_rows_follow_attribute_order _____________________
+
+    def test_req4_rows_follow_attribute_order():
+        """REQ-4; technique: order / permutation"""
+        expected_line = {
+            "log": "  log   Show commit logs.",
+            "push": "  push  Upload local commits.",
+            "docs": "  docs",
+        }
+        for perm in itertools.permutations(["log", "push", "docs"]):
+>           cli, status = _vcs(list(perm))
+                          ^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:449: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:40: in _vcs
+    @cli.command(see_also=see_also)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function _vcs.<locals>.status at 0x7931846991c0>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+___________________________ test_req5_decision_table ___________________________
+
+    def test_req5_decision_table():
+        """REQ-5; technique: decision table"""
+        grp = click.Group("grp")
+        sib = click.Command("sib", help="Sibling help.")
+        grp.add_command(sib)
+    
+        # no parent context
+>       cmd = click.Command("x", see_also=["sib"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:468: TypeError
+_________________________ test_req5_description_kinds __________________________
+
+    def test_req5_description_kinds():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+>       @cli.command(see_also=["shorth", "derived", "dep", "nohelp", "hid", "me"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:497: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req5_description_kinds.<locals>.me at 0x793184699d00>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+_______________ test_req5_only_immediate_parent_and_exact_lookup _______________
+
+    def test_req5_only_immediate_parent_and_exact_lookup():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(context_settings={"token_normalize_func": str.lower})
+        def top():
+            pass
+    
+        @top.command()
+        def toplevel():
+            """Top level command."""
+    
+        @top.group()
+        def sub():
+            pass
+    
+        @sub.command()
+        def sib():
+            """Sibling."""
+    
+>       @sub.command(see_also=["toplevel", "sib", "SIB"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:556: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req5_only_immediate_parent_and_exact_lookup.<locals>.x at 0x79318469a160>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+_________________ test_req5_command_collection_parent_resolves _________________
+
+    def test_req5_command_collection_parent_resolves():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def src():
+            pass
+    
+        @src.command()
+        def sib():
+            """Sibling help."""
+    
+>       @src.command(see_also=["sib"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:580: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req5_command_collection_parent_resolves.<locals>.x at 0x793184699300>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+___________________________ test_req5_limit_boundary ___________________________
+
+    def test_req5_limit_boundary():
+        """REQ-5; technique: boundary values"""
+        width = 60
+        unit = "abcd "
+        pattern = unit * 30
+        limit = width - 6 - len("sib")  # 51
+    
+        for n, full_expected in [(limit, True), (limit + 1, False)]:
+            text_help = pattern[:n]
+            assert len(text_help) == n and not text_help.endswith(" ")
+            grp = click.Group("grp")
+            sib = click.Command("sib", help=text_help)
+            grp.add_command(sib)
+>           cmd = click.Command("x", see_also=["sib"])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:603: TypeError
+____________________ test_req6_property_behaviour_unchanged ____________________
+
+    def test_req6_property_behaviour_unchanged():
+        """REQ-6; technique: property"""
+        rng = random.Random(1234)
+        runner = CliRunner()
+        base_cli, base_run = _req6_build(None)
+        base_results = {}
+        arg_sets = [
+            ["run", "--n", "3", "thing"],
+            ["run", "--bogus"],
+            ["run"],
+            ["--help"],
+            ["nosuch"],
+            ["run", "--n", "x", "y"],
+        ]
+        for args in arg_sets:
+            r = runner.invoke(base_cli, args)
+            base_results[tuple(args)] = (r.output, r.exit_code)
+        base_usage = runner.invoke(base_cli, ["run", "--help"]).output.splitlines()[0]
+        base_info = base_cli.to_info_dict(click.Context(base_cli, info_name="cli"))
+        base_run_info = base_run.to_info_dict(click.Context(base_run, info_name="run"))
+        bctx = click.Context(base_cli, info_name="cli")
+        base_complete = [(c.value, c.help) for c in base_cli.shell_complete(bctx, "")]
+        base_run_complete = [
+            c.value
+            for c in base_run.shell_complete(click.Context(base_run, parent=bctx, info_name="run"), "--")
+        ]
+    
+        for _ in range(40):
+            names = _random_names(rng)
+>           cli, run = _req6_build(names)
+                       ^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:693: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:639: in _req6_build
+    @cli.command(**kw)
+     ^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function _req6_build.<locals>.run at 0x79318469a200>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+____________________ test_req6_unknown_names_raise_no_error ____________________
+
+    def test_req6_unknown_names_raise_no_error():
+        """REQ-6; technique: negative / error cases"""
+>       cmd = click.Command("x", see_also=["does-not-exist", "nor-this"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+tests/test_crucible_click_d_command_see_also_section.py:713: TypeError
+______________ test_req6_error_messages_and_exit_codes_unchanged _______________
+
+    def test_req6_error_messages_and_exit_codes_unchanged():
+        """REQ-6; technique: negative / error cases"""
+        runner = CliRunner()
+        base_cli, _ = _req6_build(None)
+>       cli, _ = _req6_build(["other", "missing"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:730: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:639: in _req6_build
+    @cli.command(**kw)
+     ^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function _req6_build.<locals>.run at 0x79318469b4c0>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/decorators.py:248: TypeError
+________________ test_req7_property_help_identical_when_unused _________________
+
+    def test_req7_property_help_identical_when_unused():
+        """REQ-7; technique: property"""
+        rng = random.Random(1234)
+        runner = CliRunner()
+        variants = [
+            lambda: {"see_also": None},
+            lambda: {"see_also": []},
+            lambda: {"see_also": ()},
+            lambda: {"see_also": iter([])},
+        ]
+        for _ in range(40):
+            spec = _req7_spec(rng)
+            base = _req7_build(spec, {})
+            arg_sets = [["--help"], ["run", "--help"], ["run"], ["run", "--opt0", "v"], ["run", "--bad"]]
+            expected = {}
+            for args in arg_sets:
+                r = runner.invoke(base, args)
+                expected[tuple(args)] = (r.output, r.exit_code)
+            for make in variants:
+>               grp = _req7_build(spec, make())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:792: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:760: in _req7_build
+    grp = click.Group("cli", help=spec["ghelp"], epilog=spec["gepilog"], **see_kw)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7931852bdfa0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'epilog': 'beta.', 'help': None, 'see_also': None}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/core.py:1743: TypeError
+_______________________ test_req7_boundary_empty_values ________________________
+
+    def test_req7_boundary_empty_values():
+        """REQ-7; technique: boundary values"""
+        runner = CliRunner()
+    
+        def build(**kw):
+            @click.group(**kw)
+            def cli():
+                """Tool."""
+    
+            @cli.command(**kw)
+            @click.option("--x", help="X.")
+            def run(x):
+                """Run."""
+    
+            return cli
+    
+        base = build()
+        base_group_help = runner.invoke(base, ["--help"]).output
+        base_cmd_help = runner.invoke(base, ["run", "--help"]).output
+        for empty in (None, [], (), iter([]), {}):
+>           cli = build(see_also=empty)
+                  ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:818: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:803: in build
+    @click.group(**kw)
+     ^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7931852b8bc0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req7_boundary_empty_values.<locals>.build.<locals>.cli at 0x793184699800>, 'help': 'Tool.', 'params': [], 'see_also': None}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'see_also'
+
+src/click/core.py:1743: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_accepts_iterable_kinds
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_entries_stored_verbatim
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_decorators_and_subclasses_pass_through
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_attribute_is_new_list
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_boundary_sizes_and_dedup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_order_permutation
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_exact_error_messages
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_typename_in_message
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_decorator_raises
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_first_offending_entry_wins_in_any_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_format_help_call_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_repeated_help_render_stable
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_group_section_after_commands_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_example3_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_format_see_also_direct_call
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example2_name_only_rows
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_boundary_empty_one_many
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_empty_writes_nothing
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_rows_follow_attribute_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_description_kinds
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_only_immediate_parent_and_exact_lookup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_command_collection_parent_resolves
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_limit_boundary
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_property_behaviour_unchanged
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_unknown_names_raise_no_error
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_error_messages_and_exit_codes_unchanged
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req7_property_help_identical_when_unused
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req7_boundary_empty_values
+31 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.20s

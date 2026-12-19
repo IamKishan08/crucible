@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/output/tasks/click-a-duration-paramtype"
+    },
+    "trial_name": "click-a-duration-paramtype__x5WXvci",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/click-a-duration-paramtype/oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "db86c1a2-d8de-4231-970e-7e16e7e959d7"
+}

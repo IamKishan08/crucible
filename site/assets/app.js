@@ -1,6 +1,6 @@
 /* Crucible site. Every number comes from data.js (written by `make site` from the pipeline's own files).
    The mind map is driven by the pipeline's real log lines, one step at a time:
-     Replay: the recorded logs in data.js (output/runs/*.log), in the order they happened.
+     Replay: the recorded logs in data.js (output/runs/*.log), one task at a time (A to E), each from its first try to "ready".
      Live:   `make serve` streams a real rerun (REPLAY=1: answers from the cache, 0 model calls) into output/live/.
    Every step is kept in the list under the map; "Details" shows what really happened, from the log and the
    shipped package. */
@@ -587,12 +587,34 @@ function push(L) {
   if (classify(L.text) === 'shipped') queue.push({line:{...L, text:L.text.replace(/: SHIPPED.*/, ': diversity')}, kind:'diversity'});
   queue.push({line:L});
 }
+/* Replay order: one task at a time (A to E), each from its first try to "ready". Within a task the real
+   attempts stay in the order they happened. An attempt cut off by a stopped run (no outcome line), or a
+   rerun that failed exactly like an attempt already shown, is skipped so each story is told once. */
+function attempts(lines) {
+  const out = []; let cur = null;
+  lines.forEach(l => {
+    const id = (l.text.match(/\bclick-[a-e]-[\w-]+/) || [])[0];
+    if (!cur || (id && id !== cur.id)) { cur = {id, lines:[], end:null}; out.push(cur); }
+    if (!cur.id && id) cur.id = id;
+    cur.lines.push(l);
+    const m = l.text.match(/^=== axis [A-E]: (click-[\w-]+): (.*)$/);
+    if (m && m[1] === cur.id) cur.end = m[1] + '|' + m[2];
+  });
+  return out;
+}
 function script() {
   queue = [];
-  D.replay.segments.forEach(sg => {
-    const ls = sg.lines.filter(l => sel === 'all' || l.axis === sel);
-    if (!ls.length) return;
-    queue.push({seg:sg}); ls.forEach(push);
+  const seen = new Set();
+  (sel === 'all' ? LETTERS : [sel]).forEach(T => {
+    D.replay.segments.forEach(sg => {
+      const ls = sg.lines.filter(l => l.axis === T);
+      // early single-task logs (task B) have no "=== axis" outcome lines: each of those segments is one attempt
+      const old = !ls.some(l => /^=== axis /.test(l.text));
+      const keep = attempts(ls).map(a => old ? {...a, end:sg.label + '|' + a.id} : a).filter(a => a.end && !seen.has(a.end));
+      if (!keep.length) return;
+      keep.forEach(a => seen.add(a.end));
+      queue.push({seg:sg}); keep.forEach(a => a.lines.forEach(push));
+    });
   });
 }
 function applyItem(it) {
