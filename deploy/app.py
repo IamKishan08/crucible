@@ -284,6 +284,8 @@ def worker() -> None:
 # --------------------------------------------------------------------------- api
 app = FastAPI(title="Crucible Live", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+# Frontend of the `crucible-submission` branch, served as-is (static, replay mode only: it has no /v2/api).
+app.mount("/v2", StaticFiles(directory=Path(__file__).resolve().parent / "site_v2", html=True), name="v2")
 
 
 @app.on_event("startup")
