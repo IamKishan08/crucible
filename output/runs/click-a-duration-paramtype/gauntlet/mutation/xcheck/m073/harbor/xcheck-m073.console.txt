@@ -1,0 +1,29 @@
+harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/mutation/xcheck/m073/task -a oracle -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/mutation/xcheck/m073/harbor --job-name xcheck-m073 --no-delete -y -q
+
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:49 0:00:00
+
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 52s
+Results written to 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-pa
+ramtype/gauntlet/mutation/xcheck/m073/harbor/xcheck-m073/result.json
+Inspect results by running `harbor view 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-pa
+ramtype/gauntlet/mutation/xcheck/m073/harbor`
+Share results by running `harbor upload 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-pa
+ramtype/gauntlet/mutation/xcheck/m073/harbor/xcheck-m073`
+

@@ -1,0 +1,22 @@
+{
+ "reward": 0.8142857142857143,
+ "feature_total": 70,
+ "feature_passed": 57,
+ "feature_failed": [
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_first_declared_provides_display",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_argument_name_counts_as_unknown",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_both_require_and_exclude",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_check_order_within_option",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_first_invalid_option_in_declaration_order",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_group_construction_validates",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_check_after_name_validation",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle"
+ ],
+ "regression_total": 2434,
+ "regression_failed": []
+}

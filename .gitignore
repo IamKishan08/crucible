@@ -1,0 +1,10 @@
+# secrets: API keys live only in environment variables / this untracked file (G13)
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+# the click clone made by `make setup` (pinned to base_commit) and scratch space for the clean room
+vendor/
+.work/
+# sandboxes written by the website's Live mode
+output/live/

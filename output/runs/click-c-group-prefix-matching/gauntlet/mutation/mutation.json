@@ -1,0 +1,565 @@
+{
+ "by_operator": {
+  "boolean and<->or": {
+   "killed": 2,
+   "total": 2
+  },
+  "compare": {
+   "killed": 3,
+   "total": 4
+  },
+  "constant flip": {
+   "killed": 1,
+   "total": 1
+  },
+  "constant n+1": {
+   "killed": 4,
+   "total": 5
+  },
+  "continue->break": {
+   "killed": 1,
+   "total": 1
+  },
+  "delete statement": {
+   "killed": 8,
+   "total": 8
+  },
+  "negate condition": {
+   "killed": 5,
+   "total": 5
+  },
+  "remove not": {
+   "killed": 2,
+   "total": 2
+  },
+  "return None": {
+   "killed": 1,
+   "total": 1
+  },
+  "string change": {
+   "killed": 2,
+   "total": 2
+  }
+ },
+ "changed_lines": {
+  "src/click/core.py": 35
+ },
+ "equivalent": 1,
+ "evaluated": 31,
+ "generated": 31,
+ "kill_rate": 0.9667,
+ "kill_rate_formula": "killed / (evaluated - equivalent)",
+ "killed": 29,
+ "mutants": [
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1744,3 +1744,3 @@\n         result_callback: t.Callable[..., t.Any] | None = None,\n-        prefix_matching: bool = False,\n+        prefix_matching: bool = True,\n         **kwargs: t.Any,\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-8"
+   ],
+   "id": "m001",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1745,
+   "operator": "constant flip",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1750,3 +1750,3 @@\n         #: Whether subcommands can be invoked by an unambiguous prefix.\n-        self.prefix_matching = prefix_matching\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m002",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1751,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2110,3 +2110,3 @@\n         # Try to resolve the token as an unambiguous prefix of a command.\n-        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():\n+        if (cmd is None or self.prefix_matching or cmd_name[:1].isalnum()):\n             candidates = []\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-8"
+   ],
+   "id": "m003",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2111,
+   "operator": "boolean and<->or",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2110,3 +2110,3 @@\n         # Try to resolve the token as an unambiguous prefix of a command.\n-        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():\n+        if (cmd is not None) and self.prefix_matching and cmd_name[:1].isalnum():\n             candidates = []\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m004",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2111,
+   "operator": "compare Is->IsNot",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2110,3 +2110,3 @@\n         # Try to resolve the token as an unambiguous prefix of a command.\n-        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():\n+        if cmd is None and self.prefix_matching and cmd_name[:2].isalnum():\n             candidates = []\n",
+   "failed_reqs": [],
+   "id": "m005",
+   "killed": false,
+   "killed_by": null,
+   "line": 2111,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2110,3 +2110,3 @@\n         # Try to resolve the token as an unambiguous prefix of a command.\n-        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():\n+        if not (cmd is None and self.prefix_matching and cmd_name[:1].isalnum()):\n             candidates = []\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m006",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2111,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2111,3 +2111,3 @@\n         if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():\n-            candidates = []\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m007",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2112,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2114,3 +2114,3 @@\n             for name in self.list_commands(ctx):\n-                if not name.startswith(cmd_name):\n+                if (name.startswith(cmd_name)):\n                     continue\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m008",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2115,
+   "operator": "remove not",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2115,3 +2115,3 @@\n                 if not name.startswith(cmd_name):\n-                    continue\n+                    break\n \n",
+   "failed_reqs": [
+    "REQ-5",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m009",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2116,
+   "operator": "continue->break",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2117,3 +2117,3 @@\n \n-                candidate = self.get_command(ctx, name)\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m010",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2118,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2119,3 +2119,3 @@\n \n-                if candidate is not None and not candidate.hidden:\n+                if (candidate is not None or not candidate.hidden):\n                     candidates.append((name, candidate))\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m011",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2120,
+   "operator": "boolean and<->or",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2119,3 +2119,3 @@\n \n-                if candidate is not None and not candidate.hidden:\n+                if (candidate is None) and not candidate.hidden:\n                     candidates.append((name, candidate))\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m012",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2120,
+   "operator": "compare IsNot->Is",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2119,3 +2119,3 @@\n \n-                if candidate is not None and not candidate.hidden:\n+                if not (candidate is not None and not candidate.hidden):\n                     candidates.append((name, candidate))\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m013",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2120,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2119,3 +2119,3 @@\n \n-                if candidate is not None and not candidate.hidden:\n+                if candidate is not None and (candidate.hidden):\n                     candidates.append((name, candidate))\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m014",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2120,
+   "operator": "remove not",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2120,3 +2120,3 @@\n                 if candidate is not None and not candidate.hidden:\n-                    candidates.append((name, candidate))\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m015",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2121,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2122,3 +2122,3 @@\n \n-            if len(candidates) == 1:\n+            if (len(candidates) != 1):\n                 cmd_name, cmd = candidates[0]\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m016",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2123,
+   "operator": "compare Eq->NotEq",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2122,3 +2122,3 @@\n \n-            if len(candidates) == 1:\n+            if len(candidates) == 2:\n                 cmd_name, cmd = candidates[0]\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m017",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2123,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2122,3 +2122,3 @@\n \n-            if len(candidates) == 1:\n+            if not (len(candidates) == 1):\n                 cmd_name, cmd = candidates[0]\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m018",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2123,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2123,3 +2123,3 @@\n             if len(candidates) == 1:\n-                cmd_name, cmd = candidates[0]\n+                cmd_name, cmd = candidates[1]\n             elif len(candidates) > 1:\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m019",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2124,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2123,3 +2123,3 @@\n             if len(candidates) == 1:\n-                cmd_name, cmd = candidates[0]\n+                pass\n             elif len(candidates) > 1:\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m020",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2124,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2124,3 +2124,3 @@\n                 cmd_name, cmd = candidates[0]\n-            elif len(candidates) > 1:\n+            elif (len(candidates) >= 1):\n                 if ctx.resilient_parsing:\n",
+   "failed_reqs": [],
+   "id": "m021",
+   "killed": false,
+   "killed_by": null,
+   "line": 2125,
+   "operator": "compare Gt->GtE",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2124,3 +2124,3 @@\n                 cmd_name, cmd = candidates[0]\n-            elif len(candidates) > 1:\n+            elif len(candidates) > 2:\n                 if ctx.resilient_parsing:\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m022",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2125,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2124,3 +2124,3 @@\n                 cmd_name, cmd = candidates[0]\n-            elif len(candidates) > 1:\n+            elif not (len(candidates) > 1):\n                 if ctx.resilient_parsing:\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m023",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2125,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2125,3 +2125,3 @@\n             elif len(candidates) > 1:\n-                if ctx.resilient_parsing:\n+                if not (ctx.resilient_parsing):\n                     return None, None, args[1:]\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m024",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2126,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2126,3 +2126,3 @@\n                 if ctx.resilient_parsing:\n-                    return None, None, args[1:]\n+                    return None, None, args[2:]\n \n",
+   "failed_reqs": [
+    "REQ-7"
+   ],
+   "id": "m025",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2127,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2126,3 +2126,3 @@\n                 if ctx.resilient_parsing:\n-                    return None, None, args[1:]\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-7"
+   ],
+   "id": "m026",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2127,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2126,3 +2126,3 @@\n                 if ctx.resilient_parsing:\n-                    return None, None, args[1:]\n+                    return None\n \n",
+   "failed_reqs": [
+    "REQ-7"
+   ],
+   "id": "m027",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2127,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2128,3 +2128,3 @@\n \n-                names = \", \".join(sorted(name for name, _cmd in candidates))\n+                pass\n                 raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m028",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2129,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2128,3 +2128,3 @@\n \n-                names = \", \".join(sorted(name for name, _cmd in candidates))\n+                names = 'XX, '.join(sorted(name for name, _cmd in candidates))\n                 raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-4",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m029",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2129,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2129,8 +2129,3 @@\n                 names = \", \".join(sorted(name for name, _cmd in candidates))\n-                raise UsageError(\n-                    _(\"Ambiguous command '{name}'. Could be: {names}.\").format(\n-                        name=cmd_name, names=names\n-                    ),\n-                    ctx=ctx,\n-                )\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m030",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2130,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2130,3 +2130,3 @@\n                 raise UsageError(\n-                    _(\"Ambiguous command '{name}'. Could be: {names}.\").format(\n+                    _(\"XXAmbiguous command '{name}'. Could be: {names}.\").format(\n                         name=cmd_name, names=names\n",
+   "failed_reqs": [
+    "REQ-4",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m031",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2131,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  }
+ ],
+ "passed": true,
+ "real_gaps_remaining": 1,
+ "sampled": false,
+ "seed": 1234,
+ "survived": 2,
+ "survivors": [
+  {
+   "category": "real gap",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2110,3 +2110,3 @@\n         # Try to resolve the token as an unambiguous prefix of a command.\n-        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():\n+        if cmd is None and self.prefix_matching and cmd_name[:2].isalnum():\n             candidates = []\n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 3
+   },
+   "id": "m005",
+   "line": 2111,
+   "operator": "constant n+1",
+   "path": "src/click/core.py",
+   "reason": "REQ-4 says prefix lookup is attempted when the lookup token is non-empty and its first character is alphanumeric. The mutant tests the first two characters, so a token like 'd-' or 'db-' with a second non-alphanumeric character is no longer prefix-matched.",
+   "req": "REQ-4"
+  },
+  {
+   "category": "equivalent",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2124,3 +2124,3 @@\n                 cmd_name, cmd = candidates[0]\n-            elif len(candidates) > 1:\n+            elif (len(candidates) >= 1):\n                 if ctx.resilient_parsing:\n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 3
+   },
+   "id": "m021",
+   "line": 2125,
+   "operator": "compare Gt->GtE",
+   "path": "src/click/core.py",
+   "reason": "The unique-candidate case is handled by the preceding branch (exactly one candidate). The elif is reached only when there is not exactly one candidate, so '>= 1' and '> 1' behave identically.",
+   "req": null
+  }
+ ],
+ "threshold": 0.85
+}

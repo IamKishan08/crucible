@@ -1,0 +1,130 @@
+.................FF.FF................................................   [100%]
+=================================== FAILURES ===================================
+_____________________________ test_req4_two_cycle ______________________________
+
+    def test_req4_two_cycle():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"]),
+                    click.Option(["--b"], requires=["a"]),
+                ],
+            )
+>       assert str(exc.value) == "Cycle detected in 'requires': '--a' -> '--b' -> '--a'."
+E       assert "Cycle detect...-a' -> '--b'." == "Cycle detect...-b' -> '--a'."
+E         
+E         - Cycle detected in 'requires': '--a' -> '--b' -> '--a'.
+E         ?                                             ---------
+E         + Cycle detected in 'requires': '--b' -> '--a' -> '--b'.
+E         ?                               +++++++++
+
+tests/test_crucible_click_b_option_requires_excludes.py:326: AssertionError
+__________________________ test_req4_tail_into_cycle ___________________________
+
+    def test_req4_tail_into_cycle():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"]),
+                    click.Option(["--b"], requires=["c"]),
+                    click.Option(["--c"], requires=["b"]),
+                ],
+            )
+>       assert str(exc.value) == "Cycle detected in 'requires': '--b' -> '--c' -> '--b'."
+E       assert "Cycle detect...-b' -> '--c'." == "Cycle detect...-c' -> '--b'."
+E         
+E         - Cycle detected in 'requires': '--b' -> '--c' -> '--b'.
+E         ?                                             ---------
+E         + Cycle detected in 'requires': '--c' -> '--b' -> '--c'.
+E         ?                               +++++++++
+
+tests/test_crucible_click_b_option_requires_excludes.py:340: AssertionError
+_______________ test_req4_cycle_via_decorator_uses_display_names _______________
+
+    def test_req4_cycle_via_decorator_uses_display_names():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+    
+            @click.command()
+            @click.option("-x", "--xx", requires="yy")
+            @click.option("-y", "--yy", requires="xx")
+            def cli(xx, yy):
+                pass
+    
+>       assert str(exc.value) == "Cycle detected in 'requires': '-x' -> '-y' -> '-x'."
+E       assert "Cycle detect...'-x' -> '-y'." == "Cycle detect...'-y' -> '-x'."
+E         
+E         - Cycle detected in 'requires': '-x' -> '-y' -> '-x'.
+E         ?                                           --------
+E         + Cycle detected in 'requires': '-y' -> '-x' -> '-y'.
+E         ?                               ++++++++
+
+tests/test_crucible_click_b_option_requires_excludes.py:367: AssertionError
+_____________ test_req4_boundaries_chains_diamonds_and_long_cycles _____________
+
+    def test_req4_boundaries_chains_diamonds_and_long_cycles():
+        """REQ-4; technique: boundary values"""
+        # no edges
+        click.Command("c", params=[click.Option(["--a"])])
+        # single edge
+        click.Command(
+            "c", params=[click.Option(["--a"], requires="b"), click.Option(["--b"])]
+        )
+        # chain a -> b -> c
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires="b"),
+                click.Option(["--b"], requires="c"),
+                click.Option(["--c"]),
+            ],
+        )
+        # diamond
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires=["b", "c"]),
+                click.Option(["--b"], requires="d"),
+                click.Option(["--c"], requires="d"),
+                click.Option(["--d"]),
+            ],
+        )
+        # mutual excludes is not a cycle
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], excludes="b"),
+                click.Option(["--b"], excludes="a"),
+            ],
+        )
+        # long chain of 10 is fine
+        n = 10
+        chain = [
+            click.Option([f"--o{i}"], requires=[f"o{i + 1}"] if i < n - 1 else None)
+            for i in range(n)
+        ]
+        click.Command("c", params=chain)
+        # closing the long chain gives a cycle through all of them
+        ring = [click.Option([f"--o{i}"], requires=[f"o{(i + 1) % n}"]) for i in range(n)]
+        with pytest.raises(ValueError) as exc:
+            click.Command("c", params=ring)
+        path = " -> ".join(f"'--o{i}'" for i in range(n)) + " -> '--o0'"
+>       assert str(exc.value) == f"Cycle detected in 'requires': {path}."
+E       assert "Cycle detect...8' -> '--o9'." == "Cycle detect...9' -> '--o0'."
+E         
+E         - Cycle detected in 'requires': '--o0' -> '--o1' -> '--o2' -> '--o3' -> '--o4' -> '--o5' -> '--o6' -> '--o7' -> '--o8' -> '--o9' -> '--o0'.
+E         ?                                                                                                                               ----------
+E         + Cycle detected in 'requires': '--o9' -> '--o0' -> '--o1' -> '--o2' -> '--o3' -> '--o4' -> '--o5' -> '--o6' -> '--o7' -> '--o8' -> '--o9'.
+E         ?                               ++++++++++
+
+tests/test_crucible_click_b_option_requires_excludes.py:417: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles
+4 failed, 66 passed in 0.53s

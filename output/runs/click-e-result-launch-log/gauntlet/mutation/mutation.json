@@ -1,0 +1,292 @@
+{
+ "by_operator": {
+  "compare": {
+   "killed": 2,
+   "total": 2
+  },
+  "constant flip": {
+   "killed": 2,
+   "total": 2
+  },
+  "constant n+1": {
+   "killed": 1,
+   "total": 1
+  },
+  "delete statement": {
+   "killed": 7,
+   "total": 7
+  },
+  "negate condition": {
+   "killed": 1,
+   "total": 1
+  },
+  "return None": {
+   "killed": 2,
+   "total": 2
+  }
+ },
+ "changed_lines": {
+  "src/click/termui.py": 8,
+  "src/click/testing.py": 44
+ },
+ "equivalent": 0,
+ "evaluated": 15,
+ "generated": 15,
+ "kill_rate": 1.0,
+ "kill_rate_formula": "killed / (evaluated - equivalent)",
+ "killed": 15,
+ "mutants": [
+  {
+   "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -946,3 +946,3 @@\n     \"\"\"\n-    if _launch is not None:\n+    if (_launch is None):\n         return _launch(url, wait, locate)\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m001",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 947,
+   "operator": "compare IsNot->Is",
+   "path": "src/click/termui.py"
+  },
+  {
+   "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -946,3 +946,3 @@\n     \"\"\"\n-    if _launch is not None:\n+    if not (_launch is not None):\n         return _launch(url, wait, locate)\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m002",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 947,
+   "operator": "negate condition",
+   "path": "src/click/termui.py"
+  },
+  {
+   "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -947,3 +947,3 @@\n     if _launch is not None:\n-        return _launch(url, wait, locate)\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m003",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 948,
+   "operator": "delete statement",
+   "path": "src/click/termui.py"
+  },
+  {
+   "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -947,3 +947,3 @@\n     if _launch is not None:\n-        return _launch(url, wait, locate)\n+        return None\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m004",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 948,
+   "operator": "return None",
+   "path": "src/click/termui.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -220,3 +220,3 @@\n     url: str\n-    wait: bool = False\n+    wait: bool = True\n     locate: bool = False\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m005",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 221,
+   "operator": "constant flip",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -221,3 +221,3 @@\n     wait: bool = False\n-    locate: bool = False\n+    locate: bool = True\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m006",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 222,
+   "operator": "constant flip",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -231,3 +231,3 @@\n     def record(url: str, wait: bool, locate: bool) -> int:\n-        launches.append(LaunchCall(url, wait, locate))\n+        pass\n         return 0\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m007",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 232,
+   "operator": "delete statement",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -232,3 +232,3 @@\n         launches.append(LaunchCall(url, wait, locate))\n-        return 0\n+        return 1\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-8"
+   ],
+   "id": "m008",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 233,
+   "operator": "constant n+1",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -232,3 +232,3 @@\n         launches.append(LaunchCall(url, wait, locate))\n-        return 0\n+        return None\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-8"
+   ],
+   "id": "m009",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 233,
+   "operator": "return None",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -234,3 +234,3 @@\n \n-    old_launch = termui._launch\n+    pass\n     termui._launch = record\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m010",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 235,
+   "operator": "delete statement",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -235,3 +235,3 @@\n     old_launch = termui._launch\n-    termui._launch = record\n+    pass\n     try:\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m011",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 236,
+   "operator": "delete statement",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -237,3 +237,3 @@\n     try:\n-        yield\n+        pass\n     finally:\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m012",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 238,
+   "operator": "delete statement",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -239,3 +239,3 @@\n     finally:\n-        termui._launch = old_launch\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m013",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 240,
+   "operator": "delete statement",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -316,3 +316,3 @@\n         self.exc_info = exc_info\n-        self.launches = list(launches) if launches is not None else []\n+        self.launches = list(launches) if (launches is None) else []\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m014",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 317,
+   "operator": "compare IsNot->Is",
+   "path": "src/click/testing.py"
+  },
+  {
+   "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -316,3 +316,3 @@\n         self.exc_info = exc_info\n-        self.launches = list(launches) if launches is not None else []\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m015",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 317,
+   "operator": "delete statement",
+   "path": "src/click/testing.py"
+  }
+ ],
+ "passed": true,
+ "real_gaps_remaining": 0,
+ "sampled": false,
+ "seed": 1234,
+ "survived": 0,
+ "survivors": [],
+ "threshold": 0.85
+}

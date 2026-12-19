@@ -1,0 +1,225 @@
+.............................F.FF.........F..F...                        [100%]
+=================================== FAILURES ===================================
+_________________ test_req5_resolve_command_returns_full_name __________________
+
+    def test_req5_resolve_command_returns_full_name():
+        """REQ-5; technique: equivalence partitioning"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp)
+>       assert grp.resolve_command(ctx, ["stat", "a", "b"]) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "status",
+            grp.commands["status"],
+            ["a", "b"],
+        )
+
+tests/test_crucible_click_c_group_prefix_matching.py:283: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x77fb953242f0>
+args = ['stat', 'a', 'b']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    break
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                cmd_name, cmd = candidates[0]
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+                raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'stat'.
+
+src/click/core.py:2146: NoSuchCommand
+_____________________ test_req5_info_name_and_args_passed ______________________
+
+    def test_req5_info_name_and_args_passed():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(prefix_matching=True)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("name")
+        @click.pass_context
+        def status(ctx, name):
+            click.echo(f"{ctx.info_name}:{name}")
+    
+        @cli.command()
+        def start():
+            pass
+    
+        runner = CliRunner()
+        r = runner.invoke(cli, ["stat", "alice"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:326: AssertionError
+_______________________ test_req5_unique_prefix_property _______________________
+
+    def test_req5_unique_prefix_property():
+        """REQ-5; technique: property"""
+        rng = random.Random(1234)
+        checked = 0
+        attempts = 0
+        while checked < 200 and attempts < 5000:
+            attempts += 1
+            names = set()
+            for _ in range(rng.randint(1, 6)):
+                names.add("".join(rng.choice("abc") for _ in range(rng.randint(1, 5))))
+            names = sorted(names)
+            grp = _make(names)
+            ctx = _ctx(grp)
+            name = rng.choice(names)
+            prefix = name[: rng.randint(1, len(name))]
+            cands = [n for n in names if n.startswith(prefix)]
+            if cands != [name]:
+                continue
+            rest = ["x", str(checked)]
+>           assert grp.resolve_command(ctx, [prefix] + rest) == (
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                name,
+                grp.commands[name],
+                rest,
+            )
+
+tests/test_crucible_click_c_group_prefix_matching.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x77fb95327290>
+args = ['bac', 'x', '4']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    break
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                cmd_name, cmd = candidates[0]
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+                raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'bac'.
+
+src/click/core.py:2146: NoSuchCommand
+__________________ test_req7_resilient_unique_prefix_resolves __________________
+
+    def test_req7_resilient_unique_prefix_resolves():
+        """REQ-7; technique: equivalence partitioning"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp, resilient_parsing=True)
+>       assert grp.resolve_command(ctx, ["stat", "x"]) == (
+            "status",
+            grp.commands["status"],
+            ["x"],
+        )
+E       AssertionError: assert (None, None, ['x']) == ('status', <C...tatus>, ['x'])
+E         
+E         At index 0 diff: None != 'status'
+E         Use -v to get more diff
+
+tests/test_crucible_click_c_group_prefix_matching.py:458: AssertionError
+_____________________ test_req8_chain_sequence_of_prefixes _____________________
+
+    def test_req8_chain_sequence_of_prefixes():
+        """REQ-8; technique: state / sequence"""
+        grp = _make(["start", "stop"], chain=True)
+        runner = CliRunner()
+        r = runner.invoke(grp, ["sta", "sto"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:492: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_resolve_command_returns_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_info_name_and_args_passed
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_unique_prefix_property
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_unique_prefix_resolves
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_sequence_of_prefixes
+5 failed, 44 passed in 0.13s

@@ -1,0 +1,20 @@
+{
+ "axis": "D",
+ "llm": {
+  "cached_calls": 2,
+  "live_calls": 1,
+  "replay": false
+ },
+ "reqs": 8,
+ "task_id": "click-d-command-examples-section",
+ "verify": {
+  "existing_at_base": 2459,
+  "fail_to_pass": 57,
+  "feature": 58,
+  "ok": false,
+  "pass_to_pass": 2434,
+  "problems": [
+   "1 feature tests fail with the solution"
+  ]
+ }
+}

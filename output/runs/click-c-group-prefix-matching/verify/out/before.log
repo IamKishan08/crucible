@@ -1,0 +1,1811 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 23%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF....................................... [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+......sssssssssssssssssssss..................ss......................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+.................................................s...................... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+.....................................................                    [100%]
+=================================== FAILURES ===================================
+__________________ test_req1_group_attribute_default_and_true __________________
+
+    def test_req1_group_attribute_default_and_true():
+        """REQ-1; technique: equivalence partitioning
+        The attribute defaults to False and stores True when passed."""
+>       assert click.Group().prefix_matching is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'prefix_matching'
+
+tests/test_crucible_click_c_group_prefix_matching.py:40: AttributeError
+___________________ test_req1_signature_position_and_default ___________________
+
+    def test_req1_signature_position_and_default():
+        """REQ-1; technique: equivalence partitioning
+        prefix_matching sits after result_callback and before **kwargs, default False."""
+        params = inspect.signature(click.Group.__init__).parameters
+        names = list(params)
+>       assert "prefix_matching" in names
+E       AssertionError: assert 'prefix_matching' in ['self', 'name', 'commands', 'invoke_without_command', 'no_args_is_help', 'subcommand_metavar', ...]
+
+tests/test_crucible_click_c_group_prefix_matching.py:50: AssertionError
+_______________ test_req1_decorators_and_collection_pass_through _______________
+
+    def test_req1_decorators_and_collection_pass_through():
+        """REQ-1; technique: equivalence partitioning
+        click.group, Group.group and CommandCollection forward the flag."""
+    
+>       @click.group(prefix_matching=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c112f50500>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req1_decorators_and_collection_pass_through.<locals>.cli at 0x77c10cb7fa60>, 'help': None, 'params': [], 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+______________________ test_req1_subgroups_do_not_inherit ______________________
+
+    def test_req1_subgroups_do_not_inherit():
+        """REQ-1; technique: equivalence partitioning
+        A subgroup has prefix_matching=False unless passed explicitly."""
+    
+>       @click.group(prefix_matching=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccac3b0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req1_subgroups_do_not_inherit.<locals>.cli at 0x77c10cb6cf40>, 'help': None, 'params': [], 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+________________ test_req2_exact_name_resolves_with_flag_false _________________
+
+    def test_req2_exact_name_resolves_with_flag_false():
+        """REQ-2; technique: equivalence partitioning
+        With explicit prefix_matching=False exact names still resolve normally."""
+>       g = _group(["status", "stop"], prefix_matching=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccaf920>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': False}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_______ test_req2_resolve_command_unknown_prefix_raises_no_such_command ________
+
+    def test_req2_resolve_command_unknown_prefix_raises_no_such_command():
+        """REQ-2; technique: negative / error cases
+        resolve_command with 'sta' raises NoSuchCommand when the flag is False."""
+>       g = _group(["status", "stop"], prefix_matching=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccaf950>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': False}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_______________ test_req2_unique_prefix_still_fails_without_flag _______________
+
+    def test_req2_unique_prefix_still_fails_without_flag():
+        """REQ-2; technique: negative / error cases
+        A unique prefix is not matched when prefix_matching=False."""
+>       g = _group(["status", "stop"], prefix_matching=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccb03b0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': False}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_________________ test_req2_default_prefix_is_no_such_command __________________
+
+    def test_req2_default_prefix_is_no_such_command():
+        """REQ-2; technique: negative / error cases
+        Commands start/status/stop: 'sta' fails by default; contrast with the flag on."""
+>       g = _group(["start", "status", "stop"], prefix_matching=False)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccaff20>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': False}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_____________________ test_req2_decorator_default_is_false _____________________
+
+    def test_req2_decorator_default_is_false():
+        """REQ-2; technique: equivalence partitioning
+        click.group() without the flag has prefix_matching False and no prefix matching."""
+    
+        @click.group()
+        def plain():
+            pass
+    
+        @plain.command()
+        def status():
+            click.echo("status")
+    
+>       assert plain.prefix_matching is False
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'prefix_matching'
+
+tests/test_crucible_click_c_group_prefix_matching.py:185: AttributeError
+___________ test_req3_resolution_order_table[exact_wins_over_prefix] ___________
+
+names = ['st', 'start'], use_normalizer = False, token = 'st', exit_code = 0
+expected = 'st\n'
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c112f71a00>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_____ test_req3_resolution_order_table[full_name_that_is_prefix_of_other] ______
+
+names = ['stop', 'stopall'], use_normalizer = False, token = 'stop'
+exit_code = 0, expected = 'stop\n'
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccb2c60>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+__________ test_req3_resolution_order_table[exact_before_normalized] ___________
+
+names = ['Go', 'go', 'gone'], use_normalizer = True, token = 'Go', exit_code = 0
+expected = 'Go\n'
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccb0d10>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}, 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_______ test_req3_resolution_order_table[normalized_exact_before_prefix] _______
+
+names = ['start', 'starter'], use_normalizer = True, token = 'START'
+exit_code = 0, expected = 'start\n'
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccb2270>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}, 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+________ test_req3_resolution_order_table[prefix_unique_no_normalizer] _________
+
+names = ['start', 'stop'], use_normalizer = False, token = 'sta', exit_code = 0
+expected = 'start\n'
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccaf440>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_____ test_req3_resolution_order_table[prefix_unique_on_normalized_token] ______
+
+names = ['start', 'stop'], use_normalizer = True, token = 'STA', exit_code = 0
+expected = 'start\n'
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3de8d0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}, 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_______ test_req3_resolution_order_table[prefix_ambiguous_no_normalizer] _______
+
+names = ['start', 'stop'], use_normalizer = False, token = 'st', exit_code = 2
+expected = "Error: Ambiguous command 'st'. Could be: start, stop."
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3ddc70>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_____ test_req3_resolution_order_table[prefix_ambiguous_normalized_token] ______
+
+names = ['start', 'stop'], use_normalizer = True, token = 'ST', exit_code = 2
+expected = "Error: Ambiguous command 'st'. Could be: start, stop."
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3dd310>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}, 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+___ test_req3_resolution_order_table[miss_case_sensitive_without_normalizer] ___
+
+names = ['start', 'stop'], use_normalizer = False, token = 'STA', exit_code = 2
+expected = "Error: No such command 'STA'."
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3dc0e0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+___ test_req3_resolution_order_table[miss_with_normalizer_reports_original] ____
+
+names = ['start', 'stop'], use_normalizer = True, token = 'XYZ', exit_code = 2
+expected = "Error: No such command 'XYZ'."
+
+    @pytest.mark.parametrize(
+        "names, use_normalizer, token, exit_code, expected",
+        _REQ3_CASES,
+        ids=[
+            "exact_wins_over_prefix",
+            "full_name_that_is_prefix_of_other",
+            "exact_before_normalized",
+            "normalized_exact_before_prefix",
+            "prefix_unique_no_normalizer",
+            "prefix_unique_on_normalized_token",
+            "prefix_ambiguous_no_normalizer",
+            "prefix_ambiguous_normalized_token",
+            "miss_case_sensitive_without_normalizer",
+            "miss_with_normalizer_reports_original",
+        ],
+    )
+    def test_req3_resolution_order_table(names, use_normalizer, token, exit_code, expected):
+        """REQ-3; technique: decision table
+        Exact, normalized exact, prefix (on lookup token), then NoSuchCommand."""
+        kwargs = {"prefix_matching": True}
+        if use_normalizer:
+            kwargs["context_settings"] = {"token_normalize_func": str.lower}
+>       g = _group(names, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3da210>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}, 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+__________________ test_req3_no_match_raises_no_such_command ___________________
+
+    def test_req3_no_match_raises_no_such_command():
+        """REQ-3; technique: negative / error cases
+        With the flag on, a token matching nothing raises NoSuchCommand, exit code 2."""
+>       g = _group(["start", "status", "stop"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3db320>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+________________ test_req3_option_like_token_handled_as_option _________________
+
+    def test_req3_option_like_token_handled_as_option():
+        """REQ-3; technique: negative / error cases
+        An option-looking token is handled as an option, not prefix-matched."""
+>       g = _group(["bogus-cmd", "start"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3df080>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+______________ test_req4_hidden_commands_excluded_from_candidates ______________
+
+    def test_req4_hidden_commands_excluded_from_candidates():
+        """REQ-4; technique: equivalence partitioning
+        Hidden commands are never chosen by prefix nor listed, but work by exact name."""
+>       g = _group(["start", "status", "stop"], hidden=("status",), prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3dc9b0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_____________ test_req4_case_sensitive_and_none_commands_excluded ______________
+
+    def test_req4_case_sensitive_and_none_commands_excluded():
+        """REQ-4; technique: equivalence partitioning
+        startswith is case-sensitive; names whose get_command is None are excluded."""
+>       g = _group(["start"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3d8050>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_____________ test_req4_command_collection_sources_are_candidates ______________
+
+    def test_req4_command_collection_sources_are_candidates():
+        """REQ-4; technique: equivalence partitioning
+        CommandCollection candidates include commands from its sources."""
+        s1 = _group(["start"], name="s1")
+        s2 = _group(["stop"], name="s2")
+>       coll = click.CommandCollection(name="cli", sources=[s1, s2], prefix_matching=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:337: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:2165: in __init__
+    super().__init__(name, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'CommandCollection' object has no attribute 'name'") raised in repr()] CommandCollection object at 0x77c10d3d93a0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+___________ test_req4_alnum_first_with_punctuation_later_is_matched ____________
+
+    def test_req4_alnum_first_with_punctuation_later_is_matched():
+        """REQ-4; technique: equivalence partitioning
+        Tokens starting alphanumeric but containing punctuation are prefix-matched."""
+    
+>       @click.group(prefix_matching=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:351: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3da150>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req4_alnum_first_with_punctuation_later_is_matched.<locals>.cli at 0x77c10cb6fe20>, 'help': None, 'params': [], 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+________________ test_req4_ambiguous_with_non_alnum_second_char ________________
+
+    def test_req4_ambiguous_with_non_alnum_second_char():
+        """REQ-4; technique: equivalence partitioning
+        'db-' with db-up and db-down is ambiguous, not unknown."""
+>       g = _group(["db-up", "db-down"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3de840>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+____________ test_req4_non_alnum_first_tokens_never_prefix_matched _____________
+
+    def test_req4_non_alnum_first_tokens_never_prefix_matched():
+        """REQ-4; technique: equivalence partitioning
+        Tokens starting with '-', '_' or empty go straight to the unknown-command path."""
+>       g = _group(["_foobar", "xray", "start"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3db2f0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+______________________ test_req4_token_length_boundaries _______________________
+
+    def test_req4_token_length_boundaries():
+        """REQ-4; technique: boundary values
+        One-char token, digit-first token, full-length token and one-past-full token."""
+>       g = _group(["status", "1st", "2nd"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:413: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3da270>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+__________________ test_req5_invoked_subcommand_is_full_name ___________________
+
+    def test_req5_invoked_subcommand_is_full_name():
+        """REQ-5; technique: equivalence partitioning
+        ctx.invoked_subcommand is the full name when a prefix was typed."""
+    
+>       @click.group(prefix_matching=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:438: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3da5a0>
+name = 'h', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req5_invoked_subcommand_is_full_name.<locals>.h at 0x77c10cb6fce0>, 'help': None, 'params': [], 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_________________ test_req5_info_name_and_usage_use_full_name __________________
+
+    def test_req5_info_name_and_usage_use_full_name():
+        """REQ-5; technique: equivalence partitioning
+        Sub-context info_name is the full name; usage shows the full name."""
+    
+>       @click.group(prefix_matching=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:456: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d2e83e0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req5_info_name_and_usage_use_full_name.<locals>.cli at 0x77c10cb6e980>, 'help': None, 'params': [], 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+______________ test_req5_remaining_args_passed_and_resolve_return ______________
+
+    def test_req5_remaining_args_passed_and_resolve_return():
+        """REQ-5; technique: equivalence partitioning
+        resolve_command returns (full_name, cmd, args[1:]); args reach the subcommand."""
+    
+>       @click.group(prefix_matching=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:483: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3da810>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req5_remaining_args_passed_and_resolve_return.<locals>.cli at 0x77c10cb6f380>, 'help': None, 'params': [], 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_______________________ test_req5_unique_prefix_property _______________________
+
+    def test_req5_unique_prefix_property():
+        """REQ-5; technique: property
+        For random names, every unique prefix resolves to its full name."""
+        rng = random.Random(1234)
+        names = set()
+        while len(names) < 15:
+            length = rng.randint(3, 7)
+            names.add("".join(rng.choice("abc") for _ in range(length)))
+        names = sorted(names)
+>       g = _group(names, prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3deb40>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_____________ test_req6_plain_usage_error_with_context_and_message _____________
+
+    def test_req6_plain_usage_error_with_context_and_message():
+        """REQ-6; technique: negative / error cases
+        Ambiguity raises a plain UsageError with the group's ctx and exact message."""
+>       g = _group(["start", "status", "stop"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:548: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d4c5e50>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+__________________ test_req6_standalone_output_and_exit_code ___________________
+
+    def test_req6_standalone_output_and_exit_code():
+        """REQ-6; technique: negative / error cases
+        Standalone mode prints usage, hint and error, and exits with code 2."""
+    
+>       @click.group(prefix_matching=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:562: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3d2e40>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req6_standalone_output_and_exit_code.<locals>.cli at 0x77c10c710540>, 'help': None, 'params': [], 'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+____________ test_req6_candidate_order_independent_of_registration _____________
+
+    def test_req6_candidate_order_independent_of_registration():
+        """REQ-6; technique: order / permutation
+        Registration order never changes the sorted candidate list."""
+        expected = "Error: Ambiguous command 'st'. Could be: start, status, stop."
+        for perm in itertools.permutations(["stop", "start", "status"]):
+>           g = _group(list(perm), prefix_matching=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:589: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3d2630>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_____________________ test_req6_candidate_count_boundaries _____________________
+
+    def test_req6_candidate_count_boundaries():
+        """REQ-6; technique: boundary values
+        One candidate resolves; two and many are ambiguous with sorted() order."""
+        runner = CliRunner()
+    
+>       one = _group(["alpha", "beta"], prefix_matching=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:600: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3d3ad0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+______________ test_req7_unique_prefix_resolves_in_resilient_mode ______________
+
+    def test_req7_unique_prefix_resolves_in_resilient_mode():
+        """REQ-7; technique: equivalence partitioning
+        A unique prefix still resolves when resilient_parsing is True."""
+>       g = _group(["start", "status", "stop"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:628: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3dea50>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+__________ test_req7_ambiguous_and_missing_return_none_without_error ___________
+
+    def test_req7_ambiguous_and_missing_return_none_without_error():
+        """REQ-7; technique: negative / error cases
+        Ambiguous or unknown tokens return (None, None, args[1:]) in resilient mode."""
+>       g = _group(["start", "status", "stop"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:640: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10d3da9f0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_______________ test_req8_chain_resolves_each_token_in_sequence ________________
+
+    def test_req8_chain_resolves_each_token_in_sequence():
+        """REQ-8; technique: state / sequence
+        Every token in a chain is prefix-resolved and invoked in order."""
+>       g = _group(["start", "stop"], chain=True, prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:654: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccaf560>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = True
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+_________________ test_req8_chain_ambiguous_later_token_errors _________________
+
+    def test_req8_chain_ambiguous_later_token_errors():
+        """REQ-8; technique: state / sequence
+        An ambiguous token later in a chain produces the ambiguity usage error."""
+>       g = _group(["start", "stop"], chain=True, prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c112cdc950>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = True
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+________________ test_req8_repeated_invocations_are_consistent _________________
+
+    def test_req8_repeated_invocations_are_consistent():
+        """REQ-8; technique: state / sequence
+        Repeated invocations of the same group give consistent results."""
+>       g = _group(["start", "status", "stop"], prefix_matching=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:677: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_prefix_matching.py:26: in _group
+    grp = click.Group(name, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccb32f0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+___________________ test_req8_nested_groups_use_own_setting ____________________
+
+    def test_req8_nested_groups_use_own_setting():
+        """REQ-8; technique: equivalence partitioning
+        Each nested group applies its own prefix_matching setting."""
+        runner = CliRunner()
+    
+>       parent_on = click.Group("cli", prefix_matching=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:692: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x77c10ccae540>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'prefix_matching': True}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'prefix_matching'
+
+src/click/core.py:1743: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_group_attribute_default_and_true
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_signature_position_and_default
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_decorators_and_collection_pass_through
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_subgroups_do_not_inherit
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_exact_name_resolves_with_flag_false
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_resolve_command_unknown_prefix_raises_no_such_command
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_unique_prefix_still_fails_without_flag
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_prefix_is_no_such_command
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_decorator_default_is_false
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[exact_wins_over_prefix]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[full_name_that_is_prefix_of_other]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[exact_before_normalized]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[normalized_exact_before_prefix]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[prefix_unique_no_normalizer]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[prefix_unique_on_normalized_token]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[prefix_ambiguous_no_normalizer]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[prefix_ambiguous_normalized_token]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[miss_case_sensitive_without_normalizer]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[miss_with_normalizer_reports_original]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_no_match_raises_no_such_command
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_option_like_token_handled_as_option
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_hidden_commands_excluded_from_candidates
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_case_sensitive_and_none_commands_excluded
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_command_collection_sources_are_candidates
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_alnum_first_with_punctuation_later_is_matched
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_ambiguous_with_non_alnum_second_char
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_non_alnum_first_tokens_never_prefix_matched
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_token_length_boundaries
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_invoked_subcommand_is_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_info_name_and_usage_use_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_remaining_args_passed_and_resolve_return
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_unique_prefix_property
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_plain_usage_error_with_context_and_message
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_order_independent_of_registration
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_unique_prefix_resolves_in_resilient_mode
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_ambiguous_and_missing_return_none_without_error
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_resolves_each_token_in_sequence
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_ambiguous_later_token_errors
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_repeated_invocations_are_consistent
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_groups_use_own_setting
+42 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.21s

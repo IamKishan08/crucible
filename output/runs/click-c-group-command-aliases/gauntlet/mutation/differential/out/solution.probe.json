@@ -1,0 +1,1 @@
+{"demo: python demo.py --help": [0, "Usage: demo.py [OPTIONS] COMMAND [ARGS]...\n\n  Manage items.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  list (ls, l)  List all items.\n  remove (rm)   Remove an item.\n", ""], "demo: python demo.py ls": [0, "listing\n", ""], "demo: python demo.py rm foo": [0, "removing foo\n", ""]}

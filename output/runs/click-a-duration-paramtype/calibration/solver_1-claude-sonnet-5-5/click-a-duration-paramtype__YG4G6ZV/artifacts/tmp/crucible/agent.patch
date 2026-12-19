@@ -1,0 +1,129 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..bc14585 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -67,6 +67,7 @@ from .types import STRING as STRING
+ from .types import Tuple as Tuple
+ from .types import UNPROCESSED as UNPROCESSED
+ from .types import UUID as UUID
++from .types import Duration as Duration
+ from .utils import echo as echo
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..86cc76d 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -1435,3 +1437,98 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++
++
++_DURATION_RE = re.compile(
++    r"(?:(?P<d>[0-9]+)d)?(?:(?P<h>[0-9]+)h)?(?:(?P<m>[0-9]+)m)?(?:(?P<s>[0-9]+)s)?",
++    re.ASCII,
++)
++
++
++def _format_duration(value: timedelta) -> str:
++    total = value.days * 86400 + value.seconds
++    days, rem = divmod(total, 86400)
++    hours, rem = divmod(rem, 3600)
++    minutes, seconds = divmod(rem, 60)
++    out = ""
++    for n, u in ((days, "d"), (hours, "h"), (minutes, "m"), (seconds, "s")):
++        if n:
++            out += f"{n}{u}"
++    return out or "0s"
++
++
++class Duration(ParamType):
++    """Parses compact duration strings such as ``1h30m`` into
++    :class:`datetime.timedelta`, with optional inclusive bounds.
++    """
++
++    name = "duration"
++
++    def __init__(self, min: timedelta | None = None, max: timedelta | None = None):
++        for bound in (min, max):
++            if bound is not None and not isinstance(bound, timedelta):
++                raise TypeError("Duration bounds must be datetime.timedelta or None.")
++
++        for bound in (min, max):
++            if bound is not None and (
++                bound < timedelta(0) or bound.microseconds != 0
++            ):
++                raise ValueError("Duration bounds must be non-negative whole seconds.")
++
++        if min is not None and max is not None and min > max:
++            raise ValueError("min must not be greater than max.")
++
++        self.min = min
++        self.max = max
++
++    def to_info_dict(self) -> dict[str, t.Any]:
++        return {
++            "param_type": "Duration",
++            "name": self.name,
++            "min": self.min,
++            "max": self.max,
++        }
++
++    def _range_str(self) -> str:
++        if self.min is not None and self.max is not None:
++            return f"{_format_duration(self.min)}<=x<={_format_duration(self.max)}"
++        if self.min is not None:
++            return f"x>={_format_duration(self.min)}"
++        return f"x<={_format_duration(self.max)}"  # type: ignore[arg-type]
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.Any:
++        if isinstance(value, timedelta):
++            return value
++
++        text = value if isinstance(value, str) else str(value)
++        m = _DURATION_RE.fullmatch(text)
++
++        if m is None or not text:
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        mult = {"d": 86400, "h": 3600, "m": 60, "s": 1}
++        total = sum(int(v) * mult[k] for k, v in m.groupdict().items() if v)
++
++        try:
++            result = timedelta(seconds=total)
++        except OverflowError:
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        if (self.min is not None and result < self.min) or (
++            self.max is not None and result > self.max
++        ):
++            self.fail(
++                f"{_format_duration(result)} is not in the range"
++                f" {self._range_str()}.",
++                param,
++                ctx,
++            )
++
++        return result
++
++    def __repr__(self) -> str:
++        if self.min is None and self.max is None:
++            return "Duration"
++        return f"<Duration {self._range_str()}>"

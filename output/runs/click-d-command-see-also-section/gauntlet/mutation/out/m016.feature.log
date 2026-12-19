@@ -1,0 +1,81 @@
+..................FF......F....                                          [100%]
+=================================== FAILURES ===================================
+______________________ test_req4_boundary_empty_one_many _______________________
+
+    def test_req4_boundary_empty_one_many():
+        """REQ-4; technique: boundary values"""
+        runner = CliRunner()
+    
+        cli_none, _ = _vcs([])
+        out_empty = runner.invoke(cli_none, ["status", "--help"]).output
+        assert "See also" not in out_empty
+>       assert out_empty.endswith("  --help  Show this message and exit.\n")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x7039796ad290>('  --help  Show this message and exit.\n')
+E        +    where <built-in method endswith of str object at 0x7039796ad290> = ''.endswith
+
+tests/test_crucible_click_d_command_see_also_section.py:396: AssertionError
+________________________ test_req4_empty_writes_nothing ________________________
+
+    def test_req4_empty_writes_nothing():
+        """REQ-4; technique: boundary values"""
+        cmd = click.Command("x", see_also=[])
+>       text, _ = _direct_render(cmd)
+                  ^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:434: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:58: in _direct_render
+    cmd.format_see_also(ctx, formatter)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command x>, ctx = <click.core.Context object at 0x703977c84920>
+formatter = <click.formatting.HelpFormatter object at 0x703977c84aa0>
+
+    def format_see_also(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the "See also" section into the formatter if
+        :attr:`see_also` is not empty. Names matching a sibling command in
+        the parent group are shown with that command's short help.
+        """
+        if not self.see_also:
+            pass
+    
+        parent_group: Group | None = None
+    
+        if ctx.parent is not None and isinstance(ctx.parent.command, Group):
+            parent_group = ctx.parent.command
+    
+>       limit = formatter.width - 6 - max(len(name) for name in self.see_also)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: max() iterable argument is empty
+
+src/click/core.py:1320: ValueError
+____________________ test_req6_property_behaviour_unchanged ____________________
+
+    def test_req6_property_behaviour_unchanged():
+        """REQ-6; technique: property"""
+        rng = random.Random(1234)
+        runner = CliRunner()
+        base_cli, base_run = _req6_build(None)
+        base_results = {}
+        arg_sets = [
+            ["run", "--n", "3", "thing"],
+            ["run", "--bogus"],
+            ["run"],
+            ["--help"],
+            ["nosuch"],
+            ["run", "--n", "x", "y"],
+        ]
+        for args in arg_sets:
+            r = runner.invoke(base_cli, args)
+            base_results[tuple(args)] = (r.output, r.exit_code)
+>       base_usage = runner.invoke(base_cli, ["run", "--help"]).output.splitlines()[0]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/test_crucible_click_d_command_see_also_section.py:681: IndexError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_boundary_empty_one_many
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_empty_writes_nothing
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_property_behaviour_unchanged
+3 failed, 28 passed in 0.35s

@@ -1,0 +1,303 @@
+{
+ "fair": 42,
+ "judged": 42,
+ "passed": true,
+ "unfair": 0,
+ "unfair_tests": [],
+ "verdicts": [
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "It is always a new `dict[str, str]`, a copy of the given mapping that keeps its insertion order.",
+   "test": "test_req1_attribute_is_new_dict_copy",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "When the parameter is `None` or omitted, the attribute is an empty `dict`.",
+   "test": "test_req1_none_and_omitted_give_empty_dict",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "Later changes to the original mapping do not affect the group.",
+   "test": "test_req1_later_mutation_of_original_does_not_affect_group",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "The parameter passes through the existing decorators unchanged... `@click.group(command_aliases=...)`, `@some_group.group(command_aliases=...)`, `click.CommandCollection(..., command_aliases=...)`; Keys and values are not type-checked at construction time.",
+   "test": "test_req1_decorators_and_collection_forward_parameter",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "a copy of the given mapping that keeps its insertion order.",
+   "test": "test_req1_empty_one_many_keep_insertion_order",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "Invoking a group with an alias runs the target command exactly as if the target name had been typed. The remaining tokens are passed to the target unchanged.",
+   "test": "test_req2_alias_runs_target_with_remaining_tokens",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "An alias may point to a hidden command. The alias still resolves.",
+   "test": "test_req2_alias_to_hidden_command_resolves",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "This works in normal mode and in `chain=True` mode, where each subcommand token in the chain may be an alias.",
+   "test": "test_req2_chain_mode_each_token_may_be_alias",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "Resolution steps 3 and 4 with token_normalize_func; \"The subcommand's context gets the real name as its `info_name`.\"",
+   "test": "test_req2_chain_mode_with_normalizer_runs_targets_in_order",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "resolves the first token by trying these steps in order... 1. get_command(tok) 2. alias 3. normalized command 4. normalized alias; `resolve_command` returns the target's real name as its first tuple element.",
+   "test": "test_req2_decision_table_resolution_steps",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "A token that is neither a command nor an alias (nor matches after normalization) behaves exactly as before: `NoSuchCommand` is raised",
+   "test": "test_req2_decision_table_unresolved_tokens_fail",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "It stops at the first step that finds a command. (steps 1-4 in order)",
+   "test": "test_req2_decision_table_step_priorities",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "Any number of aliases may point to the same target.",
+   "test": "test_req2_many_aliases_same_target",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "`resolve_command` returns the target's real name as its first tuple element.",
+   "test": "test_req3_resolve_command_returns_real_name",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "`ctx.invoked_subcommand` is the real name in non-chain mode.",
+   "test": "test_req3_invoked_subcommand_is_real_name",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "For example, `cli ls --help` prints a usage line of `Usage: cli list [OPTIONS]`.",
+   "test": "test_req3_subcommand_info_name_and_usage",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "The subcommand's context gets the real name as its `info_name`.",
+   "test": "test_req3_info_name_seen_inside_command",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "`Group.list_commands(ctx)` does not include aliases. `Group.get_command(ctx, alias)` returns `None` for an alias that is not itself a registered command name.",
+   "test": "test_req4_list_and_get_command_ignore_aliases",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "`Group.to_info_dict` is unchanged.",
+   "test": "test_req4_to_info_dict_unchanged",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Shell completion of subcommand names does not offer aliases.",
+   "test": "test_req4_completion_does_not_offer_aliases",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "`NoSuchCommand` is raised, for example `Error: No such command 'frobnicate'.`, exit code 2. Suggestions are computed from registered command names only, never from aliases.",
+   "test": "test_req4_unknown_token_no_such_command",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Suggestions are computed from registered command names only, never from aliases; behaves exactly as before.",
+   "test": "test_req4_unknown_token_with_normalizer_suggests_real_names_only",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "The documented `--help` output block with `list (ls, l)  List all items.` and `remove (rm)   Remove an item.`",
+   "test": "test_req5_help_matches_documented_example",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "Hidden commands are still omitted, together with their aliases.",
+   "test": "test_req5_hidden_command_and_its_aliases_omitted",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "first column `<name> (<alias1>, <alias2>, ...)`; Commands without aliases are shown exactly as before.",
+   "test": "test_req5_zero_one_many_aliases",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "They appear in the insertion order of `command_aliases`.",
+   "test": "test_req5_alias_order_follows_insertion_order",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "The aliases are those whose target equals `<name>`. They appear in the insertion order of `command_aliases`.",
+   "test": "test_req5_same_help_regardless_of_registration_or_interleaving",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "`Alias '<alias>' conflicts with a registered command of the same name.` ... With `standalone_mode=False` the `ValueError` propagates to the caller.",
+   "test": "test_req6_conflict_raises_exact_value_error",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "it is not turned into an `Error:` usage message. With `CliRunner.invoke` the result has `exit_code == 1` and `result.exception` is that `ValueError`.",
+   "test": "test_req6_conflict_via_runner_exit_code_and_no_error_prefix",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "An alias is conflicting when it is equal to a name in `self.list_commands(ctx)`... formatted with Python `repr()`.",
+   "test": "test_req6_conflict_with_hidden_command_and_repr_formatting",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "Documented dangling alias example: exit code 1, ValueError, message `Alias 'ls' points to 'lst', which is not a registered command.`",
+   "test": "test_req7_dangling_documented_example",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "This rule also covers: an alias whose target is another alias, and an alias pointing to itself when no command of that name exists.",
+   "test": "test_req7_dangling_classes",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "`click.CommandCollection(..., command_aliases=...)`; dangling when its target is not in `self.list_commands(ctx)`.",
+   "test": "test_req7_command_collection_dangling_and_valid",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "Aliases are checked in the insertion order of `command_aliases`... The first violation found is raised and no further checks run.",
+   "test": "test_req8_first_violation_in_insertion_order",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "If an alias is both conflicting and dangling, the conflict message is reported.",
+   "test": "test_req8_conflict_reported_before_dangling_same_alias",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "Validation runs at the very beginning of `Group.parse_args(ctx, args)`. It runs on every call... Constructing the group never raises for invalid aliases. Commands may be registered after construction.",
+   "test": "test_req8_validation_runs_on_every_call",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "A nested group's aliases are only validated when that nested group itself parses arguments.",
+   "test": "test_req8_nested_group_validated_only_when_it_parses",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "before the `no_args_is_help` check, before `--help` is handled, before command resolution",
+   "test": "test_req8_validation_precedes_help_no_args_and_resolution",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "regardless of `ctx.resilient_parsing`. With `standalone_mode=False` the `ValueError` propagates to the caller.",
+   "test": "test_req8_resilient_parsing_and_standalone_false_propagate",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "An empty `command_aliases` never raises. The first violation found is raised.",
+   "test": "test_req8_empty_one_many_and_last_bad",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-9",
+   "source": "When `command_aliases` is omitted, `None`, or empty, every existing behaviour stays exactly as it is today.",
+   "test": "test_req9_omitted_none_empty_identical",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-9",
+   "source": "When `command_aliases` is omitted, `None`, or empty, every existing behaviour stays exactly as it is today.",
+   "test": "test_req9_property_random_groups_behave_identically",
+   "verdict": "fair"
+  }
+ ]
+}

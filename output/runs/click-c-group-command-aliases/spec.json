@@ -1,0 +1,123 @@
+{
+ "_context_modules": [
+  "click.core"
+ ],
+ "_llm_key": "a3a882ebb0f778ffbf665fca6a599f3cc40c08f6aae9b839f998354e53e4a083",
+ "demo": {
+  "commands": [
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--help"
+    ],
+    "title": "Help shows aliases next to real names"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "ls"
+    ],
+    "title": "Alias 'ls' runs the list command"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "rm",
+     "foo"
+    ],
+    "title": "Alias 'rm' runs remove with its argument"
+   }
+  ],
+  "files": {
+   "demo.py": "import click\n\n\n@click.group(command_aliases={\"ls\": \"list\", \"rm\": \"remove\", \"l\": \"list\"})\ndef cli():\n    \"\"\"Manage items.\"\"\"\n\n\n@cli.command(\"list\")\ndef list_():\n    \"\"\"List all items.\"\"\"\n    click.echo(\"listing\")\n\n\n@cli.command()\n@click.argument(\"name\")\ndef remove(name):\n    \"\"\"Remove an item.\"\"\"\n    click.echo(f\"removing {name}\")\n\n\nif __name__ == \"__main__\":\n    cli()\n"
+  }
+ },
+ "public_api": [
+  "click.core.Group.__init__(self, name=None, commands=None, invoke_without_command=False, no_args_is_help=None, subcommand_metavar=None, chain=False, result_callback=None, command_aliases: collections.abc.Mapping[str, str] | None = None, **kwargs)",
+  "click.core.Group.command_aliases: dict[str, str]",
+  "click.core.Group.resolve_command(ctx, args) -> tuple[str | None, Command | None, list[str]] (now resolves aliases, returns real name)",
+  "click.core.Group.parse_args(ctx, args) -> list[str] (now validates aliases first, raising ValueError)",
+  "click.core.Group.format_commands(ctx, formatter) (shows aliases next to real names)",
+  "click.decorators.group(..., command_aliases=...) via **attrs"
+ ],
+ "reqs": [
+  {
+   "id": "REQ-1",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values"
+   ],
+   "title": "command_aliases constructor parameter and attribute"
+  },
+  {
+   "id": "REQ-2",
+   "techniques": [
+    "equivalence partitioning",
+    "decision table",
+    "boundary values"
+   ],
+   "title": "Alias resolution order and invocation"
+  },
+  {
+   "id": "REQ-3",
+   "techniques": [
+    "equivalence partitioning"
+   ],
+   "title": "Real command name used after alias resolution"
+  },
+  {
+   "id": "REQ-4",
+   "techniques": [
+    "equivalence partitioning",
+    "negative / error cases"
+   ],
+   "title": "Aliases are not listed, completed or suggested"
+  },
+  {
+   "id": "REQ-5",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values",
+    "order / permutation"
+   ],
+   "title": "Aliases shown next to real name in help"
+  },
+  {
+   "id": "REQ-6",
+   "techniques": [
+    "negative / error cases"
+   ],
+   "title": "Conflicting alias rejected with exact ValueError"
+  },
+  {
+   "id": "REQ-7",
+   "techniques": [
+    "negative / error cases",
+    "equivalence partitioning"
+   ],
+   "title": "Dangling alias rejected with exact ValueError"
+  },
+  {
+   "id": "REQ-8",
+   "techniques": [
+    "order / permutation",
+    "state / sequence",
+    "negative / error cases",
+    "boundary values"
+   ],
+   "title": "Validation timing and error precedence"
+  },
+  {
+   "id": "REQ-9",
+   "techniques": [
+    "property",
+    "equivalence partitioning"
+   ],
+   "title": "No behaviour change without aliases"
+  }
+ ],
+ "technique_models": []
+}

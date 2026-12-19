@@ -1,0 +1,345 @@
+     ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+>           d = click.Duration()
+                ^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:449: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x72a4c64ac230>
+min = None, max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if not (bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            )):
+>               raise ValueError("Duration bounds must be non-negative whole seconds.")
+E               ValueError: Duration bounds must be non-negative whole seconds.
+
+src/click/types.py:648: ValueError
+_____ test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.] ______
+
+bounded = True, text = '3h', expected = '3h is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+>           d = click.Duration(min=td(minutes=1), max=td(hours=2))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:447: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x72a4c6463bc0>
+min = datetime.timedelta(seconds=60), max = datetime.timedelta(seconds=7200)
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if not (bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            )):
+>               raise ValueError("Duration bounds must be non-negative whole seconds.")
+E               ValueError: Duration bounds must be non-negative whole seconds.
+
+src/click/types.py:648: ValueError
+____________________ test_req8_decision_table[True-1h-None] ____________________
+
+bounded = True, text = '1h', expected = None
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+>           d = click.Duration(min=td(minutes=1), max=td(hours=2))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:447: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x72a4c64ac530>
+min = datetime.timedelta(seconds=60), max = datetime.timedelta(seconds=7200)
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if not (bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            )):
+>               raise ValueError("Duration bounds must be non-negative whole seconds.")
+E               ValueError: Duration bounds must be non-negative whole seconds.
+
+src/click/types.py:648: ValueError
+____ test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.] _____
+
+bounded = True, text = '10s', expected = '10s is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+>           d = click.Duration(min=td(minutes=1), max=td(hours=2))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:447: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x72a4c64b4770>
+min = datetime.timedelta(seconds=60), max = datetime.timedelta(seconds=7200)
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if not (bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            )):
+>               raise ValueError("Duration bounds must be non-negative whole seconds.")
+E               ValueError: Duration bounds must be non-negative whole seconds.
+
+src/click/types.py:648: ValueError
+______________ test_req8_malformed_with_bounds_reports_malformed _______________
+
+    def test_req8_malformed_with_bounds_reports_malformed():
+        """REQ-8; technique: negative / error cases"""
+>       r = click.Duration(min=td(minutes=1), max=td(hours=2))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:458: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x72a4c603aff0>
+min = datetime.timedelta(seconds=60), max = datetime.timedelta(seconds=7200)
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if not (bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            )):
+>               raise ValueError("Duration bounds must be non-negative whole seconds.")
+E               ValueError: Duration bounds must be non-negative whole seconds.
+
+src/click/types.py:648: ValueError
+__________________________ test_req9_cli_valid_inputs __________________________
+
+    def test_req9_cli_valid_inputs():
+        """REQ-9; technique: equivalence partitioning"""
+>       cli = _timeout_cli()
+              ^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:484: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:472: in _timeout_cli
+    type=click.Duration(**type_kwargs),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x72a4c60383b0>
+min = None, max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if not (bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            )):
+>               raise ValueError("Duration bounds must be non-negative whole seconds.")
+E               ValueError: Duration bounds must be non-negative whole seconds.
+
+src/click/types.py:648: ValueError
+_____________________________ test_req9_cli_errors _____________________________
+
+    def test_req9_cli_errors():
+        """REQ-9; technique: negative / error cases"""
+        runner = CliRunner()
+>       cli = _timeout_cli()
+              ^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:509: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:472: in _timeout_cli
+    type=click.Duration(**type_kwargs),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x72a4c64a8650>
+min = None, max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if not (bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            )):
+>               raise ValueError("Duration bounds must be non-negative whole seconds.")
+E               ValueError: Duration bounds must be non-negative whole seconds.
+
+src/click/types.py:648: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_public_class_export_and_name
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_attributes_stored_unchanged
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_info_dict
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr - Va...
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2d-expected0]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3h-expected1]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[5m-expected2]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90s-expected3]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1h30m-expected4]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d2h3m4s-expected5]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d4s-expected6]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2h7s-expected7]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[05m-expected8]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90m-expected9]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[25h-expected10]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3600s-expected11]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0s-expected0]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d0h0m0s-expected1]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d-expected2]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[1s-expected3]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[000s-expected4]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[59s-expected5]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[60s-expected6]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[24h-expected7]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d-expected8]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d23h59m59s-expected9]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_property_sum_of_components
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[90]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1x]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1H]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[-1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[+1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1.5h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[ 1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h ]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h 30m]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\n]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[\t1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h2h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[30m1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1hm]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1000000000d]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_exact_error_message
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_unit_order_permutations
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_timedelta_passthrough_and_str_conversion
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_non_string_malformed_uses_original_repr
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs0-5d-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs2-2m-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs3-3h-3h is not in the range x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs4-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs6-3h-3h is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs7-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_range_description_and_format_classes
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[0-0s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[1-1s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[59-59s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[60-1m]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[61-1m1s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3599-59m59s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3600-1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3601-1h1s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86399-23h59m59s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86400-1d]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86401-1d1s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[90000-1d1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_invalid_bounds_errors
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs5-ValueError-min must not be greater than max.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs6-None-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs7-None-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-1x-'1x' is not a valid duration.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1x-'1x' is not a valid duration.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-3h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_malformed_with_bounds_reports_malformed
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_valid_inputs
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors
+85 failed, 5 passed in 2.37s

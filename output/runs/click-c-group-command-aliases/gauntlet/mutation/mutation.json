@@ -1,0 +1,576 @@
+{
+ "by_operator": {
+  "boolean and<->or": {
+   "killed": 2,
+   "total": 2
+  },
+  "compare": {
+   "killed": 9,
+   "total": 9
+  },
+  "delete statement": {
+   "killed": 14,
+   "total": 15
+  },
+  "negate condition": {
+   "killed": 7,
+   "total": 7
+  },
+  "remove not": {
+   "killed": 1,
+   "total": 1
+  },
+  "string change": {
+   "killed": 2,
+   "total": 2
+  }
+ },
+ "changed_lines": {
+  "src/click/core.py": 61
+ },
+ "equivalent": 1,
+ "evaluated": 36,
+ "generated": 36,
+ "kill_rate": 1.0,
+ "kill_rate_formula": "killed / (evaluated - equivalent)",
+ "killed": 35,
+ "mutants": [
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1750,5 +1750,3 @@\n         #: Map of alias names to the names of the commands they stand for.\n-        self.command_aliases = (\n-            dict(command_aliases) if command_aliases is not None else {}\n-        )\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m001",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1751,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1751,3 +1751,3 @@\n         self.command_aliases = (\n-            dict(command_aliases) if command_aliases is not None else {}\n+            dict(command_aliases) if (command_aliases is None) else {}\n         )\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m002",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1752,
+   "operator": "compare IsNot->Is",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1993,3 +1993,3 @@\n         for alias, target in self.command_aliases.items():\n-            aliases_by_target.setdefault(target, []).append(alias)\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-5"
+   ],
+   "id": "m003",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1994,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2004,3 +2004,3 @@\n \n-            aliases = aliases_by_target.get(subcommand)\n+            pass\n             if aliases:\n",
+   "failed_reqs": [
+    "REQ-5",
+    "REQ-8"
+   ],
+   "id": "m004",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2005,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2005,3 +2005,3 @@\n             aliases = aliases_by_target.get(subcommand)\n-            if aliases:\n+            if not (aliases):\n                 subcommand = f\"{subcommand} ({', '.join(aliases)})\"\n",
+   "failed_reqs": [
+    "REQ-5",
+    "REQ-8"
+   ],
+   "id": "m005",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2006,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2006,3 +2006,3 @@\n             if aliases:\n-                subcommand = f\"{subcommand} ({', '.join(aliases)})\"\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-5"
+   ],
+   "id": "m006",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2007,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2027,3 +2027,3 @@\n         \"\"\"\n-        if not self.command_aliases:\n+        if (self.command_aliases):\n             return\n",
+   "failed_reqs": [
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m007",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2028,
+   "operator": "remove not",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2028,3 +2028,3 @@\n         if not self.command_aliases:\n-            return\n+            pass\n \n",
+   "failed_reqs": [],
+   "id": "m008",
+   "killed": false,
+   "killed_by": null,
+   "line": 2029,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2030,3 +2030,3 @@\n \n-        names = self.list_commands(ctx)\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m009",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2031,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2033,3 +2033,3 @@\n         for alias, target in self.command_aliases.items():\n-            if alias in names:\n+            if (alias not in names):\n                 raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m010",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2034,
+   "operator": "compare In->NotIn",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2033,3 +2033,3 @@\n         for alias, target in self.command_aliases.items():\n-            if alias in names:\n+            if not (alias in names):\n                 raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m011",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2034,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2034,8 +2034,3 @@\n             if alias in names:\n-                raise ValueError(\n-                    _(\n-                        \"Alias {alias!r} conflicts with a registered command\"\n-                        \" of the same name.\"\n-                    ).format(alias=alias)\n-                )\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m012",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2035,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2036,4 +2036,3 @@\n                     _(\n-                        \"Alias {alias!r} conflicts with a registered command\"\n-                        \" of the same name.\"\n+                        'XXAlias {alias!r} conflicts with a registered command of the same name.'\n                     ).format(alias=alias)\n",
+   "failed_reqs": [
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m013",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2037,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2041,3 +2041,3 @@\n \n-            if target not in names:\n+            if (target in names):\n                 raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m014",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2042,
+   "operator": "compare NotIn->In",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2041,3 +2041,3 @@\n \n-            if target not in names:\n+            if not (target not in names):\n                 raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m015",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2042,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2042,8 +2042,3 @@\n             if target not in names:\n-                raise ValueError(\n-                    _(\n-                        \"Alias {alias!r} points to {target!r}, which is not a\"\n-                        \" registered command.\"\n-                    ).format(alias=alias, target=target)\n-                )\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m016",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2043,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2044,4 +2044,3 @@\n                     _(\n-                        \"Alias {alias!r} points to {target!r}, which is not a\"\n-                        \" registered command.\"\n+                        'XXAlias {alias!r} points to {target!r}, which is not a registered command.'\n                     ).format(alias=alias, target=target)\n",
+   "failed_reqs": [
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m017",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2045,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2050,3 +2050,3 @@\n     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:\n-        self._validate_command_aliases(ctx)\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m018",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2051,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2142,3 +2142,3 @@\n         # Try an alias for the given name.\n-        if cmd is None and cmd_name in self.command_aliases:\n+        if (cmd is None or cmd_name in self.command_aliases):\n             target = self.command_aliases[cmd_name]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "id": "m019",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2143,
+   "operator": "boolean and<->or",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2142,3 +2142,3 @@\n         # Try an alias for the given name.\n-        if cmd is None and cmd_name in self.command_aliases:\n+        if cmd is None and (cmd_name not in self.command_aliases):\n             target = self.command_aliases[cmd_name]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m020",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2143,
+   "operator": "compare In->NotIn",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2142,3 +2142,3 @@\n         # Try an alias for the given name.\n-        if cmd is None and cmd_name in self.command_aliases:\n+        if (cmd is not None) and cmd_name in self.command_aliases:\n             target = self.command_aliases[cmd_name]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m021",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2143,
+   "operator": "compare Is->IsNot",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2142,3 +2142,3 @@\n         # Try an alias for the given name.\n-        if cmd is None and cmd_name in self.command_aliases:\n+        if not (cmd is None and cmd_name in self.command_aliases):\n             target = self.command_aliases[cmd_name]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m022",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2143,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2143,3 +2143,3 @@\n         if cmd is None and cmd_name in self.command_aliases:\n-            target = self.command_aliases[cmd_name]\n+            pass\n             cmd = self.get_command(ctx, target)\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m023",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2144,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2144,3 +2144,3 @@\n             target = self.command_aliases[cmd_name]\n-            cmd = self.get_command(ctx, target)\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m024",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2145,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2146,3 +2146,3 @@\n \n-            if cmd is not None:\n+            if (cmd is None):\n                 cmd_name = target\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m025",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2147,
+   "operator": "compare IsNot->Is",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2146,3 +2146,3 @@\n \n-            if cmd is not None:\n+            if not (cmd is not None):\n                 cmd_name = target\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m026",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2147,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2147,3 +2147,3 @@\n             if cmd is not None:\n-                cmd_name = target\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m027",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2148,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2155,3 +2155,3 @@\n \n-            if cmd is None and cmd_name in self.command_aliases:\n+            if (cmd is None or cmd_name in self.command_aliases):\n                 target = self.command_aliases[cmd_name]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-4"
+   ],
+   "id": "m028",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2156,
+   "operator": "boolean and<->or",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2155,3 +2155,3 @@\n \n-            if cmd is None and cmd_name in self.command_aliases:\n+            if cmd is None and (cmd_name not in self.command_aliases):\n                 target = self.command_aliases[cmd_name]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "id": "m029",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2156,
+   "operator": "compare In->NotIn",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2155,3 +2155,3 @@\n \n-            if cmd is None and cmd_name in self.command_aliases:\n+            if (cmd is not None) and cmd_name in self.command_aliases:\n                 target = self.command_aliases[cmd_name]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m030",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2156,
+   "operator": "compare Is->IsNot",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2155,3 +2155,3 @@\n \n-            if cmd is None and cmd_name in self.command_aliases:\n+            if not (cmd is None and cmd_name in self.command_aliases):\n                 target = self.command_aliases[cmd_name]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m031",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2156,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2156,3 +2156,3 @@\n             if cmd is None and cmd_name in self.command_aliases:\n-                target = self.command_aliases[cmd_name]\n+                pass\n                 cmd = self.get_command(ctx, target)\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m032",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2157,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2157,3 +2157,3 @@\n                 target = self.command_aliases[cmd_name]\n-                cmd = self.get_command(ctx, target)\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m033",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2158,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2159,3 +2159,3 @@\n \n-                if cmd is not None:\n+                if (cmd is None):\n                     cmd_name = target\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m034",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2160,
+   "operator": "compare IsNot->Is",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2159,3 +2159,3 @@\n \n-                if cmd is not None:\n+                if not (cmd is not None):\n                     cmd_name = target\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m035",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2160,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2160,3 +2160,3 @@\n                 if cmd is not None:\n-                    cmd_name = target\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m036",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2161,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  }
+ ],
+ "passed": true,
+ "real_gaps_remaining": 0,
+ "sampled": false,
+ "seed": 1234,
+ "survived": 1,
+ "survivors": [
+  {
+   "category": "equivalent",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2028,3 +2028,3 @@\n         if not self.command_aliases:\n-            return\n+            pass\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 3
+   },
+   "id": "m008",
+   "line": 2029,
+   "operator": "delete statement",
+   "path": "src/click/core.py",
+   "reason": "The mutant only removes the early return for an empty `command_aliases`. The document says an empty `command_aliases` never raises. With no aliases, the later validation has nothing to check, so no error can be raised and no output changes. The differential run found 0 differences. The only possible difference would be extra `list_commands` calls, which the document does not define as observable.",
+   "req": "REQ-8"
+  }
+ ],
+ "threshold": 0.85
+}

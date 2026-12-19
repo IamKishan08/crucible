@@ -1,0 +1,22 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-a-duration-paramtype"
+    },
+    "trial_name": "click-a-duration-paramtype__YG4G6ZV",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/calibration/solver_1-claude-sonnet-5-5",
+    "agent_setup_timeout_multiplier": 4.0,
+    "agent": {
+        "name": "claude-code",
+        "model_name": "anthropic/claude-sonnet-5-5",
+        "kwargs": {
+            "max_budget_usd": 1.5,
+            "max_turns": 60,
+            "disable_web_search": true
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "810c84cf-20d9-413c-b131-985939394556"
+}

@@ -1,0 +1,125 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+.......................................FF......................F........ [ 25%]
+........F............................................................... [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+......................................................ssssssssssssssssss [ 64%]
+sss..................ss................................................. [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.........................s.............................................. [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+__________________________ test_req5_boundary_values ___________________________
+
+    def test_req5_boundary_values():
+        """REQ-5; technique: boundary values"""
+        lo = click.Duration(min=td(minutes=1))
+        assert lo.convert("60s", None, None) == td(seconds=60)
+        assert lo.convert("1m", None, None) == td(minutes=1)
+        assert lo.convert("61s", None, None) == td(seconds=61)
+        assert _msg(lo, "59s") == "59s is not in the range x>=1m."
+    
+        hi = click.Duration(max=td(hours=1))
+        assert hi.convert("3600s", None, None) == td(hours=1)
+        assert hi.convert("3599s", None, None) == td(seconds=3599)
+>       assert _msg(hi, "3601s") == "1h1s is not in the range x<=1h."
+E       AssertionError: assert '3601s is not... range x<=1h.' == '1h1s is not ... range x<=1h.'
+E         
+E         - 1h1s is not in the range x<=1h.
+E         ? ^^
+E         + 3601s is not in the range x<=1h.
+E         ? ^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:250: AssertionError
+____________________ test_req5_out_of_range_exact_messages _____________________
+
+    def test_req5_out_of_range_exact_messages():
+        """REQ-5; technique: negative / error cases"""
+        r = click.Duration(min=td(minutes=1), max=td(hours=2))
+        with pytest.raises(click.BadParameter) as excinfo:
+            r.convert("30s", None, None)
+        assert excinfo.value.message == "30s is not in the range 1m<=x<=2h."
+        hi = click.Duration(max=td(hours=1))
+>       assert _msg(hi, "90m") == "1h30m is not in the range x<=1h."
+E       AssertionError: assert '90m is not i... range x<=1h.' == '1h30m is not... range x<=1h.'
+E         
+E         - 1h30m is not in the range x<=1h.
+E         ? ^^^
+E         + 90m is not in the range x<=1h.
+E         ? ^
+
+tests/test_crucible_click_a_duration_paramtype.py:260: AssertionError
+__________________________ test_req7_boundary_values ___________________________
+
+    def test_req7_boundary_values():
+        """REQ-7; technique: boundary values"""
+        # zero and min == max are allowed
+        click.Duration(min=td(0), max=td(0))
+        d = click.Duration(min=td(hours=1), max=td(hours=1))
+        assert d.convert("1h", None, None) == td(hours=1)
+>       assert _msg(d, "3599s") == "59m59s is not in the range 1h<=x<=1h."
+E       AssertionError: assert '3599s is not...ge 1h<=x<=1h.' == '59m59s is no...ge 1h<=x<=1h.'
+E         
+E         - 59m59s is not in the range 1h<=x<=1h.
+E         ?   --
+E         + 3599s is not in the range 1h<=x<=1h.
+E         ? +
+
+tests/test_crucible_click_a_duration_paramtype.py:368: AssertionError
+_____________________________ test_req9_cli_errors _____________________________
+
+    def test_req9_cli_errors():
+        """REQ-9; technique: negative / error cases"""
+        runner = CliRunner()
+        cli = _timeout_cli()
+        r = runner.invoke(cli, ["--timeout", "1x"])
+        assert r.exit_code == 2
+        assert "Error: Invalid value for '--timeout': '1x' is not a valid duration." in r.output
+    
+        r = runner.invoke(cli, [], env={"APP_TIMEOUT": "bad"})
+        assert r.exit_code == 2
+        assert "'bad' is not a valid duration." in r.output
+    
+        bounded = _timeout_cli(max=td(hours=1))
+        r = runner.invoke(bounded, ["--timeout", "90m"])
+        assert r.exit_code == 2
+>       assert (
+            "Error: Invalid value for '--timeout': 1h30m is not in the range x<=1h."
+            in r.output
+        )
+E       assert "Error: Invalid value for '--timeout': 1h30m is not in the range x<=1h." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--timeout': 90m is not in the range x<=1h.\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Invalid value for '--timeout': 90m is not in the range x<=1h.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_a_duration_paramtype.py:521: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors
+4 failed, 2520 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.31s

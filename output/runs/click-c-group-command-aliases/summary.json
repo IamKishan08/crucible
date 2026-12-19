@@ -1,0 +1,45 @@
+{
+ "axis": "C",
+ "llm": {
+  "cached_calls": 3,
+  "live_calls": 6,
+  "replay": false
+ },
+ "reqs": 9,
+ "task_id": "click-c-group-command-aliases",
+ "verify": {
+  "existing_at_base": 2459,
+  "fail_to_pass": 48,
+  "feature": 48,
+  "ok": true,
+  "pass_to_pass": 2434,
+  "problems": []
+ },
+ "verify_repairs": [
+  {
+   "problems": [
+    "test tests/test_crucible_click_c_group_command_aliases.py::test_req9_each_no_alias_form_behaves_normally[extra0] already passes without the feature (it must fail at the base commit)",
+    "test tests/test_crucible_click_c_group_command_aliases.py::test_req2_resolution_decision_table[aliases7-True-XYZ-None-2] fails with the reference solution: malization\n            ({\"ls\": \"list\"}, False, \"LS\", None, 2),\n            # tok matches nothing raw; normalized form is a command\n            ({\"ls\": \"list\"}, True, \"LIST\", \"listing\\n\", 0),\n            # tok matches nothing raw; normalized form is an alias\n            ({\"ls\": \"list\"}, True, \"LS\", \""
+   ],
+   "reason": "The spec is precise, and the two failures point at the tests rather than the document or the solution. The REQ-9 no-alias test passes at the base commit, so it can't tell a correct implementation from a missing one. The REQ-2 decision-table row for an unmatched token with normalization (`XYZ`, expected exit code 2, no output) fails against the reference solution. Its expectation or setup (the normalization function, the exit code, or the output check) doesn't match what REQ-2 and REQ-4 specify for an unknown token.",
+   "round": 1,
+   "target": "tests"
+  },
+  {
+   "problems": [
+    "test tests/test_crucible_click_c_group_command_aliases.py::test_req5_short_help_limit_accounts_for_alias_width fails with the reference solution: def test_req5_short_help_limit_accounts_for_alias_width():\n        \"\"\"REQ-5; technique: equivalence partitioning\"\"\"\n        help_text = \"alpha beta gamma delta epsilon zeta eta theta iota kappa\"\n        settings = {\"terminal_width\": 80, \"max_content_width\": 80}\n    \n        plain = click.Group(name="
+   ],
+   "reason": "The failing test is test_req5_short_help_limit_accounts_for_alias_width, and it fails against the reference solution. The document says only that the short-help width limit is computed from the first-column strings with aliases included, and it shows the help layout. The reference solution follows this rule, so the test's expected truncation point is probably miscalculated or asserts detail the document does not give. The failure summary is truncated, so this is inferred rather than confirmed. The most local fix is to correct the test.",
+   "round": 2,
+   "target": "tests"
+  },
+  {
+   "problems": [
+    "test tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases_in_first_column[aliases1-  list (ls)    List all items.\\n] fails with the reference solution: aliases = {'ls': 'list'}, expected = '  list (ls)    List all items.\\n'\n\n    @pytest.mark.parametrize(\n        \"aliases, expected\",\n        [\n            ({}, \"  list    List all items.\\n\"),\n            ({\"ls\": \"list\"}, \"  list (ls)    List all items.\\n\"),\n            (\n                {\"ls\": \"list\""
+   ],
+   "reason": "The failing case expects `  list (ls)    List all items.\\n`, with four spaces after `list (ls)`. The four spaces look copied from the no-alias case. There, the column is padded to the width of the longest first-column string plus click's 2-space gap. REQ-5 says the first column is `<name> (<aliases>)` and that width is computed from those strings, aliases included. Under that rule the column for `list (ls)` is padded to the longest first-column string in the group, so the gap before the description is 2 spaces unless some other row is wider. The reference solution follows the spec, so the expected string in the parametrized test is wrong. The tests should not hardcode the padding from the alias-free case.",
+   "round": 3,
+   "target": "tests"
+  }
+ ]
+}

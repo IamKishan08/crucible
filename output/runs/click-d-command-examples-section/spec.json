@@ -1,0 +1,116 @@
+{
+ "_context_modules": [
+  "click.core",
+  "click.decorators"
+ ],
+ "_llm_key": "64df198ad7b10f5cd3d17c1011a2e3db7007670d45f5875bfb1d7e5e508b80ea",
+ "demo": {
+  "commands": [
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "sync",
+     "--help"
+    ],
+    "title": "Subcommand help shows an Examples section"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "plain",
+     "--help"
+    ],
+    "title": "Command without examples has no section"
+   },
+   {
+    "argv": [
+     "python",
+     "-c",
+     "import demo; print(demo.sync.examples)"
+    ],
+    "title": "Normalized examples attribute"
+   }
+  ],
+  "files": {
+   "demo.py": "import click\n\n\n@click.group()\ndef cli():\n    \"\"\"File tool.\"\"\"\n\n\n@cli.command(\n    examples=[\n        \"--src a --dst b\",\n        (\"--src a --dst b --force\", \"Copy and overwrite files that already exist in the destination.\"),\n    ]\n)\n@click.option(\"--src\", help=\"Source directory.\")\n@click.option(\"--dst\", help=\"Destination directory.\")\n@click.option(\"--force\", is_flag=True, help=\"Overwrite existing files.\")\ndef sync(src, dst, force):\n    \"\"\"Synchronize two directories.\"\"\"\n    click.echo(f\"sync {src} -> {dst} force={force}\")\n\n\n@cli.command()\ndef plain():\n    \"\"\"Command without examples.\"\"\"\n\n\nif __name__ == \"__main__\":\n    cli()\n"
+  }
+ },
+ "public_api": [
+  "click.core.Command.__init__(..., deprecated: bool | str = False, examples: Sequence[str | tuple[str, str]] | None = None)",
+  "click.core.Command.examples: list[tuple[str, str | None]]",
+  "click.core.Command.format_examples(self, ctx: Context, formatter: HelpFormatter) -> None",
+  "click.core.Group.__init__(..., **kwargs) accepts examples via Command",
+  "click.decorators.command(..., examples=...) / click.decorators.group(..., examples=...)"
+ ],
+ "reqs": [
+  {
+   "id": "REQ-1",
+   "techniques": [
+    "equivalence partitioning"
+   ],
+   "title": "examples parameter on Command, Group and decorators"
+  },
+  {
+   "id": "REQ-2",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values",
+    "order / permutation"
+   ],
+   "title": "Normalized Command.examples attribute"
+  },
+  {
+   "id": "REQ-3",
+   "techniques": [
+    "negative / error cases",
+    "equivalence partitioning",
+    "order / permutation"
+   ],
+   "title": "TypeError validation with exact messages and first-invalid precedence"
+  },
+  {
+   "id": "REQ-4",
+   "techniques": [
+    "state / sequence",
+    "equivalence partitioning"
+   ],
+   "title": "Examples section placed after options/commands and before epilog"
+  },
+  {
+   "id": "REQ-5",
+   "techniques": [
+    "boundary values",
+    "property"
+   ],
+   "title": "No section and unchanged output without examples"
+  },
+  {
+   "id": "REQ-6",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values",
+    "order / permutation"
+   ],
+   "title": "Heading and unwrapped command lines prefixed by command path"
+  },
+  {
+   "id": "REQ-7",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values"
+   ],
+   "title": "Descriptions cleaned, indented and wrapped"
+  },
+  {
+   "id": "REQ-8",
+   "techniques": [
+    "equivalence partitioning",
+    "property"
+   ],
+   "title": "Formatter width settings respected"
+  }
+ ],
+ "technique_models": []
+}

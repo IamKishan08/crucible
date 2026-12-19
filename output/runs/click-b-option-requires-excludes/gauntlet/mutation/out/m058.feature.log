@@ -1,0 +1,104 @@
+.............................................F.................F........ [ 71%]
+.......................F...F.                                            [100%]
+=================================== FAILURES ===================================
+_____________________ test_req5_doc_example_default_vs_env _____________________
+
+    def test_req5_doc_example_default_vs_env():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.command()
+        @click.option("--user", envvar="DEMO_USER", default="admin")
+        @click.option("--password", requires=["user"])
+        @click.option("--token", excludes="password")
+        def cli(user, password, token):
+            click.echo("ok")
+    
+        r = CliRunner().invoke(cli, ["--password", "x"], env={"DEMO_USER": None})
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:575: AssertionError
+__________________ test_req6_standalone_output_and_exit_code ___________________
+
+    def test_req6_standalone_output_and_exit_code():
+        """REQ-6; technique: negative / error cases"""
+    
+        @click.command()
+        @click.option("--user", envvar="DEMO_USER", default="admin")
+        @click.option("--password", requires=["user"])
+        @click.option("--token", excludes="password")
+        def cli(user, password, token):
+            click.echo("ok")
+    
+        r = CliRunner().invoke(cli, ["--password", "x"], env={"DEMO_USER": None})
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:658: AssertionError
+_____________ test_req8_decision_table_requires_excludes_abc[b+c] ______________
+
+argv = ['--b', '2', '--c', '3'], exit_code = 2
+any_of = ["Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+        result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+>       _check_requires_excludes_abc(result, exit_code, any_of, none_of, success)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <Result okay>, exit_code = 2
+any_of = ["Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+success = False
+
+    def _check_requires_excludes_abc(result, exit_code, any_of, none_of, success):
+>       assert result.exit_code == exit_code, result.output
+E       AssertionError: ok
+E         
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:24: AssertionError
+___________ test_req8_order_permutations_requires_excludes_abc[b+c] ____________
+
+argvs = [['--b', '2', '--c', '3'], ['--c', '3', '--b', '2']], exit_code = 2
+any_of = ["Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+            result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+>           _check_requires_excludes_abc(result, exit_code, any_of, none_of, success)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <Result okay>, exit_code = 2
+any_of = ["Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+success = False
+
+    def _check_requires_excludes_abc(result, exit_code, any_of, none_of, success):
+>       assert result.exit_code == exit_code, result.output
+E       AssertionError: ok
+E         
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:24: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_doc_example_default_vs_env
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[b+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[b+c]
+4 failed, 97 passed in 0.31s

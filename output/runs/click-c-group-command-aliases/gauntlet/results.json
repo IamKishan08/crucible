@@ -1,0 +1,1723 @@
+{
+ "decoys": {
+  "all_rejected_right_reason": true,
+  "all_valid": true,
+  "decoys": [
+   {
+    "breaks": "REQ-8",
+    "description": "For each alias the dangling rule is checked before the conflict rule, so an alias that is both conflicting and dangling reports the \"points to ... not a registered command\" message instead of the conflict message.",
+    "failed_reqs": [
+     "REQ-8"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req8_conflict_reported_before_dangling_same_alias": "def test_req8_conflict_reported_before_dangling_same_alias():\n        \"\"\"REQ-8; technique: order / permutation\"\"\"\n        cli = _build({\"list\": \"nope\"})\n        res = CliRunner().invoke(cli, [\"remove\", \"a\"])\n        assert res.exit_code == 1\n>       assert str(res.exception) == (\n            \"Alias 'list' conflicts with a registered command of the same name.\"\n        )\nE       assert \"Alias 'list'...ered command.\" == \"Alias 'list'...he same name.\"\nE         \nE         - Alias 'list' conflicts with a registered command of the same name.\nE         + Alias 'list' points to 'nope', which is not a "
+    },
+    "feature_failed": 1,
+    "kind": "misread requirement",
+    "llm_key": "c1b1ac39082d05203dcb97be57e1b7641c92774b152b6bc897306fbfbfecd2bc",
+    "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..063b02d 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,10 +1738,15 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        command_aliases: cabc.Mapping[str, str] | None = None,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n \n+        self.command_aliases: dict[str, str] = (\n+            dict(command_aliases) if command_aliases is not None else {}\n+        )\n+\n         if commands is None:\n             commands = {}\n         elif isinstance(commands, abc.Sequence):\n@@ -1988,7 +1993,9 @@ class Group(Command):\n             if cmd.hidden:\n                 continue\n \n-            commands.append((subcommand, cmd))\n+            aliases = [a for a, tgt in self.command_aliases.items() if tgt == subcommand]\n+            label = f\"{subcommand} ({', '.join(aliases)})\" if aliases else subcommand\n+            commands.append((label, cmd))\n \n         # allow for 3 times the default spacing\n         if len(commands):\n@@ -2003,7 +2010,23 @@ class Group(Command):\n                 with formatter.section(_(\"Commands\")):\n                     formatter.write_dl(rows)\n \n+    def _validate_command_aliases(self, ctx: Context) -> None:\n+        names = self.list_commands(ctx)\n+        for alias, target in self.command_aliases.items():\n+            if target not in names:\n+                raise ValueError(\n+                    f\"Alias {alias!r} points to {target!r}, which is not a\"\n+                    \" registered command.\"\n+                )\n+            if alias in names:\n+                raise ValueError(\n+                    f\"Alias {alias!r} conflicts with a registered command of\"\n+                    \" the same name.\"\n+                )\n+\n     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:\n+        self._validate_command_aliases(ctx)\n+\n         if not args and self.no_args_is_help and not ctx.resilient_parsing:\n             raise NoArgsIsHelpError(ctx)\n \n@@ -2093,12 +2116,24 @@ class Group(Command):\n         # Get the command\n         cmd = self.get_command(ctx, cmd_name)\n \n+        if cmd is None and cmd_name in self.command_aliases:\n+            target = self.command_aliases[cmd_name]\n+            cmd = self.get_command(ctx, target)\n+            if cmd is not None:\n+                cmd_name = target\n+\n         # If we can't find the command but there is a normalization\n         # function available, we try with that one.\n         if cmd is None and ctx.token_normalize_func is not None:\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+            if cmd is None and cmd_name in self.command_aliases:\n+                target = self.command_aliases[cmd_name]\n+                cmd = self.get_command(ctx, target)\n+                if cmd is not None:\n+                    cmd_name = target\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like\n",
+    "reward": 0.9833333333333333,
+    "status": "rejected_right_reason",
+    "valid": true
+   },
+   {
+    "breaks": "REQ-2",
+    "description": "When a token_normalize_func is set, the normalized token is only tried as a real command name and never looked up in command_aliases, so e.g. an uppercase \"LS\" with a lowercasing normalizer does not resolve to the alias \"ls\".",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_with_normalizer_runs_targets_in_order": "def test_req2_chain_mode_with_normalizer_runs_targets_in_order():\n        \"\"\"REQ-2; technique: equivalence partitioning\"\"\"\n        seen = []\n        grp = click.Group(\n            \"cli\",\n            chain=True,\n            command_aliases={\"ls\": \"list\", \"rm\": \"remove\"},\n            context_settings={\"token_normalize_func\": str.lower},\n        )\n    \n        @grp.command(\"list\")\n        def list_():\n            seen.append(click.get_current_context().info_name)\n            click.echo(\"listing\")\n    \n        @grp.command()\n        @click.argument(\"name\")\n        def remove(name):\n            see",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LS-list]": "ps(normalize, token, expected):\n        \"\"\"REQ-2; technique: decision table\"\"\"\n        grp = _build({\"ls\": \"list\"})\n        ctx = _ctx(grp, str.lower if normalize else None)\n>       name, cmd, rest = grp.resolve_command(ctx, [token, \"x\"])\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_crucible_click_c_group_command_aliases.py:205: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Group cli>, ctx = <click.core.Context object at 0x747339e72c30>\nargs = ['LS', 'x']\n\n    def resolve_command(\n        self, ctx: Context, args: lis",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-Ls-list]": "ps(normalize, token, expected):\n        \"\"\"REQ-2; technique: decision table\"\"\"\n        grp = _build({\"ls\": \"list\"})\n        ctx = _ctx(grp, str.lower if normalize else None)\n>       name, cmd, rest = grp.resolve_command(ctx, [token, \"x\"])\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_crucible_click_c_group_command_aliases.py:205: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Group cli>, ctx = <click.core.Context object at 0x74733f782ab0>\nargs = ['Ls', 'x']\n\n    def resolve_command(\n        self, ctx: Context, args: lis",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_step_priorities": "    \n        # raw token neither command nor alias, normalized is alias -> step 4\n        grp2 = _build({\"ls\": \"list\"})\n        ctx2 = _ctx(grp2, str.lower)\n>       name, cmd, rest = grp2.resolve_command(ctx2, [\"LS\", \"a\", \"b\"])\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_crucible_click_c_group_command_aliases.py:243: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Group cli>, ctx = <click.core.Context object at 0x747339e72bd0>\nargs = ['LS', 'a', 'b']\n\n    def resolve_command(\n        self, ctx: Context, args: lis",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req3_info_name_seen_inside_command": "def test_req3_info_name_seen_inside_command():\n        \"\"\"REQ-3; technique: equivalence partitioning\"\"\"\n    \n        @click.group(\n            command_aliases={\"ls\": \"list\"},\n            context_settings={\"token_normalize_func\": str.lower},\n        )\n        def cli():\n            pass\n    \n        @cli.command(\"list\")\n        def list_():\n            click.echo(click.get_current_context().info_name)\n    \n        r = CliRunner()\n        assert r.invoke(cli, [\"ls\"]).output == \"list\\n\"\n>       assert r.invoke(cli, [\"LS\"]).output == \"list\\n\"\nE       assert \"Usage: cli [...ean 'list'?\\n\" == 'list\\",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req3_invoked_subcommand_is_real_name": "def test_req3_invoked_subcommand_is_real_name():\n        \"\"\"REQ-3; technique: equivalence partitioning\"\"\"\n    \n        @click.group(\n            command_aliases={\"ls\": \"list\"},\n            context_settings={\"token_normalize_func\": str.lower},\n        )\n        @click.pass_context\n        def cli(ctx):\n            click.echo(f\"sub={ctx.invoked_subcommand}\")\n    \n        @cli.command(\"list\")\n        def list_():\n            click.echo(\"listing\")\n    \n        r = CliRunner()\n        for token in [\"ls\", \"LS\", \"list\", \"LIST\"]:\n            res = r.invoke(cli, [token])\n>           assert res.exit_cod",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req3_resolve_command_returns_real_name": " = grp.resolve_command(ctx, [\"ls\", \"x\"])\n        assert name == \"list\"\n        assert cmd is grp.get_command(ctx, \"list\")\n        assert rest == [\"x\"]\n    \n        ctx2 = _ctx(grp, str.lower)\n>       result = grp.resolve_command(ctx2, [\"LS\", \"x\"])\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_crucible_click_c_group_command_aliases.py:275: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Group cli>, ctx = <click.core.Context object at 0x747339998140>\nargs = ['LS', 'x']\n\n    def resolve_command(\n        self, ctx: Context, args: lis",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req3_subcommand_info_name_and_usage": "def test_req3_subcommand_info_name_and_usage():\n        \"\"\"REQ-3; technique: equivalence partitioning\"\"\"\n        cli = _build({\"ls\": \"list\"})\n        res = CliRunner().invoke(cli, [\"ls\", \"--help\"])\n        assert res.exit_code == 0\n        assert res.output == (\n            \"Usage: cli list [OPTIONS]\\n\\n\"\n            \"  List all items.\\n\\n\"\n            \"Options:\\n\"\n            \"  --help  Show this message and exit.\\n\"\n        )\n    \n        cli2 = _build(\n            {\"ls\": \"list\"}, context_settings={\"token_normalize_func\": str.lower}\n        )\n        res = CliRunner().invoke(cli2, [\"LS\", \"--"
+    },
+    "feature_failed": 8,
+    "kind": "missed edge case",
+    "llm_key": "c1b1ac39082d05203dcb97be57e1b7641c92774b152b6bc897306fbfbfecd2bc",
+    "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..a59bae9 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,10 +1738,15 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        command_aliases: cabc.Mapping[str, str] | None = None,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n \n+        self.command_aliases: dict[str, str] = (\n+            dict(command_aliases) if command_aliases is not None else {}\n+        )\n+\n         if commands is None:\n             commands = {}\n         elif isinstance(commands, abc.Sequence):\n@@ -1988,7 +1993,9 @@ class Group(Command):\n             if cmd.hidden:\n                 continue\n \n-            commands.append((subcommand, cmd))\n+            aliases = [a for a, tgt in self.command_aliases.items() if tgt == subcommand]\n+            label = f\"{subcommand} ({', '.join(aliases)})\" if aliases else subcommand\n+            commands.append((label, cmd))\n \n         # allow for 3 times the default spacing\n         if len(commands):\n@@ -2003,7 +2010,23 @@ class Group(Command):\n                 with formatter.section(_(\"Commands\")):\n                     formatter.write_dl(rows)\n \n+    def _validate_command_aliases(self, ctx: Context) -> None:\n+        names = self.list_commands(ctx)\n+        for alias, target in self.command_aliases.items():\n+            if alias in names:\n+                raise ValueError(\n+                    f\"Alias {alias!r} conflicts with a registered command of\"\n+                    \" the same name.\"\n+                )\n+            if target not in names:\n+                raise ValueError(\n+                    f\"Alias {alias!r} points to {target!r}, which is not a\"\n+                    \" registered command.\"\n+                )\n+\n     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:\n+        self._validate_command_aliases(ctx)\n+\n         if not args and self.no_args_is_help and not ctx.resilient_parsing:\n             raise NoArgsIsHelpError(ctx)\n \n@@ -2093,6 +2116,12 @@ class Group(Command):\n         # Get the command\n         cmd = self.get_command(ctx, cmd_name)\n \n+        if cmd is None and cmd_name in self.command_aliases:\n+            target = self.command_aliases[cmd_name]\n+            cmd = self.get_command(ctx, target)\n+            if cmd is not None:\n+                cmd_name = target\n+\n         # If we can't find the command but there is a normalization\n         # function available, we try with that one.\n         if cmd is None and ctx.token_normalize_func is not None:\n",
+    "reward": 0.8666666666666667,
+    "status": "rejected_right_reason",
+    "valid": true
+   },
+   {
+    "breaks": "REQ-7",
+    "description": "The dangling-alias validation is skipped entirely, so an alias pointing at an unregistered target raises no ValueError at parse time (only conflicts are rejected) and the alias just fails as an unknown command.",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req7_command_collection_dangling_and_valid": "def test_req7_command_collection_dangling_and_valid():\n        \"\"\"REQ-7; technique: equivalence partitioning\"\"\"\n        ok = click.CommandCollection(\n            name=\"cc\", sources=[_build()], command_aliases={\"ls\": \"list\"}\n        )\n        res = CliRunner().invoke(ok, [\"ls\"])\n        assert res.exit_code == 0\n        assert res.output == \"listing\\n\"\n    \n        bad = click.CommandCollection(\n            name=\"cc\", sources=[_build()], command_aliases={\"ls\": \"missing\"}\n        )\n        res = CliRunner().invoke(bad, [\"list\"])\n>       assert res.exit_code == 1\nE       assert 0 == 1\nE        + ",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases0-Alias 'ls' points to 'lst', which is not a registered command.]": "aliases = {'ls': 'lst'}\nmessage = \"Alias 'ls' points to 'lst', which is not a registered command.\"\n\n    @pytest.mark.parametrize(\n        \"aliases, message\",\n        [\n            (\n                {\"ls\": \"lst\"},\n                \"Alias 'ls' points to 'lst', which is not a registered command.\",\n            ),\n            (\n                {\"a\": \"list\", \"b\": \"a\"},\n                \"Alias 'b' points to 'a', which is not a registered command.\",\n            ),\n            (\n                {\"x\": \"x\"},\n                \"Alias 'x' points to 'x', which is not a registered command.\",\n            ),\n     ",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases1-Alias 'b' points to 'a', which is not a registered command.]": "aliases = {'a': 'list', 'b': 'a'}\nmessage = \"Alias 'b' points to 'a', which is not a registered command.\"\n\n    @pytest.mark.parametrize(\n        \"aliases, message\",\n        [\n            (\n                {\"ls\": \"lst\"},\n                \"Alias 'ls' points to 'lst', which is not a registered command.\",\n            ),\n            (\n                {\"a\": \"list\", \"b\": \"a\"},\n                \"Alias 'b' points to 'a', which is not a registered command.\",\n            ),\n            (\n                {\"x\": \"x\"},\n                \"Alias 'x' points to 'x', which is not a registered command.\",\n            )",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases2-Alias 'x' points to 'x', which is not a registered command.]": "aliases = {'x': 'x'}\nmessage = \"Alias 'x' points to 'x', which is not a registered command.\"\n\n    @pytest.mark.parametrize(\n        \"aliases, message\",\n        [\n            (\n                {\"ls\": \"lst\"},\n                \"Alias 'ls' points to 'lst', which is not a registered command.\",\n            ),\n            (\n                {\"a\": \"list\", \"b\": \"a\"},\n                \"Alias 'b' points to 'a', which is not a registered command.\",\n            ),\n            (\n                {\"x\": \"x\"},\n                \"Alias 'x' points to 'x', which is not a registered command.\",\n            ),\n        ],\n",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_documented_example": "def test_req7_dangling_documented_example():\n        \"\"\"REQ-7; technique: negative / error cases\"\"\"\n    \n        @click.group(command_aliases={\"ls\": \"lst\"})\n        def bad():\n            pass\n    \n        @bad.command(\"list\")\n        def list2():\n            pass\n    \n        res = CliRunner().invoke(bad, [\"ls\"])\n>       assert res.exit_code == 1\nE       assert 2 == 1\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\ntests/test_crucible_click_c_group_command_aliases.py:574: AssertionError",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req8_empty_one_many_and_last_bad": "def test_req8_empty_one_many_and_last_bad():\n        \"\"\"REQ-8; technique: boundary values\"\"\"\n        r = CliRunner()\n        # empty never raises\n        res = r.invoke(_build({}), [\"--help\"])\n        assert res.exit_code == 0\n        assert res.exception is None\n        # one valid\n        assert r.invoke(_build({\"ls\": \"list\"}), [\"ls\"]).exit_code == 0\n        # many valid\n        many = {f\"a{i}\": \"list\" for i in range(20)}\n        assert r.invoke(_build(many), [\"a19\"]).exit_code == 0\n        # many with only the last one bad\n        many_bad = dict(many)\n        many_bad[\"zz\"] = \"missing\"\n   ",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req8_first_violation_in_insertion_order": "def test_req8_first_violation_in_insertion_order():\n        \"\"\"REQ-8; technique: order / permutation\"\"\"\n        conflict = \"Alias 'list' conflicts with a registered command of the same name.\"\n        dangling = \"Alias 'x' points to 'nope', which is not a registered command.\"\n        cli1 = _build({\"list\": \"remove\", \"x\": \"nope\"})\n        assert str(CliRunner().invoke(cli1, [\"--help\"]).exception) == conflict\n        cli2 = _build({\"x\": \"nope\", \"list\": \"remove\"})\n>       assert str(CliRunner().invoke(cli2, [\"--help\"]).exception) == dangling\nE       assert \"Alias 'list'...he same name.\" == \"Alias ",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req8_nested_group_validated_only_when_it_parses": "def test_req8_nested_group_validated_only_when_it_parses():\n        \"\"\"REQ-8; technique: state / sequence\"\"\"\n    \n        @click.group()\n        def outer():\n            pass\n    \n        @outer.command()\n        def other():\n            click.echo(\"other ran\")\n    \n        @outer.group(command_aliases={\"x\": \"missing\"})\n        def inner():\n            pass\n    \n        @inner.command()\n        def real():\n            click.echo(\"real ran\")\n    \n        r = CliRunner()\n        res = r.invoke(outer, [\"other\"])\n        assert res.exit_code == 0\n        assert res.output == \"other ran\\n\"\n    \n   ",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req8_resilient_parsing_and_standalone_false_propagate": "def test_req8_resilient_parsing_and_standalone_false_propagate():\n        \"\"\"REQ-8; technique: negative / error cases\"\"\"\n        msg = \"Alias 'ls' points to 'lst', which is not a registered command.\"\n        cli = _build({\"ls\": \"lst\"})\n>       with pytest.raises(ValueError) as exc:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_c_group_command_aliases.py:724: Failed",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_precedes_help_no_args_and_resolution": "def test_req8_validation_precedes_help_no_args_and_resolution():\n        \"\"\"REQ-8; technique: negative / error cases\"\"\"\n        msg = \"Alias 'ls' points to 'lst', which is not a registered command.\"\n        cli = _build({\"ls\": \"lst\"})\n        r = CliRunner()\n        for args in ([], [\"--help\"], [\"unknowncmd\"], [\"list\"]):\n            res = r.invoke(cli, args)\n>           assert res.exit_code == 1, args\nE           AssertionError: []\nE           assert 2 == 1\nE            +  where 2 = <Result SystemExit(2)>.exit_code\n\ntests/test_crucible_click_c_group_command_aliases.py:712: AssertionError",
+     "tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_runs_on_every_call": "def test_req8_validation_runs_on_every_call():\n        \"\"\"REQ-8; technique: state / sequence\"\"\"\n        grp = click.Group(\"cli\", command_aliases={\"ls\": \"list\"})  # no raise\n        r = CliRunner()\n        res = r.invoke(grp, [\"ls\"])\n>       assert res.exit_code == 1\nE       assert 2 == 1\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\ntests/test_crucible_click_c_group_command_aliases.py:655: AssertionError"
+    },
+    "feature_failed": 11,
+    "kind": "happy path only",
+    "llm_key": "c1b1ac39082d05203dcb97be57e1b7641c92774b152b6bc897306fbfbfecd2bc",
+    "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..e6dba4e 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,10 +1738,15 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        command_aliases: cabc.Mapping[str, str] | None = None,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n \n+        self.command_aliases: dict[str, str] = (\n+            dict(command_aliases) if command_aliases is not None else {}\n+        )\n+\n         if commands is None:\n             commands = {}\n         elif isinstance(commands, abc.Sequence):\n@@ -1988,7 +1993,9 @@ class Group(Command):\n             if cmd.hidden:\n                 continue\n \n-            commands.append((subcommand, cmd))\n+            aliases = [a for a, tgt in self.command_aliases.items() if tgt == subcommand]\n+            label = f\"{subcommand} ({', '.join(aliases)})\" if aliases else subcommand\n+            commands.append((label, cmd))\n \n         # allow for 3 times the default spacing\n         if len(commands):\n@@ -2003,7 +2010,18 @@ class Group(Command):\n                 with formatter.section(_(\"Commands\")):\n                     formatter.write_dl(rows)\n \n+    def _validate_command_aliases(self, ctx: Context) -> None:\n+        names = self.list_commands(ctx)\n+        for alias in self.command_aliases:\n+            if alias in names:\n+                raise ValueError(\n+                    f\"Alias {alias!r} conflicts with a registered command of\"\n+                    \" the same name.\"\n+                )\n+\n     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:\n+        self._validate_command_aliases(ctx)\n+\n         if not args and self.no_args_is_help and not ctx.resilient_parsing:\n             raise NoArgsIsHelpError(ctx)\n \n@@ -2093,12 +2111,24 @@ class Group(Command):\n         # Get the command\n         cmd = self.get_command(ctx, cmd_name)\n \n+        if cmd is None and cmd_name in self.command_aliases:\n+            target = self.command_aliases[cmd_name]\n+            cmd = self.get_command(ctx, target)\n+            if cmd is not None:\n+                cmd_name = target\n+\n         # If we can't find the command but there is a normalization\n         # function available, we try with that one.\n         if cmd is None and ctx.token_normalize_func is not None:\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+            if cmd is None and cmd_name in self.command_aliases:\n+                target = self.command_aliases[cmd_name]\n+                cmd = self.get_command(ctx, target)\n+                if cmd is not None:\n+                    cmd_name = target\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like\n",
+    "reward": 0.8166666666666667,
+    "status": "rejected_right_reason",
+    "valid": true
+   }
+  ],
+  "generation_rounds": [
+   {
+    "problems": [],
+    "requested": [
+     "misread requirement",
+     "missed edge case",
+     "happy path only"
+    ],
+    "round": 1
+   }
+  ],
+  "passed": true
+ },
+ "diversity": {
+  "axes": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "distinct_axes": true,
+  "max_overall_similarity": 0.403,
+  "mean_overall_similarity": 0.2061,
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words",
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "overall": 0.037,
+    "reqs": 0.1111,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-c-group-command-aliases",
+    "files": 0.0,
+    "overall": 0.041,
+    "reqs": 0.1231,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-d-command-see-also-section",
+    "files": 0.0,
+    "overall": 0.005,
+    "reqs": 0.0149,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-c-group-command-aliases",
+    "files": 1.0,
+    "overall": 0.379,
+    "reqs": 0.137,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "overall": 0.3714,
+    "reqs": 0.1143,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-c-group-command-aliases",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "overall": 0.403,
+    "reqs": 0.1091,
+    "symbols": 0.1
+   }
+  ],
+  "passed": true,
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes",
+   "click-c-group-command-aliases",
+   "click-d-command-see-also-section"
+  ]
+ },
+ "flakiness": {
+  "oracle_runs": 3,
+  "passed": true,
+  "rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "matrix": {
+  "nop": {
+   "agent": "nop",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-c-group-command-aliases -a nop -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor --job-name nop --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_attribute_is_new_dict_copy",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_decorators_and_collection_forward_parameter",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping0]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping1]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping2]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_later_mutation_of_original_does_not_affect_group",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_none_and_omitted_give_empty_dict",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_runs_target_with_remaining_tokens",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_to_hidden_command_resolves",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_each_token_may_be_alias",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_with_normalizer_runs_targets_in_order",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[False-list-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[False-ls-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LIST-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LS-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LiSt-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-Ls-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-list-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-ls-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_step_priorities",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-LIST]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-LS]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-nope]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[True-NOPE]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[0]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[10]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[1]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req3_info_name_seen_inside_command",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req3_invoked_subcommand_is_real_name",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req3_resolve_command_returns_real_name",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req3_subcommand_info_name_and_usage",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_completion_does_not_offer_aliases",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_list_and_get_command_ignore_aliases",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_to_info_dict_unchanged",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_no_such_command",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_with_normalizer_suggests_real_names_only",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_alias_order_follows_insertion_order",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_help_matches_documented_example",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_hidden_command_and_its_aliases_omitted",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_same_help_regardless_of_registration_or_interleaving",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases0-None]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases1-list (ls)]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases2-list (a, b, c)]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_raises_exact_value_error",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_via_runner_exit_code_and_no_error_prefix",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_with_hidden_command_and_repr_formatting",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_command_collection_dangling_and_valid",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases0-Alias 'ls' points to 'lst', which is not a registered command.]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases1-Alias 'b' points to 'a', which is not a registered command.]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases2-Alias 'x' points to 'x', which is not a registered command.]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_documented_example",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_conflict_reported_before_dangling_same_alias",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_empty_one_many_and_last_bad",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_first_violation_in_insertion_order",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_nested_group_validated_only_when_it_parses",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_resilient_parsing_and_standalone_false_propagate",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_precedes_help_no_args_and_resolution",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_runs_on_every_call",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req9_omitted_none_empty_identical",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req9_property_random_groups_behave_identically"
+     ],
+     "feature_passed": 0,
+     "feature_total": 60,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 0.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor/nop",
+   "rewards": [
+    0.0
+   ]
+  },
+  "oracle": {
+   "agent": "oracle",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-c-group-command-aliases -a oracle -k 3 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor --job-name oracle-x3 --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [],
+     "feature_passed": 60,
+     "feature_total": 60,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 60,
+     "feature_total": 60,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 60,
+     "feature_total": 60,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor/oracle-x3",
+   "rewards": [
+    1.0
+   ]
+  },
+  "passed": true
+ },
+ "mutation": {
+  "by_operator": {
+   "boolean and<->or": {
+    "killed": 2,
+    "total": 2
+   },
+   "compare": {
+    "killed": 9,
+    "total": 9
+   },
+   "delete statement": {
+    "killed": 14,
+    "total": 15
+   },
+   "negate condition": {
+    "killed": 7,
+    "total": 7
+   },
+   "remove not": {
+    "killed": 1,
+    "total": 1
+   },
+   "string change": {
+    "killed": 2,
+    "total": 2
+   }
+  },
+  "changed_lines": {
+   "src/click/core.py": 61
+  },
+  "crosscheck_agrees": true,
+  "equivalent": 1,
+  "evaluated": 36,
+  "generated": 36,
+  "kill_rate": 1.0,
+  "kill_rate_formula": "killed / (evaluated - equivalent)",
+  "killed": 35,
+  "mutants": [
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1750,5 +1750,3 @@\n         #: Map of alias names to the names of the commands they stand for.\n-        self.command_aliases = (\n-            dict(command_aliases) if command_aliases is not None else {}\n-        )\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m001",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 1751,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1751,3 +1751,3 @@\n         self.command_aliases = (\n-            dict(command_aliases) if command_aliases is not None else {}\n+            dict(command_aliases) if (command_aliases is None) else {}\n         )\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m002",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 1752,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1993,3 +1993,3 @@\n         for alias, target in self.command_aliases.items():\n-            aliases_by_target.setdefault(target, []).append(alias)\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-5"
+    ],
+    "id": "m003",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 1994,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2004,3 +2004,3 @@\n \n-            aliases = aliases_by_target.get(subcommand)\n+            pass\n             if aliases:\n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-8"
+    ],
+    "id": "m004",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2005,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2005,3 +2005,3 @@\n             aliases = aliases_by_target.get(subcommand)\n-            if aliases:\n+            if not (aliases):\n                 subcommand = f\"{subcommand} ({', '.join(aliases)})\"\n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-8"
+    ],
+    "id": "m005",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2006,
+    "operator": "negate condition",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2006,3 +2006,3 @@\n             if aliases:\n-                subcommand = f\"{subcommand} ({', '.join(aliases)})\"\n+                pass\n \n",
+    "failed_reqs": [
+     "REQ-5"
+    ],
+    "id": "m006",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2007,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2027,3 +2027,3 @@\n         \"\"\"\n-        if not self.command_aliases:\n+        if (self.command_aliases):\n             return\n",
+    "failed_reqs": [
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m007",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2028,
+    "operator": "remove not",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2028,3 +2028,3 @@\n         if not self.command_aliases:\n-            return\n+            pass\n \n",
+    "failed_reqs": [],
+    "id": "m008",
+    "killed": false,
+    "killed_by": null,
+    "line": 2029,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2030,3 +2030,3 @@\n \n-        names = self.list_commands(ctx)\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m009",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2031,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2033,3 +2033,3 @@\n         for alias, target in self.command_aliases.items():\n-            if alias in names:\n+            if (alias not in names):\n                 raise ValueError(\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m010",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2034,
+    "operator": "compare In->NotIn",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2033,3 +2033,3 @@\n         for alias, target in self.command_aliases.items():\n-            if alias in names:\n+            if not (alias in names):\n                 raise ValueError(\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m011",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2034,
+    "operator": "negate condition",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2034,8 +2034,3 @@\n             if alias in names:\n-                raise ValueError(\n-                    _(\n-                        \"Alias {alias!r} conflicts with a registered command\"\n-                        \" of the same name.\"\n-                    ).format(alias=alias)\n-                )\n+                pass\n \n",
+    "failed_reqs": [
+     "REQ-6",
+     "REQ-8"
+    ],
+    "id": "m012",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2035,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2036,4 +2036,3 @@\n                     _(\n-                        \"Alias {alias!r} conflicts with a registered command\"\n-                        \" of the same name.\"\n+                        'XXAlias {alias!r} conflicts with a registered command of the same name.'\n                     ).format(alias=alias)\n",
+    "failed_reqs": [
+     "REQ-6",
+     "REQ-8"
+    ],
+    "id": "m013",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2037,
+    "operator": "string change",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2041,3 +2041,3 @@\n \n-            if target not in names:\n+            if (target in names):\n                 raise ValueError(\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m014",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2042,
+    "operator": "compare NotIn->In",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2041,3 +2041,3 @@\n \n-            if target not in names:\n+            if not (target not in names):\n                 raise ValueError(\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m015",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2042,
+    "operator": "negate condition",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2042,8 +2042,3 @@\n             if target not in names:\n-                raise ValueError(\n-                    _(\n-                        \"Alias {alias!r} points to {target!r}, which is not a\"\n-                        \" registered command.\"\n-                    ).format(alias=alias, target=target)\n-                )\n+                pass\n \n",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m016",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2043,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2044,4 +2044,3 @@\n                     _(\n-                        \"Alias {alias!r} points to {target!r}, which is not a\"\n-                        \" registered command.\"\n+                        'XXAlias {alias!r} points to {target!r}, which is not a registered command.'\n                     ).format(alias=alias, target=target)\n",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m017",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2045,
+    "operator": "string change",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2050,3 +2050,3 @@\n     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:\n-        self._validate_command_aliases(ctx)\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m018",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2051,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2142,3 +2142,3 @@\n         # Try an alias for the given name.\n-        if cmd is None and cmd_name in self.command_aliases:\n+        if (cmd is None or cmd_name in self.command_aliases):\n             target = self.command_aliases[cmd_name]\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4"
+    ],
+    "id": "m019",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2143,
+    "operator": "boolean and<->or",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2142,3 +2142,3 @@\n         # Try an alias for the given name.\n-        if cmd is None and cmd_name in self.command_aliases:\n+        if cmd is None and (cmd_name not in self.command_aliases):\n             target = self.command_aliases[cmd_name]\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m020",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2143,
+    "operator": "compare In->NotIn",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2142,3 +2142,3 @@\n         # Try an alias for the given name.\n-        if cmd is None and cmd_name in self.command_aliases:\n+        if (cmd is not None) and cmd_name in self.command_aliases:\n             target = self.command_aliases[cmd_name]\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m021",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2143,
+    "operator": "compare Is->IsNot",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2142,3 +2142,3 @@\n         # Try an alias for the given name.\n-        if cmd is None and cmd_name in self.command_aliases:\n+        if not (cmd is None and cmd_name in self.command_aliases):\n             target = self.command_aliases[cmd_name]\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m022",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2143,
+    "operator": "negate condition",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2143,3 +2143,3 @@\n         if cmd is None and cmd_name in self.command_aliases:\n-            target = self.command_aliases[cmd_name]\n+            pass\n             cmd = self.get_command(ctx, target)\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m023",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2144,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2144,3 +2144,3 @@\n             target = self.command_aliases[cmd_name]\n-            cmd = self.get_command(ctx, target)\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m024",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2145,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2146,3 +2146,3 @@\n \n-            if cmd is not None:\n+            if (cmd is None):\n                 cmd_name = target\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m025",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2147,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2146,3 +2146,3 @@\n \n-            if cmd is not None:\n+            if not (cmd is not None):\n                 cmd_name = target\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m026",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2147,
+    "operator": "negate condition",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2147,3 +2147,3 @@\n             if cmd is not None:\n-                cmd_name = target\n+                pass\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m027",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2148,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2155,3 +2155,3 @@\n \n-            if cmd is None and cmd_name in self.command_aliases:\n+            if (cmd is None or cmd_name in self.command_aliases):\n                 target = self.command_aliases[cmd_name]\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-4"
+    ],
+    "id": "m028",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2156,
+    "operator": "boolean and<->or",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2155,3 +2155,3 @@\n \n-            if cmd is None and cmd_name in self.command_aliases:\n+            if cmd is None and (cmd_name not in self.command_aliases):\n                 target = self.command_aliases[cmd_name]\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4"
+    ],
+    "id": "m029",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2156,
+    "operator": "compare In->NotIn",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2155,3 +2155,3 @@\n \n-            if cmd is None and cmd_name in self.command_aliases:\n+            if (cmd is not None) and cmd_name in self.command_aliases:\n                 target = self.command_aliases[cmd_name]\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m030",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2156,
+    "operator": "compare Is->IsNot",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2155,3 +2155,3 @@\n \n-            if cmd is None and cmd_name in self.command_aliases:\n+            if not (cmd is None and cmd_name in self.command_aliases):\n                 target = self.command_aliases[cmd_name]\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m031",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2156,
+    "operator": "negate condition",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2156,3 +2156,3 @@\n             if cmd is None and cmd_name in self.command_aliases:\n-                target = self.command_aliases[cmd_name]\n+                pass\n                 cmd = self.get_command(ctx, target)\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m032",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2157,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2157,3 +2157,3 @@\n                 target = self.command_aliases[cmd_name]\n-                cmd = self.get_command(ctx, target)\n+                pass\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m033",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2158,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2159,3 +2159,3 @@\n \n-                if cmd is not None:\n+                if (cmd is None):\n                     cmd_name = target\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m034",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2160,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2159,3 +2159,3 @@\n \n-                if cmd is not None:\n+                if not (cmd is not None):\n                     cmd_name = target\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m035",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2160,
+    "operator": "negate condition",
+    "path": "src/click/core.py"
+   },
+   {
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2160,3 +2160,3 @@\n                 if cmd is not None:\n-                    cmd_name = target\n+                    pass\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "id": "m036",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 2161,
+    "operator": "delete statement",
+    "path": "src/click/core.py"
+   }
+  ],
+  "passed": true,
+  "real_gaps_remaining": 0,
+  "sampled": false,
+  "seed": 1234,
+  "survived": 1,
+  "survivors": [
+   {
+    "category": "equivalent",
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2028,3 +2028,3 @@\n         if not self.command_aliases:\n-            return\n+            pass\n \n",
+    "differential": {
+     "differences": 0,
+     "examples": [],
+     "inputs": 3
+    },
+    "id": "m008",
+    "line": 2029,
+    "operator": "delete statement",
+    "path": "src/click/core.py",
+    "reason": "The mutant only removes the early return for an empty `command_aliases`. The document says an empty `command_aliases` never raises. With no aliases, the later validation has nothing to check, so no error can be raised and no output changes. The differential run found 0 differences. The only possible difference would be extra `list_commands` calls, which the document does not define as observable.",
+    "req": "REQ-8"
+   }
+  ],
+  "threshold": 0.85
+ },
+ "mutation_crosscheck": [
+  {
+   "agree": true,
+   "harbor_killed": true,
+   "harbor_reward": 0.0,
+   "id": "m001",
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/mutation/xcheck/m001/harbor/xcheck-m001",
+   "line": 1751,
+   "local_killed": true,
+   "operator": "delete statement"
+  },
+  {
+   "agree": true,
+   "harbor_killed": false,
+   "harbor_reward": 1.0,
+   "id": "m008",
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/mutation/xcheck/m008/harbor/xcheck-m008",
+   "line": 2029,
+   "local_killed": false,
+   "operator": "delete statement"
+  }
+ ],
+ "novelty": {
+  "absent_at_base_and_upstream": true,
+  "conflicts": [],
+  "introduced_by_solution": {
+   "click.core.Group.__init__:command_aliases": true,
+   "click.core.Group.command_aliases": true
+  },
+  "keyword_hits_upstream": 1,
+  "new_public_symbols": [
+   "click.core.Group.__init__:command_aliases",
+   "click.core.Group.command_aliases"
+  ],
+  "new_public_symbols_on_upstream": [],
+  "passed": true,
+  "upstream_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d"
+ },
+ "static": {
+  "items": [
+   {
+    "check": "package files present",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "task.toml schema (1.4, verifier no-network)",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "base_commit is a 40-char SHA equal to the configured base",
+    "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo present",
+    "detail": "pallets/click",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo_url present",
+    "detail": "https://github.com/pallets/click.git",
+    "ok": true
+   },
+   {
+    "check": "metadata.base_tag present",
+    "detail": "8.5.1",
+    "ok": true
+   },
+   {
+    "check": "metadata.license present",
+    "detail": "BSD-3-Clause",
+    "ok": true
+   },
+   {
+    "check": "metadata.axis present",
+    "detail": "C",
+    "ok": true
+   },
+   {
+    "check": "Dockerfile asserts base SHA and pins base image by digest",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "no network use in tests (socket/urllib/requests/http)",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "test.sh makes no network calls",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "no bug-fix wording in instruction.md",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "solution touches only source files (never tests)",
+    "detail": [
+     "src/click/core.py"
+    ],
+    "ok": true
+   },
+   {
+    "check": "no credentials in the package",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "isolation audit: no solution line in examiner / decoy-writer prompts",
+    "detail": {
+     "calls_checked": [
+      {
+       "files_given": [],
+       "key": "3843cbef9c68",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "4eadbaa41631",
+       "role": "sufficiency_judge"
+      },
+      {
+       "files_given": [],
+       "key": "883c97ed2ce3",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "a34e31c30a5b",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "b069ace7e56d",
+       "role": "examiner"
+      },
+      {
+       "files_given": [
+        "src/click/core.py"
+       ],
+       "key": "c1b1ac39082d",
+       "role": "decoy_writer"
+      },
+      {
+       "files_given": [],
+       "key": "d06da84b0aa9",
+       "role": "examiner"
+      }
+     ],
+     "ok": true,
+     "solution_lines_probed": 24,
+     "violations": []
+    },
+    "ok": true
+   }
+  ],
+  "passed": true
+ },
+ "sufficiency": {
+  "fair": 42,
+  "judged": 42,
+  "passed": true,
+  "unfair": 0,
+  "unfair_tests": [],
+  "verdicts": [
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "It is always a new `dict[str, str]`, a copy of the given mapping that keeps its insertion order.",
+    "test": "test_req1_attribute_is_new_dict_copy",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "When the parameter is `None` or omitted, the attribute is an empty `dict`.",
+    "test": "test_req1_none_and_omitted_give_empty_dict",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "Later changes to the original mapping do not affect the group.",
+    "test": "test_req1_later_mutation_of_original_does_not_affect_group",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "The parameter passes through the existing decorators unchanged... `@click.group(command_aliases=...)`, `@some_group.group(command_aliases=...)`, `click.CommandCollection(..., command_aliases=...)`; Keys and values are not type-checked at construction time.",
+    "test": "test_req1_decorators_and_collection_forward_parameter",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "a copy of the given mapping that keeps its insertion order.",
+    "test": "test_req1_empty_one_many_keep_insertion_order",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "Invoking a group with an alias runs the target command exactly as if the target name had been typed. The remaining tokens are passed to the target unchanged.",
+    "test": "test_req2_alias_runs_target_with_remaining_tokens",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "An alias may point to a hidden command. The alias still resolves.",
+    "test": "test_req2_alias_to_hidden_command_resolves",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "This works in normal mode and in `chain=True` mode, where each subcommand token in the chain may be an alias.",
+    "test": "test_req2_chain_mode_each_token_may_be_alias",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "Resolution steps 3 and 4 with token_normalize_func; \"The subcommand's context gets the real name as its `info_name`.\"",
+    "test": "test_req2_chain_mode_with_normalizer_runs_targets_in_order",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "resolves the first token by trying these steps in order... 1. get_command(tok) 2. alias 3. normalized command 4. normalized alias; `resolve_command` returns the target's real name as its first tuple element.",
+    "test": "test_req2_decision_table_resolution_steps",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "A token that is neither a command nor an alias (nor matches after normalization) behaves exactly as before: `NoSuchCommand` is raised",
+    "test": "test_req2_decision_table_unresolved_tokens_fail",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "It stops at the first step that finds a command. (steps 1-4 in order)",
+    "test": "test_req2_decision_table_step_priorities",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "Any number of aliases may point to the same target.",
+    "test": "test_req2_many_aliases_same_target",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "`resolve_command` returns the target's real name as its first tuple element.",
+    "test": "test_req3_resolve_command_returns_real_name",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "`ctx.invoked_subcommand` is the real name in non-chain mode.",
+    "test": "test_req3_invoked_subcommand_is_real_name",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "For example, `cli ls --help` prints a usage line of `Usage: cli list [OPTIONS]`.",
+    "test": "test_req3_subcommand_info_name_and_usage",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "The subcommand's context gets the real name as its `info_name`.",
+    "test": "test_req3_info_name_seen_inside_command",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "`Group.list_commands(ctx)` does not include aliases. `Group.get_command(ctx, alias)` returns `None` for an alias that is not itself a registered command name.",
+    "test": "test_req4_list_and_get_command_ignore_aliases",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "`Group.to_info_dict` is unchanged.",
+    "test": "test_req4_to_info_dict_unchanged",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "Shell completion of subcommand names does not offer aliases.",
+    "test": "test_req4_completion_does_not_offer_aliases",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "`NoSuchCommand` is raised, for example `Error: No such command 'frobnicate'.`, exit code 2. Suggestions are computed from registered command names only, never from aliases.",
+    "test": "test_req4_unknown_token_no_such_command",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "Suggestions are computed from registered command names only, never from aliases; behaves exactly as before.",
+    "test": "test_req4_unknown_token_with_normalizer_suggests_real_names_only",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "The documented `--help` output block with `list (ls, l)  List all items.` and `remove (rm)   Remove an item.`",
+    "test": "test_req5_help_matches_documented_example",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "Hidden commands are still omitted, together with their aliases.",
+    "test": "test_req5_hidden_command_and_its_aliases_omitted",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "first column `<name> (<alias1>, <alias2>, ...)`; Commands without aliases are shown exactly as before.",
+    "test": "test_req5_zero_one_many_aliases",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "They appear in the insertion order of `command_aliases`.",
+    "test": "test_req5_alias_order_follows_insertion_order",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "The aliases are those whose target equals `<name>`. They appear in the insertion order of `command_aliases`.",
+    "test": "test_req5_same_help_regardless_of_registration_or_interleaving",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-6",
+    "source": "`Alias '<alias>' conflicts with a registered command of the same name.` ... With `standalone_mode=False` the `ValueError` propagates to the caller.",
+    "test": "test_req6_conflict_raises_exact_value_error",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-6",
+    "source": "it is not turned into an `Error:` usage message. With `CliRunner.invoke` the result has `exit_code == 1` and `result.exception` is that `ValueError`.",
+    "test": "test_req6_conflict_via_runner_exit_code_and_no_error_prefix",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-6",
+    "source": "An alias is conflicting when it is equal to a name in `self.list_commands(ctx)`... formatted with Python `repr()`.",
+    "test": "test_req6_conflict_with_hidden_command_and_repr_formatting",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "Documented dangling alias example: exit code 1, ValueError, message `Alias 'ls' points to 'lst', which is not a registered command.`",
+    "test": "test_req7_dangling_documented_example",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "This rule also covers: an alias whose target is another alias, and an alias pointing to itself when no command of that name exists.",
+    "test": "test_req7_dangling_classes",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "`click.CommandCollection(..., command_aliases=...)`; dangling when its target is not in `self.list_commands(ctx)`.",
+    "test": "test_req7_command_collection_dangling_and_valid",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "Aliases are checked in the insertion order of `command_aliases`... The first violation found is raised and no further checks run.",
+    "test": "test_req8_first_violation_in_insertion_order",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "If an alias is both conflicting and dangling, the conflict message is reported.",
+    "test": "test_req8_conflict_reported_before_dangling_same_alias",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "Validation runs at the very beginning of `Group.parse_args(ctx, args)`. It runs on every call... Constructing the group never raises for invalid aliases. Commands may be registered after construction.",
+    "test": "test_req8_validation_runs_on_every_call",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "A nested group's aliases are only validated when that nested group itself parses arguments.",
+    "test": "test_req8_nested_group_validated_only_when_it_parses",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "before the `no_args_is_help` check, before `--help` is handled, before command resolution",
+    "test": "test_req8_validation_precedes_help_no_args_and_resolution",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "regardless of `ctx.resilient_parsing`. With `standalone_mode=False` the `ValueError` propagates to the caller.",
+    "test": "test_req8_resilient_parsing_and_standalone_false_propagate",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "An empty `command_aliases` never raises. The first violation found is raised.",
+    "test": "test_req8_empty_one_many_and_last_bad",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-9",
+    "source": "When `command_aliases` is omitted, `None`, or empty, every existing behaviour stays exactly as it is today.",
+    "test": "test_req9_omitted_none_empty_identical",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-9",
+    "source": "When `command_aliases` is omitted, `None`, or empty, every existing behaviour stays exactly as it is today.",
+    "test": "test_req9_property_random_groups_behave_identically",
+    "verdict": "fair"
+   }
+  ]
+ },
+ "technique_coverage": {
+  "coverage": 1.0,
+  "covered_pairs": 20,
+  "labelled_pairs": 20,
+  "matrix": {
+   "REQ-1": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 4
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-2": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 3
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 4
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-3": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 4
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-4": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 3
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-5": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-6": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 3
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-7": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-8": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "order / permutation": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    }
+   },
+   "REQ-9": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   }
+  },
+  "missing": [],
+  "passed": true,
+  "techniques": [
+   "equivalence partitioning",
+   "boundary values",
+   "decision table",
+   "order / permutation",
+   "property",
+   "negative / error cases",
+   "state / sequence"
+  ],
+  "techniques_used": [
+   "boundary values",
+   "decision table",
+   "equivalence partitioning",
+   "negative / error cases",
+   "order / permutation",
+   "property",
+   "state / sequence"
+  ]
+ },
+ "traceability": {
+  "cases_per_req": {
+   "REQ-1": 7,
+   "REQ-2": 20,
+   "REQ-3": 4,
+   "REQ-4": 5,
+   "REQ-5": 7,
+   "REQ-6": 3,
+   "REQ-7": 5,
+   "REQ-8": 7,
+   "REQ-9": 2
+  },
+  "functions_per_req": {
+   "REQ-1": 5,
+   "REQ-2": 8,
+   "REQ-3": 4,
+   "REQ-4": 5,
+   "REQ-5": 5,
+   "REQ-6": 3,
+   "REQ-7": 3,
+   "REQ-8": 7,
+   "REQ-9": 2
+  },
+  "passed": true,
+  "req_coverage": 1.0,
+  "reqs": 9,
+  "reqs_with_tests": 9,
+  "test_cases": 60,
+  "test_functions": 42,
+  "test_functions_mapped": 42,
+  "test_mapping": 1.0,
+  "uncovered_reqs": [],
+  "unmapped_tests": []
+ }
+}

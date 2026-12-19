@@ -1,0 +1,270 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..ac9ccf4 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,10 @@
++## Unreleased
++
++- Groups accept `command_aliases`, a mapping of alternative names to subcommand
++  names. Aliases resolve to their target, and are shown in parentheses next to the
++  target in the group's help. Aliases that conflict with a command name or point to
++  an unknown command raise `ValueError` when the group parses arguments.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..39e2f7c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1725,6 +1725,7 @@ class Group(Command):
+     invoke_without_command: bool
+     subcommand_metavar: str
+     chain: bool
++    command_aliases: dict[str, str]
+     _result_callback: t.Callable[..., t.Any] | None
+ 
+     def __init__(
+@@ -1738,6 +1739,7 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        command_aliases: cabc.Mapping[str, str] | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+@@ -1750,6 +1752,11 @@ class Group(Command):
+         #: The registered subcommands by their exported names.
+         self.commands = commands
+ 
++        #: Alternative names for subcommands, mapping each alias to the
++        #: name of the subcommand it stands for. Aliases are not listed as
++        #: commands; they are shown next to their target in the help.
++        self.command_aliases = dict(command_aliases or {})
++
+         if no_args_is_help is None:
+             no_args_is_help = not invoke_without_command
+ 
+@@ -1992,18 +1999,53 @@ class Group(Command):
+ 
+         # allow for 3 times the default spacing
+         if len(commands):
+-            limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)
++            aliases_by_target: dict[str, list[str]] = {}
++            for alias, target in self.command_aliases.items():
++                aliases_by_target.setdefault(target, []).append(alias)
++
++            labels = []
++            for subcommand, _cmd in commands:
++                label = subcommand
++                if aliases := aliases_by_target.get(subcommand):
++                    label = f"{subcommand} ({', '.join(aliases)})"
++                labels.append(label)
++
++            limit = formatter.width - 6 - max(len(label) for label in labels)
+ 
+             rows = []
+-            for subcommand, cmd in commands:
++            for label, (subcommand, cmd) in zip(labels, commands, strict=True):
+                 help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++                rows.append((label, help))
+ 
+             if rows:
+                 with formatter.section(_("Commands")):
+                     formatter.write_dl(rows)
+ 
++    def _validate_command_aliases(self, ctx: Context) -> None:
++        """Raise ``ValueError`` if an alias conflicts with a command name or
++        points to a name that is not a registered command.
++        """
++        if not self.command_aliases:
++            return
++
++        names = self.list_commands(ctx)
++
++        for alias, target in self.command_aliases.items():
++            if alias in names:
++                raise ValueError(
++                    f"Alias {alias!r} conflicts with a registered command of the"
++                    " same name."
++                )
++
++            if target not in names:
++                raise ValueError(
++                    f"Alias {alias!r} points to {target!r}, which is not a"
++                    " registered command."
++                )
++
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
++        self._validate_command_aliases(ctx)
++
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+             raise NoArgsIsHelpError(ctx)
+ 
+@@ -2090,14 +2132,15 @@ class Group(Command):
+     ) -> tuple[str | None, Command | None, list[str]]:
+         cmd_name = make_str(args[0])
+ 
+-        # Get the command
+-        cmd = self.get_command(ctx, cmd_name)
++        # Get the command, or the command an alias stands for. ``real_name``
++        # is the registered name of the command that was found.
++        real_name, cmd = self._find_command_or_alias(ctx, cmd_name)
+ 
+         # If we can't find the command but there is a normalization
+         # function available, we try with that one.
+         if cmd is None and ctx.token_normalize_func is not None:
+             cmd_name = ctx.token_normalize_func(cmd_name)
+-            cmd = self.get_command(ctx, cmd_name)
++            real_name, cmd = self._find_command_or_alias(ctx, cmd_name)
+ 
+         # If we don't find the command we want to show an error message
+         # to the user that it was not provided.  However, there is
+@@ -2109,7 +2152,29 @@ class Group(Command):
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+-        return cmd_name if cmd else None, cmd, args[1:]
++        return real_name if cmd else None, cmd, args[1:]
++
++    def _find_command_or_alias(
++        self, ctx: Context, name: str
++    ) -> tuple[str, Command | None]:
++        """Look up ``name`` as a command, then as an alias. Returns the
++        registered name of the command found along with the command, or
++        ``name`` and ``None``.
++        """
++        cmd = self.get_command(ctx, name)
++
++        if cmd is not None:
++            return name, cmd
++
++        target = self.command_aliases.get(name)
++
++        if target is not None:
++            cmd = self.get_command(ctx, target)
++
++            if cmd is not None:
++                return target, cmd
++
++        return name, None
+ 
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+         """Return a list of completions for the incomplete value. Looks
+diff --git a/tests/test_command_aliases.py b/tests/test_command_aliases.py
+new file mode 100644
+index 0000000..ca4e961
+--- /dev/null
++++ b/tests/test_command_aliases.py
+@@ -0,0 +1,110 @@
++import pytest
++
++import click
++from click.testing import CliRunner
++
++
++@pytest.fixture
++def cli():
++    @click.group(command_aliases={"ls": "list", "rm": "remove", "l": "list"})
++    def cli():
++        """Manage items."""
++
++    @cli.command("list")
++    def list_():
++        """List all items."""
++        click.echo("listing")
++
++    @cli.command()
++    @click.argument("name")
++    def remove(name):
++        """Remove an item."""
++        click.echo(f"removing {name}")
++
++    return cli
++
++
++def test_alias_runs_target(runner, cli):
++    assert runner.invoke(cli, ["ls"]).output == "listing\n"
++    assert runner.invoke(cli, ["rm", "foo"]).output == "removing foo\n"
++
++
++def test_alias_usage_uses_real_name(runner, cli):
++    result = runner.invoke(cli, ["ls", "--help"])
++    assert result.output.startswith("Usage: cli list [OPTIONS]")
++
++
++def test_help_lists_aliases_in_parentheses(runner, cli):
++    result = runner.invoke(cli, ["--help"])
++    assert "  list (ls, l)  List all items." in result.output
++    assert "  remove (rm)   Remove an item." in result.output
++
++
++def test_aliases_not_listed_as_commands(cli):
++    ctx = click.Context(cli)
++    assert cli.list_commands(ctx) == ["list", "remove"]
++    assert cli.get_command(ctx, "ls") is None
++
++
++def test_command_aliases_is_copy():
++    mapping = {"ls": "list"}
++    group = click.Group(command_aliases=mapping)
++    mapping["x"] = "y"
++    assert group.command_aliases == {"ls": "list"}
++    assert click.Group().command_aliases == {}
++
++
++def test_unknown_command_still_rejected(runner, cli):
++    result = runner.invoke(cli, ["frobnicate"])
++    assert result.exit_code == 2
++    assert "No such command 'frobnicate'." in result.output
++
++
++def test_chain_mode_alias():
++    @click.group(chain=True, command_aliases={"s": "say"})
++    def cli():
++        pass
++
++    @cli.command()
++    def say():
++        click.echo("hi")
++
++    result = CliRunner().invoke(cli, ["s", "s"])
++    assert result.output == "hi\nhi\n"
++
++
++def test_conflicting_alias_raises(runner):
++    @click.group(command_aliases={"list": "remove", "x": "nope"})
++    def bad():
++        pass
++
++    @bad.command("list")
++    def l():
++        pass
++
++    @bad.command()
++    def remove():
++        pass
++
++    result = runner.invoke(bad, ["--help"])
++    assert result.exit_code == 1
++    assert isinstance(result.exception, ValueError)
++    assert str(result.exception) == (
++        "Alias 'list' conflicts with a registered command of the same name."
++    )
++
++
++def test_dangling_alias_raises(runner):
++    @click.group(command_aliases={"ls": "lst"})
++    def bad():
++        pass
++
++    @bad.command("list")
++    def list2():
++        pass
++
++    result = runner.invoke(bad, ["ls"])
++    assert result.exit_code == 1
++    assert str(result.exception) == (
++        "Alias 'ls' points to 'lst', which is not a registered command."
++    )

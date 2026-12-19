@@ -1,0 +1,130 @@
+....................................FFFFFF...............F..             [100%]
+=================================== FAILURES ===================================
+__________________ test_req5_help_matches_documented_example ___________________
+
+    def test_req5_help_matches_documented_example():
+        """REQ-5; technique: equivalence partitioning"""
+        cli = _build({"ls": "list", "rm": "remove", "l": "list"})
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'aliases' is not defined")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:411: AssertionError
+_______________ test_req5_hidden_command_and_its_aliases_omitted _______________
+
+    def test_req5_hidden_command_and_its_aliases_omitted():
+        """REQ-5; technique: equivalence partitioning"""
+        cli = _build({"sx": "secret", "ls": "list"})
+    
+        @cli.command(hidden=True)
+        def secret():
+            """Top secret."""
+    
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'aliases' is not defined")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:432: AssertionError
+________________ test_req5_zero_one_many_aliases[aliases0-None] ________________
+
+aliases = {}, expected_first_col = None
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+        cli = _build(aliases)
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'aliases' is not defined")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:451: AssertionError
+_____________ test_req5_zero_one_many_aliases[aliases1-list (ls)] ______________
+
+aliases = {'ls': 'list'}, expected_first_col = 'list (ls)'
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+        cli = _build(aliases)
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'aliases' is not defined")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:451: AssertionError
+___________ test_req5_zero_one_many_aliases[aliases2-list (a, b, c)] ___________
+
+aliases = {'a': 'list', 'b': 'list', 'c': 'list'}
+expected_first_col = 'list (a, b, c)'
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+        cli = _build(aliases)
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'aliases' is not defined")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:451: AssertionError
+________________ test_req5_alias_order_follows_insertion_order _________________
+
+    def test_req5_alias_order_follows_insertion_order():
+        """REQ-5; technique: order / permutation"""
+        items = [("ls", "list"), ("rm", "remove"), ("l", "list")]
+        for perm in itertools.permutations(items):
+            cli = _build(dict(perm))
+            res = CliRunner().invoke(cli, ["--help"])
+            list_aliases = [a for a, t in perm if t == "list"]
+            expected = "  list (" + ", ".join(list_aliases) + ")"
+>           assert _line_starting(res.output, expected) is not None
+E           assert None is not None
+E            +  where None = _line_starting('', '  list (ls, l)')
+E            +    where '' = <Result NameError("name 'aliases' is not defined")>.output
+
+tests/test_crucible_click_c_group_command_aliases.py:473: AssertionError
+____________________ test_req8_empty_one_many_and_last_bad _____________________
+
+    def test_req8_empty_one_many_and_last_bad():
+        """REQ-8; technique: boundary values"""
+        r = CliRunner()
+        # empty never raises
+        res = r.invoke(_build({}), ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'aliases' is not defined")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:737: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_help_matches_documented_example
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_hidden_command_and_its_aliases_omitted
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases0-None]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases1-list (ls)]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases2-list (a, b, c)]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_alias_order_follows_insertion_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_empty_one_many_and_last_bad
+7 failed, 53 passed in 0.40s

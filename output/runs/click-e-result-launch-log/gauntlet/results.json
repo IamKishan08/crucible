@@ -1,0 +1,1243 @@
+{
+ "decoys": {
+  "all_rejected_right_reason": true,
+  "all_valid": true,
+  "decoys": [
+   {
+    "breaks": "REQ-4",
+    "description": "The recorded `url` is converted with `str()`, so non-string values such as a `pathlib.Path` or `None` are recorded as strings instead of exactly as given.",
+    "failed_reqs": [
+     "REQ-4"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values": "fake_open = []\n\n    def test_req4_url_boundary_values(fake_open):\n        \"\"\"REQ-4; technique: boundary values\"\"\"\n        LaunchCall = _LC()\n        long_url = \"x\" * 10000\n        values = [\"\", \" \", long_url, None, 123, b\"bytes\"]\n    \n        @click.command()\n        def cli():\n            for v in values:\n                click.launch(v)\n    \n        result = CliRunner().invoke(cli)\n        assert result.exit_code == 0\n        assert result.exception is None\n>       assert result.launches == [LaunchCall(v, False, False) for v in values]\nE       AssertionError: assert [LaunchCall(u...locate=Fal"
+    },
+    "feature_failed": 1,
+    "kind": "misread requirement",
+    "llm_key": "69958563adace881f5b4ea81b3c69af323bb4d6da83f1da93ba382ea4fa73bd9",
+    "patch": "diff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..8da9d0f 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -920,6 +920,9 @@ def edit(\n     return None\n \n \n+_launch_recorder: t.Callable[[t.Any, t.Any, t.Any], int] | None = None\n+\n+\n def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n     \"\"\"This function launches the given URL (or filename) in the default\n     viewer application for this file type.  If this is an executable, it\n@@ -944,6 +947,9 @@ def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n                    might have weird effects if the URL does not point to\n                    the filesystem.\n     \"\"\"\n+    if _launch_recorder is not None:\n+        return _launch_recorder(url, wait, locate)\n+\n     from ._termui_impl import open_url\n \n     return open_url(url, wait=wait, locate=locate)\ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex 58696e9..fefff6e 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -228,6 +228,12 @@ def make_input_stream(\n     return io.BytesIO(input)\n \n \n+class LaunchCall(t.NamedTuple):\n+    url: str\n+    wait: bool = False\n+    locate: bool = False\n+\n+\n class Result:\n     \"\"\"Holds the captured result of an invoked CLI script.\n \n@@ -269,7 +275,9 @@ class Result:\n         exit_code: int,\n         exception: BaseException | None,\n         exc_info: ExceptionInfo | None = None,\n+        launches: list[LaunchCall] | None = None,\n     ) -> None:\n+        self.launches: list[LaunchCall] = list(launches) if launches else []\n         self.runner = runner\n         self.stdout_bytes = stdout_bytes\n         self.stderr_bytes = stderr_bytes\n@@ -682,6 +690,17 @@ class CliRunner:\n             except KeyError:\n                 prog_name = self.get_default_prog_name(cli)\n \n+            launches: list[LaunchCall] = []\n+\n+            def _record_launch(\n+                url: t.Any, wait: t.Any = False, locate: t.Any = False\n+            ) -> int:\n+                launches.append(LaunchCall(str(url), wait, locate))\n+                return 0\n+\n+            old_launch_recorder = termui._launch_recorder\n+            termui._launch_recorder = _record_launch\n+\n             try:\n                 return_value = cli.main(args=args or (), prog_name=prog_name, **extra)\n             except SystemExit as e:\n@@ -708,6 +727,7 @@ class CliRunner:\n                 exit_code = 1\n                 exc_info = sys.exc_info()\n             finally:\n+                termui._launch_recorder = old_launch_recorder\n                 sys.stdout.flush()\n                 sys.stderr.flush()\n \n@@ -735,6 +755,7 @@ class CliRunner:\n             exit_code=exit_code,\n             exception=exception,\n             exc_info=exc_info,  # type: ignore\n+            launches=launches,\n         )\n \n     @contextlib.contextmanager\n",
+    "reward": 0.9583333333333334,
+    "status": "rejected_right_reason",
+    "valid": true
+   },
+   {
+    "breaks": "REQ-7",
+    "description": "Interception is only removed on the normal path, so when `catch_exceptions=False` lets an exception propagate out of `invoke`, `click.launch` stays intercepted afterwards instead of reverting to `open_url`.",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates": "fake_open = []\n\n    def test_req7_catch_exceptions_false_propagates(fake_open):\n        \"\"\"REQ-7; technique: negative / error cases\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def broken():\n            click.launch(\"inside\", locate=True)\n            raise RuntimeError(\"boom\")\n    \n        runner = CliRunner()\n        with pytest.raises(RuntimeError, match=\"boom\"):\n            runner.invoke(broken, catch_exceptions=False)\n        # intercepted during invoke: open_url was not used\n        assert fake_open == []\n        # interception ended before the exception left invoke",
+     "tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates": "fake_open = []\n\n    def test_req8_after_raising_invoke_delegates(fake_open):\n        \"\"\"REQ-8; technique: negative / error cases\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def failing():\n            click.launch(\"first\", wait=True)\n            raise KeyError(\"k\")\n    \n        runner = CliRunner()\n        with pytest.raises(KeyError):\n            runner.invoke(failing, catch_exceptions=False)\n        assert fake_open == []\n    \n>       assert click.termui.launch(\"p\", wait=False, locate=False) == SENTINEL\nE       AssertionError: assert 0 == 42\nE        +  where 0 = <func",
+     "tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept": "fake_open = []\n\n    def test_req8_isolation_does_not_intercept(fake_open):\n        \"\"\"REQ-8; technique: state / sequence\"\"\"\n        LaunchCall = _LC()\n        rcs = []\n    \n        @click.command()\n        def cli():\n            rcs.append(click.launch(\"u\", wait=True))\n    \n        runner = CliRunner()\n        r = runner.invoke(cli)\n        assert r.launches == [LaunchCall(\"u\", True, False)]\n        assert rcs == [0]\n        assert fake_open == []\n    \n        with runner.isolation():\n            rv = click.launch(\"x\", wait=True, locate=True)\n>       assert rv == SENTINEL\nE       assert 0 == 4",
+     "tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression": "fake_open = []\n\n    def test_req8_launch_outside_invoke_unchanged_regression(fake_open):\n        \"\"\"REQ-8; technique: state / sequence\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def cli():\n            click.launch(\"u\", wait=True, locate=True)\n    \n        runner = CliRunner()\n        result = runner.invoke(cli)\n        assert result.launches == [LaunchCall(\"u\", True, True)]\n        assert fake_open == []\n    \n        # after invoke returns: delegation restored\n>       assert click.launch(\"x\", wait=True, locate=False) == SENTINEL\nE       AssertionError: assert 0 == 42\nE"
+    },
+    "feature_failed": 4,
+    "kind": "missed edge case",
+    "llm_key": "69958563adace881f5b4ea81b3c69af323bb4d6da83f1da93ba382ea4fa73bd9",
+    "patch": "diff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..8da9d0f 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -920,6 +920,9 @@ def edit(\n     return None\n \n \n+_launch_recorder: t.Callable[[t.Any, t.Any, t.Any], int] | None = None\n+\n+\n def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n     \"\"\"This function launches the given URL (or filename) in the default\n     viewer application for this file type.  If this is an executable, it\n@@ -944,6 +947,9 @@ def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n                    might have weird effects if the URL does not point to\n                    the filesystem.\n     \"\"\"\n+    if _launch_recorder is not None:\n+        return _launch_recorder(url, wait, locate)\n+\n     from ._termui_impl import open_url\n \n     return open_url(url, wait=wait, locate=locate)\ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex 58696e9..7559f2a 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -228,6 +228,12 @@ def make_input_stream(\n     return io.BytesIO(input)\n \n \n+class LaunchCall(t.NamedTuple):\n+    url: str\n+    wait: bool = False\n+    locate: bool = False\n+\n+\n class Result:\n     \"\"\"Holds the captured result of an invoked CLI script.\n \n@@ -269,7 +275,9 @@ class Result:\n         exit_code: int,\n         exception: BaseException | None,\n         exc_info: ExceptionInfo | None = None,\n+        launches: list[LaunchCall] | None = None,\n     ) -> None:\n+        self.launches: list[LaunchCall] = list(launches) if launches else []\n         self.runner = runner\n         self.stdout_bytes = stdout_bytes\n         self.stderr_bytes = stderr_bytes\n@@ -682,6 +690,17 @@ class CliRunner:\n             except KeyError:\n                 prog_name = self.get_default_prog_name(cli)\n \n+            launches: list[LaunchCall] = []\n+\n+            def _record_launch(\n+                url: t.Any, wait: t.Any = False, locate: t.Any = False\n+            ) -> int:\n+                launches.append(LaunchCall(url, wait, locate))\n+                return 0\n+\n+            old_launch_recorder = termui._launch_recorder\n+            termui._launch_recorder = _record_launch\n+\n             try:\n                 return_value = cli.main(args=args or (), prog_name=prog_name, **extra)\n             except SystemExit as e:\n@@ -726,6 +745,8 @@ class CliRunner:\n                 stderr = outstreams[1].getvalue()\n                 output = outstreams[2].getvalue()\n \n+        termui._launch_recorder = old_launch_recorder\n+\n         return Result(\n             runner=self,\n             stdout_bytes=stdout,\n@@ -735,6 +756,7 @@ class CliRunner:\n             exit_code=exit_code,\n             exception=exception,\n             exc_info=exc_info,  # type: ignore\n+            launches=launches,\n         )\n \n     @contextlib.contextmanager\n",
+    "reward": 0.8333333333333334,
+    "status": "rejected_right_reason",
+    "valid": true
+   },
+   {
+    "breaks": "REQ-7",
+    "description": "Launch calls are only exposed on the Result when the command exits with code 0; for failing commands (usage error, abort, exception, nonzero exit) `Result.launches` is empty.",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings": "fake_open = []\n\n    def test_req7_decision_table_endings(fake_open):\n        \"\"\"REQ-7; technique: decision table\"\"\"\n        LaunchCall = _LC()\n        expected_codes = {\n            \"return\": 0,\n            \"ctx_exit\": 3,\n            \"sysexit\": 4,\n            \"usage\": 2,\n            \"error\": 1,\n        }\n        for ending in (\"return\", \"ctx_exit\", \"sysexit\", \"usage\", \"abort\", \"error\"):\n            results = {}\n            for do_launch in (True, False):\n                r = CliRunner().invoke(\n                    _make_cmd(ending, do_launch), [], standalone_mode=(ending != \"return\")\n          ",
+     "tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception": "fake_open = []\n\n    def test_req7_usage_error_and_unexpected_exception(fake_open):\n        \"\"\"REQ-7; technique: negative / error cases\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def failing():\n            click.launch(\"a.html\", wait=True)\n            raise click.UsageError(\"nope\")\n    \n        runner = CliRunner()\n        r = runner.invoke(failing)\n        assert r.exit_code == 2\n        assert \"nope\" in r.output\n>       assert r.launches == [LaunchCall(url=\"a.html\", wait=True, locate=False)]\nE       AssertionError: assert [] == [LaunchCall(u...locate=False)]\nE        ",
+     "tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates": "fake_open = [(('p',), {'locate': False, 'wait': False})]\n\n    def test_req8_after_raising_invoke_delegates(fake_open):\n        \"\"\"REQ-8; technique: negative / error cases\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def failing():\n            click.launch(\"first\", wait=True)\n            raise KeyError(\"k\")\n    \n        runner = CliRunner()\n        with pytest.raises(KeyError):\n            runner.invoke(failing, catch_exceptions=False)\n        assert fake_open == []\n    \n        assert click.termui.launch(\"p\", wait=False, locate=False) == SENTINEL\n        assert fake_open"
+    },
+    "feature_failed": 3,
+    "kind": "happy path only",
+    "llm_key": "69958563adace881f5b4ea81b3c69af323bb4d6da83f1da93ba382ea4fa73bd9",
+    "patch": "diff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..8da9d0f 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -920,6 +920,9 @@ def edit(\n     return None\n \n \n+_launch_recorder: t.Callable[[t.Any, t.Any, t.Any], int] | None = None\n+\n+\n def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n     \"\"\"This function launches the given URL (or filename) in the default\n     viewer application for this file type.  If this is an executable, it\n@@ -944,6 +947,9 @@ def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n                    might have weird effects if the URL does not point to\n                    the filesystem.\n     \"\"\"\n+    if _launch_recorder is not None:\n+        return _launch_recorder(url, wait, locate)\n+\n     from ._termui_impl import open_url\n \n     return open_url(url, wait=wait, locate=locate)\ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex 58696e9..094fd61 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -228,6 +228,12 @@ def make_input_stream(\n     return io.BytesIO(input)\n \n \n+class LaunchCall(t.NamedTuple):\n+    url: str\n+    wait: bool = False\n+    locate: bool = False\n+\n+\n class Result:\n     \"\"\"Holds the captured result of an invoked CLI script.\n \n@@ -269,7 +275,9 @@ class Result:\n         exit_code: int,\n         exception: BaseException | None,\n         exc_info: ExceptionInfo | None = None,\n+        launches: list[LaunchCall] | None = None,\n     ) -> None:\n+        self.launches: list[LaunchCall] = list(launches) if launches else []\n         self.runner = runner\n         self.stdout_bytes = stdout_bytes\n         self.stderr_bytes = stderr_bytes\n@@ -682,6 +690,17 @@ class CliRunner:\n             except KeyError:\n                 prog_name = self.get_default_prog_name(cli)\n \n+            launches: list[LaunchCall] = []\n+\n+            def _record_launch(\n+                url: t.Any, wait: t.Any = False, locate: t.Any = False\n+            ) -> int:\n+                launches.append(LaunchCall(url, wait, locate))\n+                return 0\n+\n+            old_launch_recorder = termui._launch_recorder\n+            termui._launch_recorder = _record_launch\n+\n             try:\n                 return_value = cli.main(args=args or (), prog_name=prog_name, **extra)\n             except SystemExit as e:\n@@ -708,6 +727,7 @@ class CliRunner:\n                 exit_code = 1\n                 exc_info = sys.exc_info()\n             finally:\n+                termui._launch_recorder = old_launch_recorder\n                 sys.stdout.flush()\n                 sys.stderr.flush()\n \n@@ -735,6 +755,7 @@ class CliRunner:\n             exit_code=exit_code,\n             exception=exception,\n             exc_info=exc_info,  # type: ignore\n+            launches=launches if exit_code == 0 else None,\n         )\n \n     @contextlib.contextmanager\n",
+    "reward": 0.875,
+    "status": "rejected_right_reason",
+    "valid": true
+   }
+  ],
+  "generation_rounds": [
+   {
+    "problems": [],
+    "requested": [
+     "misread requirement",
+     "missed edge case",
+     "happy path only"
+    ],
+    "round": 1
+   }
+  ],
+  "passed": true
+ },
+ "diversity": {
+  "axes": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "distinct_axes": true,
+  "max_overall_similarity": 0.403,
+  "mean_overall_similarity": 0.1351,
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words",
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "overall": 0.037,
+    "reqs": 0.1111,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-c-group-command-aliases",
+    "files": 0.0,
+    "overall": 0.041,
+    "reqs": 0.1231,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-d-command-see-also-section",
+    "files": 0.0,
+    "overall": 0.005,
+    "reqs": 0.0149,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "overall": 0.0278,
+    "reqs": 0.0833,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-c-group-command-aliases",
+    "files": 1.0,
+    "overall": 0.379,
+    "reqs": 0.137,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "overall": 0.3714,
+    "reqs": 0.1143,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "overall": 0.0288,
+    "reqs": 0.0864,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-c-group-command-aliases",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "overall": 0.403,
+    "reqs": 0.1091,
+    "symbols": 0.1
+   },
+   {
+    "a": "click-c-group-command-aliases",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "overall": 0.0423,
+    "reqs": 0.127,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-d-command-see-also-section",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "overall": 0.0159,
+    "reqs": 0.0476,
+    "symbols": 0.0
+   }
+  ],
+  "passed": true,
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes",
+   "click-c-group-command-aliases",
+   "click-d-command-see-also-section",
+   "click-e-result-launch-log"
+  ]
+ },
+ "flakiness": {
+  "oracle_runs": 3,
+  "passed": true,
+  "rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "matrix": {
+  "nop": {
+   "agent": "nop",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-e-result-launch-log -a nop -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor --job-name nop --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [
+      "tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_fields_defaults_and_export",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_property_random",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_tuple_semantics_examples",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_boundary_sizes",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_default_and_none",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_given_list_copied",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req3_all_access_routes_intercepted",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req3_no_output_written",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req3_property_random_calls_return_zero_silently",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req4_decision_table_wait_locate",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req4_positional_and_keyword_recorded_as_given",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req5_chained_group_and_result_callback_sequence",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req5_duplicates_not_deduplicated",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req5_group_and_subcommand_sequence",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req5_order_follows_call_order_for_every_permutation",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req6_fresh_record_per_invoke",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req6_zero_one_many_calls",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression"
+     ],
+     "feature_passed": 0,
+     "feature_total": 24,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 0.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor/nop",
+   "rewards": [
+    0.0
+   ]
+  },
+  "oracle": {
+   "agent": "oracle",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-e-result-launch-log -a oracle -k 3 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor --job-name oracle-x3 --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [],
+     "feature_passed": 24,
+     "feature_total": 24,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 24,
+     "feature_total": 24,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 24,
+     "feature_total": 24,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor/oracle-x3",
+   "rewards": [
+    1.0
+   ]
+  },
+  "passed": true
+ },
+ "mutation": {
+  "by_operator": {
+   "compare": {
+    "killed": 2,
+    "total": 2
+   },
+   "constant flip": {
+    "killed": 2,
+    "total": 2
+   },
+   "constant n+1": {
+    "killed": 1,
+    "total": 1
+   },
+   "delete statement": {
+    "killed": 7,
+    "total": 7
+   },
+   "negate condition": {
+    "killed": 1,
+    "total": 1
+   },
+   "return None": {
+    "killed": 2,
+    "total": 2
+   }
+  },
+  "changed_lines": {
+   "src/click/termui.py": 8,
+   "src/click/testing.py": 44
+  },
+  "crosscheck_agrees": true,
+  "equivalent": 0,
+  "evaluated": 15,
+  "generated": 15,
+  "kill_rate": 1.0,
+  "kill_rate_formula": "killed / (evaluated - equivalent)",
+  "killed": 15,
+  "mutants": [
+   {
+    "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -946,3 +946,3 @@\n     \"\"\"\n-    if _launch is not None:\n+    if (_launch is None):\n         return _launch(url, wait, locate)\n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m001",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 947,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/termui.py"
+   },
+   {
+    "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -946,3 +946,3 @@\n     \"\"\"\n-    if _launch is not None:\n+    if not (_launch is not None):\n         return _launch(url, wait, locate)\n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m002",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 947,
+    "operator": "negate condition",
+    "path": "src/click/termui.py"
+   },
+   {
+    "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -947,3 +947,3 @@\n     if _launch is not None:\n-        return _launch(url, wait, locate)\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m003",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 948,
+    "operator": "delete statement",
+    "path": "src/click/termui.py"
+   },
+   {
+    "diff": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -947,3 +947,3 @@\n     if _launch is not None:\n-        return _launch(url, wait, locate)\n+        return None\n \n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m004",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 948,
+    "operator": "return None",
+    "path": "src/click/termui.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -220,3 +220,3 @@\n     url: str\n-    wait: bool = False\n+    wait: bool = True\n     locate: bool = False\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-3",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m005",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 221,
+    "operator": "constant flip",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -221,3 +221,3 @@\n     wait: bool = False\n-    locate: bool = False\n+    locate: bool = True\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-3",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m006",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 222,
+    "operator": "constant flip",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -231,3 +231,3 @@\n     def record(url: str, wait: bool, locate: bool) -> int:\n-        launches.append(LaunchCall(url, wait, locate))\n+        pass\n         return 0\n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m007",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 232,
+    "operator": "delete statement",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -232,3 +232,3 @@\n         launches.append(LaunchCall(url, wait, locate))\n-        return 0\n+        return 1\n \n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-8"
+    ],
+    "id": "m008",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 233,
+    "operator": "constant n+1",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -232,3 +232,3 @@\n         launches.append(LaunchCall(url, wait, locate))\n-        return 0\n+        return None\n \n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-8"
+    ],
+    "id": "m009",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 233,
+    "operator": "return None",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -234,3 +234,3 @@\n \n-    old_launch = termui._launch\n+    pass\n     termui._launch = record\n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m010",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 235,
+    "operator": "delete statement",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -235,3 +235,3 @@\n     old_launch = termui._launch\n-    termui._launch = record\n+    pass\n     try:\n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m011",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 236,
+    "operator": "delete statement",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -237,3 +237,3 @@\n     try:\n-        yield\n+        pass\n     finally:\n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m012",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 238,
+    "operator": "delete statement",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -239,3 +239,3 @@\n     finally:\n-        termui._launch = old_launch\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m013",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 240,
+    "operator": "delete statement",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -316,3 +316,3 @@\n         self.exc_info = exc_info\n-        self.launches = list(launches) if launches is not None else []\n+        self.launches = list(launches) if (launches is None) else []\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m014",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 317,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/testing.py"
+   },
+   {
+    "diff": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -316,3 +316,3 @@\n         self.exc_info = exc_info\n-        self.launches = list(launches) if launches is not None else []\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m015",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 317,
+    "operator": "delete statement",
+    "path": "src/click/testing.py"
+   }
+  ],
+  "passed": true,
+  "real_gaps_remaining": 0,
+  "sampled": false,
+  "seed": 1234,
+  "survived": 0,
+  "survivors": [],
+  "threshold": 0.85
+ },
+ "mutation_crosscheck": [
+  {
+   "agree": true,
+   "harbor_killed": true,
+   "harbor_reward": 0.25,
+   "id": "m001",
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/mutation/xcheck/m001/harbor/xcheck-m001",
+   "line": 947,
+   "local_killed": true,
+   "operator": "compare IsNot->Is"
+  },
+  {
+   "agree": true,
+   "harbor_killed": true,
+   "harbor_reward": 0.25,
+   "id": "m002",
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/mutation/xcheck/m002/harbor/xcheck-m002",
+   "line": 947,
+   "local_killed": true,
+   "operator": "negate condition"
+  }
+ ],
+ "novelty": {
+  "absent_at_base_and_upstream": true,
+  "conflicts": [],
+  "introduced_by_solution": {
+   "click.testing.Result.__init__:launches": true,
+   "click.testing.Result.launches": true
+  },
+  "keyword_hits_upstream": 0,
+  "new_public_symbols": [
+   "click.testing.LaunchCall",
+   "click.testing.LaunchCall.locate",
+   "click.testing.LaunchCall.url",
+   "click.testing.LaunchCall.wait",
+   "click.testing.Result.__init__:launches",
+   "click.testing.Result.launches"
+  ],
+  "new_public_symbols_on_upstream": [],
+  "passed": true,
+  "upstream_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d"
+ },
+ "static": {
+  "items": [
+   {
+    "check": "package files present",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "task.toml schema (1.4, verifier no-network)",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "base_commit is a 40-char SHA equal to the configured base",
+    "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo present",
+    "detail": "pallets/click",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo_url present",
+    "detail": "https://github.com/pallets/click.git",
+    "ok": true
+   },
+   {
+    "check": "metadata.base_tag present",
+    "detail": "8.5.1",
+    "ok": true
+   },
+   {
+    "check": "metadata.license present",
+    "detail": "BSD-3-Clause",
+    "ok": true
+   },
+   {
+    "check": "metadata.axis present",
+    "detail": "E",
+    "ok": true
+   },
+   {
+    "check": "Dockerfile asserts base SHA and pins base image by digest",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "no network use in tests (socket/urllib/requests/http)",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "test.sh makes no network calls",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "no bug-fix wording in instruction.md",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "solution touches only source files (never tests)",
+    "detail": [
+     "src/click/termui.py",
+     "src/click/testing.py"
+    ],
+    "ok": true
+   },
+   {
+    "check": "no credentials in the package",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "isolation audit: no solution line in examiner / decoy-writer prompts",
+    "detail": {
+     "calls_checked": [
+      {
+       "files_given": [],
+       "key": "1b0bbdce29df",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "760b6b788c45",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "d021553ac5fd",
+       "role": "examiner"
+      }
+     ],
+     "ok": true,
+     "solution_lines_probed": 23,
+     "violations": []
+    },
+    "ok": true
+   }
+  ],
+  "passed": true
+ },
+ "sufficiency": {
+  "fair": 24,
+  "judged": 24,
+  "passed": true,
+  "unfair": 0,
+  "unfair_tests": [],
+  "verdicts": [
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "A new class `LaunchCall` is defined in `click.testing`. It is **not** exported from the top-level `click` package. It is a `typing.NamedTuple` subclass with exactly three fields, in this order: `url`, annotated `str`, with no default; `wait`, annotated `bool`, default `False`; `locate`, annotated `bool`, default `False`.",
+    "test": "test_req1_launchcall_fields_defaults_and_export",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "`LaunchCall(\"x\") == (\"x\", False, False)` is `True`. `repr(LaunchCall(\"x\"))` is `LaunchCall(url='x', wait=False, locate=False)`. Instances are immutable.",
+    "test": "test_req1_launchcall_tuple_semantics_examples",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "It is a `typing.NamedTuple` subclass ... Because it is a named tuple, these hold: ... `repr(LaunchCall(\"x\"))` is `LaunchCall(url='x', wait=False, locate=False)` ... Instances are immutable.",
+    "test": "test_req1_launchcall_property_random",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "`launches: list[LaunchCall] | None = None`, placed after `exc_info`. If `None` or omitted, it is a new empty list `[]`. Constructing a `Result` without `launches` works exactly as before.",
+    "test": "test_req2_result_launches_default_and_none",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "Otherwise it is a new list containing the given items in the same order. ... placed after `exc_info`.",
+    "test": "test_req2_result_launches_given_list_copied",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "Otherwise it is a new list containing the given items in the same order.",
+    "test": "test_req2_result_launches_boundary_sizes",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "Each intercepted call returns the integer `0`. Interception applies however the function is reached: `click.launch`, `click.termui.launch`, or a name bound earlier with `from click import launch`. In particular it does not call `click._termui_impl.open_url`.",
+    "test": "test_req3_all_access_routes_intercepted",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "An intercepted call writes nothing to stdout or stderr, so `Result.output`, `Result.stdout` and `Result.stderr` are unaffected.",
+    "test": "test_req3_no_output_written",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "Each intercepted call returns the integer `0`. An intercepted call writes nothing to stdout or stderr. Arguments recorded positionally or by keyword.",
+    "test": "test_req3_property_random_calls_return_zero_silently",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "The values are those the caller passed, positionally or by keyword, stored as given without conversion or validation. For example, `click.launch(\"a\", 1)` records `LaunchCall(url=\"a\", wait=1, locate=False)`.",
+    "test": "test_req4_positional_and_keyword_recorded_as_given",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "Arguments not passed take `launch`'s defaults (`wait=False`, `locate=False`).",
+    "test": "test_req4_decision_table_wait_locate",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "Any `url` value is accepted and recorded as given, including the empty string `\"\"` and non-string values. This never raises.",
+    "test": "test_req4_url_boundary_values",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "`Result.launches` lists the calls in the exact order they were made during the invocation.",
+    "test": "test_req5_order_follows_call_order_for_every_permutation",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "Repeated identical calls each produce their own entry; nothing is de-duplicated.",
+    "test": "test_req5_duplicates_not_deduplicated",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "Calls made from a group callback, its subcommands, chained commands, or result callbacks all go into the same list, in call order.",
+    "test": "test_req5_chained_group_and_result_callback_sequence",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "Calls made from a group callback, its subcommands, chained commands, or result callbacks all go into the same list, in call order.",
+    "test": "test_req5_group_and_subcommand_sequence",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-6",
+    "source": "If the command never calls `click.launch`, `Result.launches == []`. Each `invoke` call starts with a fresh, empty record.",
+    "test": "test_req6_zero_one_many_calls",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-6",
+    "source": "Calling `invoke` several times on the same `CliRunner` gives each `Result` only the calls made during that invocation. Two `Result` objects never share the same list object.",
+    "test": "test_req6_fresh_record_per_invoke",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "Calls made before the command ends are recorded, whatever way it ends: normal return; `ctx.exit(n)` / `SystemExit`; a `click.UsageError` (exit code 2); `click.Abort`; an unexpected exception ... (exit code 1). Recording does not change `exit_code`, `exception`, `return_value` or output.",
+    "test": "test_req7_decision_table_endings",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "a `click.UsageError` (exit code 2); an unexpected exception caught by the runner (exit code 1). These calls appear in `Result.launches`.",
+    "test": "test_req7_usage_error_and_unexpected_exception",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "If `catch_exceptions=False` and the exception propagates out of `invoke`, no `Result` is produced. Interception still ends before the exception leaves `invoke`. After `invoke` returns or raises, `click.launch(url, wait=..., locate=...)` again delegates to `click._termui_impl.open_url(url, wait=wait, locate=locate)`.",
+    "test": "test_req7_catch_exceptions_false_propagates",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "Using the `CliRunner.isolation()` context manager directly, without `invoke`, does not intercept `click.launch`.",
+    "test": "test_req8_isolation_does_not_intercept",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "After `invoke` returns or raises, `click.launch(url, wait=..., locate=...)` again delegates to `click._termui_impl.open_url(url, wait=wait, locate=locate)` and returns its result. Using the `CliRunner.isolation()` context manager directly ... does not intercept.",
+    "test": "test_req8_launch_outside_invoke_unchanged_regression",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "After `invoke` returns or raises, `click.launch(...)` again delegates to `click._termui_impl.open_url(url, wait=wait, locate=locate)` and returns its result, exactly as before.",
+    "test": "test_req8_after_raising_invoke_delegates",
+    "verdict": "fair"
+   }
+  ]
+ },
+ "technique_coverage": {
+  "coverage": 1.0,
+  "covered_pairs": 17,
+  "labelled_pairs": 17,
+  "matrix": {
+   "REQ-1": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-2": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-3": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-4": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-5": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    }
+   },
+   "REQ-6": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    }
+   },
+   "REQ-7": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-8": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    }
+   }
+  },
+  "missing": [],
+  "passed": true,
+  "techniques": [
+   "equivalence partitioning",
+   "boundary values",
+   "decision table",
+   "order / permutation",
+   "property",
+   "negative / error cases",
+   "state / sequence"
+  ],
+  "techniques_used": [
+   "boundary values",
+   "decision table",
+   "equivalence partitioning",
+   "negative / error cases",
+   "order / permutation",
+   "property",
+   "state / sequence"
+  ]
+ },
+ "traceability": {
+  "cases_per_req": {
+   "REQ-1": 3,
+   "REQ-2": 3,
+   "REQ-3": 3,
+   "REQ-4": 3,
+   "REQ-5": 4,
+   "REQ-6": 2,
+   "REQ-7": 3,
+   "REQ-8": 3
+  },
+  "functions_per_req": {
+   "REQ-1": 3,
+   "REQ-2": 3,
+   "REQ-3": 3,
+   "REQ-4": 3,
+   "REQ-5": 4,
+   "REQ-6": 2,
+   "REQ-7": 3,
+   "REQ-8": 3
+  },
+  "passed": true,
+  "req_coverage": 1.0,
+  "reqs": 8,
+  "reqs_with_tests": 8,
+  "test_cases": 24,
+  "test_functions": 24,
+  "test_functions_mapped": 24,
+  "test_mapping": 1.0,
+  "uncovered_reqs": [],
+  "unmapped_tests": []
+ }
+}

@@ -1,0 +1,96 @@
+[18:01:10] === axis C: click-c-group-command-aliases
+[18:01:10] click-c-group-command-aliases: spec
+[18:01:11]   9 requirements, 0 technique models
+[18:01:11] click-c-group-command-aliases: solution (engineer sees instruction.md + repo only)
+[18:01:14]   patch: 125 lines
+[18:01:14] click-c-group-command-aliases: tests (examiner sees instruction.md + API signatures only)
+[18:01:14]   1 feature test modules
+[18:01:14] click-c-group-command-aliases: docker verify
+[18:01:28]   verify ok=False {'feature': 57, 'fail_to_pass': 55, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature', '1 feature tests fail with the solution']
+[18:01:40] click-c-group-command-aliases: verify repair round 1: blame -> tests: The spec is precise, and the two failures point at the tests rather than the document or the solution. The REQ-9 no-alias test passes at the base commit, so it can't tell a correct implementation from
+[18:04:40] click-c-group-command-aliases: docker verify
+[18:04:58]   verify ok=False {'feature': 80, 'fail_to_pass': 79, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[18:05:06] click-c-group-command-aliases: verify repair round 2: blame -> tests: The failing test is test_req5_short_help_limit_accounts_for_alias_width, and it fails against the reference solution. The document says only that the short-help width limit is computed from the first-
+[18:07:48] click-c-group-command-aliases: docker verify
+[18:08:01]   verify ok=False {'feature': 61, 'fail_to_pass': 60, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[18:08:09] click-c-group-command-aliases: verify repair round 3: blame -> tests: The failing case expects `  list (ls)    List all items.\n`, with four spaces after `list (ls)`. The four spaces look copied from the no-alias case. There, the column is padded to the width of the lon
+[18:10:32] click-c-group-command-aliases: docker verify
+[18:10:52]   verify ok=True {'feature': 48, 'fail_to_pass': 48, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[18:10:52] click-c-group-command-aliases: package
+[18:10:53] click-c-group-command-aliases: gauntlet round 0
+[18:10:57]   static: PASS []
+[18:11:11]   novelty: PASS introduced={'click.core.Group.command_aliases': True, 'click.core.Group.__init__:command_aliases': True}
+[18:11:11]   traceability: 9/9 REQs, 37/37 tests mapped
+[18:11:11]   technique coverage: 20/20 missing=[]
+[18:12:07]   sufficiency: 37/37 fair
+[18:13:06]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[18:15:01]   mutation: 32/36 killed, 1 equivalent, kill rate 0.9143 (threshold 0.85), survivors [('m008', 'equivalent'), ('m034', 'real gap'), ('m035', 'real gap'), ('m036', 'real gap')]
+[18:15:01] click-c-group-command-aliases: repair round 1: {"REQ-3": ["a behaviour change went undetected; a test must check: I could not see the code, so this assumes line 2160 is the branch that renames the token to the alias target after normalization. Inverting the check means a found alias target keeps the alias or normalized name. REQ-3 says `resolve_command` returns the target's real name, and `invoked_subcommand` and `info_name` use it. The 0-difference result suggests the generated inputs never reached this path.", "a behaviour change went undetected; a test must check: This negates the same condition, so the real name is not adopted when the
+[18:15:10]   blame -> tests: The spec (REQ-2 steps 3-4, REQ-3) clearly says that a command found through a normalized token or through a normalized alias is reported under the target's real name. The hidden tests never use `token
+[18:17:47] click-c-group-command-aliases: docker verify
+[18:18:22]   verify ok=True {'feature': 60, 'fail_to_pass': 60, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[18:18:22] click-c-group-command-aliases: package
+[18:18:23] click-c-group-command-aliases: gauntlet round 1
+[18:18:29]   static: PASS []
+[18:18:50]   novelty: PASS introduced={'click.core.Group.command_aliases': True, 'click.core.Group.__init__:command_aliases': True}
+[18:18:50]   traceability: 9/9 REQs, 42/42 tests mapped
+[18:18:51]   technique coverage: 20/20 missing=[]
+[18:19:46]   sufficiency: 42/42 fair
+[18:20:30]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[18:22:04]   mutation: 35/36 killed, 1 equivalent, kill rate 1.0 (threshold 0.85), survivors [('m008', 'equivalent')]
+[18:22:04] click-c-group-command-aliases: harbor nop
+[18:23:18]   nop rewards=[0.0]
+[18:23:18] click-c-group-command-aliases: harbor oracle x3
+[18:25:39]   oracle rewards=[1.0, 1.0, 1.0]
+[18:25:39] click-c-group-command-aliases: harbor cross-check of 2 mutants
+[18:27:51]   cross-check: [('m001', 0.0, True), ('m008', 1.0, True)]
+[18:27:51] click-c-group-command-aliases: SHIPPED - all 10 gates passed
+[18:27:51] === axis C: click-c-group-command-aliases: shipped
+[18:27:51] === axis E: click-e-result-launch-log
+[18:27:51] click-e-result-launch-log: spec
+[18:27:52]   8 requirements, 0 technique models
+[18:27:52] click-e-result-launch-log: solution (engineer sees instruction.md + repo only)
+[18:27:54]   patch: 122 lines
+[18:27:54] click-e-result-launch-log: tests (examiner sees instruction.md + API signatures only)
+[18:27:54]   1 feature test modules
+[18:27:54] click-e-result-launch-log: docker verify
+[18:28:09]   verify ok=False {'feature': 50, 'fail_to_pass': 49, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature']
+[18:28:16] click-e-result-launch-log: verify repair round 1: blame -> tests: test_req8_isolation_does_not_intercept checks that using CliRunner.isolation() directly leaves click.launch un-intercepted. That is also the behaviour at the base commit, so the test passes without th
+[18:29:49] click-e-result-launch-log: docker verify
+[18:30:01]   verify ok=False {'feature': 28, 'fail_to_pass': 27, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature']
+[18:30:07] click-e-result-launch-log: verify repair round 2: blame -> tests: The failing test only checks that click.launch outside invoke still delegates to open_url, which is unchanged behaviour and so passes at the base commit. The spec (REQ-8) and the solution are fine. Th
+[18:31:34] click-e-result-launch-log: docker verify
+[18:31:45]   verify ok=True {'feature': 24, 'fail_to_pass': 24, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[18:31:45] click-e-result-launch-log: package
+[18:31:46] click-e-result-launch-log: gauntlet round 0
+[18:31:51]   static: PASS []
+[18:32:08]   novelty: PASS introduced={'click.testing.Result.launches': True, 'click.testing.Result.__init__:launches': True}
+[18:32:08]   traceability: 8/8 REQs, 24/24 tests mapped
+[18:32:08]   technique coverage: 17/17 missing=[]
+[18:32:32]   sufficiency: 24/24 fair
+[18:33:26]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[18:33:51]   mutation: 15/15 killed, 0 equivalent, kill rate 1.0 (threshold 0.85), survivors []
+[18:33:51] click-e-result-launch-log: harbor nop
+[18:34:42]   nop rewards=[0.0]
+[18:34:42] click-e-result-launch-log: harbor oracle x3
+[18:36:27]   oracle rewards=[1.0, 1.0, 1.0]
+[18:36:27] click-e-result-launch-log: harbor cross-check of 2 mutants
+[18:38:49]   cross-check: [('m001', 0.25, True), ('m002', 0.25, True)]
+[18:38:50] click-e-result-launch-log: SHIPPED - all 10 gates passed
+[18:38:50] === axis E: click-e-result-launch-log: shipped
+{
+ "C": [
+  {
+   "task_id": "click-c-group-command-aliases",
+   "shipped": true,
+   "detail": "shipped"
+  }
+ ],
+ "E": [
+  {
+   "task_id": "click-e-result-launch-log",
+   "shipped": true,
+   "detail": "shipped"
+  }
+ ]
+}

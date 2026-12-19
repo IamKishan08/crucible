@@ -1,0 +1,269 @@
+.....F.......................FFFFFFF.........F.................F........ [ 71%]
+.F...........................                                            [100%]
+=================================== FAILURES ===================================
+______________________ test_req1_decorator_passes_through ______________________
+
+    def test_req1_decorator_passes_through():
+        """REQ-1; technique: equivalence partitioning"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option password>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               start = next(i for i, x in enumerate(stack) if x is target)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1135: StopIteration
+_______________________ test_req4_two_cycle_doc_example ________________________
+
+    def test_req4_two_cycle_doc_example():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:348: Failed
+__________________________ test_req4_stack_slice_only __________________________
+
+    def test_req4_stack_slice_only():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:361: Failed
+____________________ test_req4_finished_branch_not_in_path _____________________
+
+    def test_req4_finished_branch_not_in_path():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:375: Failed
+____________________ test_req4_cycle_found_from_later_root _____________________
+
+    def test_req4_cycle_found_from_later_root():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:389: Failed
+_______________ test_req4_decorator_order_and_name_checks_first ________________
+
+    def test_req4_decorator_order_and_name_checks_first():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:404: Failed
+_____________________________ test_req4_long_cycle _____________________________
+
+    def test_req4_long_cycle():
+        """REQ-4; technique: boundary values"""
+        names = ["a", "b", "c", "d", "e"]
+        params = [
+            click.Option([f"--{n}"], requires=[names[(i + 1) % len(names)]])
+            for i, n in enumerate(names)
+        ]
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:443: Failed
+_______________________ test_req4_acyclic_graphs_allowed _______________________
+
+    def test_req4_acyclic_graphs_allowed():
+        """REQ-4; technique: boundary values"""
+        # no edges
+        click.Command("c", params=[click.Option(["--a"]), click.Option(["--b"])])
+        # single edge
+        click.Command("c", params=[click.Option(["--a"], requires=["b"]), click.Option(["--b"])])
+        # chain
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires=["b"]),
+                click.Option(["--b"], requires=["c"]),
+                click.Option(["--c"]),
+            ],
+        )
+        # diamond
+>       click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires=["b", "c"]),
+                click.Option(["--b"], requires=["d"]),
+                click.Option(["--c"], requires=["d"]),
+                click.Option(["--d"]),
+            ],
+        )
+
+tests/test_crucible_click_b_option_requires_excludes.py:466: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+src/click/core.py:1141: in visit
+    visit(target)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option c>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               start = next(i for i, x in enumerate(stack) if x is target)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1135: StopIteration
+_____________________ test_req5_doc_example_default_vs_env _____________________
+
+    def test_req5_doc_example_default_vs_env():
+        """REQ-5; technique: equivalence partitioning"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:567: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option password>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               start = next(i for i, x in enumerate(stack) if x is target)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1135: StopIteration
+__________________ test_req6_standalone_output_and_exit_code ___________________
+
+    def test_req6_standalone_output_and_exit_code():
+        """REQ-6; technique: negative / error cases"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option password>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               start = next(i for i, x in enumerate(stack) if x is target)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1135: StopIteration
+__________________ test_req7_standalone_output_and_exit_code ___________________
+
+    def test_req7_standalone_output_and_exit_code():
+        """REQ-7; technique: negative / error cases"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:722: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option password>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               start = next(i for i, x in enumerate(stack) if x is target)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1135: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_decorator_passes_through
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle_doc_example
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_stack_slice_only
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_long_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_acyclic_graphs_allowed
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_doc_example_default_vs_env
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_standalone_output_and_exit_code
+11 failed, 90 passed in 0.77s

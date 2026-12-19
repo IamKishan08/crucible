@@ -1,0 +1,313 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..55e9d4e 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -104,6 +104,33 @@ def _echo_aborted() -> None:
+     echo(_("Aborted!"), file=sys.stderr)
+ 
+ 
++def _validate_see_also(see_also: cabc.Iterable[str] | None) -> list[str]:
++    """Check the ``see_also`` argument of :class:`Command` and return a new
++    list of names with duplicates removed, keeping first occurrences.
++    """
++    if see_also is None:
++        return []
++
++    if isinstance(see_also, str):
++        raise TypeError("'see_also' must be a list of command names, not a string.")
++
++    names: list[str] = []
++
++    for entry in see_also:
++        if not isinstance(entry, str):
++            raise TypeError(
++                f"'see_also' entries must be strings, got {type(entry).__name__}."
++            )
++
++        if entry == "":
++            raise ValueError("'see_also' entries must not be empty.")
++
++        if entry not in names:
++            names.append(entry)
++
++    return names
++
++
+ def _format_deprecated_label(deprecated: bool | str) -> str:
+     """Return the parenthesized deprecation label shown in help text."""
+     label = _("deprecated").upper()
+@@ -984,6 +1011,13 @@ class Command:
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+                         by using a string as the value.
++    :param see_also: names of related commands. The ``--help`` page lists them
++                     in a "See also" section. When the command is in a group,
++                     each name that matches a sibling shows that sibling's
++                     short help.
++
++    .. versionadded:: 8.3
++        Added the ``see_also`` parameter.
+ 
+     .. versionchanged:: 8.2
+         This is the base class for all commands, not ``BaseCommand``.
+@@ -1032,6 +1066,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    see_also: list[str]
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1082,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        see_also: cabc.Iterable[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1112,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.see_also = _validate_see_also(see_also)
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1267,12 +1304,14 @@ class Command:
+         -   :meth:`format_help_text`
+         -   :meth:`format_arguments`
+         -   :meth:`format_options`
++        -   :meth:`format_see_also`
+         -   :meth:`format_epilog`
+         """
+         self.format_usage(ctx, formatter)
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_see_also(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1318,6 +1357,36 @@ class Command:
+             with formatter.section(_("Positional arguments")):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
++    def format_see_also(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the "See also" section into the formatter if
++        :attr:`see_also` is not empty.
++
++        Each name that matches a subcommand of the parent group is shown
++        with that subcommand's short help. Other names are shown with an
++        empty description.
++        """
++        if not self.see_also:
++            return
++
++        parent = ctx.parent
++        group = parent.command if parent is not None else None
++        limit = formatter.width - 6 - max(len(name) for name in self.see_also)
++        rows = []
++
++        for name in self.see_also:
++            description = ""
++
++            if parent is not None and isinstance(group, Group):
++                cmd = group.get_command(parent, name)
++
++                if cmd is not None:
++                    description = cmd.get_short_help_str(limit)
++
++            rows.append((name, description))
++
++        with formatter.section(_("See also")):
++            formatter.write_dl(rows)
++
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+         if self.epilog:
+diff --git a/tests/test_see_also.py b/tests/test_see_also.py
+new file mode 100644
+index 0000000..d3581ef
+--- /dev/null
++++ b/tests/test_see_also.py
+@@ -0,0 +1,179 @@
++from __future__ import annotations
++
++import pytest
++
++import click
++from click.testing import CliRunner
++
++
++@pytest.fixture
++def cli():
++    @click.group()
++    def cli():
++        """Version control tool."""
++
++    @cli.command(see_also=["log", "push", "docs", "log"])
++    def status():
++        """Show the working tree status."""
++
++    @cli.command()
++    def log():
++        """Show commit logs."""
++
++    @cli.command(short_help="Upload local commits.")
++    def push():
++        """Push changes to the remote."""
++
++    @cli.command(hidden=True)
++    def secret():
++        """Hidden helper."""
++
++    @cli.command(deprecated=True)
++    def old():
++        """Old thing."""
++
++    @cli.command()
++    def nohelp():
++        pass
++
++    @cli.command(see_also=["secret", "old", "nohelp", "missing", "status"])
++    def related():
++        """Related commands."""
++
++    @cli.group()
++    def sub():
++        """Sub group."""
++
++    @sub.command(see_also=["log"])
++    def inner():
++        """Inner command."""
++
++    return cli
++
++
++def test_see_also_attribute_dedupes_and_keeps_order():
++    cmd = click.Command("x", see_also=("a", "b", "a"))
++    assert cmd.see_also == ["a", "b"]
++
++
++def test_see_also_defaults_to_empty_list():
++    assert click.Command("x").see_also == []
++    assert click.Command("x", see_also=None).see_also == []
++    assert click.Command("x", see_also=[]).see_also == []
++
++
++def test_see_also_entries_stored_verbatim():
++    assert click.Command("x", see_also=[" log "]).see_also == [" log "]
++
++
++def test_see_also_group_and_command_collection_accept_it():
++    assert click.Group("g", see_also=["h"]).see_also == ["h"]
++    assert click.CommandCollection("c", sources=[], see_also=["h"]).see_also == ["h"]
++
++
++def test_see_also_decorators_pass_through():
++    @click.command(see_also=["a"])
++    def cmd():
++        pass
++
++    @click.group(see_also=["b"])
++    def grp():
++        pass
++
++    group = click.Group("g")
++
++    @group.command(see_also=["c"])
++    def sub():
++        pass
++
++    @group.group(see_also=["d"])
++    def subgrp():
++        pass
++
++    assert cmd.see_also == ["a"]
++    assert grp.see_also == ["b"]
++    assert group.commands["sub"].see_also == ["c"]
++    assert group.commands["subgrp"].see_also == ["d"]
++
++
++def test_string_is_rejected():
++    with pytest.raises(TypeError, match="not a string"):
++        click.Command("x", see_also="log")
++
++
++def test_non_string_entry_is_rejected():
++    with pytest.raises(TypeError, match="entries must be strings, got int."):
++        click.Command("x", see_also=["log", 3])
++
++
++def test_empty_entry_is_rejected():
++    with pytest.raises(ValueError, match="must not be empty"):
++        click.Command("x", see_also=["log", ""])
++
++
++def test_string_check_runs_before_entry_check():
++    with pytest.raises(TypeError, match="not a string"):
++        click.Command("x", see_also="ab")
++
++
++def test_sibling_short_help_is_shown(cli):
++    out = CliRunner().invoke(cli, ["status", "--help"]).output
++    assert out.endswith(
++        "See also:\n"
++        "  log   Show commit logs.\n"
++        "  push  Upload local commits.\n"
++        "  docs\n"
++    )
++
++
++def test_standalone_command_lists_names_only():
++    @click.command(see_also=["git-log", "git-diff"])
++    def status():
++        """Show status."""
++
++    out = CliRunner().invoke(status, ["--help"]).output
++    assert out.endswith("See also:\n  git-log\n  git-diff\n")
++
++
++def test_no_section_when_unused():
++    @click.command()
++    def plain():
++        """Plain."""
++
++    out = CliRunner().invoke(plain, ["--help"]).output
++    assert "See also" not in out
++
++
++def test_hidden_deprecated_and_helpless_siblings(cli):
++    out = CliRunner().invoke(cli, ["related", "--help"]).output
++    section = out.split("See also:\n", 1)[1]
++    lines = section.splitlines()
++    assert lines[0].startswith("  secret")
++    assert "Hidden helper." in lines[0]
++    assert lines[1].startswith("  old")
++    assert "(DEPRECATED)" in lines[1]
++    assert lines[2] == "  nohelp"
++    assert lines[3] == "  missing"
++    assert lines[4].startswith("  status")
++    assert "Show the working tree status." in lines[4]
++
++
++def test_only_immediate_parent_group_is_searched(cli):
++    # "status" is a sibling of the root group, not of "sub inner",
++    # so it is listed by name only.
++    out = CliRunner().invoke(cli, ["sub", "inner", "--help"]).output
++    assert out.endswith("See also:\n  log\n")
++
++
++def test_section_placed_before_epilog():
++    @click.command(epilog="Run with care.", see_also=["log"])
++    def reset():
++        """Reset state."""
++
++    out = CliRunner().invoke(reset, ["--help"]).output
++    assert out.endswith("See also:\n  log\n\n  Run with care.\n")
++
++
++def test_info_dict_unchanged():
++    cmd = click.Command("x", see_also=["a"])
++    assert "see_also" not in cmd.to_info_dict(click.Context(cmd))

@@ -1,0 +1,82 @@
+{
+ "task_id": "click-a-duration-paramtype",
+ "files": {
+  "demo.py": "import datetime\nimport click\n\n\n@click.command()\n@click.option(\"--timeout\", type=click.Duration(max=datetime.timedelta(hours=2)), default=\"30s\")\ndef cli(timeout):\n    click.echo(f\"timeout={timeout} seconds={int(timeout.total_seconds())}\")\n\n\nif __name__ == \"__main__\":\n    cli()\n"
+ },
+ "before": [
+  {
+   "title": "Parse a compound duration",
+   "argv": [
+    "python",
+    "demo.py",
+    "--timeout",
+    "1h30m"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 6, in <module>\n    @click.option(\"--timeout\", type=click.Duration(max=datetime.timedelta(hours=2)), default=\"30s\")\n                                    ^^^^^^^^^^^^^^\n  File \"/app/src/click/__init__.py\", line 144, in __getattr__\n    raise AttributeError(name)\nAttributeError: Duration\n"
+  },
+  {
+   "title": "Malformed duration is rejected",
+   "argv": [
+    "python",
+    "demo.py",
+    "--timeout",
+    "30m1h"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 6, in <module>\n    @click.option(\"--timeout\", type=click.Duration(max=datetime.timedelta(hours=2)), default=\"30s\")\n                                    ^^^^^^^^^^^^^^\n  File \"/app/src/click/__init__.py\", line 144, in __getattr__\n    raise AttributeError(name)\nAttributeError: Duration\n"
+  },
+  {
+   "title": "Duration above the maximum is rejected",
+   "argv": [
+    "python",
+    "demo.py",
+    "--timeout",
+    "3h"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 6, in <module>\n    @click.option(\"--timeout\", type=click.Duration(max=datetime.timedelta(hours=2)), default=\"30s\")\n                                    ^^^^^^^^^^^^^^\n  File \"/app/src/click/__init__.py\", line 144, in __getattr__\n    raise AttributeError(name)\nAttributeError: Duration\n"
+  }
+ ],
+ "after": [
+  {
+   "title": "Parse a compound duration",
+   "argv": [
+    "python",
+    "demo.py",
+    "--timeout",
+    "1h30m"
+   ],
+   "exit": 0,
+   "stdout": "timeout=1:30:00 seconds=5400\n",
+   "stderr": ""
+  },
+  {
+   "title": "Malformed duration is rejected",
+   "argv": [
+    "python",
+    "demo.py",
+    "--timeout",
+    "30m1h"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "Usage: demo.py [OPTIONS]\nTry 'demo.py --help' for help.\n\nError: Invalid value for '--timeout': '30m1h' is not a valid duration.\n"
+  },
+  {
+   "title": "Duration above the maximum is rejected",
+   "argv": [
+    "python",
+    "demo.py",
+    "--timeout",
+    "3h"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "Usage: demo.py [OPTIONS]\nTry 'demo.py --help' for help.\n\nError: Invalid value for '--timeout': 3h is not in the range x<=2h.\n"
+  }
+ ]
+}

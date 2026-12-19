@@ -1,0 +1,205 @@
+{
+ "axis": "C",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "base_tag": "8.5.1",
+ "decoys": null,
+ "diversity": {
+  "axes": [
+   "A",
+   "B",
+   "C"
+  ],
+  "distinct_axes": true,
+  "max_overall_similarity": 0.3858,
+  "mean_overall_similarity": 0.1486,
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words",
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "overall": 0.037,
+    "reqs": 0.1111,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-c-group-prefix-matching",
+    "files": 0.0,
+    "overall": 0.023,
+    "reqs": 0.069,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-c-group-prefix-matching",
+    "files": 1.0,
+    "overall": 0.3858,
+    "reqs": 0.1573,
+    "symbols": 0.0
+   }
+  ],
+  "passed": true,
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes",
+   "click-c-group-prefix-matching"
+  ]
+ },
+ "flakiness": null,
+ "gates": {
+  "decoys": false,
+  "diversity": true,
+  "flakiness": false,
+  "matrix": false,
+  "mutation": false,
+  "novelty": false,
+  "static": false,
+  "sufficiency": false,
+  "technique_coverage": false,
+  "traceability": false
+ },
+ "hard_gates": [
+  "static",
+  "matrix",
+  "flakiness",
+  "novelty"
+ ],
+ "llm_this_run": {
+  "cached_calls": 0,
+  "live_calls": 9,
+  "replay": false
+ },
+ "matrix": null,
+ "mutation": null,
+ "novelty": null,
+ "repair_rounds": [
+  {
+   "failures": {
+    "REQ-4": [
+     "a behaviour change went undetected; a test must check: REQ-4 says prefix lookup is attempted when the lookup token is non-empty and its first character is alphanumeric. The mutant tests the first two characters, so a token like 'd-' or 'db-' with a second non-alphanumeric character is no longer prefix-matched."
+    ]
+   },
+   "gates": {
+    "decoys": true,
+    "mutation": true,
+    "novelty": true,
+    "static": true,
+    "sufficiency": true,
+    "technique_coverage": true,
+    "traceability": true
+   },
+   "repair": {
+    "feedback": "- REQ-4: Add tests where the token's first character is alphanumeric and a later character is not, and the token is still a valid prefix of exactly one command. Example: with a command named 'db-migrate' on a prefix_matching=True group, invoking 'db-' or 'db-m' must run 'db-migrate' (exit 0, with invoked_subcommand == 'db-migrate'). Also check that a single alphanumeric character followed by punctuation, such as 'd-' against 'd-x', resolves uniquely via resolve_command and returns the full name.\n- REQ-4: Add an ambiguous case with a non-alphanumeric second character. With commands 'db-up' and 'db-down', the token 'db-' must exit 2 with exactly \"Error: Ambiguous command 'db-'. Could be: db-down, db-up.\" It must not produce 'No such command'.\n- REQ-4 (contrast): Keep or add checks that tokens whose first character is non-alphanumeric ('-x', '--help', '_foo', '') are never prefix-matched. These should still produce the usual no-such-command behaviour or the option handling.",
+    "outcome": {
+     "details": [
+      "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_prefix_is_no_such_command already passes without the feature (it must fail at the base commit)"
+     ],
+     "ok": false,
+     "verify": {
+      "existing_at_base": 2459,
+      "fail_to_pass": 41,
+      "feature": 42,
+      "ok": false,
+      "pass_to_pass": 2434,
+      "problems": [
+       "1 feature tests already pass without the feature"
+      ]
+     }
+    },
+    "reason": "The spec is clear: REQ-4 requires only that the first character of the lookup token be alphanumeric. A mutant that also checks the second character passes the hidden tests, so they are too weak. The tests need a case where the second character is non-alphanumeric.",
+    "target": "tests"
+   },
+   "round": 0
+  },
+  {
+   "failures": {
+    "general": [
+     "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_prefix_is_no_such_command already passes without the feature (it must fail at the base commit)"
+    ]
+   },
+   "gates": {},
+   "repair": {
+    "feedback": "- REQ-2: Rework test_req2_default_prefix_is_no_such_command so it cannot pass without the feature. Build the group with an explicit prefix_matching=False (which raises TypeError at base) and assert group.prefix_matching is False. Then, with commands start, status and stop, invoke 'sta' and assert exit code 2 and 'Error: No such command 'sta'.' in the output. Optionally add a contrast case in the same test: an identical group with prefix_matching=True resolves 'star' to start (exit 0, output 'starting'). The REQ-2 regression checks (error message, exit code 2, resolve_command raising NoSuchCommand for an unknown prefix) can remain as separate tests, since they pass at base legitimately. Any test that must fail at base should use the new keyword or attribute.\n- REQ-1: Keep or add an assertion that Group().prefix_matching is False and that Group(prefix_matching=True).prefix_matching is True. Both fail at base.",
+    "outcome": {
+     "details": [
+      "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_exact_resolution_unchanged already passes without the feature (it must fail at the base commit)",
+      "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_resolve_command_raises_no_such_command already passes without the feature (it must fail at the base commit)",
+      "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_unique_prefix_still_fails already passes without the feature (it must fail at the base commit)",
+      "test tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[names9-lower-XYZ-None-No such command 'XYZ'.] fails with the reference solution: iguous prefix, no normalize\n            ([\"start\", \"stop\"], None, \"st\", None,\n             \"Error: Ambiguous command 'st'. Could be: start, stop.\"),\n            # nothing, no normalize\n            ([\"start\", \"stop\"], None, \"xyz\", None, \"Error: No such command 'xyz'.\"),\n            # exact hit with n"
+     ],
+     "ok": false,
+     "verify": {
+      "existing_at_base": 2459,
+      "fail_to_pass": 38,
+      "feature": 42,
+      "ok": false,
+      "pass_to_pass": 2434,
+      "problems": [
+       "3 feature tests already pass without the feature",
+       "1 feature tests fail with the solution"
+      ]
+     }
+    },
+    "reason": "The requirement document and reference solution are consistent. The test test_req2_default_prefix_is_no_such_command checks only the unchanged default behaviour (a prefix yields NoSuchCommand without the flag). That behaviour already exists at the base commit, so the test passes without the feature. The test needs to depend on the new API so it fails at the base commit.",
+    "target": "tests"
+   },
+   "round": 1
+  },
+  {
+   "failures": {
+    "general": [
+     "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_exact_resolution_unchanged already passes without the feature (it must fail at the base commit)",
+     "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_resolve_command_raises_no_such_command already passes without the feature (it must fail at the base commit)",
+     "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_unique_prefix_still_fails already passes without the feature (it must fail at the base commit)",
+     "test tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[names9-lower-XYZ-None-No such command 'XYZ'.] fails with the reference solution: iguous prefix, no normalize\n            ([\"start\", \"stop\"], None, \"st\", None,\n             \"Error: Ambiguous command 'st'. Could be: start, stop.\"),\n            # nothing, no normalize\n            ([\"start\", \"stop\"], None, \"xyz\", None, \"Error: No such command 'xyz'.\"),\n            # exact hit with n"
+    ]
+   },
+   "gates": {},
+   "repair": {
+    "feedback": "- REQ-2: Rewrite the default-behaviour tests so each one fails at the base commit, where the `prefix_matching` parameter and attribute do not exist. Keep the behavioural assertions. Construct the group with an explicit `prefix_matching=False`, or assert `Group().prefix_matching is False`, in the same test. Cover three cases. (a) Exact names still resolve, and `resolve_command` returns `(name, cmd, args[1:])`. (b) `resolve_command` with the unknown token 'sta' raises NoSuchCommand with message `No such command 'sta'.`. (c) A unique prefix such as 'sta' (with commands 'status' and 'stop') still fails with exit code 2 and `Error: No such command 'sta'.`.\n- REQ-3: Fix the resolution-order table case with a lower-case normalizer and token 'XYZ'. In step 4, a miss reports the original token from the command line, so the expected message is `No such command 'XYZ'.`, which the case already asserts. Check that the case's other parameters (command names, how the normalizer is applied, how the output is matched) are consistent with the document. Assert only what REQ-3 and REQ-4 state: exact match first, then exact match of the normalized token, then prefix match on the normalized token, then NoSuchCommand with the original token. Do not assert suggestion text beyond what the document specifies; match on the `Error: No such command '<token>'.` substring.\n- REQ-3/REQ-6: Where the table asserts an ambiguity message, use the exact format `Ambiguous command '<lookup token>'. Could be: a, b.`. The lookup token is the normalized token when a normalizer is set.",
+    "outcome": {
+     "details": [
+      "test tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[miss_with_normalizer_reports_original] fails with the reference solution: names = ['start', 'stop'], use_normalizer = True, token = 'XYZ', exit_code = 2\nexpected = \"Error: No such command 'XYZ'.\"\n\n    @pytest.mark.parametrize(\n        \"names, use_normalizer, token, exit_code, expected\",\n        _REQ3_CASES,\n        ids=[\n            \"exact_wins_over_prefix\",\n            \""
+     ],
+     "ok": false,
+     "verify": {
+      "existing_at_base": 2459,
+      "fail_to_pass": 41,
+      "feature": 42,
+      "ok": false,
+      "pass_to_pass": 2434,
+      "problems": [
+       "1 feature tests fail with the solution"
+      ]
+     }
+    },
+    "reason": "The requirement document is consistent. The failures point to the hidden tests. Three REQ-2 tests pass at the base commit, so they never touch the new feature and cannot tell a correct implementation from a missing one. One REQ-3 table case (lower-case normalizer, token 'XYZ') fails against the reference solution, which suggests the test expects something the document does not specify. Per REQ-3 step 4, the 'No such command' message uses the original token, so that case's expectation should be rechecked against the document.",
+    "target": "tests"
+   },
+   "round": 2
+  },
+  {
+   "failures": {
+    "general": [
+     "test tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_order_table[miss_with_normalizer_reports_original] fails with the reference solution: names = ['start', 'stop'], use_normalizer = True, token = 'XYZ', exit_code = 2\nexpected = \"Error: No such command 'XYZ'.\"\n\n    @pytest.mark.parametrize(\n        \"names, use_normalizer, token, exit_code, expected\",\n        _REQ3_CASES,\n        ids=[\n            \"exact_wins_over_prefix\",\n            \""
+    ]
+   },
+   "gates": {},
+   "repair": null,
+   "round": 3
+  }
+ ],
+ "repairs_applied": 3,
+ "repo": "pallets/click",
+ "shipped": false,
+ "static": null,
+ "sufficiency": null,
+ "task_id": "click-c-group-prefix-matching",
+ "technique_coverage": null,
+ "traceability": null,
+ "verify": {
+  "fail_to_pass": 49,
+  "pass_to_pass": 2434
+ }
+}

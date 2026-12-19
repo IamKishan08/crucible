@@ -1,0 +1,83 @@
+{
+ "all_rejected_right_reason": true,
+ "all_valid": true,
+ "decoys": [
+  {
+   "breaks": "REQ-4",
+   "description": "Hidden commands are counted as prefix candidates: a prefix that matches a hidden command is reported as ambiguous or resolves to the hidden command, instead of being excluded.",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "failure_examples": {
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req4_hidden_excluded_from_candidates": "def test_req4_hidden_excluded_from_candidates():\n        \"\"\"REQ-4; technique: equivalence partitioning\"\"\"\n        grp = _make([\"start\", \"status\"], hidden=(\"status\",))\n        runner = CliRunner()\n        r = runner.invoke(grp, [\"sta\"])\n>       assert r.exit_code == 0\nE       assert 2 == 0\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\ntests/test_crucible_click_c_group_prefix_matching.py:199: AssertionError",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req4_only_hidden_match_is_no_such_command": "def test_req4_only_hidden_match_is_no_such_command():\n        \"\"\"REQ-4; technique: equivalence partitioning\"\"\"\n        grp = _make([\"status\", \"zzz\"], hidden=(\"status\",))\n        r = CliRunner().invoke(grp, [\"sta\"])\n>       assert r.exit_code == 2\nE       assert 0 == 2\nE        +  where 0 = <Result okay>.exit_code\n\ntests/test_crucible_click_c_group_prefix_matching.py:210: AssertionError"
+   },
+   "feature_failed": 2,
+   "kind": "misread requirement",
+   "llm_key": "55c9af5d0236ea7767fbf987dbf2a891c4d3323281d0251c4597110870a14ffb",
+   "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..830b3dd 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,9 +1738,11 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        prefix_matching: bool = False,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n+        self.prefix_matching = prefix_matching\n \n         if commands is None:\n             commands = {}\n@@ -2099,6 +2101,28 @@ class Group(Command):\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+        if (\n+            cmd is None\n+            and self.prefix_matching\n+            and cmd_name\n+            and cmd_name[0].isalnum()\n+        ):\n+            candidates = []\n+            for _name in self.list_commands(ctx):\n+                if _name.startswith(cmd_name):\n+                    _c = self.get_command(ctx, _name)\n+                    if _c is not None:\n+                        candidates.append(_name)\n+            if len(candidates) == 1:\n+                cmd_name = candidates[0]\n+                cmd = self.get_command(ctx, cmd_name)\n+            elif len(candidates) > 1 and not ctx.resilient_parsing:\n+                raise UsageError(\n+                    f\"Ambiguous command {cmd_name!r}. Could be:\"\n+                    f\" {', '.join(sorted(candidates))}.\",\n+                    ctx=ctx,\n+                )\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like\n",
+   "reward": 0.9591836734693877,
+   "status": "rejected_right_reason",
+   "valid": true
+  },
+  {
+   "breaks": "REQ-4",
+   "description": "The \"non-empty and first character alphanumeric\" guard is missing, so an empty-string token prefix-matches every command and gives an \"Ambiguous command ''\" error instead of \"No such command ''\".",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "failure_examples": {
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req4_empty_token_not_prefix_matched": "def test_req4_empty_token_not_prefix_matched():\n        \"\"\"REQ-4; technique: boundary values\"\"\"\n        grp = _make([\"start\"])\n>       with pytest.raises(click.NoSuchCommand):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'click.exceptions.NoSuchCommand'>\n\ntests/test_crucible_click_c_group_prefix_matching.py:270: Failed",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req4_non_alnum_and_case_sensitive_not_matched": "def test_req4_non_alnum_and_case_sensitive_not_matched():\n        \"\"\"REQ-4; technique: equivalence partitioning\"\"\"\n        grp = _make([\"_start\", \"start\"])\n        r = CliRunner().invoke(grp, [\"_st\"])\n>       assert r.exit_code == 2\nE       assert 0 == 2\nE        +  where 0 = <Result okay>.exit_code\n\ntests/test_crucible_click_c_group_prefix_matching.py:222: AssertionError"
+   },
+   "feature_failed": 2,
+   "kind": "missed edge case",
+   "llm_key": "55c9af5d0236ea7767fbf987dbf2a891c4d3323281d0251c4597110870a14ffb",
+   "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..2a643d2 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,9 +1738,11 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        prefix_matching: bool = False,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n+        self.prefix_matching = prefix_matching\n \n         if commands is None:\n             commands = {}\n@@ -2099,6 +2101,23 @@ class Group(Command):\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+        if cmd is None and self.prefix_matching:\n+            candidates = []\n+            for _name in self.list_commands(ctx):\n+                if _name.startswith(cmd_name):\n+                    _c = self.get_command(ctx, _name)\n+                    if _c is not None and not _c.hidden:\n+                        candidates.append(_name)\n+            if len(candidates) == 1:\n+                cmd_name = candidates[0]\n+                cmd = self.get_command(ctx, cmd_name)\n+            elif len(candidates) > 1 and not ctx.resilient_parsing:\n+                raise UsageError(\n+                    f\"Ambiguous command {cmd_name!r}. Could be:\"\n+                    f\" {', '.join(sorted(candidates))}.\",\n+                    ctx=ctx,\n+                )\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like\n",
+   "reward": 0.9591836734693877,
+   "status": "rejected_right_reason",
+   "valid": true
+  },
+  {
+   "breaks": "REQ-6",
+   "description": "Ambiguous prefixes never raise the \"Ambiguous command\" UsageError; they fall through to the generic \"No such command\" error instead.",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "failure_examples": {
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names6-None-sta-AMBIGUOUS]": "names = ['start', 'status'], normalize = None, token = 'sta'\nexpected = 'AMBIGUOUS'\n\n    @pytest.mark.parametrize(\n        \"names, normalize, token, expected\",\n        [\n            ([\"st\", \"start\"], None, \"st\", \"st\"),\n            ([\"stop\", \"stopall\"], None, \"stop\", \"stop\"),\n            ([\"Start\", \"start\"], str.lower, \"Start\", \"Start\"),\n            ([\"start\", \"startall\"], str.lower, \"START\", \"start\"),\n            ([\"start\", \"stop\"], None, \"sta\", \"start\"),\n            ([\"start\", \"stop\"], str.lower, \"STA\", \"start\"),\n            ([\"start\", \"status\"], None, \"sta\", \"AMBIGUOUS\"),\n            ([\"star",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req4_only_hidden_match_is_no_such_command": "def test_req4_only_hidden_match_is_no_such_command():\n        \"\"\"REQ-4; technique: equivalence partitioning\"\"\"\n        grp = _make([\"status\", \"zzz\"], hidden=(\"status\",))\n        r = CliRunner().invoke(grp, [\"sta\"])\n        assert r.exit_code == 2\n        assert \"Error: No such command 'sta'.\" in r.output\n        grp2 = _make([\"start\", \"status\", \"stop\"], hidden=(\"status\",))\n        r2 = CliRunner().invoke(grp2, [\"st\"])\n        assert r2.exit_code == 2\n>       assert \"Error: Ambiguous command 'st'. Could be: start, stop.\" in r2.output\nE       assert \"Error: Ambiguous command 'st'. Could be: star",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req6_ambiguous_cli_output": "def test_req6_ambiguous_cli_output():\n        \"\"\"REQ-6; technique: negative / error cases\"\"\"\n        grp = _make([\"start\", \"status\", \"stop\"])\n        r = CliRunner().invoke(grp, [\"sta\"])\n        assert r.exit_code == 2\n>       assert r.output.splitlines() == [\n            \"Usage: cli [OPTIONS] COMMAND [ARGS]...\",\n            \"Try 'cli --help' for help.\",\n            \"\",\n            \"Error: Ambiguous command 'sta'. Could be: start, status.\",\n        ]\nE       assert ['Usage: cli ..., 'status'?)\"] == ['Usage: cli ...art, status.']\nE         \nE         At index 3 diff: \"Error: No such command 'st",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req6_ambiguous_exception_type_message_ctx": "def test_req6_ambiguous_exception_type_message_ctx():\n        \"\"\"REQ-6; technique: negative / error cases\"\"\"\n        grp = _make([\"start\", \"status\", \"stop\"])\n        ctx = _ctx(grp)\n        with pytest.raises(click.UsageError) as ei:\n            grp.resolve_command(ctx, [\"st\"])\n>       assert type(ei.value) is click.UsageError\nE       assert <class 'click.exceptions.NoSuchCommand'> is <class 'click.exceptions.UsageError'>\nE        +  where <class 'click.exceptions.NoSuchCommand'> = type(NoSuchCommand(\"No such command 'st'.\"))\nE        +    where NoSuchCommand(\"No such command 'st'.\") = <Except",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names1-sta-Could be: start, status.]": "names = ['start', 'status'], token = 'sta', outcome = 'Could be: start, status.'\n\n    @pytest.mark.parametrize(\n        \"names, token, outcome\",\n        [\n            ([\"start\"], \"sta\", \"start\"),\n            ([\"start\", \"status\"], \"sta\", \"Could be: start, status.\"),\n            ([\"start\", \"status\"], \"star\", \"start\"),\n            ([\"sa\", \"sb\", \"sc\", \"sd\", \"se\"], \"s\", \"Could be: sa, sb, sc, sd, se.\"),\n        ],\n    )\n    def test_req6_candidate_count_boundaries(names, token, outcome):\n        \"\"\"REQ-6; technique: boundary values\"\"\"\n        grp = _make(names)\n        r = CliRunner().invoke(grp, [",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names3-s-Could be: sa, sb, sc, sd, se.]": "names = ['sa', 'sb', 'sc', 'sd', 'se'], token = 's'\noutcome = 'Could be: sa, sb, sc, sd, se.'\n\n    @pytest.mark.parametrize(\n        \"names, token, outcome\",\n        [\n            ([\"start\"], \"sta\", \"start\"),\n            ([\"start\", \"status\"], \"sta\", \"Could be: start, status.\"),\n            ([\"start\", \"status\"], \"star\", \"start\"),\n            ([\"sa\", \"sb\", \"sc\", \"sd\", \"se\"], \"s\", \"Could be: sa, sb, sc, sd, se.\"),\n        ],\n    )\n    def test_req6_candidate_count_boundaries(names, token, outcome):\n        \"\"\"REQ-6; technique: boundary values\"\"\"\n        grp = _make(names)\n        r = CliRunner().",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidates_sorted_regardless_of_order": "def test_req6_candidates_sorted_regardless_of_order():\n        \"\"\"REQ-6; technique: order / permutation\"\"\"\n        base = [\"sb\", \"sA\", \"sC\", \"sa\"]\n        expected = \"Ambiguous command 's'. Could be: \" + \", \".join(sorted(base)) + \".\"\n        for perm in itertools.permutations(base):\n            grp = _make(list(perm))\n            with pytest.raises(click.UsageError) as ei:\n                grp.resolve_command(_ctx(grp), [\"s\"])\n>           assert ei.value.format_message() == expected\nE           assert \"No such comm... 'sa', 'sb'?)\" == 'Ambiguous co..., sC, sa, sb.'\nE             \nE             ",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req6_collection_source_order_irrelevant": "def test_req6_collection_source_order_irrelevant():\n        \"\"\"REQ-6; technique: order / permutation\"\"\"\n        a = _make([\"stop\", \"status\"], prefix_matching=False, name=\"a\")\n        b = _make([\"start\"], prefix_matching=False, name=\"b\")\n        outputs = set()\n        for sources in ([a, b], [b, a]):\n            cc = click.CommandCollection(\"cli\", sources=sources, prefix_matching=True)\n            r = CliRunner().invoke(cc, [\"st\"])\n            assert r.exit_code == 2\n>           assert \"Error: Ambiguous command 'st'. Could be: start, status, stop.\" in (\n                r.output\n            )\nE",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req6_message_uses_normalized_lookup_token": "def test_req6_message_uses_normalized_lookup_token():\n        \"\"\"REQ-6; technique: negative / error cases\"\"\"\n        grp = _make([\"start\", \"stop\"], context_settings={\"token_normalize_func\": str.lower})\n        r = CliRunner().invoke(grp, [\"ST\"])\n        assert r.exit_code == 2\n>       assert \"Error: Ambiguous command 'st'. Could be: start, stop.\" in r.output\nE       assert \"Error: Ambiguous command 'st'. Could be: start, stop.\" in \"Usage: cli [OPTIONS] COMMAND [ARGS]...\\nTry 'cli --help' for help.\\n\\nError: No such command 'st'. Did you mean 'stop'?\\n\"\nE        +  where \"Usage: cli [OPTIONS] C",
+    "tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_ambiguous_token_errors": "def test_req8_chain_ambiguous_token_errors():\n        \"\"\"REQ-8; technique: state / sequence\"\"\"\n        grp = _make([\"start\", \"stop\"], chain=True)\n        runner = CliRunner()\n        r = runner.invoke(grp, [\"sta\", \"st\"])\n        assert r.exit_code == 2\n>       assert \"Error: Ambiguous command 'st'. Could be: start, stop.\" in r.output\nE       assert \"Error: Ambiguous command 'st'. Could be: start, stop.\" in \"Usage: cli [OPTIONS] COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\\nTry 'cli --help' for help.\\n\\nError: No such command 'st'. Did you mean 'stop'?\\n\"\nE        +  where \"Usage: cli [OPTIONS] C"
+   },
+   "feature_failed": 10,
+   "kind": "happy path only",
+   "llm_key": "55c9af5d0236ea7767fbf987dbf2a891c4d3323281d0251c4597110870a14ffb",
+   "patch": "diff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..12020fd 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1738,9 +1738,11 @@ class Group(Command):\n         subcommand_metavar: str | None = None,\n         chain: bool = False,\n         result_callback: t.Callable[..., t.Any] | None = None,\n+        prefix_matching: bool = False,\n         **kwargs: t.Any,\n     ) -> None:\n         super().__init__(name, **kwargs)\n+        self.prefix_matching = prefix_matching\n \n         if commands is None:\n             commands = {}\n@@ -2099,6 +2101,22 @@ class Group(Command):\n             cmd_name = ctx.token_normalize_func(cmd_name)\n             cmd = self.get_command(ctx, cmd_name)\n \n+        if (\n+            cmd is None\n+            and self.prefix_matching\n+            and cmd_name\n+            and cmd_name[0].isalnum()\n+        ):\n+            candidates = []\n+            for _name in self.list_commands(ctx):\n+                if _name.startswith(cmd_name):\n+                    _c = self.get_command(ctx, _name)\n+                    if _c is not None and not _c.hidden:\n+                        candidates.append(_name)\n+            if len(candidates) == 1:\n+                cmd_name = candidates[0]\n+                cmd = self.get_command(ctx, cmd_name)\n+\n         # If we don't find the command we want to show an error message\n         # to the user that it was not provided.  However, there is\n         # something else we should do: if the first argument looks like\n",
+   "reward": 0.7959183673469388,
+   "status": "rejected_right_reason",
+   "valid": true
+  }
+ ],
+ "generation_rounds": [
+  {
+   "problems": [],
+   "requested": [
+    "misread requirement",
+    "missed edge case",
+    "happy path only"
+   ],
+   "round": 1
+  }
+ ],
+ "passed": true
+}

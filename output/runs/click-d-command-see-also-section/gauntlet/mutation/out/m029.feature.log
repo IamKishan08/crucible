@@ -1,0 +1,426 @@
+...........F.FFFFFF.FFFFFF.F...                                          [100%]
+=================================== FAILURES ===================================
+_______________________ test_req3_format_help_call_order _______________________
+
+    def test_req3_format_help_call_order():
+        """REQ-3; technique: state / sequence"""
+        calls = []
+    
+        class Rec(click.Command):
+            def format_usage(self, ctx, formatter):
+                calls.append("format_usage")
+                super().format_usage(ctx, formatter)
+    
+            def format_help_text(self, ctx, formatter):
+                calls.append("format_help_text")
+                super().format_help_text(ctx, formatter)
+    
+            def format_arguments(self, ctx, formatter):
+                calls.append("format_arguments")
+                super().format_arguments(ctx, formatter)
+    
+            def format_options(self, ctx, formatter):
+                calls.append("format_options")
+                super().format_options(ctx, formatter)
+    
+            def format_see_also(self, ctx, formatter):
+                calls.append("format_see_also")
+                super().format_see_also(ctx, formatter)
+    
+            def format_epilog(self, ctx, formatter):
+                calls.append("format_epilog")
+                super().format_epilog(ctx, formatter)
+    
+        cmd = Rec("x", help="Help.", epilog="Epi.", see_also=["a"])
+        result = CliRunner().invoke(cmd, ["--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AssertionError()>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:269: AssertionError
+_____________ test_req3_group_section_after_commands_before_epilog _____________
+
+    def test_req3_group_section_after_commands_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(see_also=["other"], epilog="Group epilog.")
+        def cli():
+            """Group."""
+    
+        @cli.command()
+        def sub():
+            """Sub."""
+    
+        result = CliRunner().invoke(cli, ["--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AssertionError()>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:304: AssertionError
+_______________________ test_req3_example3_before_epilog _______________________
+
+    def test_req3_example3_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+        cli, _ = _vcs([])
+    
+        @cli.command(see_also=["log"], epilog="Run with care.")
+        def reset():
+            """Reset state."""
+    
+        result = CliRunner().invoke(cli, ["reset", "--help"])
+        assert result.exit_code == 0
+>       assert result.output.endswith(
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+            "\n"
+            "See also:\n"
+            "  log  Show commit logs.\n"
+            "\n"
+            "  Run with care.\n"
+        )
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x7a728bda2d90>('Options:\n  --help  Show this message and exit.\n\nSee also:\n  log  Show commit logs.\n\n  Run with care.\n')
+E        +    where <built-in method endswith of str object at 0x7a728bda2d90> = 'Usage: cli reset [OPTIONS]\n\n  Reset state.\n\nOptions:\n  --help  Show this message and exit.\n\nSee also:\n  log\n\n  Run with care.\n'.endswith
+E        +      where 'Usage: cli reset [OPTIONS]\n\n  Reset state.\n\nOptions:\n  --help  Show this message and exit.\n\nSee also:\n  log\n\n  Run with care.\n' = <Result okay>.output
+
+tests/test_crucible_click_d_command_see_also_section.py:320: AssertionError
+____________________ test_req3_format_see_also_direct_call _____________________
+
+    def test_req3_format_see_also_direct_call():
+        """REQ-3; technique: equivalence partitioning"""
+        cmd = click.Command("x", see_also=["a", "b"])
+>       text, _ = _direct_render(cmd)
+                  ^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:58: in _direct_render
+    cmd.format_see_also(ctx, formatter)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command x>, ctx = <click.core.Context object at 0x7a728bccf770>
+formatter = <click.formatting.HelpFormatter object at 0x7a728bccf080>
+
+    def format_see_also(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the "See also" section into the formatter if
+        :attr:`see_also` is not empty. Names matching a sibling command in
+        the parent group are shown with that command's short help.
+        """
+        if not self.see_also:
+            return
+    
+        parent_group: Group | None = None
+    
+        if ctx.parent is not None and isinstance(ctx.parent.command, Group):
+            parent_group = ctx.parent.command
+    
+        limit = formatter.width - 6 - max(len(name) for name in self.see_also)
+        rows = []
+    
+        for name in self.see_also:
+            help = ""
+    
+            if not (parent_group is not None):
+>               assert ctx.parent is not None
+                       ^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError
+
+src/click/core.py:1327: AssertionError
+_______________________ test_req4_example1_exact_output ________________________
+
+    def test_req4_example1_exact_output():
+        """REQ-4; technique: equivalence partitioning"""
+        cli, status = _vcs(["log", "push", "docs", "log"])
+        assert status.see_also == ["log", "push", "docs"]
+        result = CliRunner().invoke(cli, ["status", "--help"])
+        assert result.exit_code == 0
+>       assert result.output == (
+            "Usage: cli status [OPTIONS]\n"
+            "\n"
+            "  Show the working tree status.\n"
+            "\n"
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+            "\n"
+            "See also:\n"
+            "  log   Show commit logs.\n"
+            "  push  Upload local commits.\n"
+            "  docs\n"
+        )
+E       AssertionError: assert 'Usage: cli s...ush\n  docs\n' == 'Usage: cli s...ts.\n  docs\n'
+E         
+E         Skipping 115 identical leading characters in diff, use -v to show
+E           lso:
+E         -   log   Show commit logs.
+E         -   push  Upload local commits.
+E         +   log
+E         +   push
+E             docs
+
+tests/test_crucible_click_d_command_see_also_section.py:349: AssertionError
+______________________ test_req4_example2_name_only_rows _______________________
+
+    def test_req4_example2_name_only_rows():
+        """REQ-4; technique: equivalence partitioning"""
+    
+        @click.command(see_also=["git-log", "git-diff"])
+        def status():
+            """Show status."""
+    
+        result = CliRunner().invoke(status, ["--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AssertionError()>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:372: AssertionError
+______________________ test_req4_boundary_empty_one_many _______________________
+
+    def test_req4_boundary_empty_one_many():
+        """REQ-4; technique: boundary values"""
+        runner = CliRunner()
+    
+        cli_none, _ = _vcs([])
+        out_empty = runner.invoke(cli_none, ["status", "--help"]).output
+        assert "See also" not in out_empty
+        assert out_empty.endswith("  --help  Show this message and exit.\n")
+    
+        cli_one, _ = _vcs(["log"])
+        out_one = runner.invoke(cli_one, ["status", "--help"]).output
+>       assert _see_also_lines(out_one) == ["  log  Show commit logs."]
+E       AssertionError: assert ['  log'] == ['  log  Show commit logs.']
+E         
+E         At index 0 diff: '  log' != '  log  Show commit logs.'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:400: AssertionError
+____________________ test_req4_rows_follow_attribute_order _____________________
+
+    def test_req4_rows_follow_attribute_order():
+        """REQ-4; technique: order / permutation"""
+        expected_line = {
+            "log": "  log   Show commit logs.",
+            "push": "  push  Upload local commits.",
+            "docs": "  docs",
+        }
+        for perm in itertools.permutations(["log", "push", "docs"]):
+            cli, status = _vcs(list(perm))
+            result = CliRunner().invoke(cli, ["status", "--help"])
+            assert result.exit_code == 0
+>           assert _see_also_lines(result.output) == [expected_line[n] for n in status.see_also]
+E           AssertionError: assert ['  log', '  push', '  docs'] == ['  log   Sho...s.', '  docs']
+E             
+E             At index 0 diff: '  log' != '  log   Show commit logs.'
+E             Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:452: AssertionError
+___________________________ test_req5_decision_table ___________________________
+
+    def test_req5_decision_table():
+        """REQ-5; technique: decision table"""
+        grp = click.Group("grp")
+        sib = click.Command("sib", help="Sibling help.")
+        grp.add_command(sib)
+    
+        # no parent context
+        cmd = click.Command("x", see_also=["sib"])
+>       text, _ = _direct_render(cmd)
+                  ^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:469: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:58: in _direct_render
+    cmd.format_see_also(ctx, formatter)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command x>, ctx = <click.core.Context object at 0x7a728bd22c30>
+formatter = <click.formatting.HelpFormatter object at 0x7a728bd22c60>
+
+    def format_see_also(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the "See also" section into the formatter if
+        :attr:`see_also` is not empty. Names matching a sibling command in
+        the parent group are shown with that command's short help.
+        """
+        if not self.see_also:
+            return
+    
+        parent_group: Group | None = None
+    
+        if ctx.parent is not None and isinstance(ctx.parent.command, Group):
+            parent_group = ctx.parent.command
+    
+        limit = formatter.width - 6 - max(len(name) for name in self.see_also)
+        rows = []
+    
+        for name in self.see_also:
+            help = ""
+    
+            if not (parent_group is not None):
+>               assert ctx.parent is not None
+                       ^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError
+
+src/click/core.py:1327: AssertionError
+_________________________ test_req5_description_kinds __________________________
+
+    def test_req5_description_kinds():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command(see_also=["shorth", "derived", "dep", "nohelp", "hid", "me"])
+        def me():
+            """Me command."""
+    
+        @cli.command(short_help="Short one.")
+        def shorth():
+            """Long help that is not shown."""
+    
+        @cli.command()
+        def derived():
+            """Derived text."""
+    
+        @cli.command(deprecated=True)
+        def dep():
+            """Old thing."""
+    
+        @cli.command()
+        def nohelp():
+            pass
+    
+        @cli.command(hidden=True)
+        def hid():
+            """Secret."""
+    
+        result = CliRunner().invoke(cli, ["me", "--help"])
+        assert result.exit_code == 0
+        rows = _see_also_lines(result.output)
+        desc = _rows_to_dict(rows)
+        assert list(desc) == ["shorth", "derived", "dep", "nohelp", "hid", "me"]
+>       assert desc["shorth"] == "Short one."
+E       AssertionError: assert '' == 'Short one.'
+E         
+E         - Short one.
+
+tests/test_crucible_click_d_command_see_also_section.py:526: AssertionError
+_______________ test_req5_only_immediate_parent_and_exact_lookup _______________
+
+    def test_req5_only_immediate_parent_and_exact_lookup():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(context_settings={"token_normalize_func": str.lower})
+        def top():
+            pass
+    
+        @top.command()
+        def toplevel():
+            """Top level command."""
+    
+        @top.group()
+        def sub():
+            pass
+    
+        @sub.command()
+        def sib():
+            """Sibling."""
+    
+        @sub.command(see_also=["toplevel", "sib", "SIB"])
+        def x():
+            pass
+    
+        result = CliRunner().invoke(top, ["sub", "x", "--help"])
+        assert result.exit_code == 0
+>       assert _see_also_lines(result.output) == [
+            "  toplevel",
+            "  sib       Sibling.",
+            "  SIB",
+        ]
+E       AssertionError: assert ['  toplevel'...sib', '  SIB'] == ['  toplevel'...ng.', '  SIB']
+E         
+E         At index 1 diff: '  sib' != '  sib       Sibling.'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:562: AssertionError
+_________________ test_req5_command_collection_parent_resolves _________________
+
+    def test_req5_command_collection_parent_resolves():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def src():
+            pass
+    
+        @src.command()
+        def sib():
+            """Sibling help."""
+    
+        @src.command(see_also=["sib"])
+        def x():
+            pass
+    
+        cc = click.CommandCollection(sources=[src])
+        result = CliRunner().invoke(cc, ["x", "--help"])
+        assert result.exit_code == 0
+>       assert _see_also_lines(result.output) == ["  sib  Sibling help."]
+E       AssertionError: assert ['  sib'] == ['  sib  Sibling help.']
+E         
+E         At index 0 diff: '  sib' != '  sib  Sibling help.'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:587: AssertionError
+___________________________ test_req5_limit_boundary ___________________________
+
+    def test_req5_limit_boundary():
+        """REQ-5; technique: boundary values"""
+        width = 60
+        unit = "abcd "
+        pattern = unit * 30
+        limit = width - 6 - len("sib")  # 51
+    
+        for n, full_expected in [(limit, True), (limit + 1, False)]:
+            text_help = pattern[:n]
+            assert len(text_help) == n and not text_help.endswith(" ")
+            grp = click.Group("grp")
+            sib = click.Command("sib", help=text_help)
+            grp.add_command(sib)
+            cmd = click.Command("x", see_also=["sib"])
+            gctx = click.Context(grp, info_name="grp")
+            out, fmt = _direct_render(cmd, parent_ctx=gctx, width=width)
+            assert fmt.width == width
+            rows = _see_also_lines(out)
+>           assert rows == ["  sib  " + sib.get_short_help_str(limit)]
+E           AssertionError: assert ['  sib'] == ['  sib  abcd... abcd abcd a']
+E             
+E             At index 0 diff: '  sib' != '  sib  abcd abcd abcd abcd abcd abcd abcd abcd abcd abcd a'
+E             Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:608: AssertionError
+____________________ test_req6_unknown_names_raise_no_error ____________________
+
+    def test_req6_unknown_names_raise_no_error():
+        """REQ-6; technique: negative / error cases"""
+        cmd = click.Command("x", see_also=["does-not-exist", "nor-this"])
+        assert cmd.see_also == ["does-not-exist", "nor-this"]
+        result = CliRunner().invoke(cmd, ["--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AssertionError()>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:716: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_format_help_call_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_group_section_after_commands_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_example3_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_format_see_also_direct_call
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example2_name_only_rows
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_boundary_empty_one_many
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_rows_follow_attribute_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_description_kinds
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_only_immediate_parent_and_exact_lookup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_command_collection_parent_resolves
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_limit_boundary
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_unknown_names_raise_no_error
+14 failed, 17 passed in 0.57s

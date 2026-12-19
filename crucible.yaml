@@ -1,0 +1,64 @@
+# Crucible configuration. Paths are relative to this file's folder.
+repo:
+  name: pallets/click
+  url: https://github.com/pallets/click.git
+  path: vendor/click            # local clone made by `make setup`, checked out at base_commit (G4)
+  base_tag: "8.5.1"
+  base_commit: cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+  upstream_branch: main          # novelty is checked against this branch (G8)
+  license: BSD-3-Clause
+  source_dir: src/click
+  package: click
+  tests_dir: tests
+
+docker:
+  # python:3.12-slim-bookworm pinned by digest
+  base_image: python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+  apt_packages: [git, ca-certificates, less]   # less: click's pager tests need it
+  build_deps: ["flit_core==3.12.0"]
+  test_deps:                                    # versions from click 8.5.1 uv.lock
+    - pytest==9.0.2
+    - pluggy==1.6.0
+    - iniconfig==2.3.0
+    - packaging==26.0
+    - pygments==2.20.0
+
+models:                          # role -> model id (G27: all declared in docs/MODELS_AND_TOOLS.md)
+  spec_writer: claude-opus-5-5
+  engineer: claude-opus-5-5
+  examiner: claude-opus-5-5
+  decoy_writer: claude-sonnet-5-5
+  repair_blame: claude-sonnet-5-5
+  sufficiency_judge: claude-sonnet-5-5
+  survivor_judge: claude-sonnet-5-5     # classifies surviving mutants (unspecified vs real gap)
+  solver_1: claude-sonnet-5-5
+  solver_2: claude-haiku-5-5
+
+llm:
+  backend: auto                  # auto | sdk | claude-cli   (auto: sdk if ANTHROPIC_API_KEY else claude-cli)
+  max_live_calls: 250            # hard budget per pipeline run (G13: stay within event limits)
+  max_tokens: 32000
+  timeout_sec: 1200
+
+calibration:                     # section 9: blind solvers through Harbor's built-in claude-code agent
+  agent: claude-code
+  solvers: [solver_1, solver_2]  # roles above -> Sonnet, then Haiku; one attempt each (indicative only)
+  max_budget_usd: {solver_1: "1.50", solver_2: "0.75"}   # hard spend cap per attempt (G13)
+  max_turns: 60
+  disable_web_search: true       # the solver gets instruction.md and the repo, nothing from the web
+  concurrency: 2
+  agent_setup_timeout_multiplier: 4   # installing Node + Claude Code in the task image took >360 s under load
+
+thresholds:
+  mutation_kill_rate: 0.85
+  mutation_seed: 1234
+  mutation_harbor_crosscheck: 2
+  flakiness_runs: 3
+  decoys_per_task: 3
+  repair_max_rounds: 3
+
+paths:
+  output: output
+  reports: reports
+  cache: cache
+  runs: output/runs

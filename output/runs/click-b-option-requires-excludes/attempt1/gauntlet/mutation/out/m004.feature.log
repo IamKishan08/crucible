@@ -1,0 +1,309 @@
+_ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+>       options, by_name = self._constrained_options()
+        ^^^^^^^^^^^^^^^^
+E       TypeError: cannot unpack non-iterable NoneType object
+
+src/click/core.py:1097: TypeError
+_____________ test_req8_decision_table_requires_excludes_abc[b+c] ______________
+
+argv = ['--b', '2', '--c', '3'], exit_code = 2
+any_of = ["Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+>       result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+>       options, by_name = self._constrained_options()
+        ^^^^^^^^^^^^^^^^
+E       TypeError: cannot unpack non-iterable NoneType object
+
+src/click/core.py:1097: TypeError
+____________ test_req8_decision_table_requires_excludes_abc[a+b+c] _____________
+
+argv = ['--a', '1', '--b', '2', '--c', '3'], exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' requires option '--b'."], success = False
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+>       result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+>       options, by_name = self._constrained_options()
+        ^^^^^^^^^^^^^^^^
+E       TypeError: cannot unpack non-iterable NoneType object
+
+src/click/core.py:1097: TypeError
+___________ test_req8_order_permutations_requires_excludes_abc[a+b] ____________
+
+argvs = [['--a', '1', '--b', '2'], ['--b', '2', '--a', '1']], exit_code = 0
+any_of = []
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'.", "Option '--c' cannot be used together with option '--b'."]
+success = True
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+>           result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+>       options, by_name = self._constrained_options()
+        ^^^^^^^^^^^^^^^^
+E       TypeError: cannot unpack non-iterable NoneType object
+
+src/click/core.py:1097: TypeError
+___________ test_req8_order_permutations_requires_excludes_abc[a+c] ____________
+
+argvs = [['--a', '1', '--c', '3'], ['--c', '3', '--a', '1']], exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+none_of = ["Option '--c' cannot be used together with option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+>           result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+>       options, by_name = self._constrained_options()
+        ^^^^^^^^^^^^^^^^
+E       TypeError: cannot unpack non-iterable NoneType object
+
+src/click/core.py:1097: TypeError
+___________ test_req8_order_permutations_requires_excludes_abc[b+c] ____________
+
+argvs = [['--b', '2', '--c', '3'], ['--c', '3', '--b', '2']], exit_code = 2
+any_of = ["Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+>           result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+>       options, by_name = self._constrained_options()
+        ^^^^^^^^^^^^^^^^
+E       TypeError: cannot unpack non-iterable NoneType object
+
+src/click/core.py:1097: TypeError
+__________ test_req8_order_permutations_requires_excludes_abc[a+b+c] ___________
+
+argvs = [['--a', '1', '--b', '2', '--c', '3'], ['--a', '1', '--c', '3', '--b', '2'], ['--b', '2', '--a', '1', '--c', '3'], ['--b', '2', '--c', '3', '--a', '1'], ['--c', '3', '--a', '1', '--b', '2'], ['--c', '3', '--b', '2', '--a', '1']]
+exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' requires option '--b'."], success = False
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+>           result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+>       options, by_name = self._constrained_options()
+        ^^^^^^^^^^^^^^^^
+E       TypeError: cannot unpack non-iterable NoneType object
+
+src/click/core.py:1097: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_decorator_pass_through
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_short_first_display_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_long_and_dashed_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_bool_flag_with_secondary_uses_first_opt
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_first_declared_provides_display
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_argument_name_counts_as_unknown
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_both_require_and_exclude
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_check_order_within_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_group_construction_validates
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_first_invalid_option_in_declaration_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_valid_declarations_accepted_in_every_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_check_after_name_validation
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_sources_equivalence_classes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_auto_envvar_prefix_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_prompt_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_negative_flag_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[none-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[none-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[commandline-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[commandline-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[env-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[env-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_raises_usage_error
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[False-False-False-None]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[False-True-False-None]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[False-False-True-None]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[False-True-True-None]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-False-False---b]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-False-True---b]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-True-False---c]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-True-True-None]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_violation_output
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_raises_usage_error_declaring_option_first
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_only_enforced_from_declaring_side
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_decision_table[False-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_decision_table[False-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_decision_table[True-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_decision_table[True-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_sequence_of_invocations_independent
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_processing_errors_and_eager_options_take_precedence
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_constraint_reported_before_extra_args
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_reported_violation_independent_of_token_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_group_and_subcommand_checked_independently
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req9_unused_constraints_change_nothing
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[none]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[b]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a+b]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[b+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a+b+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[a+b]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[a+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[b+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[a+b+c]
+66 failed, 4 passed in 3.35s

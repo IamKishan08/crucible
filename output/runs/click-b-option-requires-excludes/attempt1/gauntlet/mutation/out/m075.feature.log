@@ -1,0 +1,145 @@
+.....F......................................FFF...FF..................   [100%]
+=================================== FAILURES ===================================
+________________________ test_req2_long_and_dashed_name ________________________
+
+    def test_req2_long_and_dashed_name():
+        """REQ-2; technique: equivalence partitioning"""
+    
+        @click.command()
+        @click.option("--dry-run", is_flag=True, excludes="user")
+        @click.option("--user")
+        def cli(dry_run, user):
+            click.echo("ok")
+    
+        res = CliRunner().invoke(cli, ["--user", "u", "--dry-run"])
+        assert res.exit_code == 2
+>       assert _excl_msg("--dry-run", "--user") in res.output
+E       assert "Error: Option '--dry-run' cannot be used together with option '--user'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: XXOption '--dry-run' cannot be used together with option '--user'.\n"
+E        +  where "Error: Option '--dry-run' cannot be used together with option '--user'." = _excl_msg('--dry-run', '--user')
+E        +  and   "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: XXOption '--dry-run' cannot be used together with option '--user'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:136: AssertionError
+_____________________ test_req7_excludes_violation_output ______________________
+
+    def test_req7_excludes_violation_output():
+        """REQ-7; technique: negative / error cases"""
+        res = CliRunner().invoke(_demo_cli(), ["--user", "u", "--token", "t", "--password", "p"])
+        assert res.exit_code == 2
+        assert "Usage: cli [OPTIONS]" in res.output
+        assert "Try 'cli --help' for help." in res.output
+>       assert res.output.splitlines()[-1] == _excl_msg("--token", "--password")
+E       assert "Error: XXOpt...'--password'." == "Error: Optio...'--password'."
+E         
+E         - Error: Option '--token' cannot be used together with option '--password'.
+E         + Error: XXOption '--token' cannot be used together with option '--password'.
+E         ?        ++
+
+tests/test_crucible_click_b_option_requires_excludes.py:609: AssertionError
+_____________ test_req7_raises_usage_error_declaring_option_first ______________
+
+    def test_req7_raises_usage_error_declaring_option_first():
+        """REQ-7; technique: negative / error cases"""
+    
+        @click.command()
+        @click.option("--a")
+        @click.option("--b", excludes=["a"])
+        def cli(a, b):
+            click.echo("ok")
+    
+        with pytest.raises(click.UsageError) as exc:
+            cli.main(["--a", "1", "--b", "2"], prog_name="cli", standalone_mode=False)
+>       assert str(exc.value) == "Option '--b' cannot be used together with option '--a'."
+E       assert "XXOption '--...option '--a'." == "Option '--b'...option '--a'."
+E         
+E         - Option '--b' cannot be used together with option '--a'.
+E         + XXOption '--b' cannot be used together with option '--a'.
+E         ? ++
+
+tests/test_crucible_click_b_option_requires_excludes.py:623: AssertionError
+_________________ test_req7_only_enforced_from_declaring_side __________________
+
+    def test_req7_only_enforced_from_declaring_side():
+        """REQ-7; technique: negative / error cases"""
+    
+        @click.command()
+        @click.option("--a", excludes=["b"])
+        @click.option("--b", requires=["c"])
+        @click.option("--c")
+        def cli(a, b, c):
+            click.echo("ok")
+    
+        r = CliRunner()
+        # b given without a: excludes declared on a imposes nothing
+        res = r.invoke(cli, ["--b", "1", "--c", "1"])
+        assert res.exit_code == 0
+        # both given: message names declaring option (--a) first, even if --b typed first
+        res = r.invoke(cli, ["--b", "1", "--c", "1", "--a", "1"])
+        assert res.exit_code == 2
+>       assert _excl_msg("--a", "--b") in res.output
+E       assert "Error: Option '--a' cannot be used together with option '--b'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: XXOption '--a' cannot be used together with option '--b'.\n"
+E        +  where "Error: Option '--a' cannot be used together with option '--b'." = _excl_msg('--a', '--b')
+E        +  and   "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: XXOption '--a' cannot be used together with option '--b'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:643: AssertionError
+______________ test_req7_excludes_decision_table[True-True-True] _______________
+
+a_given = True, c_given = True, expect_error = True
+
+    @pytest.mark.parametrize(
+        "a_given, c_given, expect_error",
+        [(False, False, False), (False, True, False), (True, False, False), (True, True, True)],
+    )
+    def test_req7_excludes_decision_table(a_given, c_given, expect_error):
+        """REQ-7; technique: decision table"""
+    
+        @click.command()
+        @click.option("--a", excludes="c")
+        @click.option("--c", default="dflt")
+        def cli(a, c):
+            click.echo("ok")
+    
+        args = []
+        if a_given:
+            args += ["--a", "1"]
+        if c_given:
+            args += ["--c", "1"]
+        res = CliRunner().invoke(cli, args)
+        if expect_error:
+            assert res.exit_code == 2
+>           assert _excl_msg("--a", "--c") in res.output
+E           assert "Error: Option '--a' cannot be used together with option '--c'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: XXOption '--a' cannot be used together with option '--c'.\n"
+E            +  where "Error: Option '--a' cannot be used together with option '--c'." = _excl_msg('--a', '--c')
+E            +  and   "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: XXOption '--a' cannot be used together with option '--c'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:668: AssertionError
+________________ test_req8_sequence_of_invocations_independent _________________
+
+    def test_req8_sequence_of_invocations_independent():
+        """REQ-8; technique: state / sequence"""
+        cli = _demo_cli()
+        r = CliRunner()
+        seq = [
+            (["--password", "x"], 2, _req_msg("--password", "--user")),
+            (["--password", "x", "--user", "u"], 0, "ok"),
+            (["--password", "x"], 2, _req_msg("--password", "--user")),
+            (["--token", "t"], 0, "ok"),
+            (["--token", "t", "--password", "p", "--user", "u"], 2, _excl_msg("--token", "--password")),
+            ([], 0, "ok"),
+        ]
+        for args, code, text in seq:
+            res = r.invoke(cli, args)
+            assert res.exit_code == code, args
+>           assert text in res.output, args
+E           AssertionError: ['--token', 't', '--password', 'p', '--user', 'u']
+E           assert "Error: Option '--token' cannot be used together with option '--password'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: XXOption '--token' cannot be used together with option '--password'.\n"
+E            +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: XXOption '--token' cannot be used together with option '--password'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:694: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_long_and_dashed_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_violation_output
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_raises_usage_error_declaring_option_first
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_only_enforced_from_declaring_side
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_decision_table[True-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_sequence_of_invocations_independent
+6 failed, 64 passed in 0.54s

@@ -1,0 +1,403 @@
+..FF..........................................F.F..FF.....F............F [ 80%]
+F.....F...........                                                       [100%]
+=================================== FAILURES ===================================
+_____________________________ test_req1_info_dict ______________________________
+
+    def test_req1_info_dict():
+        """REQ-1; technique: equivalence partitioning"""
+        assert click.Duration().to_info_dict() == {
+            "param_type": "Duration",
+            "name": "duration",
+            "min": None,
+            "max": None,
+        }
+        assert click.Duration(min=td(minutes=1), max=td(hours=2)).to_info_dict() == {
+            "param_type": "Duration",
+            "name": "duration",
+            "min": td(minutes=1),
+            "max": td(hours=2),
+        }
+>       assert click.Duration(min=td(seconds=5)).to_info_dict() == {
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "param_type": "Duration",
+            "name": "duration",
+            "min": td(seconds=5),
+            "max": None,
+        }
+
+tests/test_crucible_click_a_duration_paramtype.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x7e0258a69df0>
+min = datetime.timedelta(seconds=5), max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            ):
+                raise ValueError("Duration bounds must be non-negative whole seconds.")
+    
+>       if min is not None and (max is None) and min > max:
+                                                 ^^^^^^^^^
+E       TypeError: '>' not supported between instances of 'datetime.timedelta' and 'NoneType'
+
+src/click/types.py:650: TypeError
+________________________________ test_req1_repr ________________________________
+
+    def test_req1_repr():
+        """REQ-1; technique: equivalence partitioning"""
+        assert repr(click.Duration()) == "Duration"
+        assert (
+            repr(click.Duration(min=td(minutes=1), max=td(hours=2)))
+            == "<Duration 1m<=x<=2h>"
+        )
+>       assert repr(click.Duration(min=td(minutes=1))) == "<Duration x>=1m>"
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x7e0258a6be30>
+min = datetime.timedelta(seconds=60), max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            ):
+                raise ValueError("Duration bounds must be non-negative whole seconds.")
+    
+>       if min is not None and (max is None) and min > max:
+                                                 ^^^^^^^^^
+E       TypeError: '>' not supported between instances of 'datetime.timedelta' and 'NoneType'
+
+src/click/types.py:650: TypeError
+______________ test_req4_timedelta_passthrough_and_str_conversion ______________
+
+    def test_req4_timedelta_passthrough_and_str_conversion():
+        """REQ-4; technique: equivalence partitioning"""
+        d = click.Duration(max=td(hours=1))
+        value = td(hours=5)
+        assert d.convert(value, None, None) is value
+        value2 = td(microseconds=7)
+>       assert click.Duration(min=td(hours=1)).convert(value2, None, None) is value2
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x7e0258ab6e70>
+min = datetime.timedelta(seconds=3600), max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            ):
+                raise ValueError("Duration bounds must be non-negative whole seconds.")
+    
+>       if min is not None and (max is None) and min > max:
+                                                 ^^^^^^^^^
+E       TypeError: '>' not supported between instances of 'datetime.timedelta' and 'NoneType'
+
+src/click/types.py:650: TypeError
+__________________________ test_req5_boundary_values ___________________________
+
+    def test_req5_boundary_values():
+        """REQ-5; technique: boundary values"""
+>       lo = click.Duration(min=td(minutes=1))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x7e0258ab39b0>
+min = datetime.timedelta(seconds=60), max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            ):
+                raise ValueError("Duration bounds must be non-negative whole seconds.")
+    
+>       if min is not None and (max is None) and min > max:
+                                                 ^^^^^^^^^
+E       TypeError: '>' not supported between instances of 'datetime.timedelta' and 'NoneType'
+
+src/click/types.py:650: TypeError
+_____ test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.] _____
+
+kwargs = {'min': datetime.timedelta(seconds=60)}, text = '30s'
+error = '30s is not in the range x>=1m.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+>       d = click.Duration(**kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x7e0258ab79b0>
+min = datetime.timedelta(seconds=60), max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            ):
+                raise ValueError("Duration bounds must be non-negative whole seconds.")
+    
+>       if min is not None and (max is None) and min > max:
+                                                 ^^^^^^^^^
+E       TypeError: '>' not supported between instances of 'datetime.timedelta' and 'NoneType'
+
+src/click/types.py:650: TypeError
+__________________ test_req5_decision_table[kwargs2-2m-None] ___________________
+
+kwargs = {'min': datetime.timedelta(seconds=60)}, text = '2m', error = None
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+>       d = click.Duration(**kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:287: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x7e0258ab6300>
+min = datetime.timedelta(seconds=60), max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            ):
+                raise ValueError("Duration bounds must be non-negative whole seconds.")
+    
+>       if min is not None and (max is None) and min > max:
+                                                 ^^^^^^^^^
+E       TypeError: '>' not supported between instances of 'datetime.timedelta' and 'NoneType'
+
+src/click/types.py:650: TypeError
+________________ test_req6_range_description_and_format_classes ________________
+
+    def test_req6_range_description_and_format_classes():
+        """REQ-6; technique: equivalence partitioning"""
+>       assert repr(click.Duration(min=td(seconds=5400))) == "<Duration x>=1h30m>"
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x7e0258ab2ed0>
+min = datetime.timedelta(seconds=5400), max = None
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            ):
+                raise ValueError("Duration bounds must be non-negative whole seconds.")
+    
+>       if min is not None and (max is None) and min > max:
+                                                 ^^^^^^^^^
+E       TypeError: '>' not supported between instances of 'datetime.timedelta' and 'NoneType'
+
+src/click/types.py:650: TypeError
+_______________________ test_req7_invalid_bounds_errors ________________________
+
+    def test_req7_invalid_bounds_errors():
+        """REQ-7; technique: negative / error cases"""
+        type_msg = "Duration bounds must be datetime.timedelta or None."
+        value_msg = "Duration bounds must be non-negative whole seconds."
+        with pytest.raises(TypeError) as e:
+            click.Duration(min=5)
+        assert str(e.value) == type_msg
+        with pytest.raises(TypeError) as e:
+            click.Duration(max="1h")
+        assert str(e.value) == type_msg
+        with pytest.raises(ValueError) as e:
+            click.Duration(min=td(seconds=-1))
+        assert str(e.value) == value_msg
+        with pytest.raises(ValueError) as e:
+            click.Duration(max=td(seconds=1, microseconds=500))
+        assert str(e.value) == value_msg
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_a_duration_paramtype.py:357: Failed
+__________________________ test_req7_boundary_values ___________________________
+
+    def test_req7_boundary_values():
+        """REQ-7; technique: boundary values"""
+        # zero and min == max are allowed
+        click.Duration(min=td(0), max=td(0))
+        d = click.Duration(min=td(hours=1), max=td(hours=1))
+        assert d.convert("1h", None, None) == td(hours=1)
+        assert _msg(d, "3599s") == "59m59s is not in the range 1h<=x<=1h."
+        assert _msg(d, "3601s") == "1h1s is not in the range 1h<=x<=1h."
+        with pytest.raises(ValueError) as e:
+            click.Duration(min=td(microseconds=-1))
+        assert str(e.value) == "Duration bounds must be non-negative whole seconds."
+        with pytest.raises(ValueError) as e:
+            click.Duration(max=td(microseconds=1))
+        assert str(e.value) == "Duration bounds must be non-negative whole seconds."
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_a_duration_paramtype.py:376: Failed
+_ test_req7_check_order_decision_table[kwargs5-ValueError-min must not be greater than max.] _
+
+kwargs = {'max': datetime.timedelta(seconds=3600), 'min': datetime.timedelta(seconds=7200)}
+exc = <class 'ValueError'>, msg = 'min must not be greater than max.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "exc", "msg"),
+        [
+            (
+                {"min": 5, "max": td(seconds=-1)},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(seconds=-1), "max": "x"},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(microseconds=1), "max": 3},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(hours=2), "max": td(seconds=-1)},
+                ValueError,
+                "Duration bounds must be non-negative whole seconds.",
+            ),
+            (
+                {"min": td(seconds=-5), "max": td(hours=1)},
+                ValueError,
+                "Duration bounds must be non-negative whole seconds.",
+            ),
+            (
+                {"min": td(hours=2), "max": td(hours=1)},
+                ValueError,
+                "min must not be greater than max.",
+            ),
+            ({"min": td(hours=1), "max": td(hours=2)}, None, None),
+            ({"min": None, "max": None}, None, None),
+        ],
+    )
+    def test_req7_check_order_decision_table(kwargs, exc, msg):
+        """REQ-7; technique: decision table"""
+        if exc is None:
+            d = click.Duration(**kwargs)
+            assert d.min == kwargs["min"]
+            assert d.max == kwargs["max"]
+        else:
+>           with pytest.raises(exc) as e:
+                 ^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_a_duration_paramtype.py:425: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_info_dict
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr - Ty...
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_timedelta_passthrough_and_str_conversion
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs2-2m-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_range_description_and_format_classes
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_invalid_bounds_errors
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs5-ValueError-min must not be greater than max.]
+10 failed, 80 passed in 0.50s

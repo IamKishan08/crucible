@@ -1,0 +1,45 @@
+......................F.....F..FF....................................... [ 71%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+______________________ test_req3_require_and_exclude_same ______________________
+
+    def test_req3_require_and_exclude_same():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:213: Failed
+____________ test_req3_name_checks_before_overlap_and_overlap_order ____________
+
+    def test_req3_name_checks_before_overlap_and_overlap_order():
+        """REQ-3; technique: order / permutation"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:315: Failed
+____________________ test_req4_finished_branch_not_in_path _____________________
+
+    def test_req4_finished_branch_not_in_path():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:375: Failed
+____________________ test_req4_cycle_found_from_later_root _____________________
+
+    def test_req4_cycle_found_from_later_root():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:389: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_require_and_exclude_same
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_name_checks_before_overlap_and_overlap_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root
+4 failed, 97 passed in 0.35s

@@ -1,0 +1,1 @@
+{"demo: python demo.py st": [2, "", "Usage: demo.py [OPTIONS] COMMAND [ARGS]...\nTry 'demo.py --help' for help.\n\nError: Ambiguous command 'st'. Could be: start, status, stop.\n"], "demo: python demo.py star": [0, "starting\n", ""], "demo: python demo.py stat": [0, "all good\n", ""]}

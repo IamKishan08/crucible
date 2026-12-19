@@ -1,0 +1,17 @@
+  click-a-duration-paramtype solver_1 (claude-sonnet-5-5): reward=1.0
+  click-a-duration-paramtype solver_2 (claude-haiku-5-5): reward=1.0
+  click-b-option-requires-excludes solver_1 (claude-sonnet-5-5): reward=1.0
+  click-b-option-requires-excludes solver_2 (claude-haiku-5-5): reward=1.0
+  click-c-group-command-aliases solver_1 (claude-sonnet-5-5): reward=1.0
+  click-c-group-command-aliases solver_2 (claude-haiku-5-5): reward=1.0
+  click-d-command-see-also-section solver_1 (claude-sonnet-5-5): reward=1.0
+  click-d-command-see-also-section solver_2 (claude-haiku-5-5): reward=1.0
+  click-e-result-launch-log solver_1 (claude-sonnet-5-5): reward=1.0
+  click-e-result-launch-log solver_2 (claude-haiku-5-5): reward=1.0
+{
+ "click-a-duration-paramtype": "easy",
+ "click-b-option-requires-excludes": "easy",
+ "click-c-group-command-aliases": "easy",
+ "click-d-command-see-also-section": "easy",
+ "click-e-result-launch-log": "easy"
+}

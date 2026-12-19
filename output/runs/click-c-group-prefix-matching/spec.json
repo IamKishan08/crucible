@@ -1,0 +1,109 @@
+{
+ "_context_modules": [
+  "click.core"
+ ],
+ "_llm_key": "620f040249becd608020788751b7dc4d4704947714326e1c0bbc49e36fa7d7b5",
+ "demo": {
+  "commands": [
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "star"
+    ],
+    "title": "Unique prefix 'star' runs start"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "stat"
+    ],
+    "title": "Unique prefix 'stat' runs status"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "st"
+    ],
+    "title": "Ambiguous prefix 'st' lists sorted candidates"
+   }
+  ],
+  "files": {
+   "demo.py": "import click\n\n\n@click.group(prefix_matching=True)\ndef cli():\n    \"\"\"Service control.\"\"\"\n\n\n@cli.command()\ndef start():\n    click.echo(\"starting\")\n\n\n@cli.command()\ndef status():\n    click.echo(\"all good\")\n\n\n@cli.command()\ndef stop():\n    click.echo(\"stopping\")\n\n\nif __name__ == \"__main__\":\n    cli()\n"
+  }
+ },
+ "public_api": [
+  "click.core.Group.__init__(self, name=None, commands=None, invoke_without_command=False, no_args_is_help=None, subcommand_metavar=None, chain=False, result_callback=None, prefix_matching: bool = False, **kwargs) (exported as click.Group)",
+  "click.core.Group.prefix_matching: bool (instance attribute)",
+  "click.core.Group.resolve_command(self, ctx, args) -> tuple[str | None, Command | None, list[str]] (behaviour extended when prefix_matching is True)"
+ ],
+ "reqs": [
+  {
+   "id": "REQ-1",
+   "techniques": [
+    "equivalence partitioning"
+   ],
+   "title": "Group(prefix_matching=False) parameter and attribute, decorator pass-through, no inheritance"
+  },
+  {
+   "id": "REQ-2",
+   "techniques": [
+    "equivalence partitioning",
+    "negative / error cases"
+   ],
+   "title": "Default behaviour unchanged when prefix_matching is False"
+  },
+  {
+   "id": "REQ-3",
+   "techniques": [
+    "decision table",
+    "negative / error cases"
+   ],
+   "title": "Resolution order: exact, normalized exact, prefix, then NoSuchCommand"
+  },
+  {
+   "id": "REQ-4",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values"
+   ],
+   "title": "Candidate set: case-sensitive startswith, hidden excluded, alnum-first tokens only"
+  },
+  {
+   "id": "REQ-5",
+   "techniques": [
+    "equivalence partitioning",
+    "property"
+   ],
+   "title": "Unique prefix invokes command under its full name"
+  },
+  {
+   "id": "REQ-6",
+   "techniques": [
+    "negative / error cases",
+    "order / permutation",
+    "boundary values"
+   ],
+   "title": "Ambiguous prefix raises UsageError with sorted candidates, exit code 2"
+  },
+  {
+   "id": "REQ-7",
+   "techniques": [
+    "equivalence partitioning",
+    "negative / error cases"
+   ],
+   "title": "Resilient parsing does not raise on ambiguity"
+  },
+  {
+   "id": "REQ-8",
+   "techniques": [
+    "state / sequence",
+    "equivalence partitioning"
+   ],
+   "title": "Chain mode and nested groups"
+  }
+ ],
+ "technique_models": []
+}

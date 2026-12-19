@@ -1,0 +1,155 @@
+........FF..FF.F...F..................................................   [100%]
+=================================== FAILURES ===================================
+____________________________ test_req3_unknown_name ____________________________
+
+    def test_req3_unknown_name():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+>           click.Command("c", params=[click.Option(["--a"], requires=["zzz"])])
+
+tests/test_crucible_click_b_option_requires_excludes.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1152: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option a>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+>           target = by_name[name]
+                     ^^^^^^^^^^^^^
+E           KeyError: 'zzz'
+
+src/click/core.py:1134: KeyError
+__________________ test_req3_argument_name_counts_as_unknown ___________________
+
+    def test_req3_argument_name_counts_as_unknown():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+>           click.Command(
+                "c",
+                params=[click.Argument(["user"]), click.Option(["--a"], requires=["user"])],
+            )
+
+tests/test_crucible_click_b_option_requires_excludes.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1152: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option a>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+>           target = by_name[name]
+                     ^^^^^^^^^^^^^
+E           KeyError: 'user'
+
+src/click/core.py:1134: KeyError
+_____________________ test_req3_check_order_within_option ______________________
+
+    def test_req3_check_order_within_option():
+        """REQ-3; technique: negative / error cases"""
+        # requires names are checked before excludes names
+        with pytest.raises(ValueError) as exc:
+            click.Command("c", params=[click.Option(["--a"], requires=["zzz"], excludes=["a"])])
+>       assert str(exc.value) == "Option '--a' refers to unknown option 'zzz'."
+E       assert "Option '--a'...clude itself." == "Option '--a'...option 'zzz'."
+E         
+E         - Option '--a' refers to unknown option 'zzz'.
+E         + Option '--a' cannot require or exclude itself.
+
+tests/test_crucible_click_b_option_requires_excludes.py:239: AssertionError
+____________________ test_req3_group_construction_validates ____________________
+
+    def test_req3_group_construction_validates():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+>           click.Group("g", params=[click.Option(["--a"], requires=["zzz"])])
+
+tests/test_crucible_click_b_option_requires_excludes.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1867: in __init__
+    super().__init__(name, **kwargs)
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1152: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option a>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+>           target = by_name[name]
+                     ^^^^^^^^^^^^^
+E           KeyError: 'zzz'
+
+src/click/core.py:1134: KeyError
+_____________ test_req3_first_invalid_option_in_declaration_order ______________
+
+    def test_req3_first_invalid_option_in_declaration_order():
+        """REQ-3; technique: order / permutation"""
+        makers = {
+            "p": lambda: click.Option(["--p"], requires=["zzz"]),
+            "q": lambda: click.Option(["--q"], excludes=["q"]),
+            "r": lambda: click.Option(["--r"]),
+        }
+        expected = {
+            "p": "Option '--p' refers to unknown option 'zzz'.",
+            "q": "Option '--q' cannot require or exclude itself.",
+        }
+        for perm in itertools.permutations("pqr"):
+            first_bad = next(k for k in perm if k in expected)
+            with pytest.raises(ValueError) as exc:
+                _make_command([makers[k]() for k in perm])
+>           assert str(exc.value) == expected[first_bad], perm
+E           AssertionError: ('p', 'q', 'r')
+E           assert "Option '--q'...clude itself." == "Option '--p'...option 'zzz'."
+E             
+E             - Option '--p' refers to unknown option 'zzz'.
+E             + Option '--q' cannot require or exclude itself.
+
+tests/test_crucible_click_b_option_requires_excludes.py:294: AssertionError
+_________________ test_req4_cycle_check_after_name_validation __________________
+
+    def test_req4_cycle_check_after_name_validation():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"]),
+                    click.Option(["--b"], requires=["a"]),
+                    click.Option(["--c"], requires=["zzz"]),
+                ],
+            )
+>       assert str(exc.value) == "Option '--c' refers to unknown option 'zzz'."
+E       assert "Cycle detect...-b' -> '--a'." == "Option '--c'...option 'zzz'."
+E         
+E         - Option '--c' refers to unknown option 'zzz'.
+E         + Cycle detected in 'requires': '--a' -> '--b' -> '--a'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:354: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_argument_name_counts_as_unknown
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_check_order_within_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_group_construction_validates
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_first_invalid_option_in_declaration_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_check_after_name_validation
+6 failed, 64 passed in 0.78s

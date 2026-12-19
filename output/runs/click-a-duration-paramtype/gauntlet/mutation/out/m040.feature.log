@@ -1,0 +1,171 @@
+.......................................................................F [ 80%]
+F...FF............                                                       [100%]
+=================================== FAILURES ===================================
+_______________________ test_req7_invalid_bounds_errors ________________________
+
+    def test_req7_invalid_bounds_errors():
+        """REQ-7; technique: negative / error cases"""
+        type_msg = "Duration bounds must be datetime.timedelta or None."
+        value_msg = "Duration bounds must be non-negative whole seconds."
+        with pytest.raises(TypeError) as e:
+            click.Duration(min=5)
+        assert str(e.value) == type_msg
+        with pytest.raises(TypeError) as e:
+            click.Duration(max="1h")
+        assert str(e.value) == type_msg
+        with pytest.raises(ValueError) as e:
+            click.Duration(min=td(seconds=-1))
+>       assert str(e.value) == value_msg
+E       AssertionError: assert 'XXDuration b...hole seconds.' == 'Duration bou...hole seconds.'
+E         
+E         - Duration bounds must be non-negative whole seconds.
+E         + XXDuration bounds must be non-negative whole seconds.
+E         ? ++
+
+tests/test_crucible_click_a_duration_paramtype.py:353: AssertionError
+__________________________ test_req7_boundary_values ___________________________
+
+    def test_req7_boundary_values():
+        """REQ-7; technique: boundary values"""
+        # zero and min == max are allowed
+        click.Duration(min=td(0), max=td(0))
+        d = click.Duration(min=td(hours=1), max=td(hours=1))
+        assert d.convert("1h", None, None) == td(hours=1)
+        assert _msg(d, "3599s") == "59m59s is not in the range 1h<=x<=1h."
+        assert _msg(d, "3601s") == "1h1s is not in the range 1h<=x<=1h."
+        with pytest.raises(ValueError) as e:
+            click.Duration(min=td(microseconds=-1))
+>       assert str(e.value) == "Duration bounds must be non-negative whole seconds."
+E       AssertionError: assert 'XXDuration b...hole seconds.' == 'Duration bou...hole seconds.'
+E         
+E         - Duration bounds must be non-negative whole seconds.
+E         + XXDuration bounds must be non-negative whole seconds.
+E         ? ++
+
+tests/test_crucible_click_a_duration_paramtype.py:372: AssertionError
+_ test_req7_check_order_decision_table[kwargs3-ValueError-Duration bounds must be non-negative whole seconds.] _
+
+kwargs = {'max': datetime.timedelta(days=-1, seconds=86399), 'min': datetime.timedelta(seconds=7200)}
+exc = <class 'ValueError'>
+msg = 'Duration bounds must be non-negative whole seconds.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "exc", "msg"),
+        [
+            (
+                {"min": 5, "max": td(seconds=-1)},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(seconds=-1), "max": "x"},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(microseconds=1), "max": 3},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(hours=2), "max": td(seconds=-1)},
+                ValueError,
+                "Duration bounds must be non-negative whole seconds.",
+            ),
+            (
+                {"min": td(seconds=-5), "max": td(hours=1)},
+                ValueError,
+                "Duration bounds must be non-negative whole seconds.",
+            ),
+            (
+                {"min": td(hours=2), "max": td(hours=1)},
+                ValueError,
+                "min must not be greater than max.",
+            ),
+            ({"min": td(hours=1), "max": td(hours=2)}, None, None),
+            ({"min": None, "max": None}, None, None),
+        ],
+    )
+    def test_req7_check_order_decision_table(kwargs, exc, msg):
+        """REQ-7; technique: decision table"""
+        if exc is None:
+            d = click.Duration(**kwargs)
+            assert d.min == kwargs["min"]
+            assert d.max == kwargs["max"]
+        else:
+            with pytest.raises(exc) as e:
+                click.Duration(**kwargs)
+>           assert str(e.value) == msg
+E           AssertionError: assert 'XXDuration b...hole seconds.' == 'Duration bou...hole seconds.'
+E             
+E             - Duration bounds must be non-negative whole seconds.
+E             + XXDuration bounds must be non-negative whole seconds.
+E             ? ++
+
+tests/test_crucible_click_a_duration_paramtype.py:427: AssertionError
+_ test_req7_check_order_decision_table[kwargs4-ValueError-Duration bounds must be non-negative whole seconds.] _
+
+kwargs = {'max': datetime.timedelta(seconds=3600), 'min': datetime.timedelta(days=-1, seconds=86395)}
+exc = <class 'ValueError'>
+msg = 'Duration bounds must be non-negative whole seconds.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "exc", "msg"),
+        [
+            (
+                {"min": 5, "max": td(seconds=-1)},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(seconds=-1), "max": "x"},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(microseconds=1), "max": 3},
+                TypeError,
+                "Duration bounds must be datetime.timedelta or None.",
+            ),
+            (
+                {"min": td(hours=2), "max": td(seconds=-1)},
+                ValueError,
+                "Duration bounds must be non-negative whole seconds.",
+            ),
+            (
+                {"min": td(seconds=-5), "max": td(hours=1)},
+                ValueError,
+                "Duration bounds must be non-negative whole seconds.",
+            ),
+            (
+                {"min": td(hours=2), "max": td(hours=1)},
+                ValueError,
+                "min must not be greater than max.",
+            ),
+            ({"min": td(hours=1), "max": td(hours=2)}, None, None),
+            ({"min": None, "max": None}, None, None),
+        ],
+    )
+    def test_req7_check_order_decision_table(kwargs, exc, msg):
+        """REQ-7; technique: decision table"""
+        if exc is None:
+            d = click.Duration(**kwargs)
+            assert d.min == kwargs["min"]
+            assert d.max == kwargs["max"]
+        else:
+            with pytest.raises(exc) as e:
+                click.Duration(**kwargs)
+>           assert str(e.value) == msg
+E           AssertionError: assert 'XXDuration b...hole seconds.' == 'Duration bou...hole seconds.'
+E             
+E             - Duration bounds must be non-negative whole seconds.
+E             + XXDuration bounds must be non-negative whole seconds.
+E             ? ++
+
+tests/test_crucible_click_a_duration_paramtype.py:427: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_invalid_bounds_errors
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs3-ValueError-Duration bounds must be non-negative whole seconds.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs4-ValueError-Duration bounds must be non-negative whole seconds.]
+4 failed, 86 passed in 0.14s

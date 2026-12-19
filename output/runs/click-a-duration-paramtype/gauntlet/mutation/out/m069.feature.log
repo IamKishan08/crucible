@@ -1,0 +1,525 @@
+ param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+______________________ test_req3_malformed_classes[30m1h] ______________________
+
+text = '30m1h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '30m1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+________________________ test_req3_malformed_classes[h] ________________________
+
+text = 'h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = 'h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+_______________________ test_req3_malformed_classes[1hm] _______________________
+
+text = '1hm'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1hm', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+________________________ test_req3_exact_error_message _________________________
+
+    def test_req3_exact_error_message():
+        """REQ-3; technique: negative / error cases"""
+        d = click.Duration()
+        with pytest.raises(click.BadParameter) as excinfo:
+>           d.convert("1x", None, None)
+
+tests/test_crucible_click_a_duration_paramtype.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1x', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+______________________ test_req3_unit_order_permutations _______________________
+
+    def test_req3_unit_order_permutations():
+        """REQ-3; technique: order / permutation"""
+        d = click.Duration()
+        comps = ["1d", "2h", "3m", "4s"]
+        for perm in itertools.permutations(comps):
+            text = "".join(perm)
+            if list(perm) == comps:
+                assert d.convert(text, None, None) == td(
+                    days=1, hours=2, minutes=3, seconds=4
+                )
+            else:
+>               assert _msg(d, text) == f"{text!r} is not a valid duration."
+                       ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1d2h4s3m', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+______________ test_req4_non_string_malformed_uses_original_repr _______________
+
+    def test_req4_non_string_malformed_uses_original_repr():
+        """REQ-4; technique: negative / error cases"""
+        d = click.Duration()
+>       assert _msg(d, 90) == "90 is not a valid duration."
+               ^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = 90, param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+_______ test_req8_decision_table[False-1x-'1x' is not a valid duration.] _______
+
+bounded = False, text = '1x', expected = "'1x' is not a valid duration."
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1x', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+_______ test_req8_decision_table[True-1x-'1x' is not a valid duration.] ________
+
+bounded = True, text = '1x', expected = "'1x' is not a valid duration."
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '1x', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+______________ test_req8_malformed_with_bounds_reports_malformed _______________
+
+    def test_req8_malformed_with_bounds_reports_malformed():
+        """REQ-8; technique: negative / error cases"""
+        r = click.Duration(min=td(minutes=1), max=td(hours=2))
+>       assert _msg(r, "1.5h") == "'1.5h' is not a valid duration."
+               ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '1.5h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+        match = _DURATION_RE.fullmatch(text)
+        rv: timedelta | None = None
+    
+        if (text or match is not None):
+            try:
+                total = sum(
+                    int(group) * seconds
+                    for group, (_unit, seconds) in zip(
+>                       match.groups(), _DURATION_UNITS, strict=True
+                        ^^^^^^^^^^^^
+                    )
+                    if group is not None
+                )
+E               AttributeError: 'NoneType' object has no attribute 'groups'
+
+src/click/types.py:684: AttributeError
+_____________________________ test_req9_cli_errors _____________________________
+
+    def test_req9_cli_errors():
+        """REQ-9; technique: negative / error cases"""
+        runner = CliRunner()
+        cli = _timeout_cli()
+        r = runner.invoke(cli, ["--timeout", "1x"])
+>       assert r.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result AttributeError("'NoneType' object has no attribute 'groups'")>.exit_code
+
+tests/test_crucible_click_a_duration_paramtype.py:511: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[90]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1x]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1H]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[-1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[+1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1.5h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[ 1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h ]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h 30m]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\n]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[\t1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h2h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[30m1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1hm]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_exact_error_message
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_unit_order_permutations
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_non_string_malformed_uses_original_repr
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-1x-'1x' is not a valid duration.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1x-'1x' is not a valid duration.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_malformed_with_bounds_reports_malformed
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors
+23 failed, 67 passed in 0.66s

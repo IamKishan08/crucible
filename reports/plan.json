@@ -1,0 +1,182 @@
+{
+ "all_novel": true,
+ "axes": [
+  {
+   "axis": "A",
+   "chosen": "primary",
+   "kind": "New value type",
+   "novelty": {
+    "primary": {
+     "conflicts": [],
+     "id": "click-a-duration-paramtype",
+     "items_checked": 2,
+     "keyword_hits": [],
+     "novel": true
+    }
+   },
+   "seed": "Add a click.Duration parameter type that parses strings such as \"1h30m\", \"90s\" and \"2d\" into datetime.timedelta, with optional min/max bounds and exact error messages for malformed or out-of-range values.",
+   "target_files": [
+    "src/click/types.py",
+    "src/click/__init__.py"
+   ],
+   "task_id": "click-a-duration-paramtype",
+   "title": "Duration parameter type"
+  },
+  {
+   "axis": "B",
+   "chosen": "primary",
+   "kind": "Cross-option constraint",
+   "novelty": {
+    "primary": {
+     "conflicts": [],
+     "id": "click-b-option-requires-excludes",
+     "items_checked": 4,
+     "keyword_hits": [],
+     "novel": true
+    }
+   },
+   "seed": "Add Option(requires=[...], excludes=[...]). Constraints are checked against parameter sources: only values the user actually supplied (command line, environment variable or prompt) count, never defaults. Violations raise UsageError with exact messages. Cycles among \"requires\" declarations are detected when the command is defined.",
+   "target_files": [
+    "src/click/core.py"
+   ],
+   "task_id": "click-b-option-requires-excludes",
+   "title": "Option requires / excludes constraints"
+  },
+  {
+   "axis": "C",
+   "chosen": "backup",
+   "fallback": {
+    "from": "click-c-group-prefix-matching",
+    "reason": "gauntlet rejected: static, matrix, flakiness, mutation, decoys, novelty, traceability, sufficiency, technique_coverage"
+   },
+   "kind": "Flag-gated behaviour change",
+   "novelty": {
+    "backup": {
+     "conflicts": [],
+     "id": "click-c-group-command-aliases",
+     "items_checked": 2,
+     "keyword_hits": [
+      {
+       "keyword": "\\baliases\\b",
+       "line": 1485,
+       "path": "CHANGES.md",
+       "text": "- Added support for short aliases for the false flag on toggles."
+      }
+     ],
+     "novel": true
+    },
+    "primary": {
+     "conflicts": [],
+     "id": "click-c-group-prefix-matching",
+     "items_checked": 2,
+     "keyword_hits": [
+      {
+       "keyword": "ambiguous",
+       "line": 1534,
+       "path": "src/click/core.py",
+       "text": "\" ambiguous.\""
+      },
+      {
+       "keyword": "ambiguous",
+       "line": 2016,
+       "path": "src/click/core.py",
+       "text": "# somewhat ambiguous: if there are codepaths which lead to"
+      }
+     ],
+     "novel": true
+    }
+   },
+   "seed": "Add Group(command_aliases={\"ls\": \"list\", ...}) so alternative names resolve to registered subcommands, are hidden from the command list but shown next to the real name in --help, and conflicting or dangling aliases are rejected with exact errors.",
+   "target_files": [
+    "src/click/core.py"
+   ],
+   "task_id": "click-c-group-command-aliases",
+   "title": "Subcommand aliases"
+  },
+  {
+   "axis": "D",
+   "chosen": "backup",
+   "fallback": {
+    "from": "click-d-command-examples-section",
+    "reason": "build failed at verify: 1 feature tests fail with the solution"
+   },
+   "kind": "Help rendering",
+   "novelty": {
+    "backup": {
+     "conflicts": [],
+     "id": "click-d-command-see-also-section",
+     "items_checked": 2,
+     "keyword_hits": [],
+     "novel": true
+    },
+    "primary": {
+     "conflicts": [],
+     "id": "click-d-command-examples-section",
+     "items_checked": 2,
+     "keyword_hits": [
+      {
+       "keyword": "Examples:",
+       "line": 660,
+       "path": "src/click/termui.py",
+       "text": "Examples::"
+      },
+      {
+       "keyword": "Examples:",
+       "line": 930,
+       "path": "src/click/termui.py",
+       "text": "Examples::"
+      }
+     ],
+     "novel": true
+    }
+   },
+   "seed": "Add Command(see_also=[...]) naming related commands; --help renders a \"See also:\" section listing them, resolving sibling subcommand names to their short help when the command is in a group.",
+   "target_files": [
+    "src/click/core.py"
+   ],
+   "task_id": "click-d-command-see-also-section",
+   "title": "See-also section in help"
+  },
+  {
+   "axis": "E",
+   "chosen": "backup",
+   "fallback": {
+    "from": "click-e-result-prompts-log",
+    "reason": "build failed at verify: 3 feature tests already pass without the feature; 1 feature tests fail with the solution"
+   },
+   "kind": "Stateful testing utility",
+   "novelty": {
+    "backup": {
+     "conflicts": [],
+     "id": "click-e-result-launch-log",
+     "items_checked": 2,
+     "keyword_hits": [],
+     "novel": true
+    },
+    "primary": {
+     "conflicts": [],
+     "id": "click-e-result-prompts-log",
+     "items_checked": 2,
+     "keyword_hits": [],
+     "novel": true
+    }
+   },
+   "seed": "During CliRunner.invoke, click.launch() is intercepted instead of opening anything; each call is recorded in order (url, wait, locate) and exposed as Result.launches.",
+   "target_files": [
+    "src/click/testing.py",
+    "src/click/termui.py"
+   ],
+   "task_id": "click-e-result-launch-log",
+   "title": "Launch log on test results"
+  }
+ ],
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "base_tag": "8.5.1",
+ "distinct_axes": true,
+ "repo": "pallets/click",
+ "upstream": {
+  "branch": "main",
+  "fetched_at": "2026-12-18T14:01:17Z",
+  "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d"
+ }
+}

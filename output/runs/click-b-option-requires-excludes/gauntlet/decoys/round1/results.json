@@ -1,0 +1,71 @@
+{
+ "decoy0": {
+  "failure_details": {
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req8_requires_before_excludes_within_option": "def test_req8_requires_before_excludes_within_option():\n        \"\"\"REQ-8; technique: decision table\"\"\"\n        cli = _cmd(\n            click.Option([\"--a\"], requires=[\"b\"], excludes=[\"c\"]),\n            click.Option([\"--b\"]),\n            click.Option([\"--c\"]),\n        )\n        r = CliRunner().invoke(cli, [\"--a\", \"x\", \"--c\", \"z\"])\n        assert r.exit_code == 2\n>       assert \"Error: Option '--a' requires option '--b'.\" in r.output\nE       assert \"Error: Option '--a' requires option '--b'.\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Option '--a' cannot be used together with",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks": "def test_req8_resilient_parsing_skips_checks():\n        \"\"\"REQ-8; technique: state / sequence\"\"\"\n        cli = _cmd(\n            click.Option([\"--a\"], requires=[\"b\"], excludes=[\"c\"]),\n            click.Option([\"--b\"]),\n            click.Option([\"--c\"]),\n        )\n        cli.make_context(\"cli\", [\"--a\", \"x\", \"--c\", \"z\"], resilient_parsing=True)\n        with pytest.raises(click.UsageError) as e:\n            cli.make_context(\"cli\", [\"--a\", \"x\", \"--c\", \"z\"])\n>       assert str(e.value) == \"Option '--a' requires option '--b'.\"\nE       assert \"Option '--a'...option '--c'.\" == \"Option '--a'...option "
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req8_requires_before_excludes_within_option",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9801980198019802,
+   "reward_below_1": true
+  },
+  "id": "decoy0",
+  "outcomes_count": 2560
+ },
+ "decoy1": {
+  "failure_details": {
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_doc_example": "def test_req1_doc_example():\n        \"\"\"REQ-1; technique: boundary values\"\"\"\n>       assert click.Option([\"--a\"], requires=[\"b\", \"c\", \"b\"]).requires == (\"b\", \"c\")\nE       AssertionError: assert ('b', 'c', 'b') == ('b', 'c')\nE         \nE         Left contains one more item: 'b'\nE         Use -v to get more diff\n\ntests/test_crucible_click_b_option_requires_excludes.py:115: AssertionError",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value3-expected3]": "value = ['b', 'b', 'b'], expected = ('b',)\n\n    @pytest.mark.parametrize(\n        \"value, expected\",\n        [\n            ([], ()),\n            ((), ()),\n            ([\"b\"], (\"b\",)),\n            ([\"b\", \"b\", \"b\"], (\"b\",)),\n            ([\"b\", \"c\", \"b\"], (\"b\", \"c\")),\n            ([\"d\", \"c\", \"b\", \"a\", \"c\", \"d\", \"e\"], (\"d\", \"c\", \"b\", \"a\", \"e\")),\n        ],\n    )\n    def test_req1_sequence_sizes_and_duplicates(value, expected):\n        \"\"\"REQ-1; technique: boundary values\"\"\"\n>       assert click.Option([\"--a\"], requires=value).requires == expected\nE       AssertionError: assert ('b', 'b', 'b') == (",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value4-expected4]": "value = ['b', 'c', 'b'], expected = ('b', 'c')\n\n    @pytest.mark.parametrize(\n        \"value, expected\",\n        [\n            ([], ()),\n            ((), ()),\n            ([\"b\"], (\"b\",)),\n            ([\"b\", \"b\", \"b\"], (\"b\",)),\n            ([\"b\", \"c\", \"b\"], (\"b\", \"c\")),\n            ([\"d\", \"c\", \"b\", \"a\", \"c\", \"d\", \"e\"], (\"d\", \"c\", \"b\", \"a\", \"e\")),\n        ],\n    )\n    def test_req1_sequence_sizes_and_duplicates(value, expected):\n        \"\"\"REQ-1; technique: boundary values\"\"\"\n>       assert click.Option([\"--a\"], requires=value).requires == expected\nE       AssertionError: assert ('b', 'c', 'b') ",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value5-expected5]": "value = ['d', 'c', 'b', 'a', 'c', 'd', ...]\nexpected = ('d', 'c', 'b', 'a', 'e')\n\n    @pytest.mark.parametrize(\n        \"value, expected\",\n        [\n            ([], ()),\n            ((), ()),\n            ([\"b\"], (\"b\",)),\n            ([\"b\", \"b\", \"b\"], (\"b\",)),\n            ([\"b\", \"c\", \"b\"], (\"b\", \"c\")),\n            ([\"d\", \"c\", \"b\", \"a\", \"c\", \"d\", \"e\"], (\"d\", \"c\", \"b\", \"a\", \"e\")),\n        ],\n    )\n    def test_req1_sequence_sizes_and_duplicates(value, expected):\n        \"\"\"REQ-1; technique: boundary values\"\"\"\n>       assert click.Option([\"--a\"], requires=value).requires == expected\nE       Asser"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_doc_example",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value3-expected3]",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value4-expected4]",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value5-expected5]"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9603960396039604,
+   "reward_below_1": true
+  },
+  "id": "decoy1",
+  "outcomes_count": 2560
+ },
+ "decoy2": {
+  "failure_details": {
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root": "def test_req4_cycle_found_from_later_root():\n        \"\"\"REQ-4; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as e:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:389: Failed",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first": "def test_req4_decorator_order_and_name_checks_first():\n        \"\"\"REQ-4; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as e:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:404: Failed",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path": "def test_req4_finished_branch_not_in_path():\n        \"\"\"REQ-4; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as e:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:375: Failed",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_long_cycle": "def test_req4_long_cycle():\n        \"\"\"REQ-4; technique: boundary values\"\"\"\n        names = [\"a\", \"b\", \"c\", \"d\", \"e\"]\n        params = [\n            click.Option([f\"--{n}\"], requires=[names[(i + 1) % len(names)]])\n            for i, n in enumerate(names)\n        ]\n>       with pytest.raises(ValueError) as e:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:443: Failed",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_stack_slice_only": "def test_req4_stack_slice_only():\n        \"\"\"REQ-4; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as e:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:361: Failed",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle_doc_example": "def test_req4_two_cycle_doc_example():\n        \"\"\"REQ-4; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as e:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:348: Failed"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_long_cycle",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_stack_slice_only",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle_doc_example"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9405940594059405,
+   "reward_below_1": true
+  },
+  "id": "decoy2",
+  "outcomes_count": 2560
+ }
+}

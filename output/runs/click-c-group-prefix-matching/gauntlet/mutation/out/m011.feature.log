@@ -1,0 +1,29 @@
+....................FF...........................                        [100%]
+=================================== FAILURES ===================================
+__________________ test_req4_hidden_excluded_from_candidates ___________________
+
+    def test_req4_hidden_excluded_from_candidates():
+        """REQ-4; technique: equivalence partitioning"""
+        grp = _make(["start", "status"], hidden=("status",))
+        runner = CliRunner()
+        r = runner.invoke(grp, ["sta"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:199: AssertionError
+________________ test_req4_only_hidden_match_is_no_such_command ________________
+
+    def test_req4_only_hidden_match_is_no_such_command():
+        """REQ-4; technique: equivalence partitioning"""
+        grp = _make(["status", "zzz"], hidden=("status",))
+        r = CliRunner().invoke(grp, ["sta"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:210: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_hidden_excluded_from_candidates
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_only_hidden_match_is_no_such_command
+2 failed, 47 passed in 0.06s

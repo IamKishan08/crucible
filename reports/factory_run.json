@@ -1,0 +1,16 @@
+{
+ "C": [
+  {
+   "detail": "shipped",
+   "shipped": true,
+   "task_id": "click-c-group-command-aliases"
+  }
+ ],
+ "E": [
+  {
+   "detail": "shipped",
+   "shipped": true,
+   "task_id": "click-e-result-launch-log"
+  }
+ ]
+}

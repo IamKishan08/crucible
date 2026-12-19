@@ -1,0 +1,74 @@
+{
+ "before": [
+  {
+   "title": "Help shows aliases next to real names",
+   "argv": [
+    "python",
+    "demo.py",
+    "--help"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 4, in <module>\n    @click.group(command_aliases={\"ls\": \"list\", \"rm\": \"remove\", \"l\": \"list\"})\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 248, in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 1743, in __init__\n    super().__init__(name, **kwargs)\nTypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'\n"
+  },
+  {
+   "title": "Alias 'ls' runs the list command",
+   "argv": [
+    "python",
+    "demo.py",
+    "ls"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 4, in <module>\n    @click.group(command_aliases={\"ls\": \"list\", \"rm\": \"remove\", \"l\": \"list\"})\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 248, in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 1743, in __init__\n    super().__init__(name, **kwargs)\nTypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'\n"
+  },
+  {
+   "title": "Alias 'rm' runs remove with its argument",
+   "argv": [
+    "python",
+    "demo.py",
+    "rm",
+    "foo"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 4, in <module>\n    @click.group(command_aliases={\"ls\": \"list\", \"rm\": \"remove\", \"l\": \"list\"})\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 248, in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 1743, in __init__\n    super().__init__(name, **kwargs)\nTypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'\n"
+  }
+ ],
+ "after": [
+  {
+   "title": "Help shows aliases next to real names",
+   "argv": [
+    "python",
+    "demo.py",
+    "--help"
+   ],
+   "exit": 0,
+   "stdout": "Usage: demo.py [OPTIONS] COMMAND [ARGS]...\n\n  Manage items.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  list (ls, l)  List all items.\n  remove (rm)   Remove an item.\n",
+   "stderr": ""
+  },
+  {
+   "title": "Alias 'ls' runs the list command",
+   "argv": [
+    "python",
+    "demo.py",
+    "ls"
+   ],
+   "exit": 0,
+   "stdout": "listing\n",
+   "stderr": ""
+  },
+  {
+   "title": "Alias 'rm' runs remove with its argument",
+   "argv": [
+    "python",
+    "demo.py",
+    "rm",
+    "foo"
+   ],
+   "exit": 0,
+   "stdout": "removing foo\n",
+   "stderr": ""
+  }
+ ]
+}

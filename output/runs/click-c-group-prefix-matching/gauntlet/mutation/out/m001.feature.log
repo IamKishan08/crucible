@@ -1,0 +1,71 @@
+FF.F............................................F                        [100%]
+=================================== FAILURES ===================================
+____________________ test_req1_constructor_default_and_true ____________________
+
+    def test_req1_constructor_default_and_true():
+        """REQ-1; technique: equivalence partitioning"""
+>       assert click.Group().prefix_matching is False
+E       AssertionError: assert True is False
+E        +  where True = <Group None>.prefix_matching
+E        +    where <Group None> = <class 'click.core.Group'>()
+E        +      where <class 'click.core.Group'> = click.Group
+
+tests/test_crucible_click_c_group_prefix_matching.py:30: AssertionError
+_________________________ test_req1_signature_position _________________________
+
+    def test_req1_signature_position():
+        """REQ-1; technique: equivalence partitioning"""
+        params = list(inspect.signature(click.Group.__init__).parameters)
+        i = params.index("prefix_matching")
+        assert params[i - 1] == "result_callback"
+        assert params[i + 1] == "kwargs"
+>       assert (
+            inspect.signature(click.Group.__init__).parameters["prefix_matching"].default
+            is False
+        )
+E       assert True is False
+E        +  where True = <Parameter "prefix_matching: 'bool' = True">.default
+
+tests/test_crucible_click_c_group_prefix_matching.py:41: AssertionError
+_____________________ test_req1_subgroup_does_not_inherit ______________________
+
+    def test_req1_subgroup_does_not_inherit():
+        """REQ-1; technique: equivalence partitioning"""
+    
+        @click.group(prefix_matching=True)
+        def cli():
+            pass
+    
+        @cli.group()
+        def sub():
+            pass
+    
+        assert cli.prefix_matching is True
+>       assert sub.prefix_matching is False
+E       assert True is False
+E        +  where True = <Group sub>.prefix_matching
+
+tests/test_crucible_click_c_group_prefix_matching.py:77: AssertionError
+________________ test_req8_nested_inner_enabled_outer_disabled _________________
+
+    def test_req8_nested_inner_enabled_outer_disabled():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli")
+        inner = _make(["start", "stop"], prefix_matching=True, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["data", "sta"])
+        assert r.exit_code == 0
+        assert r.output == "ran start\n"
+        r = runner.invoke(outer, ["da", "sta"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:536: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_constructor_default_and_true
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_signature_position
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_subgroup_does_not_inherit
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_inner_enabled_outer_disabled
+4 failed, 45 passed in 0.10s

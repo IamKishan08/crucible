@@ -1,0 +1,120 @@
+{
+    "id": "96602011-10dc-474a-9ba8-9cc691c5526e",
+    "task_name": "crucible/click-b-option-requires-excludes",
+    "trial_name": "click-b-option-requires-excludes__BBh7GiW",
+    "trial_uri": "file:///run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/gauntlet/harbor/nop/click-b-option-requires-excludes__BBh7GiW",
+    "task_id": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-b-option-requires-excludes"
+    },
+    "source": null,
+    "task_checksum": "841f5c213cde244c00451c47d38d8e81600e0c029c444ed84b43dbc5f150c3ab",
+    "config": {
+        "task": {
+            "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-b-option-requires-excludes",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "click-b-option-requires-excludes__BBh7GiW",
+        "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/gauntlet/harbor/nop",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "nop",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "23b8003b-124c-44f5-9db9-14b570aef720",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "nop",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-18T16:46:26.710928Z",
+    "finished_at": "2026-12-18T16:46:59.843199Z",
+    "environment_setup": {
+        "started_at": "2026-12-18T16:46:27.345626Z",
+        "finished_at": "2026-12-18T16:46:29.988903Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-18T16:46:29.988946Z",
+        "finished_at": "2026-12-18T16:46:29.989001Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-18T16:46:29.989055Z",
+        "finished_at": "2026-12-18T16:46:29.994971Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-18T16:46:34.560850Z",
+        "finished_at": "2026-12-18T16:46:59.843184Z"
+    },
+    "step_results": null
+}

@@ -1,0 +1,549 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+.....................................................................FFF [ 23%]
+FFFFFFFFFFFFFFF......................................................... [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+............................................................ssssssssssss [ 63%]
+sssssssss..................ss........................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+...............................s........................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+...................................                                      [100%]
+=================================== FAILURES ===================================
+___________________ test_req3_all_access_routes_intercepted ____________________
+
+fake_open = [(('one',), {'locate': False, 'wait': False}), (('two',), {'locate': False, 'wait': False}), (('three',), {'locate': False, 'wait': False})]
+
+    def test_req3_all_access_routes_intercepted(fake_open):
+        """REQ-3; technique: equivalence partitioning"""
+        LaunchCall = _LC()
+        from click import launch as bound_launch
+    
+        rcs = []
+    
+        @click.command()
+        def cli():
+            rcs.append(click.launch("one"))
+            rcs.append(click.termui.launch("two"))
+            rcs.append(bound_launch("three"))
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 0
+>       assert rcs == [0, 0, 0]
+E       assert [42, 42, 42] == [0, 0, 0]
+E         
+E         At index 0 diff: 42 != 0
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:161: AssertionError
+_________________________ test_req3_no_output_written __________________________
+
+fake_open = [(('https://example.com',), {'locate': False, 'wait': False}), (('/tmp/report.txt',), {'locate': True, 'wait': False})]
+
+    def test_req3_no_output_written(fake_open):
+        """REQ-3; technique: equivalence partitioning"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            rc = click.launch("https://example.com")
+            click.launch("/tmp/report.txt", locate=True)
+            click.echo(f"rc={rc}")
+    
+        result = CliRunner().invoke(cli)
+>       assert result.output == "rc=0\n"
+E       AssertionError: assert 'rc=42\n' == 'rc=0\n'
+E         
+E         - rc=0
+E         + rc=42
+
+tests/test_crucible_click_e_result_launch_log.py:182: AssertionError
+_____________ test_req3_property_random_calls_return_zero_silently _____________
+
+fake_open = [(('aaax:a.',), {'locate': False, 'wait': False}), (('aax',), {'locate': False, 'wait': False}), (('/bab.axa:',), {'lo...e, 'wait': False}), (('cb.b/',), {'locate': False, 'wait': False}), (('b././',), {'locate': False, 'wait': True}), ...]
+
+    def test_req3_property_random_calls_return_zero_silently(fake_open):
+        """REQ-3; technique: property"""
+        rng = random.Random(1234)
+        specs = []
+        for i in range(200):
+            url = "".join(rng.choice("abc/:.x") for _ in range(rng.randint(0, 10)))
+            mode = rng.randint(0, 3)
+            specs.append((url, mode, rng.choice([True, False]), rng.choice([True, False])))
+        rcs = []
+    
+        @click.command()
+        def cli():
+            for url, mode, w, l in specs:
+                if mode == 0:
+                    rcs.append(click.launch(url))
+                elif mode == 1:
+                    rcs.append(click.launch(url, w))
+                elif mode == 2:
+                    rcs.append(click.launch(url, wait=w, locate=l))
+                else:
+                    rcs.append(click.termui.launch(url, w, l))
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 0
+>       assert rcs == [0] * 200
+E       assert [42, 42, 42, 42, 42, 42, ...] == [0, 0, 0, 0, 0, 0, ...]
+E         
+E         At index 0 diff: 42 != 0
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:216: AssertionError
+______________ test_req4_positional_and_keyword_recorded_as_given ______________
+
+fake_open = [(('a',), {'locate': False, 'wait': 1}), (('b',), {'locate': True, 'wait': True}), (('c',), {'locate': True, 'wait': False}), (('d',), {'locate': False, 'wait': 0})]
+
+    def test_req4_positional_and_keyword_recorded_as_given(fake_open):
+        """REQ-4; technique: equivalence partitioning"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            click.launch("a", 1)
+            click.launch("b", True, True)
+            click.launch(url="c", locate=True)
+            click.launch("d", wait=0)
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 0
+        launches = result.launches
+>       assert launches[0] == LaunchCall(url="a", wait=1, locate=False)
+               ^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/test_crucible_click_e_result_launch_log.py:240: IndexError
+_____________________ test_req4_decision_table_wait_locate _____________________
+
+fake_open = [(('u0',), {'locate': False, 'wait': False}), (('u1',), {'locate': True, 'wait': False}), (('u2',), {'locate': False, ...te': False, 'wait': True}), (('u4',), {'locate': True, 'wait': True}), (('u5',), {'locate': False, 'wait': True}), ...]
+
+    def test_req4_decision_table_wait_locate(fake_open):
+        """REQ-4; technique: decision table"""
+        LaunchCall = _LC()
+        options = ["absent", True, False]
+        cases = []
+        for w in options:
+            for l in options:
+                cases.append((w, l))
+    
+        @click.command()
+        def cli():
+            for i, (w, l) in enumerate(cases):
+                kwargs = {}
+                if w != "absent":
+                    kwargs["wait"] = w
+                if l != "absent":
+                    kwargs["locate"] = l
+                click.launch(f"u{i}", **kwargs)
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 0
+        expected = []
+        for i, (w, l) in enumerate(cases):
+            expected.append(
+                LaunchCall(
+                    f"u{i}",
+                    False if w == "absent" else w,
+                    False if l == "absent" else l,
+                )
+            )
+>       assert result.launches == expected
+E       AssertionError: assert [] == [LaunchCall(u...e=False), ...]
+E         
+E         Right contains 9 more items, first extra item: LaunchCall(url='u0', wait=False, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:280: AssertionError
+________________________ test_req4_url_boundary_values _________________________
+
+fake_open = [(('',), {'locate': False, 'wait': False}), ((' ',), {'locate': False, 'wait': False}), (('xxxxxxxxxxxxxxxxxxxxxxxxxxx...': False, 'wait': False}), ((123,), {'locate': False, 'wait': False}), ((b'bytes',), {'locate': False, 'wait': False})]
+
+    def test_req4_url_boundary_values(fake_open):
+        """REQ-4; technique: boundary values"""
+        LaunchCall = _LC()
+        long_url = "x" * 10000
+        values = ["", " ", long_url, None, 123, b"bytes"]
+    
+        @click.command()
+        def cli():
+            for v in values:
+                click.launch(v)
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 0
+        assert result.exception is None
+>       assert result.launches == [LaunchCall(v, False, False) for v in values]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains 6 more items, first extra item: LaunchCall(url='', wait=False, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:298: AssertionError
+___________ test_req5_order_follows_call_order_for_every_permutation ___________
+
+fake_open = [(('a',), {'locate': False, 'wait': False}), (('b',), {'locate': False, 'wait': True}), (('c',), {'locate': True, 'wait': False})]
+
+    def test_req5_order_follows_call_order_for_every_permutation(fake_open):
+        """REQ-5; technique: order / permutation"""
+        import itertools
+    
+        LaunchCall = _LC()
+        base = [("a", False, False), ("b", True, False), ("c", False, True)]
+        for perm in itertools.permutations(base):
+    
+            @click.command()
+            def cli(perm=perm):
+                for u, w, l in perm:
+                    click.launch(u, wait=w, locate=l)
+    
+            result = CliRunner().invoke(cli)
+            assert result.exit_code == 0
+>           assert result.launches == [LaunchCall(*p) for p in perm]
+E           AssertionError: assert [] == [LaunchCall(u... locate=True)]
+E             
+E             Right contains 3 more items, first extra item: LaunchCall(url='a', wait=False, locate=False)
+E             Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:323: AssertionError
+____________________ test_req5_duplicates_not_deduplicated _____________________
+
+fake_open = [(('same',), {'locate': False, 'wait': False}), (('other',), {'locate': False, 'wait': False}), (('same',), {'locate': False, 'wait': False}), (('same',), {'locate': False, 'wait': False})]
+
+    def test_req5_duplicates_not_deduplicated(fake_open):
+        """REQ-5; technique: order / permutation"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            click.launch("same")
+            click.launch("other")
+            click.launch("same")
+            click.launch("same")
+    
+        result = CliRunner().invoke(cli)
+>       assert result.launches == [
+            LaunchCall("same"),
+            LaunchCall("other"),
+            LaunchCall("same"),
+            LaunchCall("same"),
+        ]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains 4 more items, first extra item: LaunchCall(url='same', wait=False, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:339: AssertionError
+_____________ test_req5_chained_group_and_result_callback_sequence _____________
+
+fake_open = [(('group',), {'locate': False, 'wait': False}), (('a',), {'locate': False, 'wait': False}), (('b',), {'locate': True, 'wait': False}), (('a',), {'locate': False, 'wait': False}), (('result',), {'locate': False, 'wait': True})]
+
+    def test_req5_chained_group_and_result_callback_sequence(fake_open):
+        """REQ-5; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.group(chain=True)
+        def grp():
+            click.launch("group")
+    
+        @grp.result_callback()
+        def done(results):
+            click.launch("result", True)
+    
+        @grp.command("a")
+        def a():
+            click.launch("a")
+    
+        @grp.command("b")
+        def b():
+            click.launch("b", locate=True)
+    
+        result = CliRunner().invoke(grp, ["a", "b", "a"])
+        assert result.exit_code == 0, result.output
+>       assert result.launches == [
+            LaunchCall("group"),
+            LaunchCall("a"),
+            LaunchCall("b", False, True),
+            LaunchCall("a"),
+            LaunchCall("result", True, False),
+        ]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains 5 more items, first extra item: LaunchCall(url='group', wait=False, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:369: AssertionError
+___________________ test_req5_group_and_subcommand_sequence ____________________
+
+fake_open = [(('g1',), {'locate': False, 'wait': False}), (('s1',), {'locate': False, 'wait': False}), (('s2',), {'locate': False, 'wait': True})]
+
+    def test_req5_group_and_subcommand_sequence(fake_open):
+        """REQ-5; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.group()
+        def grp():
+            click.launch("g1")
+    
+        @grp.command()
+        def sub():
+            click.launch("s1")
+            click.launch("s2", wait=True)
+    
+        result = CliRunner().invoke(grp, ["sub"])
+        assert result.exit_code == 0, result.output
+>       assert result.launches == [
+            LaunchCall("g1"),
+            LaunchCall("s1"),
+            LaunchCall("s2", True, False),
+        ]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains 3 more items, first extra item: LaunchCall(url='g1', wait=False, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:394: AssertionError
+________________________ test_req6_zero_one_many_calls _________________________
+
+fake_open = [(('u0',), {'locate': False, 'wait': False})]
+
+    def test_req6_zero_one_many_calls(fake_open):
+        """REQ-6; technique: boundary values"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        @click.argument("n", type=int)
+        def cli(n):
+            click.echo("hi")
+            for i in range(n):
+                click.launch(f"u{i}")
+    
+        runner = CliRunner()
+        r0 = runner.invoke(cli, ["0"])
+        assert r0.launches == []
+        assert isinstance(r0.launches, list)
+        assert r0.output == "hi\n"
+        r1 = runner.invoke(cli, ["1"])
+>       assert r1.launches == [LaunchCall("u0")]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains one more item: LaunchCall(url='u0', wait=False, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:421: AssertionError
+______________________ test_req6_fresh_record_per_invoke _______________________
+
+fake_open = [(('a',), {'locate': False, 'wait': False}), (('b',), {'locate': False, 'wait': False}), (('c',), {'locate': False, 'wait': False})]
+
+    def test_req6_fresh_record_per_invoke(fake_open):
+        """REQ-6; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        @click.argument("names", nargs=-1)
+        def cli(names):
+            for n in names:
+                click.launch(n)
+    
+        runner = CliRunner()
+        r1 = runner.invoke(cli, ["a", "b"])
+        r2 = runner.invoke(cli, [])
+        r3 = runner.invoke(cli, ["c"])
+        r4 = runner.invoke(cli, [])
+>       assert r1.launches == [LaunchCall("a"), LaunchCall("b")]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains 2 more items, first extra item: LaunchCall(url='a', wait=False, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:441: AssertionError
+_______________________ test_req7_decision_table_endings _______________________
+
+fake_open = [(('before',), {'locate': False, 'wait': True})]
+
+    def test_req7_decision_table_endings(fake_open):
+        """REQ-7; technique: decision table"""
+        LaunchCall = _LC()
+        expected_codes = {
+            "return": 0,
+            "ctx_exit": 3,
+            "sysexit": 4,
+            "usage": 2,
+            "error": 1,
+        }
+        for ending in ("return", "ctx_exit", "sysexit", "usage", "abort", "error"):
+            results = {}
+            for do_launch in (True, False):
+                r = CliRunner().invoke(
+                    _make_cmd(ending, do_launch), [], standalone_mode=(ending != "return")
+                )
+                results[do_launch] = r
+                if do_launch:
+>                   assert r.launches == [LaunchCall("before", True, False)], ending
+E                   AssertionError: return
+E                   assert [] == [LaunchCall(u...locate=False)]
+E                     
+E                     Right contains one more item: LaunchCall(url='before', wait=True, locate=False)
+E                     Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:499: AssertionError
+________________ test_req7_usage_error_and_unexpected_exception ________________
+
+fake_open = [(('a.html',), {'locate': False, 'wait': True})]
+
+    def test_req7_usage_error_and_unexpected_exception(fake_open):
+        """REQ-7; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("a.html", wait=True)
+            raise click.UsageError("nope")
+    
+        runner = CliRunner()
+        r = runner.invoke(failing)
+        assert r.exit_code == 2
+        assert "nope" in r.output
+>       assert r.launches == [LaunchCall(url="a.html", wait=True, locate=False)]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains one more item: LaunchCall(url='a.html', wait=True, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:528: AssertionError
+_________________ test_req7_catch_exceptions_false_propagates __________________
+
+fake_open = [(('inside',), {'locate': True, 'wait': False})]
+
+    def test_req7_catch_exceptions_false_propagates(fake_open):
+        """REQ-7; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def broken():
+            click.launch("inside", locate=True)
+            raise RuntimeError("boom")
+    
+        runner = CliRunner()
+        with pytest.raises(RuntimeError, match="boom"):
+            runner.invoke(broken, catch_exceptions=False)
+        # intercepted during invoke: open_url was not used
+>       assert fake_open == []
+E       AssertionError: assert [(('inside',)...ait': False})] == []
+E         
+E         Left contains one more item: (('inside',), {'locate': True, 'wait': False})
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:556: AssertionError
+____________________ test_req8_isolation_does_not_intercept ____________________
+
+fake_open = [(('u',), {'locate': False, 'wait': True})]
+
+    def test_req8_isolation_does_not_intercept(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+        rcs = []
+    
+        @click.command()
+        def cli():
+            rcs.append(click.launch("u", wait=True))
+    
+        runner = CliRunner()
+        r = runner.invoke(cli)
+>       assert r.launches == [LaunchCall("u", True, False)]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains one more item: LaunchCall(url='u', wait=True, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:584: AssertionError
+_____________ test_req8_launch_outside_invoke_unchanged_regression _____________
+
+fake_open = [(('u',), {'locate': True, 'wait': True})]
+
+    def test_req8_launch_outside_invoke_unchanged_regression(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            click.launch("u", wait=True, locate=True)
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+>       assert result.launches == [LaunchCall("u", True, True)]
+E       AssertionError: assert [] == [LaunchCall(u... locate=True)]
+E         
+E         Right contains one more item: LaunchCall(url='u', wait=True, locate=True)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:612: AssertionError
+___________________ test_req8_after_raising_invoke_delegates ___________________
+
+fake_open = [(('first',), {'locate': False, 'wait': True})]
+
+    def test_req8_after_raising_invoke_delegates(fake_open):
+        """REQ-8; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("first", wait=True)
+            raise KeyError("k")
+    
+        runner = CliRunner()
+        with pytest.raises(KeyError):
+            runner.invoke(failing, catch_exceptions=False)
+>       assert fake_open == []
+E       AssertionError: assert [(('first',),...wait': True})] == []
+E         
+E         Left contains one more item: (('first',), {'locate': False, 'wait': True})
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:651: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_all_access_routes_intercepted
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_no_output_written
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_property_random_calls_return_zero_silently
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_positional_and_keyword_recorded_as_given
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_decision_table_wait_locate
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_order_follows_call_order_for_every_permutation
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_duplicates_not_deduplicated
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_chained_group_and_result_callback_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_group_and_subcommand_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_zero_one_many_calls
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_fresh_record_per_invoke
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates
+18 failed, 2440 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.08s

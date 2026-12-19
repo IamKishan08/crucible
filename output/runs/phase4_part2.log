@@ -1,0 +1,100 @@
+[17:35:46] === axis C: click-c-group-command-aliases
+[17:35:46] click-c-group-command-aliases: spec
+[17:35:47]   9 requirements, 0 technique models
+[17:35:47] click-c-group-command-aliases: solution (engineer sees instruction.md + repo only)
+[17:35:51]   patch: 125 lines
+[17:35:51] click-c-group-command-aliases: tests (examiner sees instruction.md + API signatures only)
+[17:35:51]   1 feature test modules
+[17:35:51] click-c-group-command-aliases: docker verify
+[17:36:04]   verify ok=False {'feature': 57, 'fail_to_pass': 55, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature', '1 feature tests fail with the solution']
+[17:36:04] === axis C: click-c-group-command-aliases: build failed at verify: 1 feature tests already pass without the feature; 1 feature tests fail with the solution
+[17:36:04] === axis D: click-d-command-examples-section
+[17:36:04] click-d-command-examples-section: spec
+[17:36:05]   8 requirements, 0 technique models
+[17:36:05] click-d-command-examples-section: solution (engineer sees instruction.md + repo only)
+[17:36:09]   patch: 123 lines
+[17:36:09] click-d-command-examples-section: tests (examiner sees instruction.md + API signatures only)
+[17:38:53]   1 feature test modules
+[17:38:53] click-d-command-examples-section: docker verify
+[17:39:04]   verify ok=False {'feature': 58, 'fail_to_pass': 57, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[17:39:04] === axis D: click-d-command-examples-section: build failed at verify: 1 feature tests fail with the solution
+[17:39:21] === axis D: trying backup seed click-d-command-see-also-section
+[17:39:21] click-d-command-see-also-section: spec
+[17:40:22]   7 requirements, 0 technique models
+[17:40:22] click-d-command-see-also-section: solution (engineer sees instruction.md + repo only)
+[17:40:44]   patch: 107 lines
+[17:40:44] click-d-command-see-also-section: tests (examiner sees instruction.md + API signatures only)
+[17:43:31]   1 feature test modules
+[17:43:31] click-d-command-see-also-section: docker verify
+[17:43:44]   verify ok=True {'feature': 31, 'fail_to_pass': 31, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:43:44] click-d-command-see-also-section: package
+[17:43:45] click-d-command-see-also-section: gauntlet round 0
+[17:43:49]   static: PASS []
+[17:44:19]   novelty: PASS introduced={'click.core.Command.see_also': True, 'click.core.Command.__init__:see_also': True}
+[17:44:19]   traceability: 7/7 REQs, 31/31 tests mapped
+[17:44:19]   technique coverage: 18/18 missing=[]
+[17:45:03]   sufficiency: 31/31 fair
+[17:45:51]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[17:46:53]   mutation: 37/37 killed, 0 equivalent, kill rate 1.0 (threshold 0.85), survivors []
+[17:46:53] click-d-command-see-also-section: harbor nop
+[17:48:03]   nop rewards=[0.0]
+[17:48:03] click-d-command-see-also-section: harbor oracle x3
+[17:49:34]   oracle rewards=[1.0, 1.0, 1.0]
+[17:49:34] click-d-command-see-also-section: harbor cross-check of 2 mutants
+[17:52:58]   cross-check: [('m001', 0.0, True), ('m002', 0.9032258064516129, True)]
+[17:52:58] click-d-command-see-also-section: SHIPPED - all 10 gates passed
+[17:52:58] === axis D: click-d-command-see-also-section: shipped
+[17:52:58] === axis E: click-e-result-prompts-log
+[17:52:58] click-e-result-prompts-log: spec
+[17:54:02]   7 requirements, 0 technique models
+[17:54:02] click-e-result-prompts-log: solution (engineer sees instruction.md + repo only)
+[17:54:44]   solution attempt 1 rejected: ["search block for src/click/testing.py matched 0 times (must be exactly 1); first line: 'finally:'"]
+[17:55:40]   patch: 311 lines
+[17:55:40] click-e-result-prompts-log: tests (examiner sees instruction.md + API signatures only)
+[17:57:11]   1 feature test modules
+[17:57:11] click-e-result-prompts-log: docker verify
+[17:57:22]   verify ok=False {'feature': 44, 'fail_to_pass': 40, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['3 feature tests already pass without the feature', '1 feature tests fail with the solution']
+[17:57:22] === axis E: click-e-result-prompts-log: build failed at verify: 3 feature tests already pass without the feature; 1 feature tests fail with the solution
+[17:57:37] === axis E: trying backup seed click-e-result-launch-log
+[17:57:37] click-e-result-launch-log: spec
+[17:58:29]   8 requirements, 0 technique models
+[17:58:29] click-e-result-launch-log: solution (engineer sees instruction.md + repo only)
+[17:58:52]   patch: 122 lines
+[17:58:52] click-e-result-launch-log: tests (examiner sees instruction.md + API signatures only)
+[18:00:06]   1 feature test modules
+[18:00:06] click-e-result-launch-log: docker verify
+[18:00:19]   verify ok=False {'feature': 50, 'fail_to_pass': 49, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature']
+[18:00:19] === axis E: click-e-result-launch-log: build failed at verify: 1 feature tests already pass without the feature
+{
+ "C": [
+  {
+   "task_id": "click-c-group-command-aliases",
+   "shipped": false,
+   "detail": "build failed at verify: 1 feature tests already pass without the feature; 1 feature tests fail with the solution"
+  }
+ ],
+ "D": [
+  {
+   "task_id": "click-d-command-examples-section",
+   "shipped": false,
+   "detail": "build failed at verify: 1 feature tests fail with the solution"
+  },
+  {
+   "task_id": "click-d-command-see-also-section",
+   "shipped": true,
+   "detail": "shipped"
+  }
+ ],
+ "E": [
+  {
+   "task_id": "click-e-result-prompts-log",
+   "shipped": false,
+   "detail": "build failed at verify: 3 feature tests already pass without the feature; 1 feature tests fail with the solution"
+  },
+  {
+   "task_id": "click-e-result-launch-log",
+   "shipped": false,
+   "detail": "build failed at verify: 1 feature tests already pass without the feature"
+  }
+ ]
+}

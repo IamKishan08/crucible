@@ -1,0 +1,408 @@
+"30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+dtype = <Duration 1m<=x<=2h>, value = '3h'
+
+    def _msg(dtype, value):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:13: Failed
+__________________ test_req5_decision_table[kwargs7-1h-None] ___________________
+
+kwargs = {'max': datetime.timedelta(seconds=7200), 'min': datetime.timedelta(seconds=60)}
+text = '1h', error = None
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+>           assert isinstance(d.convert(text, None, None), td)
+E           AssertionError: assert False
+E            +  where False = isinstance('1h', td)
+E            +    where '1h' = convert('1h', None, None)
+E            +      where convert = <Duration 1m<=x<=2h>.convert
+
+tests/test_crucible_click_a_duration_paramtype.py:289: AssertionError
+__________________________ test_req7_boundary_values ___________________________
+
+    def test_req7_boundary_values():
+        """REQ-7; technique: boundary values"""
+        # zero and min == max are allowed
+        click.Duration(min=td(0), max=td(0))
+        d = click.Duration(min=td(hours=1), max=td(hours=1))
+>       assert d.convert("1h", None, None) == td(hours=1)
+E       AssertionError: assert '1h' == datetime.timedelta(seconds=3600)
+E        +  where '1h' = convert('1h', None, None)
+E        +    where convert = <Duration 1h<=x<=1h>.convert
+E        +  and   datetime.timedelta(seconds=3600) = td(hours=1)
+
+tests/test_crucible_click_a_duration_paramtype.py:367: AssertionError
+_______ test_req8_decision_table[False-1x-'1x' is not a valid duration.] _______
+
+bounded = False, text = '1x', expected = "'1x' is not a valid duration."
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+dtype = Duration, value = '1x'
+
+    def _msg(dtype, value):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:13: Failed
+_______ test_req8_decision_table[True-1x-'1x' is not a valid duration.] ________
+
+bounded = True, text = '1x', expected = "'1x' is not a valid duration."
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+dtype = <Duration 1m<=x<=2h>, value = '1x'
+
+    def _msg(dtype, value):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:13: Failed
+___________________ test_req8_decision_table[False-3h-None] ____________________
+
+bounded = False, text = '3h', expected = None
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+>           assert isinstance(d.convert(text, None, None), td)
+E           AssertionError: assert False
+E            +  where False = isinstance('3h', td)
+E            +    where '3h' = convert('3h', None, None)
+E            +      where convert = Duration.convert
+
+tests/test_crucible_click_a_duration_paramtype.py:451: AssertionError
+_____ test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.] ______
+
+bounded = True, text = '3h', expected = '3h is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+dtype = <Duration 1m<=x<=2h>, value = '3h'
+
+    def _msg(dtype, value):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:13: Failed
+____________________ test_req8_decision_table[True-1h-None] ____________________
+
+bounded = True, text = '1h', expected = None
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+>           assert isinstance(d.convert(text, None, None), td)
+E           AssertionError: assert False
+E            +  where False = isinstance('1h', td)
+E            +    where '1h' = convert('1h', None, None)
+E            +      where convert = <Duration 1m<=x<=2h>.convert
+
+tests/test_crucible_click_a_duration_paramtype.py:451: AssertionError
+____ test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.] _____
+
+bounded = True, text = '10s', expected = '10s is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+dtype = <Duration 1m<=x<=2h>, value = '10s'
+
+    def _msg(dtype, value):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:13: Failed
+______________ test_req8_malformed_with_bounds_reports_malformed _______________
+
+    def test_req8_malformed_with_bounds_reports_malformed():
+        """REQ-8; technique: negative / error cases"""
+        r = click.Duration(min=td(minutes=1), max=td(hours=2))
+>       assert _msg(r, "1.5h") == "'1.5h' is not a valid duration."
+               ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+dtype = <Duration 1m<=x<=2h>, value = '1.5h'
+
+    def _msg(dtype, value):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:13: Failed
+__________________________ test_req9_cli_valid_inputs __________________________
+
+    def test_req9_cli_valid_inputs():
+        """REQ-9; technique: equivalence partitioning"""
+        cli = _timeout_cli()
+        runner = CliRunner()
+        r = runner.invoke(cli, [])
+        assert r.exit_code == 0
+>       assert "timeout=0:00:30" in r.output
+E       AssertionError: assert 'timeout=0:00:30' in 'timeout=30s\n'
+E        +  where 'timeout=30s\n' = <Result okay>.output
+
+tests/test_crucible_click_a_duration_paramtype.py:488: AssertionError
+_____________________________ test_req9_cli_errors _____________________________
+
+    def test_req9_cli_errors():
+        """REQ-9; technique: negative / error cases"""
+        runner = CliRunner()
+        cli = _timeout_cli()
+        r = runner.invoke(cli, ["--timeout", "1x"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_a_duration_paramtype.py:511: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2d-expected0]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3h-expected1]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[5m-expected2]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90s-expected3]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1h30m-expected4]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d2h3m4s-expected5]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d4s-expected6]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2h7s-expected7]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[05m-expected8]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90m-expected9]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[25h-expected10]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3600s-expected11]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0s-expected0]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d0h0m0s-expected1]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d-expected2]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[1s-expected3]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[000s-expected4]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[59s-expected5]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[60s-expected6]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[24h-expected7]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d-expected8]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d23h59m59s-expected9]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_property_sum_of_components
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[90]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1x]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1H]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[-1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[+1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1.5h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[ 1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h ]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h 30m]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\n]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[\t1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h2h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[30m1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1hm]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1000000000d]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_exact_error_message
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_unit_order_permutations
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_timedelta_passthrough_and_str_conversion
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_non_string_malformed_uses_original_repr
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs0-5d-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs2-2m-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs3-3h-3h is not in the range x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs4-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs6-3h-3h is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs7-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-1x-'1x' is not a valid duration.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1x-'1x' is not a valid duration.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-3h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_malformed_with_bounds_reports_malformed
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_valid_inputs
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors
+64 failed, 26 passed in 0.64s

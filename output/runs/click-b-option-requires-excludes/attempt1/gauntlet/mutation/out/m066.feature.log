@@ -1,0 +1,373 @@
+: Option '--a' requires option '--b'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:595: AssertionError
+____________ test_req6_requires_decision_table[True-True-True-None] ____________
+
+a_given = True, b_given = True, c_given = True, expected = None
+
+    @pytest.mark.parametrize(
+        "a_given, b_given, c_given, expected",
+        [
+            (False, False, False, None),
+            (False, True, False, None),
+            (False, False, True, None),
+            (False, True, True, None),
+            (True, False, False, "--b"),
+            (True, False, True, "--b"),
+            (True, True, False, "--c"),
+            (True, True, True, None),
+        ],
+    )
+    def test_req6_requires_decision_table(a_given, b_given, c_given, expected):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        @click.option("--a", requires=["b", "c"])
+        @click.option("--b")
+        @click.option("--c")
+        def cli(a, b, c):
+            click.echo("ok")
+    
+        args = []
+        if a_given:
+            args += ["--a", "1"]
+        if b_given:
+            args += ["--b", "1"]
+        if c_given:
+            args += ["--c", "1"]
+        res = CliRunner().invoke(cli, args)
+        if expected is None:
+>           assert res.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:591: AssertionError
+_____________________ test_req7_excludes_violation_output ______________________
+
+    def test_req7_excludes_violation_output():
+        """REQ-7; technique: negative / error cases"""
+        res = CliRunner().invoke(_demo_cli(), ["--user", "u", "--token", "t", "--password", "p"])
+        assert res.exit_code == 2
+        assert "Usage: cli [OPTIONS]" in res.output
+        assert "Try 'cli --help' for help." in res.output
+>       assert res.output.splitlines()[-1] == _excl_msg("--token", "--password")
+E       assert "Error: Optio...ion '--user'." == "Error: Optio...'--password'."
+E         
+E         - Error: Option '--token' cannot be used together with option '--password'.
+E         + Error: Option '--password' requires option '--user'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:609: AssertionError
+_________________ test_req7_only_enforced_from_declaring_side __________________
+
+    def test_req7_only_enforced_from_declaring_side():
+        """REQ-7; technique: negative / error cases"""
+    
+        @click.command()
+        @click.option("--a", excludes=["b"])
+        @click.option("--b", requires=["c"])
+        @click.option("--c")
+        def cli(a, b, c):
+            click.echo("ok")
+    
+        r = CliRunner()
+        # b given without a: excludes declared on a imposes nothing
+        res = r.invoke(cli, ["--b", "1", "--c", "1"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:639: AssertionError
+________________ test_req8_sequence_of_invocations_independent _________________
+
+    def test_req8_sequence_of_invocations_independent():
+        """REQ-8; technique: state / sequence"""
+        cli = _demo_cli()
+        r = CliRunner()
+        seq = [
+            (["--password", "x"], 2, _req_msg("--password", "--user")),
+            (["--password", "x", "--user", "u"], 0, "ok"),
+            (["--password", "x"], 2, _req_msg("--password", "--user")),
+            (["--token", "t"], 0, "ok"),
+            (["--token", "t", "--password", "p", "--user", "u"], 2, _excl_msg("--token", "--password")),
+            ([], 0, "ok"),
+        ]
+        for args, code, text in seq:
+            res = r.invoke(cli, args)
+>           assert res.exit_code == code, args
+E           AssertionError: ['--password', 'x']
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:693: AssertionError
+___________________ test_req8_resilient_parsing_skips_checks ___________________
+
+    def test_req8_resilient_parsing_skips_checks():
+        """REQ-8; technique: state / sequence"""
+        cli = _demo_cli()
+        ctx = cli.make_context("cli", ["--password", "x"], resilient_parsing=True)
+        assert ctx.params["password"] == "x"
+        ctx = cli.make_context(
+            "cli", ["--user", "u", "--token", "t", "--password", "p"], resilient_parsing=True
+        )
+        assert ctx.params["token"] == "t"
+        # afterwards a normal parse still checks
+>       with pytest.raises(click.UsageError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.UsageError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:707: Failed
+_______________ test_req8_constraint_reported_before_extra_args ________________
+
+    def test_req8_constraint_reported_before_extra_args():
+        """REQ-8; technique: state / sequence"""
+        cli = _demo_cli()
+        r = CliRunner()
+        res = r.invoke(cli, ["--password", "x", "extra"])
+        assert res.exit_code == 2
+>       assert _req_msg("--password", "--user") in res.output
+E       assert "Error: Option '--password' requires option '--user'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Got unexpected extra argument (extra)\n"
+E        +  where "Error: Option '--password' requires option '--user'." = _req_msg('--password', '--user')
+E        +  and   "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Got unexpected extra argument (extra)\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:746: AssertionError
+___________ test_req8_reported_violation_independent_of_token_order ____________
+
+    def test_req8_reported_violation_independent_of_token_order():
+        """REQ-8; technique: order / permutation"""
+    
+        @click.command()
+        @click.option("--a", requires="x", excludes="y")
+        @click.option("--b", excludes="a")
+        @click.option("--x")
+        @click.option("--y")
+        def cli(a, b, x, y):
+            click.echo("ok")
+    
+        tokens = [["--a", "1"], ["--b", "2"], ["--y", "3"]]
+        for perm in itertools.permutations(tokens):
+            args = [t for pair in perm for t in pair]
+            res = CliRunner().invoke(cli, args)
+            assert res.exit_code == 2, args
+>           assert res.output.splitlines()[-1] == _req_msg("--a", "--x"), args
+E           AssertionError: ['--a', '1', '--b', '2', '--y', '3']
+E           assert "Error: Optio...option '--y'." == "Error: Optio...option '--x'."
+E             
+E             - Error: Option '--a' requires option '--x'.
+E             + Error: Option '--a' cannot be used together with option '--y'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:770: AssertionError
+_____________ test_req8_group_and_subcommand_checked_independently _____________
+
+    def test_req8_group_and_subcommand_checked_independently():
+        """REQ-8; technique: state / sequence"""
+    
+        @click.group()
+        @click.option("--t")
+        def grp(t):
+            pass
+    
+        @grp.command()
+        @click.option("--s", requires="t")
+        @click.option("--t")
+        def sub(s, t):
+            click.echo("sub ok")
+    
+        r = CliRunner()
+        res = r.invoke(grp, ["--t", "1", "sub", "--s", "2"])
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:789: AssertionError
+______________ test_req8_decision_table_requires_excludes_abc[a] _______________
+
+argv = ['--a', '1'], exit_code = 2
+any_of = ["Option '--a' requires option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+        result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+>       _check_requires_excludes_abc(result, exit_code, any_of, none_of, success)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <Result okay>, exit_code = 2
+any_of = ["Option '--a' requires option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+success = False
+
+    def _check_requires_excludes_abc(result, exit_code, any_of, none_of, success):
+>       assert result.exit_code == exit_code, result.output
+E       AssertionError: ok
+E         
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:24: AssertionError
+_____________ test_req8_decision_table_requires_excludes_abc[a+b] ______________
+
+argv = ['--a', '1', '--b', '2'], exit_code = 0, any_of = []
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'.", "Option '--c' cannot be used together with option '--b'."]
+success = True
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+        result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+>       _check_requires_excludes_abc(result, exit_code, any_of, none_of, success)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <Result SystemExit(2)>, exit_code = 0, any_of = []
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'.", "Option '--c' cannot be used together with option '--b'."]
+success = True
+
+    def _check_requires_excludes_abc(result, exit_code, any_of, none_of, success):
+>       assert result.exit_code == exit_code, result.output
+E       AssertionError: Usage: cli [OPTIONS]
+E         Try 'cli --help' for help.
+E         
+E         Error: Option '--a' requires option '--b'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:24: AssertionError
+____________ test_req8_decision_table_requires_excludes_abc[a+b+c] _____________
+
+argv = ['--a', '1', '--b', '2', '--c', '3'], exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' requires option '--b'."], success = False
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+        result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+>       _check_requires_excludes_abc(result, exit_code, any_of, none_of, success)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <Result SystemExit(2)>, exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' requires option '--b'."], success = False
+
+    def _check_requires_excludes_abc(result, exit_code, any_of, none_of, success):
+        assert result.exit_code == exit_code, result.output
+        if success:
+            assert 'ok' in result.output, result.output
+        if any_of:
+>           assert any(m in result.output for m in any_of), result.output
+E           AssertionError: Usage: cli [OPTIONS]
+E             Try 'cli --help' for help.
+E             
+E             Error: Option '--a' requires option '--b'.
+E             
+E           assert False
+E            +  where False = any(<generator object _check_requires_excludes_abc.<locals>.<genexpr> at 0x7a3e09299970>)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:28: AssertionError
+___________ test_req8_order_permutations_requires_excludes_abc[a+b] ____________
+
+argvs = [['--a', '1', '--b', '2'], ['--b', '2', '--a', '1']], exit_code = 0
+any_of = []
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'.", "Option '--c' cannot be used together with option '--b'."]
+success = True
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+            result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+>           _check_requires_excludes_abc(result, exit_code, any_of, none_of, success)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <Result SystemExit(2)>, exit_code = 0, any_of = []
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'.", "Option '--c' cannot be used together with option '--b'."]
+success = True
+
+    def _check_requires_excludes_abc(result, exit_code, any_of, none_of, success):
+>       assert result.exit_code == exit_code, result.output
+E       AssertionError: Usage: cli [OPTIONS]
+E         Try 'cli --help' for help.
+E         
+E         Error: Option '--a' requires option '--b'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:24: AssertionError
+__________ test_req8_order_permutations_requires_excludes_abc[a+b+c] ___________
+
+argvs = [['--a', '1', '--b', '2', '--c', '3'], ['--a', '1', '--c', '3', '--b', '2'], ['--b', '2', '--a', '1', '--c', '3'], ['--b', '2', '--c', '3', '--a', '1'], ['--c', '3', '--a', '1', '--b', '2'], ['--c', '3', '--b', '2', '--a', '1']]
+exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' requires option '--b'."], success = False
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+            result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+>           _check_requires_excludes_abc(result, exit_code, any_of, none_of, success)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <Result SystemExit(2)>, exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' requires option '--b'."], success = False
+
+    def _check_requires_excludes_abc(result, exit_code, any_of, none_of, success):
+        assert result.exit_code == exit_code, result.output
+        if success:
+            assert 'ok' in result.output, result.output
+        if any_of:
+>           assert any(m in result.output for m in any_of), result.output
+E           AssertionError: Usage: cli [OPTIONS]
+E             Try 'cli --help' for help.
+E             
+E             Error: Option '--a' requires option '--b'.
+E             
+E           assert False
+E            +  where False = any(<generator object _check_requires_excludes_abc.<locals>.<genexpr> at 0x7a3e0901f2a0>)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_short_first_display_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_bool_flag_with_secondary_uses_first_opt
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_valid_declarations_accepted_in_every_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_sources_equivalence_classes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_auto_envvar_prefix_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_prompt_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_negative_flag_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[none-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[commandline-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[env-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_raises_usage_error
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-False-False---b]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-False-True---b]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-True-False---c]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-True-True-None]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_violation_output
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_only_enforced_from_declaring_side
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_sequence_of_invocations_independent
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_constraint_reported_before_extra_args
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_reported_violation_independent_of_token_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_group_and_subcommand_checked_independently
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a+b]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a+b+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[a+b]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[a+b+c]
+29 failed, 41 passed in 0.76s

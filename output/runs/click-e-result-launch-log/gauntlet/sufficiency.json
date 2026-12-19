@@ -1,0 +1,177 @@
+{
+ "fair": 24,
+ "judged": 24,
+ "passed": true,
+ "unfair": 0,
+ "unfair_tests": [],
+ "verdicts": [
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "A new class `LaunchCall` is defined in `click.testing`. It is **not** exported from the top-level `click` package. It is a `typing.NamedTuple` subclass with exactly three fields, in this order: `url`, annotated `str`, with no default; `wait`, annotated `bool`, default `False`; `locate`, annotated `bool`, default `False`.",
+   "test": "test_req1_launchcall_fields_defaults_and_export",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "`LaunchCall(\"x\") == (\"x\", False, False)` is `True`. `repr(LaunchCall(\"x\"))` is `LaunchCall(url='x', wait=False, locate=False)`. Instances are immutable.",
+   "test": "test_req1_launchcall_tuple_semantics_examples",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "It is a `typing.NamedTuple` subclass ... Because it is a named tuple, these hold: ... `repr(LaunchCall(\"x\"))` is `LaunchCall(url='x', wait=False, locate=False)` ... Instances are immutable.",
+   "test": "test_req1_launchcall_property_random",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "`launches: list[LaunchCall] | None = None`, placed after `exc_info`. If `None` or omitted, it is a new empty list `[]`. Constructing a `Result` without `launches` works exactly as before.",
+   "test": "test_req2_result_launches_default_and_none",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "Otherwise it is a new list containing the given items in the same order. ... placed after `exc_info`.",
+   "test": "test_req2_result_launches_given_list_copied",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "Otherwise it is a new list containing the given items in the same order.",
+   "test": "test_req2_result_launches_boundary_sizes",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "Each intercepted call returns the integer `0`. Interception applies however the function is reached: `click.launch`, `click.termui.launch`, or a name bound earlier with `from click import launch`. In particular it does not call `click._termui_impl.open_url`.",
+   "test": "test_req3_all_access_routes_intercepted",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "An intercepted call writes nothing to stdout or stderr, so `Result.output`, `Result.stdout` and `Result.stderr` are unaffected.",
+   "test": "test_req3_no_output_written",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "Each intercepted call returns the integer `0`. An intercepted call writes nothing to stdout or stderr. Arguments recorded positionally or by keyword.",
+   "test": "test_req3_property_random_calls_return_zero_silently",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "The values are those the caller passed, positionally or by keyword, stored as given without conversion or validation. For example, `click.launch(\"a\", 1)` records `LaunchCall(url=\"a\", wait=1, locate=False)`.",
+   "test": "test_req4_positional_and_keyword_recorded_as_given",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Arguments not passed take `launch`'s defaults (`wait=False`, `locate=False`).",
+   "test": "test_req4_decision_table_wait_locate",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Any `url` value is accepted and recorded as given, including the empty string `\"\"` and non-string values. This never raises.",
+   "test": "test_req4_url_boundary_values",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "`Result.launches` lists the calls in the exact order they were made during the invocation.",
+   "test": "test_req5_order_follows_call_order_for_every_permutation",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "Repeated identical calls each produce their own entry; nothing is de-duplicated.",
+   "test": "test_req5_duplicates_not_deduplicated",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "Calls made from a group callback, its subcommands, chained commands, or result callbacks all go into the same list, in call order.",
+   "test": "test_req5_chained_group_and_result_callback_sequence",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "Calls made from a group callback, its subcommands, chained commands, or result callbacks all go into the same list, in call order.",
+   "test": "test_req5_group_and_subcommand_sequence",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "If the command never calls `click.launch`, `Result.launches == []`. Each `invoke` call starts with a fresh, empty record.",
+   "test": "test_req6_zero_one_many_calls",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "Calling `invoke` several times on the same `CliRunner` gives each `Result` only the calls made during that invocation. Two `Result` objects never share the same list object.",
+   "test": "test_req6_fresh_record_per_invoke",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "Calls made before the command ends are recorded, whatever way it ends: normal return; `ctx.exit(n)` / `SystemExit`; a `click.UsageError` (exit code 2); `click.Abort`; an unexpected exception ... (exit code 1). Recording does not change `exit_code`, `exception`, `return_value` or output.",
+   "test": "test_req7_decision_table_endings",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "a `click.UsageError` (exit code 2); an unexpected exception caught by the runner (exit code 1). These calls appear in `Result.launches`.",
+   "test": "test_req7_usage_error_and_unexpected_exception",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "If `catch_exceptions=False` and the exception propagates out of `invoke`, no `Result` is produced. Interception still ends before the exception leaves `invoke`. After `invoke` returns or raises, `click.launch(url, wait=..., locate=...)` again delegates to `click._termui_impl.open_url(url, wait=wait, locate=locate)`.",
+   "test": "test_req7_catch_exceptions_false_propagates",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "Using the `CliRunner.isolation()` context manager directly, without `invoke`, does not intercept `click.launch`.",
+   "test": "test_req8_isolation_does_not_intercept",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "After `invoke` returns or raises, `click.launch(url, wait=..., locate=...)` again delegates to `click._termui_impl.open_url(url, wait=wait, locate=locate)` and returns its result. Using the `CliRunner.isolation()` context manager directly ... does not intercept.",
+   "test": "test_req8_launch_outside_invoke_unchanged_regression",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "After `invoke` returns or raises, `click.launch(...)` again delegates to `click._termui_impl.open_url(url, wait=wait, locate=locate)` and returns its result, exactly as before.",
+   "test": "test_req8_after_raising_invoke_delegates",
+   "verdict": "fair"
+  }
+ ]
+}

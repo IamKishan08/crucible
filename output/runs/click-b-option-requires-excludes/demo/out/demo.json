@@ -1,0 +1,90 @@
+{
+ "before": [
+  {
+   "title": "requires violated (default does not count)",
+   "argv": [
+    "python",
+    "demo.py",
+    "--password",
+    "x"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 7, in <module>\n    @click.option(\"--token\", excludes=\"password\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 374, in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 3004, in __init__\n    super().__init__(\nTypeError: Parameter.__init__() got an unexpected keyword argument 'excludes'\n"
+  },
+  {
+   "title": "requires satisfied",
+   "argv": [
+    "python",
+    "demo.py",
+    "--user",
+    "bob",
+    "--password",
+    "x"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 7, in <module>\n    @click.option(\"--token\", excludes=\"password\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 374, in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 3004, in __init__\n    super().__init__(\nTypeError: Parameter.__init__() got an unexpected keyword argument 'excludes'\n"
+  },
+  {
+   "title": "excludes violated",
+   "argv": [
+    "python",
+    "demo.py",
+    "--user",
+    "bob",
+    "--token",
+    "t",
+    "--password",
+    "x"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 7, in <module>\n    @click.option(\"--token\", excludes=\"password\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 374, in decorator\n    _param_memo(f, cls(param_decls, **attrs))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 3004, in __init__\n    super().__init__(\nTypeError: Parameter.__init__() got an unexpected keyword argument 'excludes'\n"
+  }
+ ],
+ "after": [
+  {
+   "title": "requires violated (default does not count)",
+   "argv": [
+    "python",
+    "demo.py",
+    "--password",
+    "x"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "Usage: demo.py [OPTIONS]\nTry 'demo.py --help' for help.\n\nError: Option '--password' requires option '--user'.\n"
+  },
+  {
+   "title": "requires satisfied",
+   "argv": [
+    "python",
+    "demo.py",
+    "--user",
+    "bob",
+    "--password",
+    "x"
+   ],
+   "exit": 0,
+   "stdout": "ok\n",
+   "stderr": ""
+  },
+  {
+   "title": "excludes violated",
+   "argv": [
+    "python",
+    "demo.py",
+    "--user",
+    "bob",
+    "--token",
+    "t",
+    "--password",
+    "x"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "Usage: demo.py [OPTIONS]\nTry 'demo.py --help' for help.\n\nError: Option '--token' cannot be used together with option '--password'.\n"
+  }
+ ]
+}

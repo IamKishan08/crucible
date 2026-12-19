@@ -1,0 +1,122 @@
+..........................................................FF............ [ 71%]
+..FF.........................                                            [100%]
+=================================== FAILURES ===================================
+_________ test_req5_excludes_source_decision_table[commandline-False] __________
+
+c_source = 'commandline', ok = False
+
+    @pytest.mark.parametrize(
+        "c_source, ok",
+        [
+            ("commandline", False),
+            ("env", False),
+            ("default", True),
+            ("default_map", True),
+            ("absent", True),
+        ],
+    )
+    def test_req5_excludes_source_decision_table(c_source, ok):
+        """REQ-5; technique: decision table"""
+        ckw = {}
+        if c_source == "env":
+            ckw["envvar"] = "REQ5_C"
+        if c_source == "default":
+            ckw["default"] = "d"
+        cli = _cmd(click.Option(["--a"], excludes=["c"]), click.Option(["--c"], **ckw))
+        args = ["--a", "x"]
+        extra = {"env": {"REQ5_C": None}}
+        if c_source == "commandline":
+            args += ["--c", "y"]
+        elif c_source == "env":
+            extra["env"]["REQ5_C"] = "y"
+        elif c_source == "default_map":
+            extra["default_map"] = {"c": "y"}
+        r = CliRunner().invoke(cli, args, **extra)
+        if ok:
+            assert r.exit_code == 0, r.output
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:640: AssertionError
+_____________ test_req5_excludes_source_decision_table[env-False] ______________
+
+c_source = 'env', ok = False
+
+    @pytest.mark.parametrize(
+        "c_source, ok",
+        [
+            ("commandline", False),
+            ("env", False),
+            ("default", True),
+            ("default_map", True),
+            ("absent", True),
+        ],
+    )
+    def test_req5_excludes_source_decision_table(c_source, ok):
+        """REQ-5; technique: decision table"""
+        ckw = {}
+        if c_source == "env":
+            ckw["envvar"] = "REQ5_C"
+        if c_source == "default":
+            ckw["default"] = "d"
+        cli = _cmd(click.Option(["--a"], excludes=["c"]), click.Option(["--c"], **ckw))
+        args = ["--a", "x"]
+        extra = {"env": {"REQ5_C": None}}
+        if c_source == "commandline":
+            args += ["--c", "y"]
+        elif c_source == "env":
+            extra["env"]["REQ5_C"] = "y"
+        elif c_source == "default_map":
+            extra["default_map"] = {"c": "y"}
+        r = CliRunner().invoke(cli, args, **extra)
+        if ok:
+            assert r.exit_code == 0, r.output
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:640: AssertionError
+________ test_req7_raises_usage_error_and_names_declaring_option_first _________
+
+    def test_req7_raises_usage_error_and_names_declaring_option_first():
+        """REQ-7; technique: negative / error cases"""
+        cli = _cmd(click.Option(["--password"]), click.Option(["--token"], excludes=["password"]))
+        for args in (["--password", "p", "--token", "t"], ["--token", "t", "--password", "p"]):
+            r = CliRunner().invoke(cli, args, standalone_mode=False)
+>           assert isinstance(r.exception, click.UsageError)
+E           AssertionError: assert False
+E            +  where False = isinstance(None, <class 'click.exceptions.UsageError'>)
+E            +    where None = <Result okay>.exception
+E            +    and   <class 'click.exceptions.UsageError'> = click.UsageError
+
+tests/test_crucible_click_b_option_requires_excludes.py:743: AssertionError
+__________________ test_req7_decision_table[True-True-False] ___________________
+
+a = True, c = True, ok = False
+
+    @pytest.mark.parametrize(
+        "a, c, ok",
+        [(True, True, False), (True, False, True), (False, True, True), (False, False, True)],
+    )
+    def test_req7_decision_table(a, c, ok):
+        """REQ-7; technique: decision table"""
+        cli = _cmd(click.Option(["--a"], excludes=["c"]), click.Option(["--c"]))
+        args = (["--a", "x"] if a else []) + (["--c", "y"] if c else [])
+        r = CliRunner().invoke(cli, args)
+        if ok:
+            assert r.exit_code == 0, r.output
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:761: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_excludes_source_decision_table[commandline-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_excludes_source_decision_table[env-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_raises_usage_error_and_names_declaring_option_first
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_decision_table[True-True-False]
+4 failed, 97 passed in 0.33s

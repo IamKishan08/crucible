@@ -1,0 +1,42 @@
+........F.F..F........................................................   [100%]
+=================================== FAILURES ===================================
+____________________________ test_req3_unknown_name ____________________________
+
+    def test_req3_unknown_name():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+            click.Command("c", params=[click.Option(["--a"], requires=["zzz"])])
+        assert str(exc.value) == "Option '--a' refers to unknown option 'zzz'."
+    
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:178: Failed
+___________________________ test_req3_self_reference ___________________________
+
+    def test_req3_self_reference():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:195: Failed
+____________________ test_req3_group_construction_validates ____________________
+
+    def test_req3_group_construction_validates():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+            click.Group("g", params=[click.Option(["--a"], requires=["zzz"])])
+        assert str(exc.value) == "Option '--a' refers to unknown option 'zzz'."
+    
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:263: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_group_construction_validates
+3 failed, 67 passed in 0.31s

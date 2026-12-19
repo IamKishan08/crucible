@@ -1,0 +1,18 @@
+{
+ "axis": "B",
+ "llm": {
+  "cached_calls": 3,
+  "live_calls": 1,
+  "replay": false
+ },
+ "reqs": 9,
+ "task_id": "click-b-option-requires-excludes",
+ "verify": {
+  "existing_at_base": 2459,
+  "fail_to_pass": 44,
+  "feature": 44,
+  "ok": true,
+  "pass_to_pass": 2434,
+  "problems": []
+ }
+}

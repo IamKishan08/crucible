@@ -1,0 +1,269 @@
+[
+ {
+  "id": "G1",
+  "text": "Automated factory, not handcrafted tasks",
+  "evidence": [
+   "crucible/factory.py",
+   "crucible/pipeline.py",
+   "output/runs/phase4_part1.log"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G2",
+  "text": "New features or behaviour changes, no bug fixes",
+  "evidence": [
+   "taxonomy.yaml",
+   "reports/certificates/*"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G3",
+  "text": "Starts from the real, unmodified commit; existing tests pass",
+  "evidence": [
+   "crucible/templates/Dockerfile",
+   "output/runs/*/verify"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G4",
+  "text": "Input is a local clone at the chosen commit",
+  "evidence": [
+   "crucible.yaml",
+   "crucible/gitutil.py"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G5",
+  "text": "5 distinct, substantively different tasks",
+  "evidence": [
+   "reports/summary.json",
+   "taxonomy.yaml"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G6",
+  "text": "Repo pallets/click, Python + pytest",
+  "evidence": [
+   "crucible.yaml"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G7",
+  "text": "Tag 8.5.1, full SHA in every task.toml",
+  "evidence": [
+   "output/tasks/INDEX.json",
+   "output/tasks/*/task.toml"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G8",
+  "text": "Features absent upstream",
+  "evidence": [
+   "reports/plan.json",
+   "reports/certificates/*"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G9",
+  "text": "Pipeline in Python; tasks use click's own deps and pytest",
+  "evidence": [
+   "pyproject.toml",
+   "output/tasks/*/tests/test.sh"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G10",
+  "text": "Harbor 0.25.x",
+  "evidence": [
+   "requirements.lock"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G11",
+  "text": "Docker builds every env and runs every test",
+  "evidence": [
+   "Dockerfile",
+   "output/tasks/*/environment/Dockerfile"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G12",
+  "text": "Git clones the repo and makes the patches",
+  "evidence": [
+   "crucible/gitutil.py",
+   "output/runs/*/solution.patch"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G13",
+  "text": "API keys only in env vars; spend capped",
+  "evidence": [
+   "crucible/llm.py",
+   ".gitignore",
+   "output/runs/llm_calls.jsonl"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G14",
+  "text": "instruction.md is the full, only solver-visible spec",
+  "evidence": [
+   "output/tasks/*/instruction.md"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G15",
+  "text": "nop run gives 0.0",
+  "evidence": [
+   "output/runs/*/gauntlet/harbor/nop"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G16",
+  "text": "oracle run gives 1.0",
+  "evidence": [
+   "output/runs/*/gauntlet/harbor/oracle-x3"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G17",
+  "text": "Reward rule exactly as specified",
+  "evidence": [
+   "crucible/templates/grade.py"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G18",
+  "text": "Runnable source with setup instructions",
+  "evidence": [
+   "README.md",
+   "Makefile",
+   "Dockerfile"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G19",
+  "text": "Sample outputs tagged to their commit",
+  "evidence": [
+   "output/tasks/INDEX.json"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G20",
+  "text": "Validation evidence incl. mutation testing",
+  "evidence": [
+   "docs/VALIDATION.md",
+   "reports/certificates/*"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G21",
+  "text": "Technical explanation",
+  "evidence": [
+   "docs/TECHNICAL.md"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G22",
+  "text": "Demo script and make demo",
+  "evidence": [
+   "DEMO_SCRIPT.md",
+   "Makefile"
+  ],
+  "missing": [
+   "DEMO_SCRIPT.md"
+  ],
+  "ok": false
+ },
+ {
+  "id": "G23",
+  "text": "Runs in a standard Docker environment, replayable",
+  "evidence": [
+   "Dockerfile",
+   "output/runs/cleanroom"
+  ],
+  "missing": [
+   "output/runs/cleanroom"
+  ],
+  "ok": false
+ },
+ {
+  "id": "G24",
+  "text": "Strict validation matrix and suite integrity",
+  "evidence": [
+   "reports/certificates/*",
+   "output/tasks/*/tests/pass_to_pass.json"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G25",
+  "text": "Realistic, clear, varied tasks",
+  "evidence": [
+   "reports/calibration.json",
+   "docs/VALIDATION.md"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G26",
+  "text": "No vulnerabilities, network or real credentials in tests",
+  "evidence": [
+   "reports/certificates/*"
+  ],
+  "missing": [],
+  "ok": true
+ },
+ {
+  "id": "G27",
+  "text": "Every tool and model declared",
+  "evidence": [
+   "docs/MODELS_AND_TOOLS.md"
+  ],
+  "missing": [],
+  "ok": true
+ }
+]

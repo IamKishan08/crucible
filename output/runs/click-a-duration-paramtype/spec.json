@@ -1,0 +1,128 @@
+{
+ "_context_modules": [
+  "click.types",
+  "click"
+ ],
+ "_llm_key": "e9e1d37fb7d842bd492c86c098f5d7a7817fe79c96ef058c46ba62018e4da56f",
+ "demo": {
+  "commands": [
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--timeout",
+     "1h30m"
+    ],
+    "title": "Parse a compound duration"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--timeout",
+     "30m1h"
+    ],
+    "title": "Malformed duration is rejected"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--timeout",
+     "3h"
+    ],
+    "title": "Duration above the maximum is rejected"
+   }
+  ],
+  "files": {
+   "demo.py": "import datetime\nimport click\n\n\n@click.command()\n@click.option(\"--timeout\", type=click.Duration(max=datetime.timedelta(hours=2)), default=\"30s\")\ndef cli(timeout):\n    click.echo(f\"timeout={timeout} seconds={int(timeout.total_seconds())}\")\n\n\nif __name__ == \"__main__\":\n    cli()\n"
+  }
+ },
+ "public_api": [
+  "click.types.Duration(min: datetime.timedelta | None = None, max: datetime.timedelta | None = None)",
+  "click.Duration (re-export of click.types.Duration)",
+  "click.types.Duration.name = 'duration'",
+  "click.types.Duration.min / click.types.Duration.max attributes",
+  "click.types.Duration.convert(value, param, ctx) -> datetime.timedelta",
+  "click.types.Duration.to_info_dict() -> {'param_type': 'Duration', 'name': 'duration', 'min': ..., 'max': ...}",
+  "click.types.Duration.__repr__() -> 'Duration' or '<Duration RANGE>'"
+ ],
+ "reqs": [
+  {
+   "id": "REQ-1",
+   "techniques": [
+    "equivalence partitioning"
+   ],
+   "title": "Public Duration class, export, name, info dict and repr"
+  },
+  {
+   "id": "REQ-2",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values",
+    "property"
+   ],
+   "title": "Accepted duration grammar and timedelta result"
+  },
+  {
+   "id": "REQ-3",
+   "techniques": [
+    "negative / error cases",
+    "equivalence partitioning",
+    "order / permutation"
+   ],
+   "title": "Malformed strings rejected with exact message"
+  },
+  {
+   "id": "REQ-4",
+   "techniques": [
+    "equivalence partitioning",
+    "negative / error cases"
+   ],
+   "title": "timedelta passthrough and str() conversion of other values"
+  },
+  {
+   "id": "REQ-5",
+   "techniques": [
+    "boundary values",
+    "negative / error cases",
+    "decision table"
+   ],
+   "title": "Inclusive min/max bounds with exact out-of-range message"
+  },
+  {
+   "id": "REQ-6",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values"
+   ],
+   "title": "Canonical duration format and range description"
+  },
+  {
+   "id": "REQ-7",
+   "techniques": [
+    "negative / error cases",
+    "boundary values",
+    "decision table"
+   ],
+   "title": "Constructor validation of bounds and its order"
+  },
+  {
+   "id": "REQ-8",
+   "techniques": [
+    "decision table",
+    "negative / error cases"
+   ],
+   "title": "Malformed check precedes range check"
+  },
+  {
+   "id": "REQ-9",
+   "techniques": [
+    "negative / error cases",
+    "equivalence partitioning"
+   ],
+   "title": "CLI integration: defaults, envvars, exit code 2 and error line"
+  }
+ ],
+ "technique_models": []
+}

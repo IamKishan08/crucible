@@ -1,0 +1,24 @@
+.......F...F..........................................................   [100%]
+=================================== FAILURES ===================================
+____________ test_req2_shared_name_first_declared_provides_display _____________
+
+    def test_req2_shared_name_first_declared_provides_display():
+        """REQ-2; technique: equivalence partitioning"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:155: Failed
+______________________ test_req3_both_require_and_exclude ______________________
+
+    def test_req3_both_require_and_exclude():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:211: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_first_declared_provides_display
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_both_require_and_exclude
+2 failed, 68 passed in 0.36s

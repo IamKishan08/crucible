@@ -1,0 +1,2628 @@
+{
+ "decoys": {
+  "all_rejected_right_reason": true,
+  "all_valid": true,
+  "decoys": [
+   {
+    "breaks": "REQ-5",
+    "description": "The out-of-range error message shows the original input text (e.g. \"90m\") instead of the canonical format of the parsed duration (e.g. \"1h30m\").",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-7",
+     "REQ-9"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values": "def test_req5_boundary_values():\n        \"\"\"REQ-5; technique: boundary values\"\"\"\n        lo = click.Duration(min=td(minutes=1))\n        assert lo.convert(\"60s\", None, None) == td(seconds=60)\n        assert lo.convert(\"1m\", None, None) == td(minutes=1)\n        assert lo.convert(\"61s\", None, None) == td(seconds=61)\n        assert _msg(lo, \"59s\") == \"59s is not in the range x>=1m.\"\n    \n        hi = click.Duration(max=td(hours=1))\n        assert hi.convert(\"3600s\", None, None) == td(hours=1)\n        assert hi.convert(\"3599s\", None, None) == td(seconds=3599)\n>       assert _msg(hi, \"3601s\") == \"1h",
+     "tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages": "def test_req5_out_of_range_exact_messages():\n        \"\"\"REQ-5; technique: negative / error cases\"\"\"\n        r = click.Duration(min=td(minutes=1), max=td(hours=2))\n        with pytest.raises(click.BadParameter) as excinfo:\n            r.convert(\"30s\", None, None)\n        assert excinfo.value.message == \"30s is not in the range 1m<=x<=2h.\"\n        hi = click.Duration(max=td(hours=1))\n>       assert _msg(hi, \"90m\") == \"1h30m is not in the range x<=1h.\"\nE       AssertionError: assert '90m is not i... range x<=1h.' == '1h30m is not... range x<=1h.'\nE         \nE         - 1h30m is not in the range x",
+     "tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values": "def test_req7_boundary_values():\n        \"\"\"REQ-7; technique: boundary values\"\"\"\n        # zero and min == max are allowed\n        click.Duration(min=td(0), max=td(0))\n        d = click.Duration(min=td(hours=1), max=td(hours=1))\n        assert d.convert(\"1h\", None, None) == td(hours=1)\n>       assert _msg(d, \"3599s\") == \"59m59s is not in the range 1h<=x<=1h.\"\nE       AssertionError: assert '3599s is not...ge 1h<=x<=1h.' == '59m59s is no...ge 1h<=x<=1h.'\nE         \nE         - 59m59s is not in the range 1h<=x<=1h.\nE         ?   --\nE         + 3599s is not in the range 1h<=x<=1h.\nE         ? +\n\n",
+     "tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors": "def test_req9_cli_errors():\n        \"\"\"REQ-9; technique: negative / error cases\"\"\"\n        runner = CliRunner()\n        cli = _timeout_cli()\n        r = runner.invoke(cli, [\"--timeout\", \"1x\"])\n        assert r.exit_code == 2\n        assert \"Error: Invalid value for '--timeout': '1x' is not a valid duration.\" in r.output\n    \n        r = runner.invoke(cli, [], env={\"APP_TIMEOUT\": \"bad\"})\n        assert r.exit_code == 2\n        assert \"'bad' is not a valid duration.\" in r.output\n    \n        bounded = _timeout_cli(max=td(hours=1))\n        r = runner.invoke(bounded, [\"--timeout\", \"90m\"])\n        "
+    },
+    "feature_failed": 4,
+    "kind": "misread requirement",
+    "llm_key": "0033195a446a1c1ac96891f16b4ff2b4c0d23b6d8ff77414a1e0bda0d3b9c490",
+    "patch": "diff --git a/src/click/__init__.py b/src/click/__init__.py\nindex a34ab02..61f8c42 100644\n--- a/src/click/__init__.py\n+++ b/src/click/__init__.py\n@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle\n from .types import BOOL as BOOL\n from .types import Choice as Choice\n from .types import DateTime as DateTime\n+from .types import Duration as Duration\n from .types import File as File\n from .types import FLOAT as FLOAT\n from .types import FloatRange as FloatRange\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..91425ac 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -8,7 +8,9 @@ import stat\n import sys\n import typing as t\n import uuid\n+import re as _re\n from datetime import datetime\n+from datetime import timedelta\n from gettext import gettext as _\n from gettext import ngettext\n \n@@ -1308,6 +1310,87 @@ class Tuple(CompositeParamType[tuple[t.Any, ...]]):\n         )\n \n \n+_DURATION_RE = _re.compile(r\"(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?\")\n+\n+\n+def _format_duration(td: timedelta) -> str:\n+    total = td.days * 86400 + td.seconds\n+    days, rem = divmod(total, 86400)\n+    hours, rem = divmod(rem, 3600)\n+    minutes, seconds = divmod(rem, 60)\n+    out = \"\"\n+    for n, u in ((days, \"d\"), (hours, \"h\"), (minutes, \"m\"), (seconds, \"s\")):\n+        if n:\n+            out += f\"{n}{u}\"\n+    return out or \"0s\"\n+\n+\n+class Duration(ParamType[timedelta]):\n+    \"\"\"Parse compact duration strings such as ``1h30m`` into timedeltas.\"\"\"\n+\n+    name = \"duration\"\n+\n+    def __init__(self, min: timedelta | None = None, max: timedelta | None = None):\n+        for b in (min, max):\n+            if b is not None and not isinstance(b, timedelta):\n+                raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n+        for b in (min, max):\n+            if b is not None and (b < timedelta(0) or b.microseconds != 0):\n+                raise ValueError(\"Duration bounds must be non-negative whole seconds.\")\n+        if min is not None and max is not None and min > max:\n+            raise ValueError(\"min must not be greater than max.\")\n+        self.min = min\n+        self.max = max\n+\n+    def to_info_dict(self) -> t.Any:\n+        return {\n+            \"param_type\": \"Duration\",\n+            \"name\": \"duration\",\n+            \"min\": self.min,\n+            \"max\": self.max,\n+        }\n+\n+    def _describe_range(self) -> str:\n+        if self.min is None:\n+            return f\"x<={_format_duration(self.max)}\"\n+        if self.max is None:\n+            return f\"x>={_format_duration(self.min)}\"\n+        return f\"{_format_duration(self.min)}<=x<={_format_duration(self.max)}\"\n+\n+    def convert(\n+        self, value: t.Any, param: Parameter | None, ctx: Context | None\n+    ) -> timedelta:\n+        if isinstance(value, timedelta):\n+            return value\n+\n+        text = value if isinstance(value, str) else str(value)\n+        m = _DURATION_RE.fullmatch(text)\n+        td = None\n+        if m is not None and any(g is not None for g in m.groups()):\n+            d, h, mi, s = (int(g) if g is not None else 0 for g in m.groups())\n+            try:\n+                td = timedelta(days=d, hours=h, minutes=mi, seconds=s)\n+            except (OverflowError, ValueError):\n+                td = None\n+        if td is None:\n+            self.fail(f\"{value!r} is not a valid duration.\", param, ctx)\n+\n+        if (self.min is not None and td < self.min) or (\n+            self.max is not None and td > self.max\n+        ):\n+            self.fail(\n+                f\"{text} is not in the range {self._describe_range()}.\",\n+                param,\n+                ctx,\n+            )\n+        return td\n+\n+    def __repr__(self) -> str:\n+        if self.min is None and self.max is None:\n+            return \"Duration\"\n+        return f\"<Duration {self._describe_range()}>\"\n+\n+\n def _guess_type(\n     ty: type[t.Any] | ParamType[t.Any] | None,\n     default: t.Any | None,\n",
+    "reward": 0.9555555555555556,
+    "status": "rejected_right_reason",
+    "valid": true
+   },
+   {
+    "breaks": "REQ-3",
+    "description": "A valid duration followed by a trailing newline (e.g. \"1h\\n\") is accepted as valid because the pattern uses `$`, which matches before a trailing newline, instead of requiring a full match.",
+    "failed_reqs": [
+     "REQ-3"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\\n]": "text = '1h\\n'\n\n    @pytest.mark.parametrize(\n        \"text\",\n        [\n            \"\",\n            \"90\",\n            \"1x\",\n            \"1H\",\n            \"-1h\",\n            \"+1h\",\n            \"1.5h\",\n            \" 1h\",\n            \"1h \",\n            \"1h 30m\",\n            \"1h\\n\",\n            \"\\t1h\",\n            \"1h2h\",\n            \"30m1h\",\n            \"h\",\n            \"1hm\",\n            \"1000000000d\",\n        ],\n    )\n    def test_req3_malformed_classes(text):\n        \"\"\"REQ-3; technique: equivalence partitioning\"\"\"\n>       assert _msg(click.Duration(), text) == f\"{text!r} is not a valid duratio"
+    },
+    "feature_failed": 1,
+    "kind": "missed edge case",
+    "llm_key": "0033195a446a1c1ac96891f16b4ff2b4c0d23b6d8ff77414a1e0bda0d3b9c490",
+    "patch": "diff --git a/src/click/__init__.py b/src/click/__init__.py\nindex a34ab02..61f8c42 100644\n--- a/src/click/__init__.py\n+++ b/src/click/__init__.py\n@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle\n from .types import BOOL as BOOL\n from .types import Choice as Choice\n from .types import DateTime as DateTime\n+from .types import Duration as Duration\n from .types import File as File\n from .types import FLOAT as FLOAT\n from .types import FloatRange as FloatRange\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..cb49d51 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -8,7 +8,9 @@ import stat\n import sys\n import typing as t\n import uuid\n+import re as _re\n from datetime import datetime\n+from datetime import timedelta\n from gettext import gettext as _\n from gettext import ngettext\n \n@@ -1308,6 +1310,90 @@ class Tuple(CompositeParamType[tuple[t.Any, ...]]):\n         )\n \n \n+_DURATION_RE = _re.compile(\n+    r\"(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?$\"\n+)\n+\n+\n+def _format_duration(td: timedelta) -> str:\n+    total = td.days * 86400 + td.seconds\n+    days, rem = divmod(total, 86400)\n+    hours, rem = divmod(rem, 3600)\n+    minutes, seconds = divmod(rem, 60)\n+    out = \"\"\n+    for n, u in ((days, \"d\"), (hours, \"h\"), (minutes, \"m\"), (seconds, \"s\")):\n+        if n:\n+            out += f\"{n}{u}\"\n+    return out or \"0s\"\n+\n+\n+class Duration(ParamType[timedelta]):\n+    \"\"\"Parse compact duration strings such as ``1h30m`` into timedeltas.\"\"\"\n+\n+    name = \"duration\"\n+\n+    def __init__(self, min: timedelta | None = None, max: timedelta | None = None):\n+        for b in (min, max):\n+            if b is not None and not isinstance(b, timedelta):\n+                raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n+        for b in (min, max):\n+            if b is not None and (b < timedelta(0) or b.microseconds != 0):\n+                raise ValueError(\"Duration bounds must be non-negative whole seconds.\")\n+        if min is not None and max is not None and min > max:\n+            raise ValueError(\"min must not be greater than max.\")\n+        self.min = min\n+        self.max = max\n+\n+    def to_info_dict(self) -> t.Any:\n+        return {\n+            \"param_type\": \"Duration\",\n+            \"name\": \"duration\",\n+            \"min\": self.min,\n+            \"max\": self.max,\n+        }\n+\n+    def _describe_range(self) -> str:\n+        if self.min is None:\n+            return f\"x<={_format_duration(self.max)}\"\n+        if self.max is None:\n+            return f\"x>={_format_duration(self.min)}\"\n+        return f\"{_format_duration(self.min)}<=x<={_format_duration(self.max)}\"\n+\n+    def convert(\n+        self, value: t.Any, param: Parameter | None, ctx: Context | None\n+    ) -> timedelta:\n+        if isinstance(value, timedelta):\n+            return value\n+\n+        text = value if isinstance(value, str) else str(value)\n+        m = _DURATION_RE.match(text)\n+        td = None\n+        if m is not None and any(g is not None for g in m.groups()):\n+            d, h, mi, s = (int(g) if g is not None else 0 for g in m.groups())\n+            try:\n+                td = timedelta(days=d, hours=h, minutes=mi, seconds=s)\n+            except (OverflowError, ValueError):\n+                td = None\n+        if td is None:\n+            self.fail(f\"{value!r} is not a valid duration.\", param, ctx)\n+\n+        if (self.min is not None and td < self.min) or (\n+            self.max is not None and td > self.max\n+        ):\n+            self.fail(\n+                f\"{_format_duration(td)} is not in the range \"\n+                f\"{self._describe_range()}.\",\n+                param,\n+                ctx,\n+            )\n+        return td\n+\n+    def __repr__(self) -> str:\n+        if self.min is None and self.max is None:\n+            return \"Duration\"\n+        return f\"<Duration {self._describe_range()}>\"\n+\n+\n def _guess_type(\n     ty: type[t.Any] | ParamType[t.Any] | None,\n     default: t.Any | None,\n",
+    "reward": 0.9888888888888889,
+    "status": "rejected_right_reason",
+    "valid": true
+   },
+   {
+    "breaks": "REQ-7",
+    "description": "The constructor never checks that min is not greater than max, so Duration(min=2h, max=1h) is silently accepted instead of raising ValueError.",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "failure_examples": {
+     "tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values": "def test_req7_boundary_values():\n        \"\"\"REQ-7; technique: boundary values\"\"\"\n        # zero and min == max are allowed\n        click.Duration(min=td(0), max=td(0))\n        d = click.Duration(min=td(hours=1), max=td(hours=1))\n        assert d.convert(\"1h\", None, None) == td(hours=1)\n        assert _msg(d, \"3599s\") == \"59m59s is not in the range 1h<=x<=1h.\"\n        assert _msg(d, \"3601s\") == \"1h1s is not in the range 1h<=x<=1h.\"\n        with pytest.raises(ValueError) as e:\n            click.Duration(min=td(microseconds=-1))\n        assert str(e.value) == \"Duration bounds must be non-negative",
+     "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs5-ValueError-min must not be greater than max.]": "kwargs = {'max': datetime.timedelta(seconds=3600), 'min': datetime.timedelta(seconds=7200)}\nexc = <class 'ValueError'>, msg = 'min must not be greater than max.'\n\n    @pytest.mark.parametrize(\n        (\"kwargs\", \"exc\", \"msg\"),\n        [\n            (\n                {\"min\": 5, \"max\": td(seconds=-1)},\n                TypeError,\n                \"Duration bounds must be datetime.timedelta or None.\",\n            ),\n            (\n                {\"min\": td(seconds=-1), \"max\": \"x\"},\n                TypeError,\n                \"Duration bounds must be datetime.timedelta or None.\",\n            ),\n     ",
+     "tests/test_crucible_click_a_duration_paramtype.py::test_req7_invalid_bounds_errors": "def test_req7_invalid_bounds_errors():\n        \"\"\"REQ-7; technique: negative / error cases\"\"\"\n        type_msg = \"Duration bounds must be datetime.timedelta or None.\"\n        value_msg = \"Duration bounds must be non-negative whole seconds.\"\n        with pytest.raises(TypeError) as e:\n            click.Duration(min=5)\n        assert str(e.value) == type_msg\n        with pytest.raises(TypeError) as e:\n            click.Duration(max=\"1h\")\n        assert str(e.value) == type_msg\n        with pytest.raises(ValueError) as e:\n            click.Duration(min=td(seconds=-1))\n        assert str(e.value) "
+    },
+    "feature_failed": 3,
+    "kind": "happy path only",
+    "llm_key": "0033195a446a1c1ac96891f16b4ff2b4c0d23b6d8ff77414a1e0bda0d3b9c490",
+    "patch": "diff --git a/src/click/__init__.py b/src/click/__init__.py\nindex a34ab02..61f8c42 100644\n--- a/src/click/__init__.py\n+++ b/src/click/__init__.py\n@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle\n from .types import BOOL as BOOL\n from .types import Choice as Choice\n from .types import DateTime as DateTime\n+from .types import Duration as Duration\n from .types import File as File\n from .types import FLOAT as FLOAT\n from .types import FloatRange as FloatRange\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..4286a08 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -8,7 +8,9 @@ import stat\n import sys\n import typing as t\n import uuid\n+import re as _re\n from datetime import datetime\n+from datetime import timedelta\n from gettext import gettext as _\n from gettext import ngettext\n \n@@ -1308,6 +1310,86 @@ class Tuple(CompositeParamType[tuple[t.Any, ...]]):\n         )\n \n \n+_DURATION_RE = _re.compile(r\"(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?\")\n+\n+\n+def _format_duration(td: timedelta) -> str:\n+    total = td.days * 86400 + td.seconds\n+    days, rem = divmod(total, 86400)\n+    hours, rem = divmod(rem, 3600)\n+    minutes, seconds = divmod(rem, 60)\n+    out = \"\"\n+    for n, u in ((days, \"d\"), (hours, \"h\"), (minutes, \"m\"), (seconds, \"s\")):\n+        if n:\n+            out += f\"{n}{u}\"\n+    return out or \"0s\"\n+\n+\n+class Duration(ParamType[timedelta]):\n+    \"\"\"Parse compact duration strings such as ``1h30m`` into timedeltas.\"\"\"\n+\n+    name = \"duration\"\n+\n+    def __init__(self, min: timedelta | None = None, max: timedelta | None = None):\n+        for b in (min, max):\n+            if b is not None and not isinstance(b, timedelta):\n+                raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n+        for b in (min, max):\n+            if b is not None and (b < timedelta(0) or b.microseconds != 0):\n+                raise ValueError(\"Duration bounds must be non-negative whole seconds.\")\n+        self.min = min\n+        self.max = max\n+\n+    def to_info_dict(self) -> t.Any:\n+        return {\n+            \"param_type\": \"Duration\",\n+            \"name\": \"duration\",\n+            \"min\": self.min,\n+            \"max\": self.max,\n+        }\n+\n+    def _describe_range(self) -> str:\n+        if self.min is None:\n+            return f\"x<={_format_duration(self.max)}\"\n+        if self.max is None:\n+            return f\"x>={_format_duration(self.min)}\"\n+        return f\"{_format_duration(self.min)}<=x<={_format_duration(self.max)}\"\n+\n+    def convert(\n+        self, value: t.Any, param: Parameter | None, ctx: Context | None\n+    ) -> timedelta:\n+        if isinstance(value, timedelta):\n+            return value\n+\n+        text = value if isinstance(value, str) else str(value)\n+        m = _DURATION_RE.fullmatch(text)\n+        td = None\n+        if m is not None and any(g is not None for g in m.groups()):\n+            d, h, mi, s = (int(g) if g is not None else 0 for g in m.groups())\n+            try:\n+                td = timedelta(days=d, hours=h, minutes=mi, seconds=s)\n+            except (OverflowError, ValueError):\n+                td = None\n+        if td is None:\n+            self.fail(f\"{value!r} is not a valid duration.\", param, ctx)\n+\n+        if (self.min is not None and td < self.min) or (\n+            self.max is not None and td > self.max\n+        ):\n+            self.fail(\n+                f\"{_format_duration(td)} is not in the range \"\n+                f\"{self._describe_range()}.\",\n+                param,\n+                ctx,\n+            )\n+        return td\n+\n+    def __repr__(self) -> str:\n+        if self.min is None and self.max is None:\n+            return \"Duration\"\n+        return f\"<Duration {self._describe_range()}>\"\n+\n+\n def _guess_type(\n     ty: type[t.Any] | ParamType[t.Any] | None,\n     default: t.Any | None,\n",
+    "reward": 0.9666666666666667,
+    "status": "rejected_right_reason",
+    "valid": true
+   }
+  ],
+  "generation_rounds": [
+   {
+    "problems": [],
+    "requested": [
+     "misread requirement",
+     "missed edge case",
+     "happy path only"
+    ],
+    "round": 1
+   }
+  ],
+  "passed": true
+ },
+ "diversity": {
+  "axes": [
+   "A",
+   "B"
+  ],
+  "distinct_axes": true,
+  "max_overall_similarity": 0.037,
+  "mean_overall_similarity": 0.037,
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words",
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "overall": 0.037,
+    "reqs": 0.1111,
+    "symbols": 0.0
+   }
+  ],
+  "passed": true,
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes"
+  ]
+ },
+ "flakiness": {
+  "oracle_runs": 3,
+  "passed": true,
+  "rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "matrix": {
+  "nop": {
+   "agent": "nop",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-a-duration-paramtype -a nop -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/harbor --job-name nop --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req1_attributes_stored_unchanged",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req1_info_dict",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req1_public_class_export_and_name",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[000s-expected4]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d-expected2]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d0h0m0s-expected1]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0s-expected0]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[1s-expected3]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[24h-expected7]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[59s-expected5]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[60s-expected6]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d-expected8]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d23h59m59s-expected9]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_property_sum_of_components",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[05m-expected8]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d2h3m4s-expected5]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d4s-expected6]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1h30m-expected4]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[25h-expected10]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2d-expected0]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2h7s-expected7]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3600s-expected11]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3h-expected1]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[5m-expected2]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90m-expected9]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90s-expected3]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_exact_error_message",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[ 1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[+1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[-1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1.5h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1000000000d]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1H]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h 30m]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h ]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h2h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\\n]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1hm]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1x]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[30m1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[90]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[\\t1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_unit_order_permutations",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req4_non_string_malformed_uses_original_repr",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req4_timedelta_passthrough_and_str_conversion",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs0-5d-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs2-2m-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs3-3h-3h is not in the range x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs4-1h-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs6-3h-3h is not in the range 1m<=x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs7-1h-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[0-0s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[1-1s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3599-59m59s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3600-1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3601-1h1s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[59-59s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[60-1m]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[61-1m1s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86399-23h59m59s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86400-1d]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86401-1d1s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[90000-1d1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_range_description_and_format_classes",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs0-TypeError-Duration bounds must be datetime.timedelta or None.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs1-TypeError-Duration bounds must be datetime.timedelta or None.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs2-TypeError-Duration bounds must be datetime.timedelta or None.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs3-ValueError-Duration bounds must be non-negative whole seconds.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs4-ValueError-Duration bounds must be non-negative whole seconds.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs5-ValueError-min must not be greater than max.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs6-None-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs7-None-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_invalid_bounds_errors",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-1x-'1x' is not a valid duration.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-3h-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1h-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1x-'1x' is not a valid duration.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_malformed_with_bounds_reports_malformed",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_valid_inputs"
+     ],
+     "feature_passed": 0,
+     "feature_total": 90,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 0.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/harbor/nop",
+   "rewards": [
+    0.0
+   ]
+  },
+  "oracle": {
+   "agent": "oracle",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-a-duration-paramtype -a oracle -k 3 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/harbor --job-name oracle-x3 --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [],
+     "feature_passed": 90,
+     "feature_total": 90,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 90,
+     "feature_total": 90,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 90,
+     "feature_total": 90,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/harbor/oracle-x3",
+   "rewards": [
+    1.0
+   ]
+  },
+  "passed": true
+ },
+ "mutation": {
+  "by_operator": {
+   "arithmetic +<->-": {
+    "killed": 1,
+    "total": 1
+   },
+   "boolean and<->or": {
+    "killed": 10,
+    "total": 10
+   },
+   "compare": {
+    "killed": 18,
+    "total": 18
+   },
+   "constant flip": {
+    "killed": 0,
+    "total": 1
+   },
+   "constant n+1": {
+    "killed": 7,
+    "total": 7
+   },
+   "delete statement": {
+    "killed": 25,
+    "total": 25
+   },
+   "negate condition": {
+    "killed": 11,
+    "total": 11
+   },
+   "remove not": {
+    "killed": 1,
+    "total": 1
+   },
+   "return None": {
+    "killed": 9,
+    "total": 9
+   },
+   "string change": {
+    "killed": 16,
+    "total": 16
+   }
+  },
+  "changed_lines": {
+   "src/click/__init__.py": 1,
+   "src/click/types.py": 126
+  },
+  "crosscheck_agrees": true,
+  "equivalent": 1,
+  "evaluated": 99,
+  "generated": 99,
+  "kill_rate": 1.0,
+  "kill_rate_formula": "killed / (evaluated - equivalent)",
+  "killed": 98,
+  "mutants": [
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -599,5 +599,3 @@\n \n-_DURATION_RE = re.compile(\n-    r\"(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?\", re.ASCII\n-)\n+pass\n _DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m001",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 600,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -600,3 +600,3 @@\n _DURATION_RE = re.compile(\n-    r\"(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?\", re.ASCII\n+    'XX(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?', re.ASCII\n )\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m002",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 601,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 2))\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-9"
+    ],
+    "id": "m003",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "constant n+1",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 61), (\"s\", 1))\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m004",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "constant n+1",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3601), (\"m\", 60), (\"s\", 1))\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m005",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "constant n+1",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+_DURATION_UNITS = ((\"d\", 86401), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m006",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "constant n+1",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m007",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), ('XXs', 1))\n \n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m008",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), ('XXm', 60), (\"s\", 1))\n \n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m009",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+_DURATION_UNITS = ((\"d\", 86400), ('XXh', 3600), (\"m\", 60), (\"s\", 1))\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m010",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -602,3 +602,3 @@\n )\n-_DURATION_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n+_DURATION_UNITS = (('XXd', 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m011",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 603,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -607,3 +607,3 @@\n     \"\"\"Format a timedelta in the canonical ``1d2h3m4s`` form.\"\"\"\n-    remaining = value.days * 86400 + value.seconds\n+    remaining = (value.days * 86400 - value.seconds)\n     parts = []\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m012",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 608,
+    "operator": "arithmetic +<->-",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -607,3 +607,3 @@\n     \"\"\"Format a timedelta in the canonical ``1d2h3m4s`` form.\"\"\"\n-    remaining = value.days * 86400 + value.seconds\n+    remaining = value.days * 86401 + value.seconds\n     parts = []\n",
+    "failed_reqs": [
+     "REQ-6"
+    ],
+    "id": "m013",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 608,
+    "operator": "constant n+1",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -607,3 +607,3 @@\n     \"\"\"Format a timedelta in the canonical ``1d2h3m4s`` form.\"\"\"\n-    remaining = value.days * 86400 + value.seconds\n+    pass\n     parts = []\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m014",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 608,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -608,3 +608,3 @@\n     remaining = value.days * 86400 + value.seconds\n-    parts = []\n+    pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m015",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 609,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -611,3 +611,3 @@\n     for unit, seconds in _DURATION_UNITS:\n-        count, remaining = divmod(remaining, seconds)\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m016",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 612,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -613,3 +613,3 @@\n \n-        if count:\n+        if not (count):\n             parts.append(f\"{count}{unit}\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m017",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 614,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -614,3 +614,3 @@\n         if count:\n-            parts.append(f\"{count}{unit}\")\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m018",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 615,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -616,3 +616,3 @@\n \n-    return \"\".join(parts) or \"0s\"\n+    return (''.join(parts) and '0s')\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m019",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 617,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -616,3 +616,3 @@\n \n-    return \"\".join(parts) or \"0s\"\n+    pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m020",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 617,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -616,3 +616,3 @@\n \n-    return \"\".join(parts) or \"0s\"\n+    return None\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m021",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 617,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -616,3 +616,3 @@\n \n-    return \"\".join(parts) or \"0s\"\n+    return \"\".join(parts) or 'XX0s'\n \n",
+    "failed_reqs": [
+     "REQ-6"
+    ],
+    "id": "m022",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 617,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -616,3 +616,3 @@\n \n-    return \"\".join(parts) or \"0s\"\n+    return 'XX'.join(parts) or \"0s\"\n \n",
+    "failed_reqs": [
+     "REQ-6"
+    ],
+    "id": "m023",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 617,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -631,3 +631,3 @@\n \n-    name = \"duration\"\n+    name = 'XXduration'\n \n",
+    "failed_reqs": [
+     "REQ-6"
+    ],
+    "id": "m024",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 632,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -640,3 +640,3 @@\n         for bound in (min, max):\n-            if bound is not None and not isinstance(bound, timedelta):\n+            if (bound is not None or not isinstance(bound, timedelta)):\n                 raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m025",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 641,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -640,3 +640,3 @@\n         for bound in (min, max):\n-            if bound is not None and not isinstance(bound, timedelta):\n+            if (bound is None) and not isinstance(bound, timedelta):\n                 raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m026",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 641,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -640,3 +640,3 @@\n         for bound in (min, max):\n-            if bound is not None and not isinstance(bound, timedelta):\n+            if not (bound is not None and not isinstance(bound, timedelta)):\n                 raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m027",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 641,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -640,3 +640,3 @@\n         for bound in (min, max):\n-            if bound is not None and not isinstance(bound, timedelta):\n+            if bound is not None and (isinstance(bound, timedelta)):\n                 raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m028",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 641,
+    "operator": "remove not",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -641,3 +641,3 @@\n             if bound is not None and not isinstance(bound, timedelta):\n-                raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n+                pass\n \n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m029",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 642,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -641,3 +641,3 @@\n             if bound is not None and not isinstance(bound, timedelta):\n-                raise TypeError(\"Duration bounds must be datetime.timedelta or None.\")\n+                raise TypeError('XXDuration bounds must be datetime.timedelta or None.')\n \n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m030",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 642,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -644,5 +644,3 @@\n         for bound in (min, max):\n-            if bound is not None and (\n-                bound < timedelta(0) or bound.microseconds != 0\n-            ):\n+            if (bound is not None or (bound < timedelta(0) or bound.microseconds != 0)):\n                 raise ValueError(\"Duration bounds must be non-negative whole seconds.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m031",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 645,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -644,3 +644,3 @@\n         for bound in (min, max):\n-            if bound is not None and (\n+            if (bound is None) and (\n                 bound < timedelta(0) or bound.microseconds != 0\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m032",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 645,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -644,5 +644,5 @@\n         for bound in (min, max):\n-            if bound is not None and (\n+            if not (bound is not None and (\n                 bound < timedelta(0) or bound.microseconds != 0\n-            ):\n+            )):\n                 raise ValueError(\"Duration bounds must be non-negative whole seconds.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m033",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 645,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -645,3 +645,3 @@\n             if bound is not None and (\n-                bound < timedelta(0) or bound.microseconds != 0\n+                (bound < timedelta(0) and bound.microseconds != 0)\n             ):\n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m034",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 646,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -645,3 +645,3 @@\n             if bound is not None and (\n-                bound < timedelta(0) or bound.microseconds != 0\n+                (bound <= timedelta(0)) or bound.microseconds != 0\n             ):\n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m035",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 646,
+    "operator": "compare Lt->LtE",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -645,3 +645,3 @@\n             if bound is not None and (\n-                bound < timedelta(0) or bound.microseconds != 0\n+                bound < timedelta(0) or (bound.microseconds == 0)\n             ):\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m036",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 646,
+    "operator": "compare NotEq->Eq",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -645,3 +645,3 @@\n             if bound is not None and (\n-                bound < timedelta(0) or bound.microseconds != 0\n+                bound < timedelta(0) or bound.microseconds != 1\n             ):\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m037",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 646,
+    "operator": "constant n+1",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -645,3 +645,3 @@\n             if bound is not None and (\n-                bound < timedelta(0) or bound.microseconds != 0\n+                bound < timedelta(1) or bound.microseconds != 0\n             ):\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m038",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 646,
+    "operator": "constant n+1",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -647,3 +647,3 @@\n             ):\n-                raise ValueError(\"Duration bounds must be non-negative whole seconds.\")\n+                pass\n \n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m039",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 648,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -647,3 +647,3 @@\n             ):\n-                raise ValueError(\"Duration bounds must be non-negative whole seconds.\")\n+                raise ValueError('XXDuration bounds must be non-negative whole seconds.')\n \n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m040",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 648,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -649,3 +649,3 @@\n \n-        if min is not None and max is not None and min > max:\n+        if (min is not None or max is not None or min > max):\n             raise ValueError(\"min must not be greater than max.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m041",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 650,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -649,3 +649,3 @@\n \n-        if min is not None and max is not None and min > max:\n+        if min is not None and max is not None and (min >= max):\n             raise ValueError(\"min must not be greater than max.\")\n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m042",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 650,
+    "operator": "compare Gt->GtE",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -649,3 +649,3 @@\n \n-        if min is not None and max is not None and min > max:\n+        if (min is None) and max is not None and min > max:\n             raise ValueError(\"min must not be greater than max.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-9"
+    ],
+    "id": "m043",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 650,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -649,3 +649,3 @@\n \n-        if min is not None and max is not None and min > max:\n+        if min is not None and (max is None) and min > max:\n             raise ValueError(\"min must not be greater than max.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7"
+    ],
+    "id": "m044",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 650,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -649,3 +649,3 @@\n \n-        if min is not None and max is not None and min > max:\n+        if not (min is not None and max is not None and min > max):\n             raise ValueError(\"min must not be greater than max.\")\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m045",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 650,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -650,3 +650,3 @@\n         if min is not None and max is not None and min > max:\n-            raise ValueError(\"min must not be greater than max.\")\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m046",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 651,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -650,3 +650,3 @@\n         if min is not None and max is not None and min > max:\n-            raise ValueError(\"min must not be greater than max.\")\n+            raise ValueError('XXmin must not be greater than max.')\n \n",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "id": "m047",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 651,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -652,3 +652,3 @@\n \n-        self.min = min\n+        pass\n         self.max = max\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m048",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 653,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -653,3 +653,3 @@\n         self.min = min\n-        self.max = max\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m049",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 654,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -656,3 +656,3 @@\n     def to_info_dict(self) -> DurationInfoDict:\n-        return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-1"
+    ],
+    "id": "m050",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 657,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -656,3 +656,3 @@\n     def to_info_dict(self) -> DurationInfoDict:\n-        return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}\n+        return None\n \n",
+    "failed_reqs": [
+     "REQ-1"
+    ],
+    "id": "m051",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 657,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -656,3 +656,3 @@\n     def to_info_dict(self) -> DurationInfoDict:\n-        return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}\n+        return {\"min\": self.min, 'XXmax': self.max, **super().to_info_dict()}\n \n",
+    "failed_reqs": [
+     "REQ-1"
+    ],
+    "id": "m052",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 657,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -656,3 +656,3 @@\n     def to_info_dict(self) -> DurationInfoDict:\n-        return {\"min\": self.min, \"max\": self.max, **super().to_info_dict()}\n+        return {'XXmin': self.min, \"max\": self.max, **super().to_info_dict()}\n \n",
+    "failed_reqs": [
+     "REQ-1"
+    ],
+    "id": "m053",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 657,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -660,3 +660,3 @@\n         \"\"\"Describe the range for use in messages.\"\"\"\n-        if self.min is None:\n+        if (self.min is not None):\n             return f\"x<={_format_duration(t.cast(timedelta, self.max))}\"\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m054",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 661,
+    "operator": "compare Is->IsNot",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -660,3 +660,3 @@\n         \"\"\"Describe the range for use in messages.\"\"\"\n-        if self.min is None:\n+        if not (self.min is None):\n             return f\"x<={_format_duration(t.cast(timedelta, self.max))}\"\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m055",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 661,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -661,3 +661,3 @@\n         if self.min is None:\n-            return f\"x<={_format_duration(t.cast(timedelta, self.max))}\"\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-9"
+    ],
+    "id": "m056",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 662,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -661,3 +661,3 @@\n         if self.min is None:\n-            return f\"x<={_format_duration(t.cast(timedelta, self.max))}\"\n+            return None\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-9"
+    ],
+    "id": "m057",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 662,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -663,3 +663,3 @@\n \n-        if self.max is None:\n+        if (self.max is not None):\n             return f\"x>={_format_duration(self.min)}\"\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m058",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 664,
+    "operator": "compare Is->IsNot",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -663,3 +663,3 @@\n \n-        if self.max is None:\n+        if not (self.max is None):\n             return f\"x>={_format_duration(self.min)}\"\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m059",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 664,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -664,3 +664,3 @@\n         if self.max is None:\n-            return f\"x>={_format_duration(self.min)}\"\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6"
+    ],
+    "id": "m060",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 665,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -664,3 +664,3 @@\n         if self.max is None:\n-            return f\"x>={_format_duration(self.min)}\"\n+            return None\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6"
+    ],
+    "id": "m061",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 665,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -666,3 +666,3 @@\n \n-        return f\"{_format_duration(self.min)}<=x<={_format_duration(self.max)}\"\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m062",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 667,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -666,3 +666,3 @@\n \n-        return f\"{_format_duration(self.min)}<=x<={_format_duration(self.max)}\"\n+        return None\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-5",
+     "REQ-6",
+     "REQ-7",
+     "REQ-8"
+    ],
+    "id": "m063",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 667,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -671,3 +671,3 @@\n     ) -> timedelta:\n-        if isinstance(value, timedelta):\n+        if not (isinstance(value, timedelta)):\n             return value\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m064",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 672,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -672,3 +672,3 @@\n         if isinstance(value, timedelta):\n-            return value\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-4"
+    ],
+    "id": "m065",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 673,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -672,3 +672,3 @@\n         if isinstance(value, timedelta):\n-            return value\n+            return None\n \n",
+    "failed_reqs": [
+     "REQ-4"
+    ],
+    "id": "m066",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 673,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -674,3 +674,3 @@\n \n-        text = value if isinstance(value, str) else str(value)\n+        pass\n         match = _DURATION_RE.fullmatch(text)\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m067",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 675,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -675,3 +675,3 @@\n         text = value if isinstance(value, str) else str(value)\n-        match = _DURATION_RE.fullmatch(text)\n+        pass\n         rv: timedelta | None = None\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m068",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 676,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -678,3 +678,3 @@\n \n-        if text and match is not None:\n+        if (text or match is not None):\n             try:\n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m069",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 679,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -678,3 +678,3 @@\n \n-        if text and match is not None:\n+        if text and (match is None):\n             try:\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m070",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 679,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -678,3 +678,3 @@\n \n-        if text and match is not None:\n+        if not (text and match is not None):\n             try:\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m071",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 679,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -680,9 +680,3 @@\n             try:\n-                total = sum(\n-                    int(group) * seconds\n-                    for group, (_unit, seconds) in zip(\n-                        match.groups(), _DURATION_UNITS, strict=True\n-                    )\n-                    if group is not None\n-                )\n+                pass\n                 rv = timedelta(seconds=total)\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m072",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 681,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -683,3 +683,3 @@\n                     for group, (_unit, seconds) in zip(\n-                        match.groups(), _DURATION_UNITS, strict=True\n+                        match.groups(), _DURATION_UNITS, strict=False\n                     )\n",
+    "failed_reqs": [],
+    "id": "m073",
+    "killed": false,
+    "killed_by": null,
+    "line": 684,
+    "operator": "constant flip",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -685,3 +685,3 @@\n                     )\n-                    if group is not None\n+                    if (group is None)\n                 )\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m074",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 686,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -687,3 +687,3 @@\n                 )\n-                rv = timedelta(seconds=total)\n+                pass\n             except (OverflowError, ValueError):\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m075",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 688,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -691,3 +691,3 @@\n \n-        if rv is None:\n+        if (rv is not None):\n             self.fail(\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m076",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 692,
+    "operator": "compare Is->IsNot",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -691,3 +691,3 @@\n \n-        if rv is None:\n+        if not (rv is None):\n             self.fail(\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m077",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 692,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -692,7 +692,3 @@\n         if rv is None:\n-            self.fail(\n-                _(\"{value!r} is not a valid duration.\").format(value=value),\n-                param,\n-                ctx,\n-            )\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m078",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 693,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -693,3 +693,3 @@\n             self.fail(\n-                _(\"{value!r} is not a valid duration.\").format(value=value),\n+                _('XX{value!r} is not a valid duration.').format(value=value),\n                 param,\n",
+    "failed_reqs": [
+     "REQ-3",
+     "REQ-4",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m079",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 694,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -698,3 +698,3 @@\n \n-        if (self.min is not None and rv < self.min) or (\n+        if ((self.min is not None or rv < self.min)) or (\n             self.max is not None and rv > self.max\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m080",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 699,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -698,5 +698,3 @@\n \n-        if (self.min is not None and rv < self.min) or (\n-            self.max is not None and rv > self.max\n-        ):\n+        if ((self.min is not None and rv < self.min) and (self.max is not None and rv > self.max)):\n             self.fail(\n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m081",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 699,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -698,3 +698,3 @@\n \n-        if (self.min is not None and rv < self.min) or (\n+        if ((self.min is None) and rv < self.min) or (\n             self.max is not None and rv > self.max\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m082",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 699,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -698,3 +698,3 @@\n \n-        if (self.min is not None and rv < self.min) or (\n+        if (self.min is not None and (rv <= self.min)) or (\n             self.max is not None and rv > self.max\n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-7"
+    ],
+    "id": "m083",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 699,
+    "operator": "compare Lt->LtE",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -698,5 +698,5 @@\n \n-        if (self.min is not None and rv < self.min) or (\n+        if not ((self.min is not None and rv < self.min) or (\n             self.max is not None and rv > self.max\n-        ):\n+        )):\n             self.fail(\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m084",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 699,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -699,3 +699,3 @@\n         if (self.min is not None and rv < self.min) or (\n-            self.max is not None and rv > self.max\n+            (self.max is not None or rv > self.max)\n         ):\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m085",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 700,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -699,3 +699,3 @@\n         if (self.min is not None and rv < self.min) or (\n-            self.max is not None and rv > self.max\n+            self.max is not None and (rv >= self.max)\n         ):\n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-7"
+    ],
+    "id": "m086",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 700,
+    "operator": "compare Gt->GtE",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -699,3 +699,3 @@\n         if (self.min is not None and rv < self.min) or (\n-            self.max is not None and rv > self.max\n+            (self.max is None) and rv > self.max\n         ):\n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m087",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 700,
+    "operator": "compare IsNot->Is",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -701,9 +701,3 @@\n         ):\n-            self.fail(\n-                _(\"{value} is not in the range {range}.\").format(\n-                    value=_format_duration(rv), range=self._describe_range()\n-                ),\n-                param,\n-                ctx,\n-            )\n+            pass\n \n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m088",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 702,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -702,3 +702,3 @@\n             self.fail(\n-                _(\"{value} is not in the range {range}.\").format(\n+                _('XX{value} is not in the range {range}.').format(\n                     value=_format_duration(rv), range=self._describe_range()\n",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m089",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 703,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -709,3 +709,3 @@\n \n-        return rv\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m090",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 710,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -709,3 +709,3 @@\n \n-        return rv\n+        return None\n \n",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3",
+     "REQ-4",
+     "REQ-5",
+     "REQ-7",
+     "REQ-8",
+     "REQ-9"
+    ],
+    "id": "m091",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 710,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -712,3 +712,3 @@\n     def __repr__(self) -> str:\n-        if self.min is None and self.max is None:\n+        if (self.min is None or self.max is None):\n             return \"Duration\"\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-6"
+    ],
+    "id": "m092",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 713,
+    "operator": "boolean and<->or",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -712,3 +712,3 @@\n     def __repr__(self) -> str:\n-        if self.min is None and self.max is None:\n+        if (self.min is not None) and self.max is None:\n             return \"Duration\"\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-6"
+    ],
+    "id": "m093",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 713,
+    "operator": "compare Is->IsNot",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -712,3 +712,3 @@\n     def __repr__(self) -> str:\n-        if self.min is None and self.max is None:\n+        if self.min is None and (self.max is not None):\n             return \"Duration\"\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-6"
+    ],
+    "id": "m094",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 713,
+    "operator": "compare Is->IsNot",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -712,3 +712,3 @@\n     def __repr__(self) -> str:\n-        if self.min is None and self.max is None:\n+        if not (self.min is None and self.max is None):\n             return \"Duration\"\n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-6"
+    ],
+    "id": "m095",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 713,
+    "operator": "negate condition",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -713,3 +713,3 @@\n         if self.min is None and self.max is None:\n-            return \"Duration\"\n+            return None\n \n",
+    "failed_reqs": [
+     "REQ-1"
+    ],
+    "id": "m096",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 714,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -713,3 +713,3 @@\n         if self.min is None and self.max is None:\n-            return \"Duration\"\n+            return 'XXDuration'\n \n",
+    "failed_reqs": [
+     "REQ-1"
+    ],
+    "id": "m097",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 714,
+    "operator": "string change",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -715,3 +715,3 @@\n \n-        return f\"<Duration {self._describe_range()}>\"\n+        pass\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-6"
+    ],
+    "id": "m098",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 716,
+    "operator": "delete statement",
+    "path": "src/click/types.py"
+   },
+   {
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -715,3 +715,3 @@\n \n-        return f\"<Duration {self._describe_range()}>\"\n+        return None\n \n",
+    "failed_reqs": [
+     "REQ-1",
+     "REQ-6"
+    ],
+    "id": "m099",
+    "killed": true,
+    "killed_by": "feature tests",
+    "line": 716,
+    "operator": "return None",
+    "path": "src/click/types.py"
+   }
+  ],
+  "passed": true,
+  "real_gaps_remaining": 0,
+  "sampled": false,
+  "seed": 1234,
+  "survived": 1,
+  "survivors": [
+   {
+    "category": "equivalent",
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -683,3 +683,3 @@\n                     for group, (_unit, seconds) in zip(\n-                        match.groups(), _DURATION_UNITS, strict=True\n+                        match.groups(), _DURATION_UNITS, strict=False\n                     )\n",
+    "differential": {
+     "differences": 0,
+     "examples": [],
+     "inputs": 3
+    },
+    "id": "m073",
+    "line": 684,
+    "operator": "constant flip",
+    "path": "src/click/types.py",
+    "reason": "The regex always yields one group per unit (d, h, m, s), matching the four entries in the units table, so zip lengths always match and strict=True vs False cannot change behaviour.",
+    "req": null
+   }
+  ],
+  "threshold": 0.85
+ },
+ "mutation_crosscheck": [
+  {
+   "agree": true,
+   "harbor_killed": true,
+   "harbor_reward": 0.28888888888888886,
+   "id": "m001",
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/mutation/xcheck/m001/harbor/xcheck-m001",
+   "line": 600,
+   "local_killed": true,
+   "operator": "delete statement"
+  },
+  {
+   "agree": true,
+   "harbor_killed": false,
+   "harbor_reward": 1.0,
+   "id": "m073",
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/mutation/xcheck/m073/harbor/xcheck-m073",
+   "line": 684,
+   "local_killed": false,
+   "operator": "constant flip"
+  }
+ ],
+ "novelty": {
+  "absent_at_base_and_upstream": true,
+  "conflicts": [],
+  "introduced_by_solution": {
+   "click.Duration": true,
+   "click.types.Duration": true
+  },
+  "keyword_hits_upstream": 0,
+  "new_public_symbols": [
+   "click.types.Duration",
+   "click.types.Duration.__init__",
+   "click.types.Duration.__init__:max",
+   "click.types.Duration.__init__:min",
+   "click.types.Duration.convert",
+   "click.types.Duration.convert:ctx",
+   "click.types.Duration.convert:param",
+   "click.types.Duration.convert:value",
+   "click.types.Duration.max",
+   "click.types.Duration.min",
+   "click.types.Duration.name",
+   "click.types.Duration.to_info_dict",
+   "click.types.DurationInfoDict",
+   "click.types.DurationInfoDict.max",
+   "click.types.DurationInfoDict.min"
+  ],
+  "new_public_symbols_on_upstream": [],
+  "passed": true,
+  "upstream_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d"
+ },
+ "static": {
+  "items": [
+   {
+    "check": "package files present",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "task.toml schema (1.4, verifier no-network)",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "base_commit is a 40-char SHA equal to the configured base",
+    "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo present",
+    "detail": "pallets/click",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo_url present",
+    "detail": "https://github.com/pallets/click.git",
+    "ok": true
+   },
+   {
+    "check": "metadata.base_tag present",
+    "detail": "8.5.1",
+    "ok": true
+   },
+   {
+    "check": "metadata.license present",
+    "detail": "BSD-3-Clause",
+    "ok": true
+   },
+   {
+    "check": "metadata.axis present",
+    "detail": "A",
+    "ok": true
+   },
+   {
+    "check": "Dockerfile asserts base SHA and pins base image by digest",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "no network use in tests (socket/urllib/requests/http)",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "test.sh makes no network calls",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "no bug-fix wording in instruction.md",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "solution touches only source files (never tests)",
+    "detail": [
+     "src/click/__init__.py",
+     "src/click/types.py"
+    ],
+    "ok": true
+   },
+   {
+    "check": "no credentials in the package",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "isolation audit: no solution line in examiner / decoy-writer prompts",
+    "detail": {
+     "calls_checked": [
+      {
+       "files_given": [],
+       "key": "ceae128eaad6",
+       "role": "examiner"
+      }
+     ],
+     "ok": true,
+     "solution_lines_probed": 50,
+     "violations": []
+    },
+    "ok": true
+   }
+  ],
+  "passed": true
+ },
+ "sufficiency": {
+  "fair": 24,
+  "judged": 24,
+  "passed": true,
+  "unfair": 0,
+  "unfair_tests": [],
+  "verdicts": [
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "A new class `Duration` is defined in `click.types` and exported from the top-level package as `click.Duration`. It subclasses `click.ParamType`. ... The class attribute `name` is `\"duration\"`.",
+    "test": "test_req1_public_class_export_and_name",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "Both arguments are stored unchanged as the attributes `min` and `max`.",
+    "test": "test_req1_attributes_stored_unchanged",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "`to_info_dict()` returns exactly `{\"param_type\": \"Duration\", \"name\": \"duration\", \"min\": <min>, \"max\": <max>}`",
+    "test": "test_req1_info_dict",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-1",
+    "source": "With no bounds, it is exactly `Duration`. With at least one bound, it is `<Duration RANGE>` ... only `min` | `x>={min}` | only `max` | `x<={max}` | both | `{min}<=x<={max}`",
+    "test": "test_req1_repr",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "Each component is one or more ASCII digits followed immediately by a unit letter... A component's number is not limited by the next larger unit. For example, `\"90m\"`, `\"25h\"` and `\"3600s\"` are all valid.",
+    "test": "test_req2_valid_syntax_classes",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "A string is also malformed when it matches the grammar but its total cannot be represented as a `datetime.timedelta`; leading zeros allowed; `\"0s\"` gives `timedelta(0)`.",
+    "test": "test_req2_boundary_values",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-2",
+    "source": "`convert` returns a `datetime.timedelta` equal to the sum of the components.",
+    "test": "test_req2_property_sum_of_components",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "Any string that does not fully match REQ-2 is malformed. This includes: the empty string; ... any whitespace anywhere ... `\"1000000000d\"` is malformed. The message is exactly: `{value!r} is not a valid duration.`",
+    "test": "test_req3_malformed_classes",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "The message is exactly: `{value!r} is not a valid duration.` ... a string is also malformed when it matches the grammar but its total cannot be represented as a `datetime.timedelta`.",
+    "test": "test_req3_exact_error_message",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-3",
+    "source": "Units must appear in the order `d`, `h`, `m`, `s`. ... units out of order (`\"30m1h\"`) ... malformed.",
+    "test": "test_req3_unit_order_permutations",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "If the value is already a `datetime.timedelta`, it is returned unchanged. No bounds check is performed on it. Any other non-string value is converted with `str()` and then parsed as in REQ-2.",
+    "test": "test_req4_timedelta_passthrough_and_str_conversion",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-4",
+    "source": "If that string is malformed, the message from REQ-3 uses the `repr()` of the **original** value. For example, the integer `90` gives `90 is not a valid duration.`",
+    "test": "test_req4_non_string_malformed_uses_original_repr",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "Bounds are inclusive... `{value} is not in the range {range}.` where value is the canonical format of the parsed duration.",
+    "test": "test_req5_boundary_values",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "input `\"90m\"` with `max=timedelta(hours=1)` gives `1h30m is not in the range x<=1h.`; the example `30s is not in the range 1m<=x<=2h.`",
+    "test": "test_req5_out_of_range_exact_messages",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-5",
+    "source": "A parsed duration `v` is accepted when `min is None or v >= min` and `max is None or v <= max`. Otherwise ... `{value} is not in the range {range}.`",
+    "test": "test_req5_decision_table",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-6",
+    "source": "Canonical format ... Range description table: only min `x>={min}`, only max `x<={max}`, both `{min}<=x<={max}`; bounds in canonical format.",
+    "test": "test_req6_range_description_and_format_classes",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-6",
+    "source": "Split `total` into days, hours (0–23), minutes (0–59) and seconds (0–59). Write each non-zero part ... If every part is zero, write `0s`.",
+    "test": "test_req6_canonical_format_boundaries",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "raises `TypeError(\"Duration bounds must be datetime.timedelta or None.\")` ... `ValueError(\"Duration bounds must be non-negative whole seconds.\")` ... `ValueError(\"min must not be greater than max.\")`",
+    "test": "test_req7_invalid_bounds_errors",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "`min == max` is allowed. In that case only that exact duration is accepted. Non-negative and `microseconds == 0` required.",
+    "test": "test_req7_boundary_values",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-7",
+    "source": "The constructor checks its arguments in the order below and raises on the first problem found: 1. type checks, 2. non-negative whole seconds, 3. min > max.",
+    "test": "test_req7_check_order_decision_table",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "Malformed-input checking (REQ-3) always happens first. A malformed value always reports the REQ-3 message, even when bounds are configured. The range check (REQ-5) is applied only to successfully parsed values.",
+    "test": "test_req8_decision_table",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-8",
+    "source": "A malformed value always reports the REQ-3 message, even when bounds are configured; non-string malformed uses repr of the original value.",
+    "test": "test_req8_malformed_with_bounds_reports_malformed",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-9",
+    "source": "`Duration()` works as the `type=` of options and arguments, including defaults given as strings and values from environment variables, which are parsed the same way. Example table: `timeout=0:00:30`, `timeout=0:01:30`.",
+    "test": "test_req9_cli_valid_inputs",
+    "verdict": "fair"
+   },
+   {
+    "reason": "",
+    "req": "REQ-9",
+    "source": "the command exits with code 2; the output contains click's usual usage-error line, `Error: Invalid value for '<param>': <message>`.",
+    "test": "test_req9_cli_errors",
+    "verdict": "fair"
+   }
+  ]
+ },
+ "technique_coverage": {
+  "coverage": 1.0,
+  "covered_pairs": 21,
+  "labelled_pairs": 21,
+  "matrix": {
+   "REQ-1": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 4
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-2": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-3": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-4": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-5": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-6": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-7": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-8": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-9": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   }
+  },
+  "missing": [],
+  "passed": true,
+  "techniques": [
+   "equivalence partitioning",
+   "boundary values",
+   "decision table",
+   "order / permutation",
+   "property",
+   "negative / error cases",
+   "state / sequence"
+  ],
+  "techniques_used": [
+   "boundary values",
+   "decision table",
+   "equivalence partitioning",
+   "negative / error cases",
+   "order / permutation",
+   "property"
+  ]
+ },
+ "traceability": {
+  "cases_per_req": {
+   "REQ-1": 4,
+   "REQ-2": 23,
+   "REQ-3": 19,
+   "REQ-4": 2,
+   "REQ-5": 10,
+   "REQ-6": 13,
+   "REQ-7": 10,
+   "REQ-8": 7,
+   "REQ-9": 2
+  },
+  "functions_per_req": {
+   "REQ-1": 4,
+   "REQ-2": 3,
+   "REQ-3": 3,
+   "REQ-4": 2,
+   "REQ-5": 3,
+   "REQ-6": 2,
+   "REQ-7": 3,
+   "REQ-8": 2,
+   "REQ-9": 2
+  },
+  "passed": true,
+  "req_coverage": 1.0,
+  "reqs": 9,
+  "reqs_with_tests": 9,
+  "test_cases": 90,
+  "test_functions": 24,
+  "test_functions_mapped": 24,
+  "test_mapping": 1.0,
+  "uncovered_reqs": [],
+  "unmapped_tests": []
+ }
+}

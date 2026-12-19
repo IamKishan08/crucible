@@ -1,0 +1,865 @@
+{
+ "axis": "A",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "base_tag": "8.5.1",
+ "decoys": {
+  "all_rejected_right_reason": true,
+  "decoys": [
+   {
+    "breaks": "REQ-5",
+    "description": "The out-of-range error message shows the original input text (e.g. \"90m\") instead of the canonical format of the parsed duration (e.g. \"1h30m\").",
+    "failed_reqs": [
+     "REQ-5",
+     "REQ-7",
+     "REQ-9"
+    ],
+    "feature_failed": 4,
+    "kind": "misread requirement",
+    "reward": 0.9555555555555556,
+    "status": "rejected_right_reason"
+   },
+   {
+    "breaks": "REQ-3",
+    "description": "A valid duration followed by a trailing newline (e.g. \"1h\\n\") is accepted as valid because the pattern uses `$`, which matches before a trailing newline, instead of requiring a full match.",
+    "failed_reqs": [
+     "REQ-3"
+    ],
+    "feature_failed": 1,
+    "kind": "missed edge case",
+    "reward": 0.9888888888888889,
+    "status": "rejected_right_reason"
+   },
+   {
+    "breaks": "REQ-7",
+    "description": "The constructor never checks that min is not greater than max, so Duration(min=2h, max=1h) is silently accepted instead of raising ValueError.",
+    "failed_reqs": [
+     "REQ-7"
+    ],
+    "feature_failed": 3,
+    "kind": "happy path only",
+    "reward": 0.9666666666666667,
+    "status": "rejected_right_reason"
+   }
+  ]
+ },
+ "diversity": {
+  "axes": [
+   "A",
+   "B"
+  ],
+  "distinct_axes": true,
+  "max_overall_similarity": 0.037,
+  "mean_overall_similarity": 0.037,
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words",
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "overall": 0.037,
+    "reqs": 0.1111,
+    "symbols": 0.0
+   }
+  ],
+  "passed": true,
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes"
+  ]
+ },
+ "flakiness": {
+  "oracle_runs": 3,
+  "passed": true,
+  "rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "gates": {
+  "decoys": true,
+  "diversity": true,
+  "flakiness": true,
+  "matrix": true,
+  "mutation": true,
+  "novelty": true,
+  "static": true,
+  "sufficiency": true,
+  "technique_coverage": true,
+  "traceability": true
+ },
+ "hard_gates": [
+  "static",
+  "matrix",
+  "flakiness",
+  "novelty"
+ ],
+ "llm_this_run": {
+  "cached_calls": 0,
+  "live_calls": 3,
+  "replay": false
+ },
+ "matrix": {
+  "nop": {
+   "agent": "nop",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-a-duration-paramtype -a nop -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/harbor --job-name nop --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req1_attributes_stored_unchanged",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req1_info_dict",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req1_public_class_export_and_name",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[000s-expected4]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d-expected2]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d0h0m0s-expected1]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0s-expected0]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[1s-expected3]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[24h-expected7]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[59s-expected5]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[60s-expected6]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d-expected8]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d23h59m59s-expected9]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_property_sum_of_components",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[05m-expected8]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d2h3m4s-expected5]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d4s-expected6]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1h30m-expected4]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[25h-expected10]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2d-expected0]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2h7s-expected7]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3600s-expected11]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3h-expected1]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[5m-expected2]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90m-expected9]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90s-expected3]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_exact_error_message",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[ 1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[+1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[-1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1.5h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1000000000d]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1H]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h 30m]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h ]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h2h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\\n]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1hm]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1x]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[30m1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[90]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[\\t1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req3_unit_order_permutations",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req4_non_string_malformed_uses_original_repr",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req4_timedelta_passthrough_and_str_conversion",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs0-5d-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs2-2m-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs3-3h-3h is not in the range x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs4-1h-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs6-3h-3h is not in the range 1m<=x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs7-1h-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[0-0s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[1-1s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3599-59m59s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3600-1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3601-1h1s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[59-59s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[60-1m]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[61-1m1s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86399-23h59m59s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86400-1d]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86401-1d1s]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[90000-1d1h]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req6_range_description_and_format_classes",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs0-TypeError-Duration bounds must be datetime.timedelta or None.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs1-TypeError-Duration bounds must be datetime.timedelta or None.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs2-TypeError-Duration bounds must be datetime.timedelta or None.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs3-ValueError-Duration bounds must be non-negative whole seconds.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs4-ValueError-Duration bounds must be non-negative whole seconds.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs5-ValueError-min must not be greater than max.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs6-None-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs7-None-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req7_invalid_bounds_errors",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-1x-'1x' is not a valid duration.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-3h-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1h-None]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1x-'1x' is not a valid duration.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.]",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req8_malformed_with_bounds_reports_malformed",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors",
+      "tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_valid_inputs"
+     ],
+     "feature_passed": 0,
+     "feature_total": 90,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 0.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/harbor/nop",
+   "rewards": [
+    0.0
+   ]
+  },
+  "oracle": {
+   "agent": "oracle",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-a-duration-paramtype -a oracle -k 3 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/harbor --job-name oracle-x3 --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [],
+     "feature_passed": 90,
+     "feature_total": 90,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 90,
+     "feature_total": 90,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 90,
+     "feature_total": 90,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/harbor/oracle-x3",
+   "rewards": [
+    1.0
+   ]
+  },
+  "passed": true
+ },
+ "mutation": {
+  "by_operator": {
+   "arithmetic +<->-": {
+    "killed": 1,
+    "total": 1
+   },
+   "boolean and<->or": {
+    "killed": 10,
+    "total": 10
+   },
+   "compare": {
+    "killed": 18,
+    "total": 18
+   },
+   "constant flip": {
+    "killed": 0,
+    "total": 1
+   },
+   "constant n+1": {
+    "killed": 7,
+    "total": 7
+   },
+   "delete statement": {
+    "killed": 25,
+    "total": 25
+   },
+   "negate condition": {
+    "killed": 11,
+    "total": 11
+   },
+   "remove not": {
+    "killed": 1,
+    "total": 1
+   },
+   "return None": {
+    "killed": 9,
+    "total": 9
+   },
+   "string change": {
+    "killed": 16,
+    "total": 16
+   }
+  },
+  "equivalent": 1,
+  "evaluated": 99,
+  "generated": 99,
+  "harbor_crosscheck": [
+   {
+    "agree": true,
+    "harbor_killed": true,
+    "harbor_reward": 0.28888888888888886,
+    "id": "m001",
+    "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/mutation/xcheck/m001/harbor/xcheck-m001",
+    "line": 600,
+    "local_killed": true,
+    "operator": "delete statement"
+   },
+   {
+    "agree": true,
+    "harbor_killed": false,
+    "harbor_reward": 1.0,
+    "id": "m073",
+    "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/gauntlet/mutation/xcheck/m073/harbor/xcheck-m073",
+    "line": 684,
+    "local_killed": false,
+    "operator": "constant flip"
+   }
+  ],
+  "kill_rate": 1.0,
+  "kill_rate_formula": "killed / (evaluated - equivalent)",
+  "killed": 98,
+  "sampled": false,
+  "seed": 1234,
+  "survived": 1,
+  "survivors": [
+   {
+    "category": "equivalent",
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -683,3 +683,3 @@\n                     for group, (_unit, seconds) in zip(\n-                        match.groups(), _DURATION_UNITS, strict=True\n+                        match.groups(), _DURATION_UNITS, strict=False\n                     )\n",
+    "differential": {
+     "differences": 0,
+     "examples": [],
+     "inputs": 3
+    },
+    "id": "m073",
+    "line": 684,
+    "operator": "constant flip",
+    "path": "src/click/types.py",
+    "reason": "The regex always yields one group per unit (d, h, m, s), matching the four entries in the units table, so zip lengths always match and strict=True vs False cannot change behaviour.",
+    "req": null
+   }
+  ],
+  "threshold": 0.85
+ },
+ "novelty": {
+  "absent_at_base_and_upstream": true,
+  "conflicts": [],
+  "introduced_by_solution": {
+   "click.Duration": true,
+   "click.types.Duration": true
+  },
+  "keyword_hits_upstream": 0,
+  "new_public_symbols": [
+   "click.types.Duration",
+   "click.types.Duration.__init__",
+   "click.types.Duration.__init__:max",
+   "click.types.Duration.__init__:min",
+   "click.types.Duration.convert",
+   "click.types.Duration.convert:ctx",
+   "click.types.Duration.convert:param",
+   "click.types.Duration.convert:value",
+   "click.types.Duration.max",
+   "click.types.Duration.min",
+   "click.types.Duration.name",
+   "click.types.Duration.to_info_dict",
+   "click.types.DurationInfoDict",
+   "click.types.DurationInfoDict.max",
+   "click.types.DurationInfoDict.min"
+  ],
+  "new_public_symbols_on_upstream": [],
+  "passed": true,
+  "upstream_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d"
+ },
+ "repair_rounds": [
+  {
+   "failures": {},
+   "gates": {
+    "decoys": true,
+    "mutation": true,
+    "novelty": true,
+    "static": true,
+    "sufficiency": true,
+    "technique_coverage": true,
+    "traceability": true
+   },
+   "repair": null,
+   "round": 0
+  }
+ ],
+ "repairs_applied": 0,
+ "repo": "pallets/click",
+ "shipped": true,
+ "static": {
+  "items": [
+   {
+    "check": "package files present",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "task.toml schema (1.4, verifier no-network)",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "base_commit is a 40-char SHA equal to the configured base",
+    "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo present",
+    "detail": "pallets/click",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo_url present",
+    "detail": "https://github.com/pallets/click.git",
+    "ok": true
+   },
+   {
+    "check": "metadata.base_tag present",
+    "detail": "8.5.1",
+    "ok": true
+   },
+   {
+    "check": "metadata.license present",
+    "detail": "BSD-3-Clause",
+    "ok": true
+   },
+   {
+    "check": "metadata.axis present",
+    "detail": "A",
+    "ok": true
+   },
+   {
+    "check": "Dockerfile asserts base SHA and pins base image by digest",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "no network use in tests (socket/urllib/requests/http)",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "test.sh makes no network calls",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "no bug-fix wording in instruction.md",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "solution touches only source files (never tests)",
+    "detail": [
+     "src/click/__init__.py",
+     "src/click/types.py"
+    ],
+    "ok": true
+   },
+   {
+    "check": "no credentials in the package",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "isolation audit: no solution line in examiner / decoy-writer prompts",
+    "detail": {
+     "calls_checked": [
+      {
+       "files_given": [],
+       "key": "ceae128eaad6",
+       "role": "examiner"
+      }
+     ],
+     "ok": true,
+     "solution_lines_probed": 50,
+     "violations": []
+    },
+    "ok": true
+   }
+  ],
+  "passed": true
+ },
+ "sufficiency": {
+  "fair": 24,
+  "judged": 24,
+  "unfair": 0,
+  "unfair_tests": []
+ },
+ "task_id": "click-a-duration-paramtype",
+ "technique_coverage": {
+  "coverage": 1.0,
+  "covered_pairs": 21,
+  "labelled_pairs": 21,
+  "matrix": {
+   "REQ-1": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 4
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-2": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-3": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-4": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-5": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-6": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-7": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-8": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-9": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   }
+  },
+  "missing": [],
+  "techniques_used": [
+   "boundary values",
+   "decision table",
+   "equivalence partitioning",
+   "negative / error cases",
+   "order / permutation",
+   "property"
+  ]
+ },
+ "traceability": {
+  "cases_per_req": {
+   "REQ-1": 4,
+   "REQ-2": 23,
+   "REQ-3": 19,
+   "REQ-4": 2,
+   "REQ-5": 10,
+   "REQ-6": 13,
+   "REQ-7": 10,
+   "REQ-8": 7,
+   "REQ-9": 2
+  },
+  "req_coverage": 1.0,
+  "reqs": 9,
+  "reqs_with_tests": 9,
+  "test_cases": 90,
+  "test_functions": 24,
+  "test_functions_mapped": 24,
+  "test_mapping": 1.0
+ },
+ "verify": {
+  "fail_to_pass": 90,
+  "pass_to_pass": 2434
+ }
+}

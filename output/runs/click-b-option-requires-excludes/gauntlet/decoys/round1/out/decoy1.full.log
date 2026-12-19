@@ -1,0 +1,128 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+.FFFF................................................................... [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+.................................................................sssssss [ 64%]
+ssssssssssssss..................ss...................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+....................................s................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+........................................                                 [100%]
+=================================== FAILURES ===================================
+__________ test_req1_sequence_sizes_and_duplicates[value3-expected3] ___________
+
+value = ['b', 'b', 'b'], expected = ('b',)
+
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            ([], ()),
+            ((), ()),
+            (["b"], ("b",)),
+            (["b", "b", "b"], ("b",)),
+            (["b", "c", "b"], ("b", "c")),
+            (["d", "c", "b", "a", "c", "d", "e"], ("d", "c", "b", "a", "e")),
+        ],
+    )
+    def test_req1_sequence_sizes_and_duplicates(value, expected):
+        """REQ-1; technique: boundary values"""
+>       assert click.Option(["--a"], requires=value).requires == expected
+E       AssertionError: assert ('b', 'b', 'b') == ('b',)
+E         
+E         Left contains 2 more items, first extra item: 'b'
+E         Use -v to get more diff
+
+tests/test_crucible_click_b_option_requires_excludes.py:109: AssertionError
+__________ test_req1_sequence_sizes_and_duplicates[value4-expected4] ___________
+
+value = ['b', 'c', 'b'], expected = ('b', 'c')
+
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            ([], ()),
+            ((), ()),
+            (["b"], ("b",)),
+            (["b", "b", "b"], ("b",)),
+            (["b", "c", "b"], ("b", "c")),
+            (["d", "c", "b", "a", "c", "d", "e"], ("d", "c", "b", "a", "e")),
+        ],
+    )
+    def test_req1_sequence_sizes_and_duplicates(value, expected):
+        """REQ-1; technique: boundary values"""
+>       assert click.Option(["--a"], requires=value).requires == expected
+E       AssertionError: assert ('b', 'c', 'b') == ('b', 'c')
+E         
+E         Left contains one more item: 'b'
+E         Use -v to get more diff
+
+tests/test_crucible_click_b_option_requires_excludes.py:109: AssertionError
+__________ test_req1_sequence_sizes_and_duplicates[value5-expected5] ___________
+
+value = ['d', 'c', 'b', 'a', 'c', 'd', ...]
+expected = ('d', 'c', 'b', 'a', 'e')
+
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            ([], ()),
+            ((), ()),
+            (["b"], ("b",)),
+            (["b", "b", "b"], ("b",)),
+            (["b", "c", "b"], ("b", "c")),
+            (["d", "c", "b", "a", "c", "d", "e"], ("d", "c", "b", "a", "e")),
+        ],
+    )
+    def test_req1_sequence_sizes_and_duplicates(value, expected):
+        """REQ-1; technique: boundary values"""
+>       assert click.Option(["--a"], requires=value).requires == expected
+E       AssertionError: assert ('d', 'c', 'b...'c', 'd', ...) == ('d', 'c', 'b', 'a', 'e')
+E         
+E         At index 4 diff: 'c' != 'e'
+E         Left contains 2 more items, first extra item: 'd'
+E         Use -v to get more diff
+
+tests/test_crucible_click_b_option_requires_excludes.py:109: AssertionError
+____________________________ test_req1_doc_example _____________________________
+
+    def test_req1_doc_example():
+        """REQ-1; technique: boundary values"""
+>       assert click.Option(["--a"], requires=["b", "c", "b"]).requires == ("b", "c")
+E       AssertionError: assert ('b', 'c', 'b') == ('b', 'c')
+E         
+E         Left contains one more item: 'b'
+E         Use -v to get more diff
+
+tests/test_crucible_click_b_option_requires_excludes.py:115: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value3-expected3]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value4-expected4]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_sequence_sizes_and_duplicates[value5-expected5]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_doc_example
+4 failed, 2531 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.71s

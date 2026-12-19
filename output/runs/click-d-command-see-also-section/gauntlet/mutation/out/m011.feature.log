@@ -1,0 +1,86 @@
+......F..FF....................                                          [100%]
+=================================== FAILURES ===================================
+________________________ test_req2_exact_error_messages ________________________
+
+    def test_req2_exact_error_messages():
+        """REQ-2; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", see_also="log")
+        assert str(exc.value) == "'see_also' must be a list of command names, not a string."
+    
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", see_also=["log", 3])
+        assert str(exc.value) == "'see_also' entries must be strings, got int."
+    
+        with pytest.raises(ValueError) as exc:
+            click.Command("x", see_also=["log", ""])
+>       assert str(exc.value) == "'see_also' entries must not be empty."
+E       assert "XX'see_also'...not be empty." == "'see_also' e...not be empty."
+E         
+E         - 'see_also' entries must not be empty.
+E         + XX'see_also' entries must not be empty.
+E         ? ++
+
+tests/test_crucible_click_d_command_see_also_section.py:160: AssertionError
+___________________________ test_req2_decision_table ___________________________
+
+    def test_req2_decision_table():
+        """REQ-2; technique: decision table"""
+        str_msg = "'see_also' must be a list of command names, not a string."
+        int_msg = "'see_also' entries must be strings, got int."
+        empty_msg = "'see_also' entries must not be empty."
+        table = [
+            ("log", TypeError, str_msg),
+            ("", TypeError, str_msg),
+            (["a"], None, None),
+            ([3], TypeError, int_msg),
+            ([""], ValueError, empty_msg),
+            (["", 3], ValueError, empty_msg),
+            ([3, ""], TypeError, int_msg),
+            (["a", "b"], None, None),
+        ]
+        for value, exc_type, msg in table:
+            if exc_type is None:
+                click.Command("x", see_also=value)
+            else:
+                with pytest.raises(exc_type) as exc:
+                    click.Command("x", see_also=value)
+                assert type(exc.value) is exc_type
+>               assert str(exc.value) == msg
+E               assert "XX'see_also'...not be empty." == "'see_also' e...not be empty."
+E                 
+E                 - 'see_also' entries must not be empty.
+E                 + XX'see_also' entries must not be empty.
+E                 ? ++
+
+tests/test_crucible_click_d_command_see_also_section.py:212: AssertionError
+______________ test_req2_first_offending_entry_wins_in_any_order _______________
+
+    def test_req2_first_offending_entry_wins_in_any_order():
+        """REQ-2; technique: order / permutation"""
+        entries = ["ok", 3, None, ""]
+    
+        def expected(entry):
+            if entry == "":
+                return ValueError, "'see_also' entries must not be empty."
+            return TypeError, f"'see_also' entries must be strings, got {type(entry).__name__}."
+    
+        for perm in itertools.permutations(entries):
+            first_bad = next(e for e in perm if e != "ok")
+            exc_type, msg = expected(first_bad)
+            with pytest.raises(exc_type) as exc:
+                click.Command("x", see_also=list(perm))
+            assert type(exc.value) is exc_type
+>           assert str(exc.value) == msg
+E           assert "XX'see_also'...not be empty." == "'see_also' e...not be empty."
+E             
+E             - 'see_also' entries must not be empty.
+E             + XX'see_also' entries must not be empty.
+E             ? ++
+
+tests/test_crucible_click_d_command_see_also_section.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_exact_error_messages
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_first_offending_entry_wins_in_any_order
+3 failed, 28 passed in 0.38s

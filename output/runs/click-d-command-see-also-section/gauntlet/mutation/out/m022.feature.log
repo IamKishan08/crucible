@@ -1,0 +1,32 @@
+.........................F.....                                          [100%]
+=================================== FAILURES ===================================
+___________________________ test_req5_limit_boundary ___________________________
+
+    def test_req5_limit_boundary():
+        """REQ-5; technique: boundary values"""
+        width = 60
+        unit = "abcd "
+        pattern = unit * 30
+        limit = width - 6 - len("sib")  # 51
+    
+        for n, full_expected in [(limit, True), (limit + 1, False)]:
+            text_help = pattern[:n]
+            assert len(text_help) == n and not text_help.endswith(" ")
+            grp = click.Group("grp")
+            sib = click.Command("sib", help=text_help)
+            grp.add_command(sib)
+            cmd = click.Command("x", see_also=["sib"])
+            gctx = click.Context(grp, info_name="grp")
+            out, fmt = _direct_render(cmd, parent_ctx=gctx, width=width)
+            assert fmt.width == width
+            rows = _see_also_lines(out)
+>           assert rows == ["  sib  " + sib.get_short_help_str(limit)]
+E           AssertionError: assert ['  sib  abcd...abcd abcd ab'] == ['  sib  abcd...abcd abcd...']
+E             
+E             At index 0 diff: '  sib  abcd abcd abcd abcd abcd abcd abcd abcd abcd abcd ab' != '  sib  abcd abcd abcd abcd abcd abcd abcd abcd abcd...'
+E             Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:608: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_limit_boundary
+1 failed, 30 passed in 0.36s

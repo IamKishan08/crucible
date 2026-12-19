@@ -1,0 +1,21 @@
+{
+ "axis": "E",
+ "llm": {
+  "cached_calls": 0,
+  "live_calls": 4,
+  "replay": false
+ },
+ "reqs": 7,
+ "task_id": "click-e-result-prompts-log",
+ "verify": {
+  "existing_at_base": 2459,
+  "fail_to_pass": 40,
+  "feature": 44,
+  "ok": false,
+  "pass_to_pass": 2434,
+  "problems": [
+   "3 feature tests already pass without the feature",
+   "1 feature tests fail with the solution"
+  ]
+ }
+}

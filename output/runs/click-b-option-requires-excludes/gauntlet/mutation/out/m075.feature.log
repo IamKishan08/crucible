@@ -1,0 +1,47 @@
+................FFF..................................................... [ 71%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+___________ test_req2_secondary_opts_used_when_opts_empty_as_target ____________
+
+    def test_req2_secondary_opts_used_when_opts_empty_as_target():
+        """REQ-2; technique: equivalence partitioning"""
+        debug = _secondary_only_flag(["--debug/--no-debug"])
+        cli = _cmd(click.Option(["--a"], requires=["debug"]), debug)
+        r = CliRunner().invoke(cli, ["--a", "x"])
+        assert r.exit_code == 2
+>       assert "Error: Option '--a' requires option '--no-debug'." in r.output
+E       assert "Error: Option '--a' requires option '--no-debug'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Option '--a' requires option 'debug'.\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Option '--a' requires option 'debug'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:149: AssertionError
+________________ test_req2_first_of_two_secondary_opts_is_used _________________
+
+    def test_req2_first_of_two_secondary_opts_is_used():
+        """REQ-2; technique: equivalence partitioning"""
+        debug = _secondary_only_flag(["--debug/--no-debug", "--dbg/--no-dbg"])
+        cli = _cmd(click.Option(["--a"], requires=["debug"]), debug)
+        r = CliRunner().invoke(cli, ["--a", "x"])
+        assert r.exit_code == 2
+>       assert "Error: Option '--a' requires option '--no-debug'." in r.output
+E       assert "Error: Option '--a' requires option '--no-debug'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Option '--a' requires option 'debug'.\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Option '--a' requires option 'debug'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:160: AssertionError
+______________ test_req2_secondary_opts_used_for_declaring_option ______________
+
+    def test_req2_secondary_opts_used_for_declaring_option():
+        """REQ-2; technique: equivalence partitioning"""
+        debug = _secondary_only_flag(["--debug/--no-debug"], requires=["b"])
+        cli = _cmd(debug, click.Option(["--b"]))
+        r = CliRunner().invoke(cli, ["--no-debug"])
+        assert r.exit_code == 2
+>       assert "Error: Option '--no-debug' requires option '--b'." in r.output
+E       assert "Error: Option '--no-debug' requires option '--b'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Option 'debug' requires option '--b'.\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Option 'debug' requires option '--b'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_secondary_opts_used_when_opts_empty_as_target
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_first_of_two_secondary_opts_is_used
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_secondary_opts_used_for_declaring_option
+3 failed, 98 passed in 0.32s

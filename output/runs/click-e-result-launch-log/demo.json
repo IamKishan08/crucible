@@ -1,0 +1,80 @@
+{
+ "task_id": "click-e-result-launch-log",
+ "files": {
+  "demo.py": "import sys\n\nimport click\nfrom click.testing import CliRunner\n\n\n@click.command()\n@click.argument(\"urls\", nargs=-1)\n@click.option(\"--wait\", is_flag=True)\n@click.option(\"--locate\", is_flag=True)\ndef cli(urls, wait, locate):\n    for u in urls:\n        rc = click.launch(u, wait=wait, locate=locate)\n        click.echo(f\"launched {u} -> {rc}\")\n\n\nif __name__ == \"__main__\":\n    result = CliRunner().invoke(cli, sys.argv[1:])\n    print(result.output, end=\"\")\n    print(f\"{len(result.launches)} launch call(s) recorded\")\n    for call in result.launches:\n        print(call)\n"
+ },
+ "before": [
+  {
+   "title": "Two URLs recorded in order",
+   "argv": [
+    "python",
+    "demo.py",
+    "https://example.com",
+    "https://example.org"
+   ],
+   "exit": 1,
+   "stdout": "launched https://example.com -> 0\nlaunched https://example.org -> 0\n",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 20, in <module>\n    print(f\"{len(result.launches)} launch call(s) recorded\")\n                 ^^^^^^^^^^^^^^^\nAttributeError: 'Result' object has no attribute 'launches'\n"
+  },
+  {
+   "title": "Locate a file with wait",
+   "argv": [
+    "python",
+    "demo.py",
+    "--locate",
+    "--wait",
+    "/tmp/report.txt"
+   ],
+   "exit": 1,
+   "stdout": "launched /tmp/report.txt -> 1\n",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 20, in <module>\n    print(f\"{len(result.launches)} launch call(s) recorded\")\n                 ^^^^^^^^^^^^^^^\nAttributeError: 'Result' object has no attribute 'launches'\n"
+  },
+  {
+   "title": "No launches gives an empty record",
+   "argv": [
+    "python",
+    "demo.py"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 20, in <module>\n    print(f\"{len(result.launches)} launch call(s) recorded\")\n                 ^^^^^^^^^^^^^^^\nAttributeError: 'Result' object has no attribute 'launches'\n"
+  }
+ ],
+ "after": [
+  {
+   "title": "Two URLs recorded in order",
+   "argv": [
+    "python",
+    "demo.py",
+    "https://example.com",
+    "https://example.org"
+   ],
+   "exit": 0,
+   "stdout": "launched https://example.com -> 0\nlaunched https://example.org -> 0\n2 launch call(s) recorded\nLaunchCall(url='https://example.com', wait=False, locate=False)\nLaunchCall(url='https://example.org', wait=False, locate=False)\n",
+   "stderr": ""
+  },
+  {
+   "title": "Locate a file with wait",
+   "argv": [
+    "python",
+    "demo.py",
+    "--locate",
+    "--wait",
+    "/tmp/report.txt"
+   ],
+   "exit": 0,
+   "stdout": "launched /tmp/report.txt -> 0\n1 launch call(s) recorded\nLaunchCall(url='/tmp/report.txt', wait=True, locate=True)\n",
+   "stderr": ""
+  },
+  {
+   "title": "No launches gives an empty record",
+   "argv": [
+    "python",
+    "demo.py"
+   ],
+   "exit": 0,
+   "stdout": "0 launch call(s) recorded\n",
+   "stderr": ""
+  }
+ ]
+}

@@ -1,0 +1,486 @@
+e_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command c>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+_______________ test_req4_cycle_via_decorator_uses_display_names _______________
+
+    def test_req4_cycle_via_decorator_uses_display_names():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:359: Failed
+_____________ test_req4_boundaries_chains_diamonds_and_long_cycles _____________
+
+    def test_req4_boundaries_chains_diamonds_and_long_cycles():
+        """REQ-4; technique: boundary values"""
+        # no edges
+        click.Command("c", params=[click.Option(["--a"])])
+        # single edge
+        click.Command(
+            "c", params=[click.Option(["--a"], requires="b"), click.Option(["--b"])]
+        )
+        # chain a -> b -> c
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires="b"),
+                click.Option(["--b"], requires="c"),
+                click.Option(["--c"]),
+            ],
+        )
+        # diamond
+>       click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires=["b", "c"]),
+                click.Option(["--b"], requires="d"),
+                click.Option(["--c"], requires="d"),
+                click.Option(["--d"]),
+            ],
+        )
+
+tests/test_crucible_click_b_option_requires_excludes.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command c>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+____________________ test_req5_sources_equivalence_classes _____________________
+
+    def test_req5_sources_equivalence_classes():
+        """REQ-5; technique: equivalence partitioning"""
+        r = CliRunner()
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+__________________ test_req6_standalone_output_and_exit_code ___________________
+
+    def test_req6_standalone_output_and_exit_code():
+        """REQ-6; technique: negative / error cases"""
+>       res = CliRunner().invoke(_demo_cli(), ["--password", "x"])
+                                 ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:543: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+_________________________ test_req6_raises_usage_error _________________________
+
+    def test_req6_raises_usage_error():
+        """REQ-6; technique: negative / error cases"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:553: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+_____________________ test_req7_excludes_violation_output ______________________
+
+    def test_req7_excludes_violation_output():
+        """REQ-7; technique: negative / error cases"""
+>       res = CliRunner().invoke(_demo_cli(), ["--user", "u", "--token", "t", "--password", "p"])
+                                 ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:605: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+______________ test_req7_excludes_decision_table[True-True-True] _______________
+
+a_given = True, c_given = True, expect_error = True
+
+    @pytest.mark.parametrize(
+        "a_given, c_given, expect_error",
+        [(False, False, False), (False, True, False), (True, False, False), (True, True, True)],
+    )
+    def test_req7_excludes_decision_table(a_given, c_given, expect_error):
+        """REQ-7; technique: decision table"""
+    
+        @click.command()
+        @click.option("--a", excludes="c")
+        @click.option("--c", default="dflt")
+        def cli(a, c):
+            click.echo("ok")
+    
+        args = []
+        if a_given:
+            args += ["--a", "1"]
+        if c_given:
+            args += ["--c", "1"]
+        res = CliRunner().invoke(cli, args)
+        if expect_error:
+>           assert res.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:667: AssertionError
+________________ test_req8_sequence_of_invocations_independent _________________
+
+    def test_req8_sequence_of_invocations_independent():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:681: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+___________________ test_req8_resilient_parsing_skips_checks ___________________
+
+    def test_req8_resilient_parsing_skips_checks():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:699: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+_______________ test_req8_constraint_reported_before_extra_args ________________
+
+    def test_req8_constraint_reported_before_extra_args():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:742: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+>           for name in (*requires, *excludes):
+                        ^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Value after * must be an iterable, not NoneType
+
+src/click/core.py:1109: TypeError
+___________ test_req8_reported_violation_independent_of_token_order ____________
+
+    def test_req8_reported_violation_independent_of_token_order():
+        """REQ-8; technique: order / permutation"""
+    
+        @click.command()
+        @click.option("--a", requires="x", excludes="y")
+        @click.option("--b", excludes="a")
+        @click.option("--x")
+        @click.option("--y")
+        def cli(a, b, x, y):
+            click.echo("ok")
+    
+        tokens = [["--a", "1"], ["--b", "2"], ["--y", "3"]]
+        for perm in itertools.permutations(tokens):
+            args = [t for pair in perm for t in pair]
+            res = CliRunner().invoke(cli, args)
+>           assert res.exit_code == 2, args
+E           AssertionError: ['--a', '1', '--b', '2', '--y', '3']
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:769: AssertionError
+_____________ test_req8_group_and_subcommand_checked_independently _____________
+
+    def test_req8_group_and_subcommand_checked_independently():
+        """REQ-8; technique: state / sequence"""
+    
+        @click.group()
+        @click.option("--t")
+        def grp(t):
+            pass
+    
+        @grp.command()
+        @click.option("--s", requires="t")
+        @click.option("--t")
+        def sub(s, t):
+            click.echo("sub ok")
+    
+        r = CliRunner()
+        res = r.invoke(grp, ["--t", "1", "sub", "--s", "2"])
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:789: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_normalization_equivalence_classes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_decorator_pass_through
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_long_and_dashed_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_bool_flag_with_secondary_uses_first_opt
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_group_construction_validates
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_valid_declarations_accepted_in_every_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_sources_equivalence_classes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_raises_usage_error
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_violation_output
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_decision_table[True-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_sequence_of_invocations_independent
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_constraint_reported_before_extra_args
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_reported_violation_independent_of_token_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_group_and_subcommand_checked_independently
+20 failed, 50 passed in 1.35s

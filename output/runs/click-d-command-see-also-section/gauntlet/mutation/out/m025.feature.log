@@ -1,0 +1,320 @@
+............F.F.F.F.FFFFFF.....                                          [100%]
+=================================== FAILURES ===================================
+____________________ test_req3_repeated_help_render_stable _____________________
+
+    def test_req3_repeated_help_render_stable():
+        """REQ-3; technique: state / sequence"""
+        cli, status = _vcs(["log", "push", "docs"])
+        runner = CliRunner()
+        first = runner.invoke(cli, ["status", "--help"])
+        second = runner.invoke(cli, ["status", "--help"])
+        third = runner.invoke(cli, ["status", "--help"])
+>       assert first.exit_code == second.exit_code == third.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'limit' is not defined")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:287: AssertionError
+_______________________ test_req3_example3_before_epilog _______________________
+
+    def test_req3_example3_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+        cli, _ = _vcs([])
+    
+        @cli.command(see_also=["log"], epilog="Run with care.")
+        def reset():
+            """Reset state."""
+    
+        result = CliRunner().invoke(cli, ["reset", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'limit' is not defined")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:319: AssertionError
+_______________________ test_req4_example1_exact_output ________________________
+
+    def test_req4_example1_exact_output():
+        """REQ-4; technique: equivalence partitioning"""
+        cli, status = _vcs(["log", "push", "docs", "log"])
+        assert status.see_also == ["log", "push", "docs"]
+        result = CliRunner().invoke(cli, ["status", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'limit' is not defined")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:348: AssertionError
+______________________ test_req4_boundary_empty_one_many _______________________
+
+    def test_req4_boundary_empty_one_many():
+        """REQ-4; technique: boundary values"""
+        runner = CliRunner()
+    
+        cli_none, _ = _vcs([])
+        out_empty = runner.invoke(cli_none, ["status", "--help"]).output
+        assert "See also" not in out_empty
+        assert out_empty.endswith("  --help  Show this message and exit.\n")
+    
+        cli_one, _ = _vcs(["log"])
+        out_one = runner.invoke(cli_one, ["status", "--help"]).output
+>       assert _see_also_lines(out_one) == ["  log  Show commit logs."]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:400: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = ''
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+____________________ test_req4_rows_follow_attribute_order _____________________
+
+    def test_req4_rows_follow_attribute_order():
+        """REQ-4; technique: order / permutation"""
+        expected_line = {
+            "log": "  log   Show commit logs.",
+            "push": "  push  Upload local commits.",
+            "docs": "  docs",
+        }
+        for perm in itertools.permutations(["log", "push", "docs"]):
+            cli, status = _vcs(list(perm))
+            result = CliRunner().invoke(cli, ["status", "--help"])
+>           assert result.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result NameError("name 'limit' is not defined")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:451: AssertionError
+___________________________ test_req5_decision_table ___________________________
+
+    def test_req5_decision_table():
+        """REQ-5; technique: decision table"""
+        grp = click.Group("grp")
+        sib = click.Command("sib", help="Sibling help.")
+        grp.add_command(sib)
+    
+        # no parent context
+        cmd = click.Command("x", see_also=["sib"])
+        text, _ = _direct_render(cmd)
+        assert _see_also_lines(text) == ["  sib"]
+    
+        # parent command is not a Group
+        pctx = click.Context(click.Command("p", help="P."), info_name="p")
+        text, _ = _direct_render(cmd, parent_ctx=pctx)
+        assert _see_also_lines(text) == ["  sib"]
+    
+        # parent is a Group, lookup returns None
+        gctx = click.Context(grp, info_name="grp")
+        cmd_missing = click.Command("x", see_also=["nope"])
+        text, _ = _direct_render(cmd_missing, parent_ctx=gctx)
+        assert _see_also_lines(text) == ["  nope"]
+    
+        # parent is a Group, lookup finds a command
+>       text, fmt = _direct_render(cmd, parent_ctx=gctx)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:484: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:58: in _direct_render
+    cmd.format_see_also(ctx, formatter)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command x>, ctx = <click.core.Context object at 0x728ebe478f50>
+formatter = <click.formatting.HelpFormatter object at 0x728ebe478b00>
+
+    def format_see_also(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the "See also" section into the formatter if
+        :attr:`see_also` is not empty. Names matching a sibling command in
+        the parent group are shown with that command's short help.
+        """
+        if not self.see_also:
+            return
+    
+        parent_group: Group | None = None
+    
+        if ctx.parent is not None and isinstance(ctx.parent.command, Group):
+            parent_group = ctx.parent.command
+    
+        pass
+        rows = []
+    
+        for name in self.see_also:
+            help = ""
+    
+            if parent_group is not None:
+                assert ctx.parent is not None
+                cmd = parent_group.get_command(ctx.parent, name)
+    
+                if cmd is not None:
+>                   help = cmd.get_short_help_str(limit)
+                                                  ^^^^^
+E                   NameError: name 'limit' is not defined
+
+src/click/core.py:1331: NameError
+_________________________ test_req5_description_kinds __________________________
+
+    def test_req5_description_kinds():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command(see_also=["shorth", "derived", "dep", "nohelp", "hid", "me"])
+        def me():
+            """Me command."""
+    
+        @cli.command(short_help="Short one.")
+        def shorth():
+            """Long help that is not shown."""
+    
+        @cli.command()
+        def derived():
+            """Derived text."""
+    
+        @cli.command(deprecated=True)
+        def dep():
+            """Old thing."""
+    
+        @cli.command()
+        def nohelp():
+            pass
+    
+        @cli.command(hidden=True)
+        def hid():
+            """Secret."""
+    
+        result = CliRunner().invoke(cli, ["me", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'limit' is not defined")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:522: AssertionError
+_______________ test_req5_only_immediate_parent_and_exact_lookup _______________
+
+    def test_req5_only_immediate_parent_and_exact_lookup():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(context_settings={"token_normalize_func": str.lower})
+        def top():
+            pass
+    
+        @top.command()
+        def toplevel():
+            """Top level command."""
+    
+        @top.group()
+        def sub():
+            pass
+    
+        @sub.command()
+        def sib():
+            """Sibling."""
+    
+        @sub.command(see_also=["toplevel", "sib", "SIB"])
+        def x():
+            pass
+    
+        result = CliRunner().invoke(top, ["sub", "x", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'limit' is not defined")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:561: AssertionError
+_________________ test_req5_command_collection_parent_resolves _________________
+
+    def test_req5_command_collection_parent_resolves():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def src():
+            pass
+    
+        @src.command()
+        def sib():
+            """Sibling help."""
+    
+        @src.command(see_also=["sib"])
+        def x():
+            pass
+    
+        cc = click.CommandCollection(sources=[src])
+        result = CliRunner().invoke(cc, ["x", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name 'limit' is not defined")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:586: AssertionError
+___________________________ test_req5_limit_boundary ___________________________
+
+    def test_req5_limit_boundary():
+        """REQ-5; technique: boundary values"""
+        width = 60
+        unit = "abcd "
+        pattern = unit * 30
+        limit = width - 6 - len("sib")  # 51
+    
+        for n, full_expected in [(limit, True), (limit + 1, False)]:
+            text_help = pattern[:n]
+            assert len(text_help) == n and not text_help.endswith(" ")
+            grp = click.Group("grp")
+            sib = click.Command("sib", help=text_help)
+            grp.add_command(sib)
+            cmd = click.Command("x", see_also=["sib"])
+            gctx = click.Context(grp, info_name="grp")
+>           out, fmt = _direct_render(cmd, parent_ctx=gctx, width=width)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:605: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:58: in _direct_render
+    cmd.format_see_also(ctx, formatter)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command x>, ctx = <click.core.Context object at 0x728ebe4d1670>
+formatter = <click.formatting.HelpFormatter object at 0x728ebe4d11c0>
+
+    def format_see_also(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the "See also" section into the formatter if
+        :attr:`see_also` is not empty. Names matching a sibling command in
+        the parent group are shown with that command's short help.
+        """
+        if not self.see_also:
+            return
+    
+        parent_group: Group | None = None
+    
+        if ctx.parent is not None and isinstance(ctx.parent.command, Group):
+            parent_group = ctx.parent.command
+    
+        pass
+        rows = []
+    
+        for name in self.see_also:
+            help = ""
+    
+            if parent_group is not None:
+                assert ctx.parent is not None
+                cmd = parent_group.get_command(ctx.parent, name)
+    
+                if cmd is not None:
+>                   help = cmd.get_short_help_str(limit)
+                                                  ^^^^^
+E                   NameError: name 'limit' is not defined
+
+src/click/core.py:1331: NameError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_repeated_help_render_stable
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_example3_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_boundary_empty_one_many
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_rows_follow_attribute_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_description_kinds
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_only_immediate_parent_and_exact_lookup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_command_collection_parent_resolves
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_limit_boundary
+10 failed, 21 passed in 0.52s

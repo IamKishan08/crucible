@@ -1,0 +1,133 @@
+....................................FF.FFF..................             [100%]
+=================================== FAILURES ===================================
+__________________ test_req5_help_matches_documented_example ___________________
+
+    def test_req5_help_matches_documented_example():
+        """REQ-5; technique: equivalence partitioning"""
+        cli = _build({"ls": "list", "rm": "remove", "l": "list"})
+        res = CliRunner().invoke(cli, ["--help"])
+        assert res.exit_code == 0
+>       assert res.output == (
+            "Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n"
+            "  Manage items.\n\n"
+            "Options:\n"
+            "  --help  Show this message and exit.\n\n"
+            "Commands:\n"
+            "  list (ls, l)  List all items.\n"
+            "  remove (rm)   Remove an item.\n"
+        )
+E       AssertionError: assert 'Usage: cli [...ve an item.\n' == 'Usage: cli [...ve an item.\n'
+E         
+E         Skipping 112 identical leading characters in diff, use -v to show
+E           s:
+E         -   list (ls, l)  List all items.
+E         ?        ^^^^^^^
+E         +   list    List all items.
+E         ?        ^...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_crucible_click_c_group_command_aliases.py:412: AssertionError
+_______________ test_req5_hidden_command_and_its_aliases_omitted _______________
+
+    def test_req5_hidden_command_and_its_aliases_omitted():
+        """REQ-5; technique: equivalence partitioning"""
+        cli = _build({"sx": "secret", "ls": "list"})
+    
+        @cli.command(hidden=True)
+        def secret():
+            """Top secret."""
+    
+        res = CliRunner().invoke(cli, ["--help"])
+        assert res.exit_code == 0
+        assert "secret" not in res.output
+        assert "sx" not in res.output
+        assert "Top secret." not in res.output
+>       assert _line_starting(res.output, "  list (ls)") is not None
+E       AssertionError: assert None is not None
+E        +  where None = _line_starting('Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n  Manage items.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  list    List all items.\n  remove  Remove an item.\n', '  list (ls)')
+E        +    where 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n  Manage items.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  list    List all items.\n  remove  Remove an item.\n' = <Result okay>.output
+
+tests/test_crucible_click_c_group_command_aliases.py:436: AssertionError
+_____________ test_req5_zero_one_many_aliases[aliases1-list (ls)] ______________
+
+aliases = {'ls': 'list'}, expected_first_col = 'list (ls)'
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+        cli = _build(aliases)
+        res = CliRunner().invoke(cli, ["--help"])
+        assert res.exit_code == 0
+        list_line = _line_starting(res.output, "  list")
+        assert list_line is not None
+        assert "List all items." in list_line
+        if expected_first_col is None:
+            assert "(" not in list_line
+        else:
+>           assert list_line.startswith("  " + expected_first_col + "  ")
+E           AssertionError: assert False
+E            +  where False = <built-in method startswith of str object at 0x774d45588030>((('  ' + 'list (ls)') + '  '))
+E            +    where <built-in method startswith of str object at 0x774d45588030> = '  list    List all items.'.startswith
+
+tests/test_crucible_click_c_group_command_aliases.py:458: AssertionError
+___________ test_req5_zero_one_many_aliases[aliases2-list (a, b, c)] ___________
+
+aliases = {'a': 'list', 'b': 'list', 'c': 'list'}
+expected_first_col = 'list (a, b, c)'
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+        cli = _build(aliases)
+        res = CliRunner().invoke(cli, ["--help"])
+        assert res.exit_code == 0
+        list_line = _line_starting(res.output, "  list")
+        assert list_line is not None
+        assert "List all items." in list_line
+        if expected_first_col is None:
+            assert "(" not in list_line
+        else:
+>           assert list_line.startswith("  " + expected_first_col + "  ")
+E           AssertionError: assert False
+E            +  where False = <built-in method startswith of str object at 0x774d455883a0>((('  ' + 'list (a, b, c)') + '  '))
+E            +    where <built-in method startswith of str object at 0x774d455883a0> = '  list    List all items.'.startswith
+
+tests/test_crucible_click_c_group_command_aliases.py:458: AssertionError
+________________ test_req5_alias_order_follows_insertion_order _________________
+
+    def test_req5_alias_order_follows_insertion_order():
+        """REQ-5; technique: order / permutation"""
+        items = [("ls", "list"), ("rm", "remove"), ("l", "list")]
+        for perm in itertools.permutations(items):
+            cli = _build(dict(perm))
+            res = CliRunner().invoke(cli, ["--help"])
+            list_aliases = [a for a, t in perm if t == "list"]
+            expected = "  list (" + ", ".join(list_aliases) + ")"
+>           assert _line_starting(res.output, expected) is not None
+E           AssertionError: assert None is not None
+E            +  where None = _line_starting('Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n  Manage items.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  list    List all items.\n  remove  Remove an item.\n', '  list (ls, l)')
+E            +    where 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n  Manage items.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  list    List all items.\n  remove  Remove an item.\n' = <Result okay>.output
+
+tests/test_crucible_click_c_group_command_aliases.py:473: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_help_matches_documented_example
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_hidden_command_and_its_aliases_omitted
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases1-list (ls)]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases2-list (a, b, c)]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_alias_order_follows_insertion_order
+5 failed, 55 passed in 1.08s

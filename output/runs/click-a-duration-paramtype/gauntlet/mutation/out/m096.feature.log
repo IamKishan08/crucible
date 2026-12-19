@@ -1,0 +1,15 @@
+...F.................................................................... [ 80%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+________________________________ test_req1_repr ________________________________
+
+    def test_req1_repr():
+        """REQ-1; technique: equivalence partitioning"""
+>       assert repr(click.Duration()) == "Duration"
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: __repr__ returned non-string (type NoneType)
+
+tests/test_crucible_click_a_duration_paramtype.py:70: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr - Ty...
+1 failed, 89 passed in 0.14s

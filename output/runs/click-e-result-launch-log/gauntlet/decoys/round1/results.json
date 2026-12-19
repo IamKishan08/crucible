@@ -1,0 +1,63 @@
+{
+ "decoy0": {
+  "failure_details": {
+   "tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values": "fake_open = []\n\n    def test_req4_url_boundary_values(fake_open):\n        \"\"\"REQ-4; technique: boundary values\"\"\"\n        LaunchCall = _LC()\n        long_url = \"x\" * 10000\n        values = [\"\", \" \", long_url, None, 123, b\"bytes\"]\n    \n        @click.command()\n        def cli():\n            for v in values:\n                click.launch(v)\n    \n        result = CliRunner().invoke(cli)\n        assert result.exit_code == 0\n        assert result.exception is None\n>       assert result.launches == [LaunchCall(v, False, False) for v in values]\nE       AssertionError: assert [LaunchCall(u...locate=Fal"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9583333333333334,
+   "reward_below_1": true
+  },
+  "id": "decoy0",
+  "outcomes_count": 2483
+ },
+ "decoy1": {
+  "failure_details": {
+   "tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates": "fake_open = []\n\n    def test_req7_catch_exceptions_false_propagates(fake_open):\n        \"\"\"REQ-7; technique: negative / error cases\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def broken():\n            click.launch(\"inside\", locate=True)\n            raise RuntimeError(\"boom\")\n    \n        runner = CliRunner()\n        with pytest.raises(RuntimeError, match=\"boom\"):\n            runner.invoke(broken, catch_exceptions=False)\n        # intercepted during invoke: open_url was not used\n        assert fake_open == []\n        # interception ended before the exception left invoke",
+   "tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates": "fake_open = []\n\n    def test_req8_after_raising_invoke_delegates(fake_open):\n        \"\"\"REQ-8; technique: negative / error cases\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def failing():\n            click.launch(\"first\", wait=True)\n            raise KeyError(\"k\")\n    \n        runner = CliRunner()\n        with pytest.raises(KeyError):\n            runner.invoke(failing, catch_exceptions=False)\n        assert fake_open == []\n    \n>       assert click.termui.launch(\"p\", wait=False, locate=False) == SENTINEL\nE       AssertionError: assert 0 == 42\nE        +  where 0 = <func",
+   "tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept": "fake_open = []\n\n    def test_req8_isolation_does_not_intercept(fake_open):\n        \"\"\"REQ-8; technique: state / sequence\"\"\"\n        LaunchCall = _LC()\n        rcs = []\n    \n        @click.command()\n        def cli():\n            rcs.append(click.launch(\"u\", wait=True))\n    \n        runner = CliRunner()\n        r = runner.invoke(cli)\n        assert r.launches == [LaunchCall(\"u\", True, False)]\n        assert rcs == [0]\n        assert fake_open == []\n    \n        with runner.isolation():\n            rv = click.launch(\"x\", wait=True, locate=True)\n>       assert rv == SENTINEL\nE       assert 0 == 4",
+   "tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression": "fake_open = []\n\n    def test_req8_launch_outside_invoke_unchanged_regression(fake_open):\n        \"\"\"REQ-8; technique: state / sequence\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def cli():\n            click.launch(\"u\", wait=True, locate=True)\n    \n        runner = CliRunner()\n        result = runner.invoke(cli)\n        assert result.launches == [LaunchCall(\"u\", True, True)]\n        assert fake_open == []\n    \n        # after invoke returns: delegation restored\n>       assert click.launch(\"x\", wait=True, locate=False) == SENTINEL\nE       AssertionError: assert 0 == 42\nE"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates",
+    "tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates",
+    "tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept",
+    "tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.8333333333333334,
+   "reward_below_1": true
+  },
+  "id": "decoy1",
+  "outcomes_count": 2483
+ },
+ "decoy2": {
+  "failure_details": {
+   "tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings": "fake_open = []\n\n    def test_req7_decision_table_endings(fake_open):\n        \"\"\"REQ-7; technique: decision table\"\"\"\n        LaunchCall = _LC()\n        expected_codes = {\n            \"return\": 0,\n            \"ctx_exit\": 3,\n            \"sysexit\": 4,\n            \"usage\": 2,\n            \"error\": 1,\n        }\n        for ending in (\"return\", \"ctx_exit\", \"sysexit\", \"usage\", \"abort\", \"error\"):\n            results = {}\n            for do_launch in (True, False):\n                r = CliRunner().invoke(\n                    _make_cmd(ending, do_launch), [], standalone_mode=(ending != \"return\")\n          ",
+   "tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception": "fake_open = []\n\n    def test_req7_usage_error_and_unexpected_exception(fake_open):\n        \"\"\"REQ-7; technique: negative / error cases\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def failing():\n            click.launch(\"a.html\", wait=True)\n            raise click.UsageError(\"nope\")\n    \n        runner = CliRunner()\n        r = runner.invoke(failing)\n        assert r.exit_code == 2\n        assert \"nope\" in r.output\n>       assert r.launches == [LaunchCall(url=\"a.html\", wait=True, locate=False)]\nE       AssertionError: assert [] == [LaunchCall(u...locate=False)]\nE        ",
+   "tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates": "fake_open = [(('p',), {'locate': False, 'wait': False})]\n\n    def test_req8_after_raising_invoke_delegates(fake_open):\n        \"\"\"REQ-8; technique: negative / error cases\"\"\"\n        LaunchCall = _LC()\n    \n        @click.command()\n        def failing():\n            click.launch(\"first\", wait=True)\n            raise KeyError(\"k\")\n    \n        runner = CliRunner()\n        with pytest.raises(KeyError):\n            runner.invoke(failing, catch_exceptions=False)\n        assert fake_open == []\n    \n        assert click.termui.launch(\"p\", wait=False, locate=False) == SENTINEL\n        assert fake_open"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings",
+    "tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception",
+    "tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.875,
+   "reward_below_1": true
+  },
+  "id": "decoy2",
+  "outcomes_count": 2483
+ }
+}

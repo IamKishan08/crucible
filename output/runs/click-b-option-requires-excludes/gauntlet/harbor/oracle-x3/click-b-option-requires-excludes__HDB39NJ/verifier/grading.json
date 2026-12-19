@@ -1,0 +1,8 @@
+{
+ "reward": 1.0,
+ "feature_total": 101,
+ "feature_passed": 101,
+ "feature_failed": [],
+ "regression_total": 2434,
+ "regression_failed": []
+}

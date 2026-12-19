@@ -1,0 +1,204 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ed4cef3 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1076,6 +1076,126 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        pass
++
++    def _validate_option_constraints(self) -> None:
++        """Validate the ``requires`` and ``excludes`` declarations of the
++        command's options, raising :exc:`ValueError` on invalid names,
++        contradictions, or cycles in ``requires``.
++        """
++        options = [p for p in self.params if isinstance(p, Option)]
++
++        if not any(
++            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
++        ):
++            return
++
++        by_name: dict[str, Option] = {}
++
++        for o in options:
++            by_name.setdefault(o.name, o)
++
++        for o in options:
++            requires = getattr(o, "requires", ())
++            excludes = getattr(o, "excludes", ())
++
++            for name in (*requires, *excludes):
++                if name == o.name:
++                    raise ValueError(
++                        f"Option '{_option_display_name(o)}' cannot require or"
++                        " exclude itself."
++                    )
++
++                if name not in by_name:
++                    raise ValueError(
++                        f"Option '{_option_display_name(o)}' refers to unknown"
++                        f" option '{name}'."
++                    )
++
++            for name in requires:
++                if name in excludes:
++                    raise ValueError(
++                        f"Option '{_option_display_name(o)}' cannot both require"
++                        " and exclude option"
++                        f" '{_option_display_name(by_name[name])}'."
++                    )
++
++        state: dict[int, int] = {}
++        stack: list[Option] = []
++
++        def visit(o: Option) -> None:
++            state[id(o)] = 1
++            stack.append(o)
++
++            for name in getattr(o, "requires", ()):
++                target = by_name[name]
++                target_state = state.get(id(target))
++
++                if target_state == 1:
++                    start = next(i for i, x in enumerate(stack) if x is target)
++                    cycle = [*stack[start:], target]
++                    chain = " -> ".join(f"'{_option_display_name(x)}'" for x in cycle)
++                    raise ValueError(f"Cycle detected in 'requires': {chain}.")
++
++                if target_state is None:
++                    visit(target)
++
++            stack.pop()
++            state[id(o)] = 2
++
++        for o in options:
++            if id(o) not in state:
++                visit(o)
++
++    def _check_option_constraints(self, ctx: Context) -> None:
++        """Enforce ``requires`` and ``excludes`` of the command's options
++        against the values the user actually supplied.
++        """
++        options = [p for p in self.params if isinstance(p, Option)]
++
++        if not any(
++            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
++        ):
++            return
++
++        by_name: dict[str, Option] = {}
++
++        for o in options:
++            by_name.setdefault(o.name, o)
++
++        supplied_sources = (
++            ParameterSource.COMMANDLINE,
++            ParameterSource.ENVIRONMENT,
++            ParameterSource.PROMPT,
++        )
++
++        def supplied(name: str) -> bool:
++            return ctx.get_parameter_source(name) in supplied_sources
++
++        for o in options:
++            if not supplied(o.name):
++                continue
++
++            for name in getattr(o, "requires", ()):
++                if not supplied(name):
++                    ctx.fail(
++                        _("Option '{opt}' requires option '{other}'.").format(
++                            opt=_option_display_name(o),
++                            other=_option_display_name(by_name[name]),
++                        )
++                    )
++
++            for name in getattr(o, "excludes", ()):
++                if supplied(name):
++                    ctx.fail(
++                        _(
++                            "Option '{opt}' cannot be used together with"
++                            " option '{other}'."
++                        ).format(
++                            opt=_option_display_name(o),
++                            other=_option_display_name(by_name[name]),
++                        )
++                    )
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1384,6 +1504,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._check_option_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2196,6 +2319,32 @@ class CommandCollection(Group):
+         return sorted(rv)
+ 
+ 
++def _option_display_name(option: Option) -> str:
++    """Return the name used to show an option in constraint messages."""
++    if option.opts:
++        return option.opts[0]
++
++    if option.secondary_opts:
++        return option.secondary_opts[0]
++
++    return option.name
++
++
++def _normalize_option_names(
++    value: str | cabc.Sequence[str] | None,
++) -> tuple[str, ...]:
++    """Normalize a ``requires`` / ``excludes`` value to a tuple of unique
++    names, keeping the first occurrence order.
++    """
++    if value is None:
++        return ()
++
++    if isinstance(value, str):
++        return (value,)
++
++    return tuple(dict.fromkeys(value))
++
++
+ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+     """Check if the value is iterable but not a string. Raises a type
+     error, or return an iterator over the value.
+@@ -2979,6 +3128,8 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    requires: tuple[str, ...]
++    excludes: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3150,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3163,11 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        #: Names of options that must also be supplied when this one is.
++        self.requires = _normalize_option_names(requires)
++        #: Names of options that must not be supplied together with this one.
++        self.excludes = _normalize_option_names(excludes)
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:

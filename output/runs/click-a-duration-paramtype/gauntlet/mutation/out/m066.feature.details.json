@@ -1,0 +1,3 @@
+{
+ "tests/test_crucible_click_a_duration_paramtype.py::test_req4_timedelta_passthrough_and_str_conversion": "def test_req4_timedelta_passthrough_and_str_conversion():\n        \"\"\"REQ-4; technique: equivalence partitioning\"\"\"\n        d = click.Duration(max=td(hours=1))\n        value = td(hours=5)\n>       assert d.convert(value, None, None) is value\nE       assert None is datetime.timedelta(seconds=18000)\nE        +  where None = convert(datetime.timedelta(seconds=18000), None, None)\nE        +    where convert = <Duration x<=1h>.convert\n\ntests/test_crucible_click_a_duration_paramtype.py:217: AssertionError"
+}

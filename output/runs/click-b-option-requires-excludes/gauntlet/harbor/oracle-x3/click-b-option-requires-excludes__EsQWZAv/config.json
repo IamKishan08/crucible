@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-b-option-requires-excludes"
+    },
+    "trial_name": "click-b-option-requires-excludes__EsQWZAv",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/gauntlet/harbor/oracle-x3",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ddd4b925-2141-40df-91c3-621a47bc07ec"
+}

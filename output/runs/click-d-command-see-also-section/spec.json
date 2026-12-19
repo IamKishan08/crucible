@@ -1,0 +1,109 @@
+{
+ "_context_modules": [
+  "click.core"
+ ],
+ "_llm_key": "e26062df43d6ff8bd801049b889dd55cf6e7e5f4b0700b97cf0bdd3dd31ca568",
+ "demo": {
+  "commands": [
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "status",
+     "--help"
+    ],
+    "title": "See also section with resolved and unresolved names"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "log",
+     "--help"
+    ],
+    "title": "See also section placed before the epilog"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--help"
+    ],
+    "title": "Group help is unchanged"
+   }
+  ],
+  "files": {
+   "demo.py": "import click\n\n\n@click.group()\ndef cli():\n    \"\"\"Version control tool.\"\"\"\n\n\n@cli.command(see_also=[\"log\", \"push\", \"docs\"])\ndef status():\n    \"\"\"Show the working tree status.\"\"\"\n    click.echo(\"clean\")\n\n\n@cli.command(see_also=[\"status\"], epilog=\"Run with care.\")\ndef log():\n    \"\"\"Show commit logs.\"\"\"\n\n\n@cli.command(short_help=\"Upload local commits.\")\ndef push():\n    \"\"\"Push changes to the remote.\"\"\"\n\n\nif __name__ == \"__main__\":\n    cli()\n"
+  }
+ },
+ "public_api": [
+  "click.core.Command.__init__(..., see_also: collections.abc.Iterable[str] | None = None)",
+  "click.core.Command.see_also: list[str]",
+  "click.core.Command.format_see_also(self, ctx: click.Context, formatter: click.HelpFormatter) -> None",
+  "click.core.Group.__init__(..., **kwargs) accepts see_also",
+  "click.command(..., see_also=[...]) / click.group(..., see_also=[...]) / Group.command(see_also=...) / Group.group(see_also=...)"
+ ],
+ "reqs": [
+  {
+   "id": "REQ-1",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values",
+    "order / permutation"
+   ],
+   "title": "see_also parameter, attribute normalisation and dedup"
+  },
+  {
+   "id": "REQ-2",
+   "techniques": [
+    "negative / error cases",
+    "decision table",
+    "order / permutation"
+   ],
+   "title": "Validation errors and their precedence"
+  },
+  {
+   "id": "REQ-3",
+   "techniques": [
+    "state / sequence",
+    "equivalence partitioning"
+   ],
+   "title": "format_see_also method and position in help"
+  },
+  {
+   "id": "REQ-4",
+   "techniques": [
+    "boundary values",
+    "equivalence partitioning",
+    "order / permutation"
+   ],
+   "title": "Section heading and row layout"
+  },
+  {
+   "id": "REQ-5",
+   "techniques": [
+    "decision table",
+    "equivalence partitioning",
+    "boundary values"
+   ],
+   "title": "Resolving sibling names to short help"
+  },
+  {
+   "id": "REQ-6",
+   "techniques": [
+    "property",
+    "negative / error cases"
+   ],
+   "title": "Help-only effect, no info_dict change, unknown names allowed"
+  },
+  {
+   "id": "REQ-7",
+   "techniques": [
+    "property",
+    "boundary values"
+   ],
+   "title": "No change when unused"
+  }
+ ],
+ "technique_models": []
+}

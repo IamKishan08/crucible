@@ -1,0 +1,437 @@
+.............FFFFFF.FFFFFF.F...                                          [100%]
+=================================== FAILURES ===================================
+_____________ test_req3_group_section_after_commands_before_epilog _____________
+
+    def test_req3_group_section_after_commands_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(see_also=["other"], epilog="Group epilog.")
+        def cli():
+            """Group."""
+    
+        @cli.command()
+        def sub():
+            """Sub."""
+    
+        result = CliRunner().invoke(cli, ["--help"])
+        assert result.exit_code == 0
+        out = result.output
+        assert out.index("Options:") < out.index("Commands:") < out.index("See also:") < out.index("Group epilog.")
+>       assert _see_also_lines(out) == ["  other"]
+               ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:307: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n  Group.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  sub  Sub.\n\nXXSee also:\n  other\n\n  Group epilog.\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+_______________________ test_req3_example3_before_epilog _______________________
+
+    def test_req3_example3_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+        cli, _ = _vcs([])
+    
+        @cli.command(see_also=["log"], epilog="Run with care.")
+        def reset():
+            """Reset state."""
+    
+        result = CliRunner().invoke(cli, ["reset", "--help"])
+        assert result.exit_code == 0
+>       assert result.output.endswith(
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+            "\n"
+            "See also:\n"
+            "  log  Show commit logs.\n"
+            "\n"
+            "  Run with care.\n"
+        )
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x715c25f5e5b0>('Options:\n  --help  Show this message and exit.\n\nSee also:\n  log  Show commit logs.\n\n  Run with care.\n')
+E        +    where <built-in method endswith of str object at 0x715c25f5e5b0> = 'Usage: cli reset [OPTIONS]\n\n  Reset state.\n\nOptions:\n  --help  Show this message and exit.\n\nXXSee also:\n  log  Show commit logs.\n\n  Run with care.\n'.endswith
+E        +      where 'Usage: cli reset [OPTIONS]\n\n  Reset state.\n\nOptions:\n  --help  Show this message and exit.\n\nXXSee also:\n  log  Show commit logs.\n\n  Run with care.\n' = <Result okay>.output
+
+tests/test_crucible_click_d_command_see_also_section.py:320: AssertionError
+____________________ test_req3_format_see_also_direct_call _____________________
+
+    def test_req3_format_see_also_direct_call():
+        """REQ-3; technique: equivalence partitioning"""
+        cmd = click.Command("x", see_also=["a", "b"])
+        text, _ = _direct_render(cmd)
+>       assert text.splitlines() == ["See also:", "  a", "  b"]
+E       AssertionError: assert ['XXSee also:', '  a', '  b'] == ['See also:', '  a', '  b']
+E         
+E         At index 0 diff: 'XXSee also:' != 'See also:'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:335: AssertionError
+_______________________ test_req4_example1_exact_output ________________________
+
+    def test_req4_example1_exact_output():
+        """REQ-4; technique: equivalence partitioning"""
+        cli, status = _vcs(["log", "push", "docs", "log"])
+        assert status.see_also == ["log", "push", "docs"]
+        result = CliRunner().invoke(cli, ["status", "--help"])
+        assert result.exit_code == 0
+>       assert result.output == (
+            "Usage: cli status [OPTIONS]\n"
+            "\n"
+            "  Show the working tree status.\n"
+            "\n"
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+            "\n"
+            "See also:\n"
+            "  log   Show commit logs.\n"
+            "  push  Upload local commits.\n"
+            "  docs\n"
+        )
+E       AssertionError: assert 'Usage: cli s...ts.\n  docs\n' == 'Usage: cli s...ts.\n  docs\n'
+E         
+E         Skipping 100 identical leading characters in diff, use -v to show
+E           nd exit.
+E           
+E         - See also:
+E         + XXSee also:
+E         ? ++...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_crucible_click_d_command_see_also_section.py:349: AssertionError
+______________________ test_req4_example2_name_only_rows _______________________
+
+    def test_req4_example2_name_only_rows():
+        """REQ-4; technique: equivalence partitioning"""
+    
+        @click.command(see_also=["git-log", "git-diff"])
+        def status():
+            """Show status."""
+    
+        result = CliRunner().invoke(status, ["--help"])
+        assert result.exit_code == 0
+>       assert result.output == (
+            "Usage: status [OPTIONS]\n"
+            "\n"
+            "  Show status.\n"
+            "\n"
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+            "\n"
+            "See also:\n"
+            "  git-log\n"
+            "  git-diff\n"
+        )
+E       AssertionError: assert 'Usage: statu...n  git-diff\n' == 'Usage: statu...n  git-diff\n'
+E         
+E         Skipping 79 identical leading characters in diff, use -v to show
+E           nd exit.
+E           
+E         - See also:
+E         + XXSee also:
+E         ? ++
+E             git-log
+E             git-diff
+
+tests/test_crucible_click_d_command_see_also_section.py:373: AssertionError
+______________________ test_req4_boundary_empty_one_many _______________________
+
+    def test_req4_boundary_empty_one_many():
+        """REQ-4; technique: boundary values"""
+        runner = CliRunner()
+    
+        cli_none, _ = _vcs([])
+        out_empty = runner.invoke(cli_none, ["status", "--help"]).output
+        assert "See also" not in out_empty
+        assert out_empty.endswith("  --help  Show this message and exit.\n")
+    
+        cli_one, _ = _vcs(["log"])
+        out_one = runner.invoke(cli_one, ["status", "--help"]).output
+>       assert _see_also_lines(out_one) == ["  log  Show commit logs."]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:400: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'Usage: cli status [OPTIONS]\n\n  Show the working tree status.\n\nOptions:\n  --help  Show this message and exit.\n\nXXSee also:\n  log  Show commit logs.\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+____________________ test_req4_rows_follow_attribute_order _____________________
+
+    def test_req4_rows_follow_attribute_order():
+        """REQ-4; technique: order / permutation"""
+        expected_line = {
+            "log": "  log   Show commit logs.",
+            "push": "  push  Upload local commits.",
+            "docs": "  docs",
+        }
+        for perm in itertools.permutations(["log", "push", "docs"]):
+            cli, status = _vcs(list(perm))
+            result = CliRunner().invoke(cli, ["status", "--help"])
+            assert result.exit_code == 0
+>           assert _see_also_lines(result.output) == [expected_line[n] for n in status.see_also]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:452: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'Usage: cli status [OPTIONS]\n\n  Show the working tree status.\n\nOptions:\n  --help  Show this message and exit.\n\nXXSee also:\n  log   Show commit logs.\n  push  Upload local commits.\n  docs\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+___________________________ test_req5_decision_table ___________________________
+
+    def test_req5_decision_table():
+        """REQ-5; technique: decision table"""
+        grp = click.Group("grp")
+        sib = click.Command("sib", help="Sibling help.")
+        grp.add_command(sib)
+    
+        # no parent context
+        cmd = click.Command("x", see_also=["sib"])
+        text, _ = _direct_render(cmd)
+>       assert _see_also_lines(text) == ["  sib"]
+               ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:470: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'XXSee also:\n  sib\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+_________________________ test_req5_description_kinds __________________________
+
+    def test_req5_description_kinds():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command(see_also=["shorth", "derived", "dep", "nohelp", "hid", "me"])
+        def me():
+            """Me command."""
+    
+        @cli.command(short_help="Short one.")
+        def shorth():
+            """Long help that is not shown."""
+    
+        @cli.command()
+        def derived():
+            """Derived text."""
+    
+        @cli.command(deprecated=True)
+        def dep():
+            """Old thing."""
+    
+        @cli.command()
+        def nohelp():
+            pass
+    
+        @cli.command(hidden=True)
+        def hid():
+            """Secret."""
+    
+        result = CliRunner().invoke(cli, ["me", "--help"])
+        assert result.exit_code == 0
+>       rows = _see_also_lines(result.output)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:523: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'Usage: cli me [OPTIONS]\n\n  Me command.\n\nOptions:\n  --help  Show this message and exit.\n\nXXSee also:\n  shorth ...\n  derived  Derived text.\n  dep      Old thing. (DEPRECATED)\n  nohelp\n  hid      Secret.\n  me       Me command.\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+_______________ test_req5_only_immediate_parent_and_exact_lookup _______________
+
+    def test_req5_only_immediate_parent_and_exact_lookup():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(context_settings={"token_normalize_func": str.lower})
+        def top():
+            pass
+    
+        @top.command()
+        def toplevel():
+            """Top level command."""
+    
+        @top.group()
+        def sub():
+            pass
+    
+        @sub.command()
+        def sib():
+            """Sibling."""
+    
+        @sub.command(see_also=["toplevel", "sib", "SIB"])
+        def x():
+            pass
+    
+        result = CliRunner().invoke(top, ["sub", "x", "--help"])
+        assert result.exit_code == 0
+>       assert _see_also_lines(result.output) == [
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "  toplevel",
+            "  sib       Sibling.",
+            "  SIB",
+        ]
+
+tests/test_crucible_click_d_command_see_also_section.py:562: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'Usage: top sub x [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n\nXXSee also:\n  toplevel\n  sib       Sibling.\n  SIB\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+_________________ test_req5_command_collection_parent_resolves _________________
+
+    def test_req5_command_collection_parent_resolves():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def src():
+            pass
+    
+        @src.command()
+        def sib():
+            """Sibling help."""
+    
+        @src.command(see_also=["sib"])
+        def x():
+            pass
+    
+        cc = click.CommandCollection(sources=[src])
+        result = CliRunner().invoke(cc, ["x", "--help"])
+        assert result.exit_code == 0
+>       assert _see_also_lines(result.output) == ["  sib  Sibling help."]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:587: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'Usage: root x [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n\nXXSee also:\n  sib  Sibling help.\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+___________________________ test_req5_limit_boundary ___________________________
+
+    def test_req5_limit_boundary():
+        """REQ-5; technique: boundary values"""
+        width = 60
+        unit = "abcd "
+        pattern = unit * 30
+        limit = width - 6 - len("sib")  # 51
+    
+        for n, full_expected in [(limit, True), (limit + 1, False)]:
+            text_help = pattern[:n]
+            assert len(text_help) == n and not text_help.endswith(" ")
+            grp = click.Group("grp")
+            sib = click.Command("sib", help=text_help)
+            grp.add_command(sib)
+            cmd = click.Command("x", see_also=["sib"])
+            gctx = click.Context(grp, info_name="grp")
+            out, fmt = _direct_render(cmd, parent_ctx=gctx, width=width)
+            assert fmt.width == width
+>           rows = _see_also_lines(out)
+                   ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:607: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'XXSee also:\n  sib  abcd abcd abcd abcd abcd abcd abcd abcd abcd abcd a\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+____________________ test_req6_unknown_names_raise_no_error ____________________
+
+    def test_req6_unknown_names_raise_no_error():
+        """REQ-6; technique: negative / error cases"""
+        cmd = click.Command("x", see_also=["does-not-exist", "nor-this"])
+        assert cmd.see_also == ["does-not-exist", "nor-this"]
+        result = CliRunner().invoke(cmd, ["--help"])
+        assert result.exit_code == 0
+        assert result.exception is None
+>       assert _see_also_lines(result.output) == ["  does-not-exist", "  nor-this"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:718: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = 'Usage: x [OPTIONS]\n\nOptions:\n  --help  Show this message and exit.\n\nXXSee also:\n  does-not-exist\n  nor-this\n'
+
+    def _see_also_lines(output):
+        """Return the row lines of the "See also:" section (without heading)."""
+        lines = output.splitlines()
+>       idx = lines.index("See also:")
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'See also:' is not in list
+
+tests/test_crucible_click_d_command_see_also_section.py:18: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_group_section_after_commands_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_example3_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_format_see_also_direct_call
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example2_name_only_rows
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_boundary_empty_one_many
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_rows_follow_attribute_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_description_kinds
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_only_immediate_parent_and_exact_lookup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_command_collection_parent_resolves
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_limit_boundary
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_unknown_names_raise_no_error
+13 failed, 18 passed in 0.52s

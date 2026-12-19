@@ -1,0 +1,1725 @@
+{
+ "by_operator": {
+  "boolean and<->or": {
+   "killed": 4,
+   "total": 4
+  },
+  "call any->all": {
+   "killed": 2,
+   "total": 2
+  },
+  "compare": {
+   "killed": 11,
+   "total": 11
+  },
+  "constant n+1": {
+   "killed": 3,
+   "total": 5
+  },
+  "continue->break": {
+   "killed": 1,
+   "total": 1
+  },
+  "delete statement": {
+   "killed": 33,
+   "total": 38
+  },
+  "negate condition": {
+   "killed": 11,
+   "total": 12
+  },
+  "remove not": {
+   "killed": 5,
+   "total": 5
+  },
+  "return None": {
+   "killed": 6,
+   "total": 8
+  },
+  "string change": {
+   "killed": 12,
+   "total": 12
+  }
+ },
+ "changed_lines": {
+  "src/click/core.py": 163
+ },
+ "equivalent": 2,
+ "evaluated": 98,
+ "generated": 98,
+ "kill_rate": 0.9167,
+ "kill_rate_formula": "killed / (evaluated - equivalent)",
+ "killed": 88,
+ "mutants": [
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1078,3 +1078,3 @@\n         self.deprecated = deprecated\n-        self._validate_option_constraints()\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "id": "m001",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1079,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1084,3 +1084,3 @@\n         \"\"\"\n-        options = [param for param in self.params if isinstance(param, Option)]\n+        pass\n         by_name: dict[str, Option] = {}\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m002",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1085,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1088,3 +1088,3 @@\n         for option in options:\n-            by_name.setdefault(option.name, option)\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m003",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1089,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1090,3 +1090,3 @@\n \n-        return options, by_name\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m004",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1091,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1090,3 +1090,3 @@\n \n-        return options, by_name\n+        return None\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m005",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1091,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1096,3 +1096,3 @@\n         \"\"\"\n-        options, by_name = self._constrained_options()\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m006",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1097,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1098,5 +1098,3 @@\n \n-        if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n-        ):\n+        if not all((getattr(o, 'requires', ()) or getattr(o, 'excludes', ()) for o in options)):\n             return\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m007",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1099,
+   "operator": "call any->all",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1098,5 +1098,3 @@\n \n-        if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n-        ):\n+        if (any((getattr(o, 'requires', ()) or getattr(o, 'excludes', ()) for o in options))):\n             return\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "id": "m008",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1099,
+   "operator": "remove not",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1099,3 +1099,3 @@\n         if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n+            (getattr(o, 'requires', ()) and getattr(o, 'excludes', ())) for o in options\n         ):\n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4"
+   ],
+   "id": "m009",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1100,
+   "operator": "boolean and<->or",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1099,3 +1099,3 @@\n         if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n+            getattr(o, \"requires\", ()) or getattr(o, 'XXexcludes', ()) for o in options\n         ):\n",
+   "failed_reqs": [
+    "REQ-3"
+   ],
+   "id": "m010",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1100,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1099,3 +1099,3 @@\n         if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n+            getattr(o, 'XXrequires', ()) or getattr(o, \"excludes\", ()) for o in options\n         ):\n",
+   "failed_reqs": [
+    "REQ-3"
+   ],
+   "id": "m011",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1100,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1101,3 +1101,3 @@\n         ):\n-            return\n+            pass\n \n",
+   "failed_reqs": [],
+   "id": "m012",
+   "killed": false,
+   "killed_by": null,
+   "line": 1102,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1104,3 +1104,3 @@\n         for option in options:\n-            display = _option_display_name(option)\n+            pass\n             requires = getattr(option, \"requires\", ())\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "id": "m013",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1105,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1105,3 +1105,3 @@\n             display = _option_display_name(option)\n-            requires = getattr(option, \"requires\", ())\n+            pass\n             excludes = getattr(option, \"excludes\", ())\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m014",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1106,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1105,3 +1105,3 @@\n             display = _option_display_name(option)\n-            requires = getattr(option, \"requires\", ())\n+            requires = getattr(option, 'XXrequires', ())\n             excludes = getattr(option, \"excludes\", ())\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "id": "m015",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1106,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1106,3 +1106,3 @@\n             requires = getattr(option, \"requires\", ())\n-            excludes = getattr(option, \"excludes\", ())\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m016",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1107,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1106,3 +1106,3 @@\n             requires = getattr(option, \"requires\", ())\n-            excludes = getattr(option, \"excludes\", ())\n+            excludes = getattr(option, 'XXexcludes', ())\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m017",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1107,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1109,3 +1109,3 @@\n             for name in (*requires, *excludes):\n-                if name == option.name:\n+                if (name != option.name):\n                     raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m018",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1110,
+   "operator": "compare Eq->NotEq",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1109,3 +1109,3 @@\n             for name in (*requires, *excludes):\n-                if name == option.name:\n+                if not (name == option.name):\n                     raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m019",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1110,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1110,5 +1110,3 @@\n                 if name == option.name:\n-                    raise ValueError(\n-                        f\"Option '{display}' cannot require or exclude itself.\"\n-                    )\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-3"
+   ],
+   "id": "m020",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1111,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1114,3 +1114,3 @@\n \n-                if name not in by_name:\n+                if (name in by_name):\n                     raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m021",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1115,
+   "operator": "compare NotIn->In",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1114,3 +1114,3 @@\n \n-                if name not in by_name:\n+                if not (name not in by_name):\n                     raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m022",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1115,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1115,5 +1115,3 @@\n                 if name not in by_name:\n-                    raise ValueError(\n-                        f\"Option '{display}' refers to unknown option '{name}'.\"\n-                    )\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-4"
+   ],
+   "id": "m023",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1116,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1120,3 +1120,3 @@\n             for name in requires:\n-                if name in excludes:\n+                if (name not in excludes):\n                     target = _option_display_name(by_name[name])\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m024",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1121,
+   "operator": "compare In->NotIn",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1120,3 +1120,3 @@\n             for name in requires:\n-                if name in excludes:\n+                if not (name in excludes):\n                     target = _option_display_name(by_name[name])\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m025",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1121,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1121,3 +1121,3 @@\n                 if name in excludes:\n-                    target = _option_display_name(by_name[name])\n+                    pass\n                     raise ValueError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m026",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1122,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1122,6 +1122,3 @@\n                     target = _option_display_name(by_name[name])\n-                    raise ValueError(\n-                        f\"Option '{display}' cannot both require and exclude\"\n-                        f\" option '{target}'.\"\n-                    )\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3"
+   ],
+   "id": "m027",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1123,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1131,3 +1131,3 @@\n         def visit(option: Option) -> None:\n-            state[id(option)] = 1\n+            state[id(option)] = 2\n             stack.append(option)\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m028",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1132,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1132,3 +1132,3 @@\n             state[id(option)] = 1\n-            stack.append(option)\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m029",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1133,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1134,3 +1134,3 @@\n \n-            for name in getattr(option, \"requires\", ()):\n+            for name in getattr(option, 'XXrequires', ()):\n                 target = by_name[name]\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m030",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1135,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1135,3 +1135,3 @@\n             for name in getattr(option, \"requires\", ()):\n-                target = by_name[name]\n+                pass\n                 target_state = state.get(id(target))\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m031",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1136,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1136,3 +1136,3 @@\n                 target = by_name[name]\n-                target_state = state.get(id(target))\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m032",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1137,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1138,3 +1138,3 @@\n \n-                if target_state == 1:\n+                if (target_state != 1):\n                     idx = next(i for i, o in enumerate(stack) if o is target)\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m033",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1139,
+   "operator": "compare Eq->NotEq",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1138,3 +1138,3 @@\n \n-                if target_state == 1:\n+                if target_state == 2:\n                     idx = next(i for i, o in enumerate(stack) if o is target)\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m034",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1139,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1138,3 +1138,3 @@\n \n-                if target_state == 1:\n+                if not (target_state == 1):\n                     idx = next(i for i, o in enumerate(stack) if o is target)\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m035",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1139,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1139,3 +1139,3 @@\n                 if target_state == 1:\n-                    idx = next(i for i, o in enumerate(stack) if o is target)\n+                    idx = next(i for i, o in enumerate(stack) if (o is not target))\n                     chain = \" -> \".join(\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m036",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1140,
+   "operator": "compare Is->IsNot",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1139,3 +1139,3 @@\n                 if target_state == 1:\n-                    idx = next(i for i, o in enumerate(stack) if o is target)\n+                    pass\n                     chain = \" -> \".join(\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m037",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1140,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1140,5 +1140,3 @@\n                     idx = next(i for i, o in enumerate(stack) if o is target)\n-                    chain = \" -> \".join(\n-                        f\"'{_option_display_name(o)}'\" for o in [*stack[idx:], target]\n-                    )\n+                    pass\n                     raise ValueError(f\"Cycle detected in 'requires': {chain}.\")\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m038",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1141,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1140,3 +1140,3 @@\n                     idx = next(i for i, o in enumerate(stack) if o is target)\n-                    chain = \" -> \".join(\n+                    chain = 'XX -> '.join(\n                         f\"'{_option_display_name(o)}'\" for o in [*stack[idx:], target]\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m039",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1141,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1143,3 +1143,3 @@\n                     )\n-                    raise ValueError(f\"Cycle detected in 'requires': {chain}.\")\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m040",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1144,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1145,3 +1145,3 @@\n \n-                if target_state is None:\n+                if (target_state is not None):\n                     visit(target)\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m041",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1146,
+   "operator": "compare Is->IsNot",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1145,3 +1145,3 @@\n \n-                if target_state is None:\n+                if not (target_state is None):\n                     visit(target)\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m042",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1146,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1146,3 +1146,3 @@\n                 if target_state is None:\n-                    visit(target)\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m043",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1147,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1148,3 +1148,3 @@\n \n-            stack.pop()\n+            pass\n             state[id(option)] = 2\n",
+   "failed_reqs": [],
+   "id": "m044",
+   "killed": false,
+   "killed_by": null,
+   "line": 1149,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1149,3 +1149,3 @@\n             stack.pop()\n-            state[id(option)] = 2\n+            state[id(option)] = 3\n \n",
+   "failed_reqs": [],
+   "id": "m045",
+   "killed": false,
+   "killed_by": null,
+   "line": 1150,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1152,3 +1152,3 @@\n         for option in options:\n-            if id(option) not in state:\n+            if (id(option) in state):\n                 visit(option)\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m046",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1153,
+   "operator": "compare NotIn->In",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1152,3 +1152,3 @@\n         for option in options:\n-            if id(option) not in state:\n+            if not (id(option) not in state):\n                 visit(option)\n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m047",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1153,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1153,3 +1153,3 @@\n             if id(option) not in state:\n-                visit(option)\n+                pass\n \n",
+   "failed_reqs": [
+    "REQ-4"
+   ],
+   "id": "m048",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1154,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1159,3 +1159,3 @@\n         \"\"\"\n-        options, by_name = self._constrained_options()\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m049",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1160,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1161,5 +1161,3 @@\n \n-        if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n-        ):\n+        if not all((getattr(o, 'requires', ()) or getattr(o, 'excludes', ()) for o in options)):\n             return\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m050",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1162,
+   "operator": "call any->all",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1161,5 +1161,3 @@\n \n-        if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n-        ):\n+        if (any((getattr(o, 'requires', ()) or getattr(o, 'excludes', ()) for o in options))):\n             return\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m051",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1162,
+   "operator": "remove not",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1162,3 +1162,3 @@\n         if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n+            (getattr(o, 'requires', ()) and getattr(o, 'excludes', ())) for o in options\n         ):\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m052",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1163,
+   "operator": "boolean and<->or",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1162,3 +1162,3 @@\n         if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n+            getattr(o, \"requires\", ()) or getattr(o, 'XXexcludes', ()) for o in options\n         ):\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-7"
+   ],
+   "id": "m053",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1163,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1162,3 +1162,3 @@\n         if not any(\n-            getattr(o, \"requires\", ()) or getattr(o, \"excludes\", ()) for o in options\n+            getattr(o, 'XXrequires', ()) or getattr(o, \"excludes\", ()) for o in options\n         ):\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-5",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m054",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1163,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1164,3 +1164,3 @@\n         ):\n-            return\n+            pass\n \n",
+   "failed_reqs": [],
+   "id": "m055",
+   "killed": false,
+   "killed_by": null,
+   "line": 1165,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1166,7 +1166,3 @@\n \n-        supplied_sources = (\n-            ParameterSource.COMMANDLINE,\n-            ParameterSource.ENVIRONMENT,\n-            ParameterSource.PROMPT,\n-        )\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m056",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1167,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1173,3 +1173,3 @@\n         def supplied(name: str) -> bool:\n-            return ctx.get_parameter_source(name) in supplied_sources\n+            return (ctx.get_parameter_source(name) not in supplied_sources)\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m057",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1174,
+   "operator": "compare In->NotIn",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1173,3 +1173,3 @@\n         def supplied(name: str) -> bool:\n-            return ctx.get_parameter_source(name) in supplied_sources\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m058",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1174,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1173,3 +1173,3 @@\n         def supplied(name: str) -> bool:\n-            return ctx.get_parameter_source(name) in supplied_sources\n+            return None\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m059",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1174,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1176,3 +1176,3 @@\n         for option in options:\n-            if not supplied(option.name):\n+            if (supplied(option.name)):\n                 continue\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m060",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1177,
+   "operator": "remove not",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1177,3 +1177,3 @@\n             if not supplied(option.name):\n-                continue\n+                break\n \n",
+   "failed_reqs": [
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m061",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1178,
+   "operator": "continue->break",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1179,3 +1179,3 @@\n \n-            display = _option_display_name(option)\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m062",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1180,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1181,3 +1181,3 @@\n \n-            for name in getattr(option, \"requires\", ()):\n+            for name in getattr(option, 'XXrequires', ()):\n                 if name in by_name and not supplied(name):\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m063",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1182,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1182,3 +1182,3 @@\n             for name in getattr(option, \"requires\", ()):\n-                if name in by_name and not supplied(name):\n+                if (name in by_name or not supplied(name)):\n                     raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m064",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1183,
+   "operator": "boolean and<->or",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1182,3 +1182,3 @@\n             for name in getattr(option, \"requires\", ()):\n-                if name in by_name and not supplied(name):\n+                if (name not in by_name) and not supplied(name):\n                     raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m065",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1183,
+   "operator": "compare In->NotIn",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1182,3 +1182,3 @@\n             for name in getattr(option, \"requires\", ()):\n-                if name in by_name and not supplied(name):\n+                if not (name in by_name and not supplied(name)):\n                     raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m066",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1183,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1182,3 +1182,3 @@\n             for name in getattr(option, \"requires\", ()):\n-                if name in by_name and not supplied(name):\n+                if name in by_name and (supplied(name)):\n                     raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m067",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1183,
+   "operator": "remove not",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1183,8 +1183,3 @@\n                 if name in by_name and not supplied(name):\n-                    raise UsageError(\n-                        _(\"Option '{opt}' requires option '{other}'.\").format(\n-                            opt=display, other=_option_display_name(by_name[name])\n-                        ),\n-                        ctx,\n-                    )\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m068",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1184,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1184,3 +1184,3 @@\n                     raise UsageError(\n-                        _(\"Option '{opt}' requires option '{other}'.\").format(\n+                        _(\"XXOption '{opt}' requires option '{other}'.\").format(\n                             opt=display, other=_option_display_name(by_name[name])\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-8"
+   ],
+   "id": "m069",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1185,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1190,3 +1190,3 @@\n \n-            for name in getattr(option, \"excludes\", ()):\n+            for name in getattr(option, 'XXexcludes', ()):\n                 if name in by_name and supplied(name):\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m070",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1191,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1191,3 +1191,3 @@\n             for name in getattr(option, \"excludes\", ()):\n-                if name in by_name and supplied(name):\n+                if (name in by_name or supplied(name)):\n                     raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m071",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1192,
+   "operator": "boolean and<->or",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1191,3 +1191,3 @@\n             for name in getattr(option, \"excludes\", ()):\n-                if name in by_name and supplied(name):\n+                if (name not in by_name) and supplied(name):\n                     raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m072",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1192,
+   "operator": "compare In->NotIn",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1191,3 +1191,3 @@\n             for name in getattr(option, \"excludes\", ()):\n-                if name in by_name and supplied(name):\n+                if not (name in by_name and supplied(name)):\n                     raise UsageError(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m073",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1192,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1192,11 +1192,3 @@\n                 if name in by_name and supplied(name):\n-                    raise UsageError(\n-                        _(\n-                            \"Option '{opt}' cannot be used together with\"\n-                            \" option '{other}'.\"\n-                        ).format(\n-                            opt=display, other=_option_display_name(by_name[name])\n-                        ),\n-                        ctx,\n-                    )\n+                    pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m074",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1193,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1194,4 +1194,3 @@\n                         _(\n-                            \"Option '{opt}' cannot be used together with\"\n-                            \" option '{other}'.\"\n+                            \"XXOption '{opt}' cannot be used together with option '{other}'.\"\n                         ).format(\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m075",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1195,
+   "operator": "string change",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1509,3 +1509,3 @@\n \n-        if not ctx.resilient_parsing:\n+        if (ctx.resilient_parsing):\n             self._check_option_constraints(ctx)\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m076",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1510,
+   "operator": "remove not",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1510,3 +1510,3 @@\n         if not ctx.resilient_parsing:\n-            self._check_option_constraints(ctx)\n+            pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m077",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 1511,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2328,3 +2328,3 @@\n     \"\"\"\n-    if option.opts:\n+    if not (option.opts):\n         return option.opts[0]\n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m078",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2329,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2329,3 +2329,3 @@\n     if option.opts:\n-        return option.opts[0]\n+        return option.opts[1]\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m079",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2330,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2329,3 +2329,3 @@\n     if option.opts:\n-        return option.opts[0]\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m080",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2330,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2329,3 +2329,3 @@\n     if option.opts:\n-        return option.opts[0]\n+        return None\n \n",
+   "failed_reqs": [
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m081",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2330,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2331,3 +2331,3 @@\n \n-    if option.secondary_opts:\n+    if not (option.secondary_opts):\n         return option.secondary_opts[0]\n",
+   "failed_reqs": [],
+   "id": "m082",
+   "killed": false,
+   "killed_by": null,
+   "line": 2332,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2332,3 +2332,3 @@\n     if option.secondary_opts:\n-        return option.secondary_opts[0]\n+        return option.secondary_opts[1]\n \n",
+   "failed_reqs": [],
+   "id": "m083",
+   "killed": false,
+   "killed_by": null,
+   "line": 2333,
+   "operator": "constant n+1",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2332,3 +2332,3 @@\n     if option.secondary_opts:\n-        return option.secondary_opts[0]\n+        pass\n \n",
+   "failed_reqs": [],
+   "id": "m084",
+   "killed": false,
+   "killed_by": null,
+   "line": 2333,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2332,3 +2332,3 @@\n     if option.secondary_opts:\n-        return option.secondary_opts[0]\n+        return None\n \n",
+   "failed_reqs": [],
+   "id": "m085",
+   "killed": false,
+   "killed_by": null,
+   "line": 2333,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2334,3 +2334,3 @@\n \n-    return option.name\n+    pass\n \n",
+   "failed_reqs": [],
+   "id": "m086",
+   "killed": false,
+   "killed_by": null,
+   "line": 2335,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2334,3 +2334,3 @@\n \n-    return option.name\n+    return None\n \n",
+   "failed_reqs": [],
+   "id": "m087",
+   "killed": false,
+   "killed_by": null,
+   "line": 2335,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2343,3 +2343,3 @@\n     \"\"\"\n-    if value is None:\n+    if (value is not None):\n         return ()\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m088",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2344,
+   "operator": "compare Is->IsNot",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2343,3 +2343,3 @@\n     \"\"\"\n-    if value is None:\n+    if not (value is None):\n         return ()\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m089",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2344,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2344,3 +2344,3 @@\n     if value is None:\n-        return ()\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m090",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2345,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2344,3 +2344,3 @@\n     if value is None:\n-        return ()\n+        return None\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m091",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2345,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2346,3 +2346,3 @@\n \n-    if isinstance(value, str):\n+    if not (isinstance(value, str)):\n         return (value,)\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m092",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2347,
+   "operator": "negate condition",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2347,3 +2347,3 @@\n     if isinstance(value, str):\n-        return (value,)\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m093",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2348,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2347,3 +2347,3 @@\n     if isinstance(value, str):\n-        return (value,)\n+        return None\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8"
+   ],
+   "id": "m094",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2348,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2349,3 +2349,3 @@\n \n-    return tuple(dict.fromkeys(value))\n+    pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m095",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2350,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2349,3 +2349,3 @@\n \n-    return tuple(dict.fromkeys(value))\n+    return None\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m096",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 2350,
+   "operator": "return None",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -3171,3 +3171,3 @@\n         #: Names of other options that must be supplied with this one.\n-        self.requires = _normalize_option_names(requires)\n+        pass\n         #: Names of other options that cannot be supplied with this one.\n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4",
+    "REQ-5",
+    "REQ-6",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m097",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 3172,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  },
+  {
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -3173,3 +3173,3 @@\n         #: Names of other options that cannot be supplied with this one.\n-        self.excludes = _normalize_option_names(excludes)\n+        pass\n \n",
+   "failed_reqs": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-7",
+    "REQ-8",
+    "REQ-9"
+   ],
+   "id": "m098",
+   "killed": true,
+   "killed_by": "feature tests",
+   "line": 3174,
+   "operator": "delete statement",
+   "path": "src/click/core.py"
+  }
+ ],
+ "passed": false,
+ "sampled": false,
+ "seed": 1234,
+ "survived": 10,
+ "survivors": [
+  {
+   "category": "equivalent",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1101,3 +1101,3 @@\n         ):\n-            return\n+            pass\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m012",
+   "line": 1102,
+   "operator": "delete statement",
+   "path": "src/click/core.py",
+   "reason": "This looks like an early return for when no option uses constraints. Without it the validation loops simply find nothing to check, so behaviour is the same.",
+   "req": null
+  },
+  {
+   "category": "real gap",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1148,3 +1148,3 @@\n \n-            stack.pop()\n+            pass\n             state[id(option)] = 2\n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m044",
+   "line": 1149,
+   "operator": "delete statement",
+   "path": "src/click/core.py",
+   "reason": "The cycle message must list 'the stack slice from the option that was revisited down to the current option'. If finished options are never popped, they stay on the stack and show up in that slice.",
+   "req": "REQ-4"
+  },
+  {
+   "category": "equivalent",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1149,3 +1149,3 @@\n             stack.pop()\n-            state[id(option)] = 2\n+            state[id(option)] = 3\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m045",
+   "line": 1150,
+   "operator": "constant n+1",
+   "path": "src/click/core.py",
+   "reason": "A fully explored option marked 3 instead of 2 can at worst be re-explored. It cannot reach any cycle, because that would already have been found, so the raised errors and messages stay the same.",
+   "req": null
+  },
+  {
+   "category": "real gap",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1164,3 +1164,3 @@\n         ):\n-            return\n+            pass\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m055",
+   "line": 1165,
+   "operator": "delete statement",
+   "path": "src/click/core.py",
+   "reason": "This is the early return in the runtime check. It most likely covers the case 'No checks run when ctx.resilient_parsing is True', and replacing it with pass would make resilient parsing enforce constraints.",
+   "req": "REQ-8"
+  },
+  {
+   "category": "real gap",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2331,3 +2331,3 @@\n \n-    if option.secondary_opts:\n+    if not (option.secondary_opts):\n         return option.secondary_opts[0]\n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m082",
+   "line": 2332,
+   "operator": "negate condition",
+   "path": "src/click/core.py",
+   "reason": "The document says 'If opts is empty, the first entry of secondary_opts is used instead.' Negating the condition breaks this: such an option gets its name instead, or an IndexError is raised.",
+   "req": "REQ-2"
+  },
+  {
+   "category": "real gap",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2332,3 +2332,3 @@\n     if option.secondary_opts:\n-        return option.secondary_opts[0]\n+        return option.secondary_opts[1]\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m083",
+   "line": 2333,
+   "operator": "constant n+1",
+   "path": "src/click/core.py",
+   "reason": "The document requires the first entry of secondary_opts as the display name. Taking index 1 gives the wrong string or raises IndexError.",
+   "req": "REQ-2"
+  },
+  {
+   "category": "real gap",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2332,3 +2332,3 @@\n     if option.secondary_opts:\n-        return option.secondary_opts[0]\n+        pass\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m084",
+   "line": 2333,
+   "operator": "delete statement",
+   "path": "src/click/core.py",
+   "reason": "The secondary-opts fallback is skipped, so the parameter name is returned instead of the first secondary opt that REQ-2 requires.",
+   "req": "REQ-2"
+  },
+  {
+   "category": "real gap",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2332,3 +2332,3 @@\n     if option.secondary_opts:\n-        return option.secondary_opts[0]\n+        return None\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m085",
+   "line": 2333,
+   "operator": "return None",
+   "path": "src/click/core.py",
+   "reason": "The display name becomes None instead of the first secondary opt required when opts is empty.",
+   "req": "REQ-2"
+  },
+  {
+   "category": "unspecified",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2334,3 +2334,3 @@\n \n-    return option.name\n+    pass\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m086",
+   "line": 2335,
+   "operator": "delete statement",
+   "path": "src/click/core.py",
+   "reason": "This is the last fallback, for an option with neither opts nor secondary opts. The document does not say what the display name is in that case.",
+   "req": "REQ-2"
+  },
+  {
+   "category": "unspecified",
+   "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2334,3 +2334,3 @@\n \n-    return option.name\n+    return None\n \n",
+   "differential": {
+    "differences": 0,
+    "examples": [],
+    "inputs": 19
+   },
+   "id": "m087",
+   "line": 2335,
+   "operator": "return None",
+   "path": "src/click/core.py",
+   "reason": "The final fallback for an option with no opts and no secondary opts is not specified by the document, so returning None is not contradicted.",
+   "req": "REQ-2"
+  }
+ ],
+ "threshold": 0.85
+}

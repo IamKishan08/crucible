@@ -1,0 +1,302 @@
+.......FFF...F.........F.FFF.F....................F..F...F..             [100%]
+=================================== FAILURES ===================================
+______________ test_req2_alias_runs_target_with_remaining_tokens _______________
+
+    def test_req2_alias_runs_target_with_remaining_tokens():
+        """REQ-2; technique: equivalence partitioning"""
+        cli = _build({"ls": "list", "rm": "remove"})
+        r = CliRunner()
+        res = r.invoke(cli, ["ls"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:126: AssertionError
+__________________ test_req2_alias_to_hidden_command_resolves __________________
+
+    def test_req2_alias_to_hidden_command_resolves():
+        """REQ-2; technique: equivalence partitioning"""
+        cli = _build({"s": "secret"})
+    
+        @cli.command(hidden=True)
+        def secret():
+            click.echo("hidden ran")
+    
+        res = CliRunner().invoke(cli, ["s"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:145: AssertionError
+_________________ test_req2_chain_mode_each_token_may_be_alias _________________
+
+    def test_req2_chain_mode_each_token_may_be_alias():
+        """REQ-2; technique: equivalence partitioning"""
+        cli = _build({"ls": "list", "rm": "remove"}, chain=True)
+        res = CliRunner().invoke(cli, ["ls", "rm", "foo", "list"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:153: AssertionError
+___________ test_req2_decision_table_resolution_steps[False-ls-list] ___________
+
+normalize = False, token = 'ls', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp, str.lower if normalize else None)
+>       name, cmd, rest = grp.resolve_command(ctx, [token, "x"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x7ce368f069c0>
+args = ['ls', 'x']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # Try an alias for the given name.
+        if cmd is None and cmd_name in self.command_aliases:
+            target = self.command_aliases[cmd_name]
+            pass
+    
+            if cmd is not None:
+                cmd_name = target
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+            if cmd is None and cmd_name in self.command_aliases:
+                target = self.command_aliases[cmd_name]
+                cmd = self.get_command(ctx, target)
+    
+                if cmd is not None:
+                    cmd_name = target
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'ls'.
+
+src/click/core.py:2172: NoSuchCommand
+___________________ test_req2_decision_table_step_priorities ___________________
+
+    def test_req2_decision_table_step_priorities():
+        """REQ-2; technique: decision table"""
+        grp = click.Group("cli", command_aliases={"X": "a"})
+        grp.add_command(click.Command("a", callback=lambda: None))
+        grp.add_command(click.Command("x", callback=lambda: None))
+        ctx = _ctx(grp, str.lower)
+        # raw token "X" is an alias: step 2 wins over step 3 (normalized "x")
+        name, cmd, rest = grp.resolve_command(ctx, ["X"])
+>       assert name == "a"
+E       AssertionError: assert 'x' == 'a'
+E         
+E         - a
+E         + x
+
+tests/test_crucible_click_c_group_command_aliases.py:236: AssertionError
+____________________ test_req2_many_aliases_same_target[1] _____________________
+
+count = 1
+
+    @pytest.mark.parametrize("count", [0, 1, 10])
+    def test_req2_many_aliases_same_target(count):
+        """REQ-2; technique: boundary values"""
+        aliases = {f"a{i}": "list" for i in range(count)}
+        cli = _build(aliases)
+        r = CliRunner()
+        assert r.invoke(cli, ["list"]).output == "listing\n"
+        for alias in aliases:
+            res = r.invoke(cli, [alias])
+>           assert res.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:258: AssertionError
+____________________ test_req2_many_aliases_same_target[10] ____________________
+
+count = 10
+
+    @pytest.mark.parametrize("count", [0, 1, 10])
+    def test_req2_many_aliases_same_target(count):
+        """REQ-2; technique: boundary values"""
+        aliases = {f"a{i}": "list" for i in range(count)}
+        cli = _build(aliases)
+        r = CliRunner()
+        assert r.invoke(cli, ["list"]).output == "listing\n"
+        for alias in aliases:
+            res = r.invoke(cli, [alias])
+>           assert res.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:258: AssertionError
+_________________ test_req3_resolve_command_returns_real_name __________________
+
+    def test_req3_resolve_command_returns_real_name():
+        """REQ-3; technique: equivalence partitioning"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp)
+>       name, cmd, rest = grp.resolve_command(ctx, ["ls", "x"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x7ce368eb4800>
+args = ['ls', 'x']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # Try an alias for the given name.
+        if cmd is None and cmd_name in self.command_aliases:
+            target = self.command_aliases[cmd_name]
+            pass
+    
+            if cmd is not None:
+                cmd_name = target
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+            if cmd is None and cmd_name in self.command_aliases:
+                target = self.command_aliases[cmd_name]
+                cmd = self.get_command(ctx, target)
+    
+                if cmd is not None:
+                    cmd_name = target
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'ls'.
+
+src/click/core.py:2172: NoSuchCommand
+___________________ test_req3_subcommand_info_name_and_usage ___________________
+
+    def test_req3_subcommand_info_name_and_usage():
+        """REQ-3; technique: equivalence partitioning"""
+        cli = _build({"ls": "list"})
+        res = CliRunner().invoke(cli, ["ls", "--help"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:308: AssertionError
+_______________ test_req7_command_collection_dangling_and_valid ________________
+
+    def test_req7_command_collection_dangling_and_valid():
+        """REQ-7; technique: equivalence partitioning"""
+        ok = click.CommandCollection(
+            name="cc", sources=[_build()], command_aliases={"ls": "list"}
+        )
+        res = CliRunner().invoke(ok, ["ls"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:613: AssertionError
+___________________ test_req8_validation_runs_on_every_call ____________________
+
+    def test_req8_validation_runs_on_every_call():
+        """REQ-8; technique: state / sequence"""
+        grp = click.Group("cli", command_aliases={"ls": "list"})  # no raise
+        r = CliRunner()
+        res = r.invoke(grp, ["ls"])
+        assert res.exit_code == 1
+        assert str(res.exception) == (
+            "Alias 'ls' points to 'list', which is not a registered command."
+        )
+    
+        grp.add_command(click.Command("list", callback=lambda: click.echo("listing")))
+        res = r.invoke(grp, ["ls"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:662: AssertionError
+____________________ test_req8_empty_one_many_and_last_bad _____________________
+
+    def test_req8_empty_one_many_and_last_bad():
+        """REQ-8; technique: boundary values"""
+        r = CliRunner()
+        # empty never raises
+        res = r.invoke(_build({}), ["--help"])
+        assert res.exit_code == 0
+        assert res.exception is None
+        # one valid
+>       assert r.invoke(_build({"ls": "list"}), ["ls"]).exit_code == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+E        +    where <Result SystemExit(2)> = invoke(<Group cli>, ['ls'])
+E        +      where invoke = <click.testing.CliRunner object at 0x7ce368efb110>.invoke
+E        +      and   <Group cli> = _build({'ls': 'list'})
+
+tests/test_crucible_click_c_group_command_aliases.py:740: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_runs_target_with_remaining_tokens
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_to_hidden_command_resolves
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_each_token_may_be_alias
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[False-ls-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_step_priorities
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[1]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[10]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_resolve_command_returns_real_name
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_subcommand_info_name_and_usage
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_command_collection_dangling_and_valid
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_runs_on_every_call
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_empty_one_many_and_last_bad
+12 failed, 48 passed in 0.47s

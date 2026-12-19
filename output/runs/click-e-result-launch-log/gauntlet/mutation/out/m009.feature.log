@@ -1,0 +1,114 @@
+......FFF............F..                                                 [100%]
+=================================== FAILURES ===================================
+___________________ test_req3_all_access_routes_intercepted ____________________
+
+fake_open = []
+
+    def test_req3_all_access_routes_intercepted(fake_open):
+        """REQ-3; technique: equivalence partitioning"""
+        LaunchCall = _LC()
+        from click import launch as bound_launch
+    
+        rcs = []
+    
+        @click.command()
+        def cli():
+            rcs.append(click.launch("one"))
+            rcs.append(click.termui.launch("two"))
+            rcs.append(bound_launch("three"))
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 0
+>       assert rcs == [0, 0, 0]
+E       assert [None, None, None] == [0, 0, 0]
+E         
+E         At index 0 diff: None != 0
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:161: AssertionError
+_________________________ test_req3_no_output_written __________________________
+
+fake_open = []
+
+    def test_req3_no_output_written(fake_open):
+        """REQ-3; technique: equivalence partitioning"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            rc = click.launch("https://example.com")
+            click.launch("/tmp/report.txt", locate=True)
+            click.echo(f"rc={rc}")
+    
+        result = CliRunner().invoke(cli)
+>       assert result.output == "rc=0\n"
+E       AssertionError: assert 'rc=None\n' == 'rc=0\n'
+E         
+E         - rc=0
+E         + rc=None
+
+tests/test_crucible_click_e_result_launch_log.py:182: AssertionError
+_____________ test_req3_property_random_calls_return_zero_silently _____________
+
+fake_open = []
+
+    def test_req3_property_random_calls_return_zero_silently(fake_open):
+        """REQ-3; technique: property"""
+        rng = random.Random(1234)
+        specs = []
+        for i in range(200):
+            url = "".join(rng.choice("abc/:.x") for _ in range(rng.randint(0, 10)))
+            mode = rng.randint(0, 3)
+            specs.append((url, mode, rng.choice([True, False]), rng.choice([True, False])))
+        rcs = []
+    
+        @click.command()
+        def cli():
+            for url, mode, w, l in specs:
+                if mode == 0:
+                    rcs.append(click.launch(url))
+                elif mode == 1:
+                    rcs.append(click.launch(url, w))
+                elif mode == 2:
+                    rcs.append(click.launch(url, wait=w, locate=l))
+                else:
+                    rcs.append(click.termui.launch(url, w, l))
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 0
+>       assert rcs == [0] * 200
+E       assert [None, None, ...ne, None, ...] == [0, 0, 0, 0, 0, 0, ...]
+E         
+E         At index 0 diff: None != 0
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:216: AssertionError
+____________________ test_req8_isolation_does_not_intercept ____________________
+
+fake_open = []
+
+    def test_req8_isolation_does_not_intercept(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+        rcs = []
+    
+        @click.command()
+        def cli():
+            rcs.append(click.launch("u", wait=True))
+    
+        runner = CliRunner()
+        r = runner.invoke(cli)
+        assert r.launches == [LaunchCall("u", True, False)]
+>       assert rcs == [0]
+E       assert [None] == [0]
+E         
+E         At index 0 diff: None != 0
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:585: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_all_access_routes_intercepted
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_no_output_written
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_property_random_calls_return_zero_silently
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept
+4 failed, 20 passed in 0.06s

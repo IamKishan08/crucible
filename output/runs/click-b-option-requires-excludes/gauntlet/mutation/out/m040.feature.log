@@ -1,0 +1,27 @@
+...............................F........................................ [ 71%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+____________________ test_req4_finished_branch_not_in_path _____________________
+
+    def test_req4_finished_branch_not_in_path():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b", "c"]),
+                    click.Option(["--b"]),
+                    click.Option(["--c"], requires=["a"]),
+                ],
+            )
+>       assert str(e.value) == "Cycle detected in 'requires': '--a' -> '--c' -> '--a'."
+E       assert "Cycle detect...-c' -> '--a'." == "Cycle detect...-c' -> '--a'."
+E         
+E         - Cycle detected in 'requires': '--a' -> '--c' -> '--a'.
+E         + Cycle detected in 'requires': '--a' -> '--b' -> '--c' -> '--a'.
+E         ?                                       +++++++++
+
+tests/test_crucible_click_b_option_requires_excludes.py:384: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path
+1 failed, 100 passed in 0.22s

@@ -1,0 +1,26 @@
+..F..................................................................... [ 80%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_____________________________ test_req1_info_dict ______________________________
+
+    def test_req1_info_dict():
+        """REQ-1; technique: equivalence partitioning"""
+>       assert click.Duration().to_info_dict() == {
+            "param_type": "Duration",
+            "name": "duration",
+            "min": None,
+            "max": None,
+        }
+E       AssertionError: assert {'XXmax': Non...': 'Duration'} == {'max': None,...': 'Duration'}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'XXmax': None}
+E         Right contains 1 more item:
+E         {'max': None}
+E         Use -v to get more diff
+
+tests/test_crucible_click_a_duration_paramtype.py:48: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_info_dict
+1 failed, 89 passed in 0.10s

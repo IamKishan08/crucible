@@ -1,0 +1,350 @@
+......FFFF.F.....F....F.....F..................FF                        [100%]
+=================================== FAILURES ===================================
+_________________ test_req2_default_prefix_is_no_such_command __________________
+
+    def test_req2_default_prefix_is_no_such_command():
+        """REQ-2; technique: negative / error cases"""
+        grp = _make(["start", "status", "stop"], prefix_matching=False)
+        r = CliRunner().invoke(grp, ["sta"])
+        assert r.exit_code == 2
+>       assert "Error: No such command 'sta'." in r.output
+E       assert "Error: No such command 'sta'." in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: Ambiguous command 'sta'. Could be: start, status.\n"
+E        +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: Ambiguous command 'sta'. Could be: start, status.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_c_group_prefix_matching.py:109: AssertionError
+_________________ test_req2_default_unique_prefix_still_fails __________________
+
+    def test_req2_default_unique_prefix_still_fails():
+        """REQ-2; technique: negative / error cases"""
+        grp = _make(["status"], prefix_matching=False)
+        r = CliRunner().invoke(grp, ["stat"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:118: AssertionError
+____________ test_req3_resolution_decision_table[names0-None-st-st] ____________
+
+names = ['st', 'start'], normalize = None, token = 'st', expected = 'st'
+
+    @pytest.mark.parametrize(
+        "names, normalize, token, expected",
+        [
+            (["st", "start"], None, "st", "st"),
+            (["stop", "stopall"], None, "stop", "stop"),
+            (["Start", "start"], str.lower, "Start", "Start"),
+            (["start", "startall"], str.lower, "START", "start"),
+            (["start", "stop"], None, "sta", "start"),
+            (["start", "stop"], str.lower, "STA", "start"),
+            (["start", "status"], None, "sta", "AMBIGUOUS"),
+            (["start", "stop"], None, "xyz", "NOSUCH"),
+            (["start", "stop"], None, "STA", "NOSUCH"),
+        ],
+    )
+    def test_req3_resolution_decision_table(names, normalize, token, expected):
+        """REQ-3; technique: decision table"""
+        grp = _make(names)
+        ctx = _ctx(grp, token_normalize_func=normalize)
+        if expected == "AMBIGUOUS":
+            with pytest.raises(click.UsageError) as ei:
+                grp.resolve_command(ctx, [token, "rest"])
+            assert not isinstance(ei.value, click.NoSuchCommand)
+        elif expected == "NOSUCH":
+            with pytest.raises(click.NoSuchCommand):
+                grp.resolve_command(ctx, [token, "rest"])
+        else:
+>           name, cmd, rest = grp.resolve_command(ctx, [token, "rest"])
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x71d5f2e8e840>
+args = ['st', 'rest']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if (cmd is None or self.prefix_matching or cmd_name[:1].isalnum()):
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                cmd_name, cmd = candidates[0]
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+>               raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+E               click.exceptions.UsageError: Ambiguous command 'st'. Could be: st, start.
+
+src/click/core.py:2130: UsageError
+__________ test_req3_resolution_decision_table[names1-None-stop-stop] __________
+
+names = ['stop', 'stopall'], normalize = None, token = 'stop', expected = 'stop'
+
+    @pytest.mark.parametrize(
+        "names, normalize, token, expected",
+        [
+            (["st", "start"], None, "st", "st"),
+            (["stop", "stopall"], None, "stop", "stop"),
+            (["Start", "start"], str.lower, "Start", "Start"),
+            (["start", "startall"], str.lower, "START", "start"),
+            (["start", "stop"], None, "sta", "start"),
+            (["start", "stop"], str.lower, "STA", "start"),
+            (["start", "status"], None, "sta", "AMBIGUOUS"),
+            (["start", "stop"], None, "xyz", "NOSUCH"),
+            (["start", "stop"], None, "STA", "NOSUCH"),
+        ],
+    )
+    def test_req3_resolution_decision_table(names, normalize, token, expected):
+        """REQ-3; technique: decision table"""
+        grp = _make(names)
+        ctx = _ctx(grp, token_normalize_func=normalize)
+        if expected == "AMBIGUOUS":
+            with pytest.raises(click.UsageError) as ei:
+                grp.resolve_command(ctx, [token, "rest"])
+            assert not isinstance(ei.value, click.NoSuchCommand)
+        elif expected == "NOSUCH":
+            with pytest.raises(click.NoSuchCommand):
+                grp.resolve_command(ctx, [token, "rest"])
+        else:
+>           name, cmd, rest = grp.resolve_command(ctx, [token, "rest"])
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x71d5f2e8dc10>
+args = ['stop', 'rest']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if (cmd is None or self.prefix_matching or cmd_name[:1].isalnum()):
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                cmd_name, cmd = candidates[0]
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+>               raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+E               click.exceptions.UsageError: Ambiguous command 'stop'. Could be: stop, stopall.
+
+src/click/core.py:2130: UsageError
+________ test_req3_resolution_decision_table[names3-lower-START-start] _________
+
+names = ['start', 'startall'], normalize = <method 'lower' of 'str' objects>
+token = 'START', expected = 'start'
+
+    @pytest.mark.parametrize(
+        "names, normalize, token, expected",
+        [
+            (["st", "start"], None, "st", "st"),
+            (["stop", "stopall"], None, "stop", "stop"),
+            (["Start", "start"], str.lower, "Start", "Start"),
+            (["start", "startall"], str.lower, "START", "start"),
+            (["start", "stop"], None, "sta", "start"),
+            (["start", "stop"], str.lower, "STA", "start"),
+            (["start", "status"], None, "sta", "AMBIGUOUS"),
+            (["start", "stop"], None, "xyz", "NOSUCH"),
+            (["start", "stop"], None, "STA", "NOSUCH"),
+        ],
+    )
+    def test_req3_resolution_decision_table(names, normalize, token, expected):
+        """REQ-3; technique: decision table"""
+        grp = _make(names)
+        ctx = _ctx(grp, token_normalize_func=normalize)
+        if expected == "AMBIGUOUS":
+            with pytest.raises(click.UsageError) as ei:
+                grp.resolve_command(ctx, [token, "rest"])
+            assert not isinstance(ei.value, click.NoSuchCommand)
+        elif expected == "NOSUCH":
+            with pytest.raises(click.NoSuchCommand):
+                grp.resolve_command(ctx, [token, "rest"])
+        else:
+>           name, cmd, rest = grp.resolve_command(ctx, [token, "rest"])
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x71d5f2e8d0a0>
+args = ['START', 'rest']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if (cmd is None or self.prefix_matching or cmd_name[:1].isalnum()):
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                cmd_name, cmd = candidates[0]
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+>               raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+E               click.exceptions.UsageError: Ambiguous command 'start'. Could be: start, startall.
+
+src/click/core.py:2130: UsageError
+_______________________ test_req3_exact_beats_prefix_cli _______________________
+
+    def test_req3_exact_beats_prefix_cli():
+        """REQ-3; technique: decision table"""
+        grp = _make(["st", "start"])
+        r = CliRunner().invoke(grp, ["st"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:161: AssertionError
+______________ test_req4_non_alnum_and_case_sensitive_not_matched ______________
+
+    def test_req4_non_alnum_and_case_sensitive_not_matched():
+        """REQ-4; technique: equivalence partitioning"""
+        grp = _make(["_start", "start"])
+        r = CliRunner().invoke(grp, ["_st"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:222: AssertionError
+___________________ test_req4_empty_token_not_prefix_matched ___________________
+
+    def test_req4_empty_token_not_prefix_matched():
+        """REQ-4; technique: boundary values"""
+        grp = _make(["start"])
+>       with pytest.raises(click.NoSuchCommand):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.NoSuchCommand'>
+
+tests/test_crucible_click_c_group_prefix_matching.py:270: Failed
+__________________ test_req8_nested_each_group_uses_own_flag ___________________
+
+    def test_req8_nested_each_group_uses_own_flag():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli", prefix_matching=True)
+        inner = _make(["start", "stop"], prefix_matching=False, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["da", "start"])
+        assert r.exit_code == 0
+        assert r.output == "ran start\n"
+        r = runner.invoke(outer, ["da", "sta"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:522: AssertionError
+________________ test_req8_nested_inner_enabled_outer_disabled _________________
+
+    def test_req8_nested_inner_enabled_outer_disabled():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli")
+        inner = _make(["start", "stop"], prefix_matching=True, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["data", "sta"])
+        assert r.exit_code == 0
+        assert r.output == "ran start\n"
+        r = runner.invoke(outer, ["da", "sta"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:536: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_prefix_is_no_such_command
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_unique_prefix_still_fails
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names0-None-st-st]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names1-None-stop-stop]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names3-lower-START-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_exact_beats_prefix_cli
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_non_alnum_and_case_sensitive_not_matched
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_empty_token_not_prefix_matched
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_each_group_uses_own_flag
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_inner_enabled_outer_disabled
+10 failed, 39 passed in 0.21s

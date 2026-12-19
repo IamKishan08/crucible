@@ -1,0 +1,218 @@
+{
+ "repo": {
+  "name": "pallets/click",
+  "tag": "8.5.1",
+  "sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "upstream_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d"
+ },
+ "stats": {
+  "axes": 5,
+  "shipped": 5,
+  "nop_ok": 5,
+  "oracle_ok": 5,
+  "kill_rate": 1.0,
+  "killed": 269,
+  "mutants": 269,
+  "decoys_right": 15,
+  "decoys": 15,
+  "feature_tests": 306,
+  "regression_tests": 2434,
+  "attempts": 9,
+  "rejected": 4
+ },
+ "diversity": {
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes",
+   "click-c-group-command-aliases",
+   "click-d-command-see-also-section",
+   "click-e-result-launch-log"
+  ],
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "symbols": 0.0,
+    "reqs": 0.1111,
+    "overall": 0.037
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-c-group-command-aliases",
+    "files": 0.0,
+    "symbols": 0.0,
+    "reqs": 0.1231,
+    "overall": 0.041
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-d-command-see-also-section",
+    "files": 0.0,
+    "symbols": 0.0,
+    "reqs": 0.0149,
+    "overall": 0.005
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "symbols": 0.0,
+    "reqs": 0.0833,
+    "overall": 0.0278
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-c-group-command-aliases",
+    "files": 1.0,
+    "symbols": 0.0,
+    "reqs": 0.137,
+    "overall": 0.379
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "symbols": 0.0,
+    "reqs": 0.1143,
+    "overall": 0.3714
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "symbols": 0.0,
+    "reqs": 0.0864,
+    "overall": 0.0288
+   },
+   {
+    "a": "click-c-group-command-aliases",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "symbols": 0.1,
+    "reqs": 0.1091,
+    "overall": 0.403
+   },
+   {
+    "a": "click-c-group-command-aliases",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "symbols": 0.0,
+    "reqs": 0.127,
+    "overall": 0.0423
+   },
+   {
+    "a": "click-d-command-see-also-section",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "symbols": 0.0,
+    "reqs": 0.0476,
+    "overall": 0.0159
+   }
+  ],
+  "max_overall_similarity": 0.403,
+  "mean_overall_similarity": 0.1351,
+  "distinct_axes": true,
+  "axes": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words"
+ },
+ "llm": {
+  "live_calls": 79,
+  "cached_calls": 26,
+  "input_tokens": 1911131,
+  "output_tokens": 599981
+ },
+ "axes": [
+  {
+   "axis": "A",
+   "status": "shipped",
+   "task_id": "click-a-duration-paramtype",
+   "via_backup": false,
+   "attempts": [
+    {
+     "task_id": "click-a-duration-paramtype",
+     "role": "primary",
+     "outcome": "shipped"
+    }
+   ]
+  },
+  {
+   "axis": "B",
+   "status": "shipped",
+   "task_id": "click-b-option-requires-excludes",
+   "via_backup": false,
+   "attempts": [
+    {
+     "task_id": "click-b-option-requires-excludes",
+     "role": "primary (attempt 1)",
+     "outcome": "rejected"
+    },
+    {
+     "task_id": "click-b-option-requires-excludes",
+     "role": "primary",
+     "outcome": "shipped"
+    }
+   ]
+  },
+  {
+   "axis": "C",
+   "status": "shipped",
+   "task_id": "click-c-group-command-aliases",
+   "via_backup": true,
+   "attempts": [
+    {
+     "task_id": "click-c-group-prefix-matching",
+     "role": "primary",
+     "outcome": "rejected"
+    },
+    {
+     "task_id": "click-c-group-command-aliases",
+     "role": "backup",
+     "outcome": "shipped"
+    }
+   ]
+  },
+  {
+   "axis": "D",
+   "status": "shipped",
+   "task_id": "click-d-command-see-also-section",
+   "via_backup": true,
+   "attempts": [
+    {
+     "task_id": "click-d-command-examples-section",
+     "role": "primary",
+     "outcome": "build_failed"
+    },
+    {
+     "task_id": "click-d-command-see-also-section",
+     "role": "backup",
+     "outcome": "shipped"
+    }
+   ]
+  },
+  {
+   "axis": "E",
+   "status": "shipped",
+   "task_id": "click-e-result-launch-log",
+   "via_backup": true,
+   "attempts": [
+    {
+     "task_id": "click-e-result-prompts-log",
+     "role": "primary",
+     "outcome": "build_failed"
+    },
+    {
+     "task_id": "click-e-result-launch-log",
+     "role": "backup",
+     "outcome": "shipped"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,561 @@
+l='same', wait=False, locate=False), LaunchCall(url='other', wait=False, locate=False), LaunchCall(url='same', wait=False, locate=False), LaunchCall(url='same', wait=False, locate=False)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+_____________ test_req5_chained_group_and_result_callback_sequence _____________
+
+fake_open = []
+
+    def test_req5_chained_group_and_result_callback_sequence(fake_open):
+        """REQ-5; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.group(chain=True)
+        def grp():
+            click.launch("group")
+    
+        @grp.result_callback()
+        def done(results):
+            click.launch("result", True)
+    
+        @grp.command("a")
+        def a():
+            click.launch("a")
+    
+        @grp.command("b")
+        def b():
+            click.launch("b", locate=True)
+    
+>       result = CliRunner().invoke(grp, ["a", "b", "a"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='group', wait=False, locate=False), LaunchCall(url='a', wait=False, locate=False), LaunchCall(url='b',...=False, locate=True), LaunchCall(url='a', wait=False, locate=False), LaunchCall(url='result', wait=True, locate=False)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+___________________ test_req5_group_and_subcommand_sequence ____________________
+
+fake_open = []
+
+    def test_req5_group_and_subcommand_sequence(fake_open):
+        """REQ-5; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.group()
+        def grp():
+            click.launch("g1")
+    
+        @grp.command()
+        def sub():
+            click.launch("s1")
+            click.launch("s2", wait=True)
+    
+>       result = CliRunner().invoke(grp, ["sub"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='g1', wait=False, locate=False), LaunchCall(url='s1', wait=False, locate=False), LaunchCall(url='s2', wait=True, locate=False)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+________________________ test_req6_zero_one_many_calls _________________________
+
+fake_open = []
+
+    def test_req6_zero_one_many_calls(fake_open):
+        """REQ-6; technique: boundary values"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        @click.argument("n", type=int)
+        def cli(n):
+            click.echo("hi")
+            for i in range(n):
+                click.launch(f"u{i}")
+    
+        runner = CliRunner()
+>       r0 = runner.invoke(cli, ["0"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = []
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+______________________ test_req6_fresh_record_per_invoke _______________________
+
+fake_open = []
+
+    def test_req6_fresh_record_per_invoke(fake_open):
+        """REQ-6; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        @click.argument("names", nargs=-1)
+        def cli(names):
+            for n in names:
+                click.launch(n)
+    
+        runner = CliRunner()
+>       r1 = runner.invoke(cli, ["a", "b"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:437: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='a', wait=False, locate=False), LaunchCall(url='b', wait=False, locate=False)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+_______________________ test_req7_decision_table_endings _______________________
+
+fake_open = []
+
+    def test_req7_decision_table_endings(fake_open):
+        """REQ-7; technique: decision table"""
+        LaunchCall = _LC()
+        expected_codes = {
+            "return": 0,
+            "ctx_exit": 3,
+            "sysexit": 4,
+            "usage": 2,
+            "error": 1,
+        }
+        for ending in ("return", "ctx_exit", "sysexit", "usage", "abort", "error"):
+            results = {}
+            for do_launch in (True, False):
+>               r = CliRunner().invoke(
+                    _make_cmd(ending, do_launch), [], standalone_mode=(ending != "return")
+                )
+
+tests/test_crucible_click_e_result_launch_log.py:494: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='before', wait=True, locate=False)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+________________ test_req7_usage_error_and_unexpected_exception ________________
+
+fake_open = []
+
+    def test_req7_usage_error_and_unexpected_exception(fake_open):
+        """REQ-7; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("a.html", wait=True)
+            raise click.UsageError("nope")
+    
+        runner = CliRunner()
+>       r = runner.invoke(failing)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='a.html', wait=True, locate=False)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+_________________ test_req7_catch_exceptions_false_propagates __________________
+
+    @click.command()
+    def broken():
+        click.launch("inside", locate=True)
+>       raise RuntimeError("boom")
+E       RuntimeError: boom
+
+tests/test_crucible_click_e_result_launch_log.py:550: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+fake_open = []
+
+    def test_req7_catch_exceptions_false_propagates(fake_open):
+        """REQ-7; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def broken():
+            click.launch("inside", locate=True)
+            raise RuntimeError("boom")
+    
+        runner = CliRunner()
+        with pytest.raises(RuntimeError, match="boom"):
+>           runner.invoke(broken, catch_exceptions=False)
+
+tests/test_crucible_click_e_result_launch_log.py:554: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='inside', wait=False, locate=True)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+____________________ test_req8_isolation_does_not_intercept ____________________
+
+fake_open = []
+
+    def test_req8_isolation_does_not_intercept(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+        rcs = []
+    
+        @click.command()
+        def cli():
+            rcs.append(click.launch("u", wait=True))
+    
+        runner = CliRunner()
+>       r = runner.invoke(cli)
+            ^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:583: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='u', wait=True, locate=False)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+_____________ test_req8_launch_outside_invoke_unchanged_regression _____________
+
+fake_open = []
+
+    def test_req8_launch_outside_invoke_unchanged_regression(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            click.launch("u", wait=True, locate=True)
+    
+        runner = CliRunner()
+>       result = runner.invoke(cli)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:611: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='u', wait=True, locate=True)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+___________________ test_req8_after_raising_invoke_delegates ___________________
+
+    @click.command()
+    def failing():
+        click.launch("first", wait=True)
+>       raise KeyError("k")
+E       KeyError: 'k'
+
+tests/test_crucible_click_e_result_launch_log.py:646: KeyError
+
+During handling of the above exception, another exception occurred:
+
+fake_open = []
+
+    def test_req8_after_raising_invoke_delegates(fake_open):
+        """REQ-8; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("first", wait=True)
+            raise KeyError("k")
+    
+        runner = CliRunner()
+        with pytest.raises(KeyError):
+>           runner.invoke(failing, catch_exceptions=False)
+
+tests/test_crucible_click_e_result_launch_log.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launches = [LaunchCall(url='first', wait=True, locate=False)]
+
+    @contextlib.contextmanager
+    def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
+        """Record calls to :func:`click.launch` into ``launches`` instead of
+        opening anything.
+        """
+    
+        def record(url: str, wait: bool, locate: bool) -> int:
+            launches.append(LaunchCall(url, wait, locate))
+            return 0
+    
+        pass
+        termui._launch = record
+        try:
+            yield
+        finally:
+>           termui._launch = old_launch
+                             ^^^^^^^^^^
+E           NameError: name 'old_launch' is not defined
+
+src/click/testing.py:240: NameError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_all_access_routes_intercepted
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_no_output_written
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_property_random_calls_return_zero_silently
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_positional_and_keyword_recorded_as_given
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_decision_table_wait_locate
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_order_follows_call_order_for_every_permutation
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_duplicates_not_deduplicated
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_chained_group_and_result_callback_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_group_and_subcommand_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_zero_one_many_calls
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_fresh_record_per_invoke
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates
+18 failed, 6 passed in 0.37s

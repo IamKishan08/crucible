@@ -1,0 +1,6 @@
+solution {'id': 'solution', 'probe_exit': 0}
+m008 {'id': 'm008', 'probe_exit': 0}
+m041 {'id': 'm041', 'probe_exit': 0}
+m051 {'id': 'm051', 'probe_exit': 0}
+m077 {'id': 'm077', 'probe_exit': 0}
+m078 {'id': 'm078', 'probe_exit': 0}

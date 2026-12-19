@@ -1,0 +1,531 @@
+unch_log.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a03e570>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+________________________ test_req4_url_boundary_values _________________________
+
+fake_open = []
+
+    def test_req4_url_boundary_values(fake_open):
+        """REQ-4; technique: boundary values"""
+        LaunchCall = _LC()
+        long_url = "x" * 10000
+        values = ["", " ", long_url, None, 123, b"bytes"]
+    
+        @click.command()
+        def cli():
+            for v in values:
+                click.launch(v)
+    
+>       result = CliRunner().invoke(cli)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a03fa70>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+___________ test_req5_order_follows_call_order_for_every_permutation ___________
+
+fake_open = []
+
+    def test_req5_order_follows_call_order_for_every_permutation(fake_open):
+        """REQ-5; technique: order / permutation"""
+        import itertools
+    
+        LaunchCall = _LC()
+        base = [("a", False, False), ("b", True, False), ("c", False, True)]
+        for perm in itertools.permutations(base):
+    
+            @click.command()
+            def cli(perm=perm):
+                for u, w, l in perm:
+                    click.launch(u, wait=w, locate=l)
+    
+>           result = CliRunner().invoke(cli)
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a0014c0>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+____________________ test_req5_duplicates_not_deduplicated _____________________
+
+fake_open = []
+
+    def test_req5_duplicates_not_deduplicated(fake_open):
+        """REQ-5; technique: order / permutation"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            click.launch("same")
+            click.launch("other")
+            click.launch("same")
+            click.launch("same")
+    
+>       result = CliRunner().invoke(cli)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a03f020>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+_____________ test_req5_chained_group_and_result_callback_sequence _____________
+
+fake_open = []
+
+    def test_req5_chained_group_and_result_callback_sequence(fake_open):
+        """REQ-5; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.group(chain=True)
+        def grp():
+            click.launch("group")
+    
+        @grp.result_callback()
+        def done(results):
+            click.launch("result", True)
+    
+        @grp.command("a")
+        def a():
+            click.launch("a")
+    
+        @grp.command("b")
+        def b():
+            click.launch("b", locate=True)
+    
+>       result = CliRunner().invoke(grp, ["a", "b", "a"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a03e0f0>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+___________________ test_req5_group_and_subcommand_sequence ____________________
+
+fake_open = []
+
+    def test_req5_group_and_subcommand_sequence(fake_open):
+        """REQ-5; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.group()
+        def grp():
+            click.launch("g1")
+    
+        @grp.command()
+        def sub():
+            click.launch("s1")
+            click.launch("s2", wait=True)
+    
+>       result = CliRunner().invoke(grp, ["sub"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a03d5b0>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+________________________ test_req6_zero_one_many_calls _________________________
+
+fake_open = []
+
+    def test_req6_zero_one_many_calls(fake_open):
+        """REQ-6; technique: boundary values"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        @click.argument("n", type=int)
+        def cli(n):
+            click.echo("hi")
+            for i in range(n):
+                click.launch(f"u{i}")
+    
+        runner = CliRunner()
+>       r0 = runner.invoke(cli, ["0"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a03e690>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+______________________ test_req6_fresh_record_per_invoke _______________________
+
+fake_open = []
+
+    def test_req6_fresh_record_per_invoke(fake_open):
+        """REQ-6; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        @click.argument("names", nargs=-1)
+        def cli(names):
+            for n in names:
+                click.launch(n)
+    
+        runner = CliRunner()
+>       r1 = runner.invoke(cli, ["a", "b"])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:437: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a03e420>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+_______________________ test_req7_decision_table_endings _______________________
+
+fake_open = []
+
+    def test_req7_decision_table_endings(fake_open):
+        """REQ-7; technique: decision table"""
+        LaunchCall = _LC()
+        expected_codes = {
+            "return": 0,
+            "ctx_exit": 3,
+            "sysexit": 4,
+            "usage": 2,
+            "error": 1,
+        }
+        for ending in ("return", "ctx_exit", "sysexit", "usage", "abort", "error"):
+            results = {}
+            for do_launch in (True, False):
+>               r = CliRunner().invoke(
+                    _make_cmd(ending, do_launch), [], standalone_mode=(ending != "return")
+                )
+
+tests/test_crucible_click_e_result_launch_log.py:494: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x700189ec0fb0>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+________________ test_req7_usage_error_and_unexpected_exception ________________
+
+fake_open = []
+
+    def test_req7_usage_error_and_unexpected_exception(fake_open):
+        """REQ-7; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("a.html", wait=True)
+            raise click.UsageError("nope")
+    
+        runner = CliRunner()
+>       r = runner.invoke(failing)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x700189ec0710>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+_________________ test_req7_catch_exceptions_false_propagates __________________
+
+fake_open = []
+
+    def test_req7_catch_exceptions_false_propagates(fake_open):
+        """REQ-7; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def broken():
+            click.launch("inside", locate=True)
+            raise RuntimeError("boom")
+    
+        runner = CliRunner()
+        with pytest.raises(RuntimeError, match="boom"):
+>           runner.invoke(broken, catch_exceptions=False)
+
+tests/test_crucible_click_e_result_launch_log.py:554: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a03fbc0>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+____________________ test_req8_isolation_does_not_intercept ____________________
+
+fake_open = []
+
+    def test_req8_isolation_does_not_intercept(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+        rcs = []
+    
+        @click.command()
+        def cli():
+            rcs.append(click.launch("u", wait=True))
+    
+        runner = CliRunner()
+>       r = runner.invoke(cli)
+            ^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:583: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x70018a016690>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+_____________ test_req8_launch_outside_invoke_unchanged_regression _____________
+
+fake_open = []
+
+    def test_req8_launch_outside_invoke_unchanged_regression(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            click.launch("u", wait=True, locate=True)
+    
+        runner = CliRunner()
+>       result = runner.invoke(cli)
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:611: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x700189ec1f40>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+___________________ test_req8_after_raising_invoke_delegates ___________________
+
+fake_open = []
+
+    def test_req8_after_raising_invoke_delegates(fake_open):
+        """REQ-8; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("first", wait=True)
+            raise KeyError("k")
+    
+        runner = CliRunner()
+        with pytest.raises(KeyError):
+>           runner.invoke(failing, catch_exceptions=False)
+
+tests/test_crucible_click_e_result_launch_log.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:705: in invoke
+    _intercept_launch(launches),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <contextlib._GeneratorContextManager object at 0x700189ec1430>
+
+    def __enter__(self):
+        # do not keep args and kwds alive unnecessarily
+        # they are only needed for recreation, which is not possible anymore
+        del self.args, self.kwds, self.func
+        try:
+>           return next(self.gen)
+                   ^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not an iterator
+
+/usr/local/lib/python3.12/contextlib.py:137: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_all_access_routes_intercepted
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_no_output_written
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_property_random_calls_return_zero_silently
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_positional_and_keyword_recorded_as_given
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_decision_table_wait_locate
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_order_follows_call_order_for_every_permutation
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_duplicates_not_deduplicated
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_chained_group_and_result_callback_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_group_and_subcommand_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_zero_one_many_calls
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_fresh_record_per_invoke
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates
+18 failed, 6 passed in 0.32s

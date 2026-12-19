@@ -1,0 +1,443 @@
+ = CliRunner()
+>       assert r.invoke(cli, ["list"]).output == "listing\n"
+E       AssertionError: assert '' == 'listing\n'
+E         
+E         - listing
+
+tests/test_crucible_click_c_group_command_aliases.py:255: AssertionError
+__________________ test_req3_invoked_subcommand_is_real_name ___________________
+
+    def test_req3_invoked_subcommand_is_real_name():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(
+            command_aliases={"ls": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+        @click.pass_context
+        def cli(ctx):
+            click.echo(f"sub={ctx.invoked_subcommand}")
+    
+        @cli.command("list")
+        def list_():
+            click.echo("listing")
+    
+        r = CliRunner()
+        for token in ["ls", "LS", "list", "LIST"]:
+            res = r.invoke(cli, [token])
+>           assert res.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result ValueError("Alias 'ls' points to 'list', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:300: AssertionError
+___________________ test_req3_subcommand_info_name_and_usage ___________________
+
+    def test_req3_subcommand_info_name_and_usage():
+        """REQ-3; technique: equivalence partitioning"""
+        cli = _build({"ls": "list"})
+        res = CliRunner().invoke(cli, ["ls", "--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result ValueError("Alias 'ls' points to 'list', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:308: AssertionError
+___________________ test_req3_info_name_seen_inside_command ____________________
+
+    def test_req3_info_name_seen_inside_command():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(
+            command_aliases={"ls": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+        def cli():
+            pass
+    
+        @cli.command("list")
+        def list_():
+            click.echo(click.get_current_context().info_name)
+    
+        r = CliRunner()
+>       assert r.invoke(cli, ["ls"]).output == "list\n"
+E       AssertionError: assert '' == 'list\n'
+E         
+E         - list
+
+tests/test_crucible_click_c_group_command_aliases.py:341: AssertionError
+___________________ test_req4_unknown_token_no_such_command ____________________
+
+    def test_req4_unknown_token_no_such_command():
+        """REQ-4; technique: negative / error cases"""
+        cli = _build({"frobnicatx": "list"})
+        res = CliRunner().invoke(cli, ["frobnicate"])
+>       assert res.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result ValueError("Alias 'frobnicatx' points to 'list', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:379: AssertionError
+_______ test_req4_unknown_token_with_normalizer_suggests_real_names_only _______
+
+    def test_req4_unknown_token_with_normalizer_suggests_real_names_only():
+        """REQ-4; technique: negative / error cases"""
+        cli = _build(
+            {"frobnicatx": "list", "lisstx": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+        r = CliRunner()
+        res = r.invoke(cli, ["FROBNICATE"])
+>       assert res.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result ValueError("Alias 'frobnicatx' points to 'list', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:393: AssertionError
+__________________ test_req5_help_matches_documented_example ___________________
+
+    def test_req5_help_matches_documented_example():
+        """REQ-5; technique: equivalence partitioning"""
+        cli = _build({"ls": "list", "rm": "remove", "l": "list"})
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result ValueError("Alias 'ls' points to 'list', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:411: AssertionError
+_______________ test_req5_hidden_command_and_its_aliases_omitted _______________
+
+    def test_req5_hidden_command_and_its_aliases_omitted():
+        """REQ-5; technique: equivalence partitioning"""
+        cli = _build({"sx": "secret", "ls": "list"})
+    
+        @cli.command(hidden=True)
+        def secret():
+            """Top secret."""
+    
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result ValueError("Alias 'sx' points to 'secret', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:432: AssertionError
+_____________ test_req5_zero_one_many_aliases[aliases1-list (ls)] ______________
+
+aliases = {'ls': 'list'}, expected_first_col = 'list (ls)'
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+        cli = _build(aliases)
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result ValueError("Alias 'ls' points to 'list', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:451: AssertionError
+___________ test_req5_zero_one_many_aliases[aliases2-list (a, b, c)] ___________
+
+aliases = {'a': 'list', 'b': 'list', 'c': 'list'}
+expected_first_col = 'list (a, b, c)'
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+        cli = _build(aliases)
+        res = CliRunner().invoke(cli, ["--help"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result ValueError("Alias 'a' points to 'list', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:451: AssertionError
+________________ test_req5_alias_order_follows_insertion_order _________________
+
+    def test_req5_alias_order_follows_insertion_order():
+        """REQ-5; technique: order / permutation"""
+        items = [("ls", "list"), ("rm", "remove"), ("l", "list")]
+        for perm in itertools.permutations(items):
+            cli = _build(dict(perm))
+            res = CliRunner().invoke(cli, ["--help"])
+            list_aliases = [a for a, t in perm if t == "list"]
+            expected = "  list (" + ", ".join(list_aliases) + ")"
+>           assert _line_starting(res.output, expected) is not None
+E           assert None is not None
+E            +  where None = _line_starting('', '  list (ls, l)')
+E            +    where '' = <Result ValueError("Alias 'ls' points to 'list', which is not a registered command.")>.output
+
+tests/test_crucible_click_c_group_command_aliases.py:473: AssertionError
+____________________ test_req7_dangling_documented_example _____________________
+
+    def test_req7_dangling_documented_example():
+        """REQ-7; technique: negative / error cases"""
+    
+        @click.group(command_aliases={"ls": "lst"})
+        def bad():
+            pass
+    
+        @bad.command("list")
+        def list2():
+            pass
+    
+        res = CliRunner().invoke(bad, ["ls"])
+>       assert res.exit_code == 1
+E       assert 2 == 1
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:574: AssertionError
+_ test_req7_dangling_classes[aliases0-Alias 'ls' points to 'lst', which is not a registered command.] _
+
+aliases = {'ls': 'lst'}
+message = "Alias 'ls' points to 'lst', which is not a registered command."
+
+    @pytest.mark.parametrize(
+        "aliases, message",
+        [
+            (
+                {"ls": "lst"},
+                "Alias 'ls' points to 'lst', which is not a registered command.",
+            ),
+            (
+                {"a": "list", "b": "a"},
+                "Alias 'b' points to 'a', which is not a registered command.",
+            ),
+            (
+                {"x": "x"},
+                "Alias 'x' points to 'x', which is not a registered command.",
+            ),
+        ],
+    )
+    def test_req7_dangling_classes(aliases, message):
+        """REQ-7; technique: equivalence partitioning"""
+        cli = _build(aliases)
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_c_group_command_aliases.py:602: Failed
+----------------------------- Captured stdout call -----------------------------
+listing
+_ test_req7_dangling_classes[aliases1-Alias 'b' points to 'a', which is not a registered command.] _
+
+aliases = {'a': 'list', 'b': 'a'}
+message = "Alias 'b' points to 'a', which is not a registered command."
+
+    @pytest.mark.parametrize(
+        "aliases, message",
+        [
+            (
+                {"ls": "lst"},
+                "Alias 'ls' points to 'lst', which is not a registered command.",
+            ),
+            (
+                {"a": "list", "b": "a"},
+                "Alias 'b' points to 'a', which is not a registered command.",
+            ),
+            (
+                {"x": "x"},
+                "Alias 'x' points to 'x', which is not a registered command.",
+            ),
+        ],
+    )
+    def test_req7_dangling_classes(aliases, message):
+        """REQ-7; technique: equivalence partitioning"""
+        cli = _build(aliases)
+        with pytest.raises(ValueError) as exc:
+            cli.main(["list"], prog_name="cli", standalone_mode=False)
+>       assert str(exc.value) == message
+E       assert "Alias 'a' po...ered command." == "Alias 'b' po...ered command."
+E         
+E         - Alias 'b' points to 'a', which is not a registered command.
+E         ?        ^             ^
+E         + Alias 'a' points to 'list', which is not a registered command.
+E         ?        ^             ^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:604: AssertionError
+_ test_req7_dangling_classes[aliases2-Alias 'x' points to 'x', which is not a registered command.] _
+
+aliases = {'x': 'x'}
+message = "Alias 'x' points to 'x', which is not a registered command."
+
+    @pytest.mark.parametrize(
+        "aliases, message",
+        [
+            (
+                {"ls": "lst"},
+                "Alias 'ls' points to 'lst', which is not a registered command.",
+            ),
+            (
+                {"a": "list", "b": "a"},
+                "Alias 'b' points to 'a', which is not a registered command.",
+            ),
+            (
+                {"x": "x"},
+                "Alias 'x' points to 'x', which is not a registered command.",
+            ),
+        ],
+    )
+    def test_req7_dangling_classes(aliases, message):
+        """REQ-7; technique: equivalence partitioning"""
+        cli = _build(aliases)
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_c_group_command_aliases.py:602: Failed
+----------------------------- Captured stdout call -----------------------------
+listing
+_______________ test_req7_command_collection_dangling_and_valid ________________
+
+    def test_req7_command_collection_dangling_and_valid():
+        """REQ-7; technique: equivalence partitioning"""
+        ok = click.CommandCollection(
+            name="cc", sources=[_build()], command_aliases={"ls": "list"}
+        )
+        res = CliRunner().invoke(ok, ["ls"])
+>       assert res.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result ValueError("Alias 'ls' points to 'list', which is not a registered command.")>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:613: AssertionError
+_________________ test_req8_first_violation_in_insertion_order _________________
+
+    def test_req8_first_violation_in_insertion_order():
+        """REQ-8; technique: order / permutation"""
+        conflict = "Alias 'list' conflicts with a registered command of the same name."
+        dangling = "Alias 'x' points to 'nope', which is not a registered command."
+        cli1 = _build({"list": "remove", "x": "nope"})
+        assert str(CliRunner().invoke(cli1, ["--help"]).exception) == conflict
+        cli2 = _build({"x": "nope", "list": "remove"})
+>       assert str(CliRunner().invoke(cli2, ["--help"]).exception) == dangling
+E       assert "Alias 'list'...he same name." == "Alias 'x' po...ered command."
+E         
+E         - Alias 'x' points to 'nope', which is not a registered command.
+E         + Alias 'list' conflicts with a registered command of the same name.
+
+tests/test_crucible_click_c_group_command_aliases.py:637: AssertionError
+___________________ test_req8_validation_runs_on_every_call ____________________
+
+    def test_req8_validation_runs_on_every_call():
+        """REQ-8; technique: state / sequence"""
+        grp = click.Group("cli", command_aliases={"ls": "list"})  # no raise
+        r = CliRunner()
+        res = r.invoke(grp, ["ls"])
+>       assert res.exit_code == 1
+E       assert 2 == 1
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:655: AssertionError
+_____________ test_req8_nested_group_validated_only_when_it_parses _____________
+
+    def test_req8_nested_group_validated_only_when_it_parses():
+        """REQ-8; technique: state / sequence"""
+    
+        @click.group()
+        def outer():
+            pass
+    
+        @outer.command()
+        def other():
+            click.echo("other ran")
+    
+        @outer.group(command_aliases={"x": "missing"})
+        def inner():
+            pass
+    
+        @inner.command()
+        def real():
+            click.echo("real ran")
+    
+        r = CliRunner()
+        res = r.invoke(outer, ["other"])
+        assert res.exit_code == 0
+        assert res.output == "other ran\n"
+    
+        res = r.invoke(outer, ["inner", "real"])
+>       assert res.exit_code == 1
+E       assert 0 == 1
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:698: AssertionError
+__________ test_req8_validation_precedes_help_no_args_and_resolution ___________
+
+    def test_req8_validation_precedes_help_no_args_and_resolution():
+        """REQ-8; technique: negative / error cases"""
+        msg = "Alias 'ls' points to 'lst', which is not a registered command."
+        cli = _build({"ls": "lst"})
+        r = CliRunner()
+        for args in ([], ["--help"], ["unknowncmd"], ["list"]):
+            res = r.invoke(cli, args)
+>           assert res.exit_code == 1, args
+E           AssertionError: []
+E           assert 2 == 1
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:712: AssertionError
+__________ test_req8_resilient_parsing_and_standalone_false_propagate __________
+
+    def test_req8_resilient_parsing_and_standalone_false_propagate():
+        """REQ-8; technique: negative / error cases"""
+        msg = "Alias 'ls' points to 'lst', which is not a registered command."
+        cli = _build({"ls": "lst"})
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_c_group_command_aliases.py:724: Failed
+____________________ test_req8_empty_one_many_and_last_bad _____________________
+
+    def test_req8_empty_one_many_and_last_bad():
+        """REQ-8; technique: boundary values"""
+        r = CliRunner()
+        # empty never raises
+        res = r.invoke(_build({}), ["--help"])
+        assert res.exit_code == 0
+        assert res.exception is None
+        # one valid
+>       assert r.invoke(_build({"ls": "list"}), ["ls"]).exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result ValueError("Alias 'ls' points to 'list', which is not a registered command.")>.exit_code
+E        +    where <Result ValueError("Alias 'ls' points to 'list', which is not a registered command.")> = invoke(<Group cli>, ['ls'])
+E        +      where invoke = <click.testing.CliRunner object at 0x78d0f5b2d700>.invoke
+E        +      and   <Group cli> = _build({'ls': 'list'})
+
+tests/test_crucible_click_c_group_command_aliases.py:740: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_runs_target_with_remaining_tokens
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_to_hidden_command_resolves
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_each_token_may_be_alias
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_with_normalizer_runs_targets_in_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[1]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[10]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_invoked_subcommand_is_real_name
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_subcommand_info_name_and_usage
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_info_name_seen_inside_command
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_no_such_command
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_with_normalizer_suggests_real_names_only
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_help_matches_documented_example
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_hidden_command_and_its_aliases_omitted
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases1-list (ls)]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases2-list (a, b, c)]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_alias_order_follows_insertion_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_documented_example
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases0-Alias 'ls' points to 'lst', which is not a registered command.]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases1-Alias 'b' points to 'a', which is not a registered command.]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases2-Alias 'x' points to 'x', which is not a registered command.]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_command_collection_dangling_and_valid
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_first_violation_in_insertion_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_runs_on_every_call
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_nested_group_validated_only_when_it_parses
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_precedes_help_no_args_and_resolution
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_resilient_parsing_and_standalone_false_propagate
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_empty_one_many_and_last_bad
+27 failed, 33 passed in 0.70s

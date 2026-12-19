@@ -1,0 +1,136 @@
+.............................FFFFFF..................................... [ 71%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+_______________________ test_req4_two_cycle_doc_example ________________________
+
+    def test_req4_two_cycle_doc_example():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"]),
+                    click.Option(["--b"], requires=["a"]),
+                ],
+            )
+>       assert str(e.value) == "Cycle detected in 'requires': '--a' -> '--b' -> '--a'."
+E       assert "Cycle detect...-b' -> '--a'." == "Cycle detect...-b' -> '--a'."
+E         
+E         - Cycle detected in 'requires': '--a' -> '--b' -> '--a'.
+E         ?                               ---------
+E         + Cycle detected in 'requires': '--b' -> '--a'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:356: AssertionError
+__________________________ test_req4_stack_slice_only __________________________
+
+    def test_req4_stack_slice_only():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"]),
+                    click.Option(["--b"], requires=["c"]),
+                    click.Option(["--c"], requires=["b"]),
+                ],
+            )
+>       assert str(e.value) == "Cycle detected in 'requires': '--b' -> '--c' -> '--b'."
+E       assert "Cycle detect...-c' -> '--b'." == "Cycle detect...-c' -> '--b'."
+E         
+E         - Cycle detected in 'requires': '--b' -> '--c' -> '--b'.
+E         + Cycle detected in 'requires': '--a' -> '--b' -> '--c' -> '--b'.
+E         ?                               +++++++++
+
+tests/test_crucible_click_b_option_requires_excludes.py:370: AssertionError
+____________________ test_req4_finished_branch_not_in_path _____________________
+
+    def test_req4_finished_branch_not_in_path():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b", "c"]),
+                    click.Option(["--b"]),
+                    click.Option(["--c"], requires=["a"]),
+                ],
+            )
+>       assert str(e.value) == "Cycle detected in 'requires': '--a' -> '--c' -> '--a'."
+E       assert "Cycle detect...-c' -> '--a'." == "Cycle detect...-c' -> '--a'."
+E         
+E         - Cycle detected in 'requires': '--a' -> '--c' -> '--a'.
+E         ?                               ---------
+E         + Cycle detected in 'requires': '--c' -> '--a'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:384: AssertionError
+____________________ test_req4_cycle_found_from_later_root _____________________
+
+    def test_req4_cycle_found_from_later_root():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--x"], requires=["y"]),
+                    click.Option(["--y"]),
+                    click.Option(["--p"], requires=["q"]),
+                    click.Option(["--q"], requires=["p"]),
+                ],
+            )
+>       assert str(e.value) == "Cycle detected in 'requires': '--p' -> '--q' -> '--p'."
+E       assert "Cycle detect...-q' -> '--p'." == "Cycle detect...-q' -> '--p'."
+E         
+E         - Cycle detected in 'requires': '--p' -> '--q' -> '--p'.
+E         ?                               ---------
+E         + Cycle detected in 'requires': '--q' -> '--p'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:399: AssertionError
+_______________ test_req4_decorator_order_and_name_checks_first ________________
+
+    def test_req4_decorator_order_and_name_checks_first():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+    
+            @click.command()
+            @click.option("--a", requires=["b"])
+            @click.option("--b", requires=["a"])
+            def cli1(a, b):
+                pass
+    
+>       assert str(e.value) == "Cycle detected in 'requires': '--a' -> '--b' -> '--a'."
+E       assert "Cycle detect...-b' -> '--a'." == "Cycle detect...-b' -> '--a'."
+E         
+E         - Cycle detected in 'requires': '--a' -> '--b' -> '--a'.
+E         ?                               ---------
+E         + Cycle detected in 'requires': '--b' -> '--a'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:412: AssertionError
+_____________________________ test_req4_long_cycle _____________________________
+
+    def test_req4_long_cycle():
+        """REQ-4; technique: boundary values"""
+        names = ["a", "b", "c", "d", "e"]
+        params = [
+            click.Option([f"--{n}"], requires=[names[(i + 1) % len(names)]])
+            for i, n in enumerate(names)
+        ]
+        with pytest.raises(ValueError) as e:
+            click.Command("c", params=params)
+>       assert str(e.value) == (
+            "Cycle detected in 'requires': '--a' -> '--b' -> '--c' -> '--d' -> '--e' -> '--a'."
+        )
+E       assert "Cycle detect...-e' -> '--a'." == "Cycle detect...-e' -> '--a'."
+E         
+E         - Cycle detected in 'requires': '--a' -> '--b' -> '--c' -> '--d' -> '--e' -> '--a'.
+E         ?                               ---------
+E         + Cycle detected in 'requires': '--b' -> '--c' -> '--d' -> '--e' -> '--a'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:445: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle_doc_example
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_stack_slice_only
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_long_cycle
+6 failed, 95 passed in 0.36s

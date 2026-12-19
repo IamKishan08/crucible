@@ -1,0 +1,228 @@
+...F.............................................F.....FF.F............. [ 80%]
+F...........F.F...                                                       [100%]
+=================================== FAILURES ===================================
+________________________________ test_req1_repr ________________________________
+
+    def test_req1_repr():
+        """REQ-1; technique: equivalence partitioning"""
+        assert repr(click.Duration()) == "Duration"
+>       assert (
+            repr(click.Duration(min=td(minutes=1), max=td(hours=2)))
+            == "<Duration 1m<=x<=2h>"
+        )
+E       AssertionError: assert '<Duration None>' == '<Duration 1m<=x<=2h>'
+E         
+E         - <Duration 1m<=x<=2h>
+E         + <Duration None>
+
+tests/test_crucible_click_a_duration_paramtype.py:71: AssertionError
+____________________ test_req5_out_of_range_exact_messages _____________________
+
+    def test_req5_out_of_range_exact_messages():
+        """REQ-5; technique: negative / error cases"""
+        r = click.Duration(min=td(minutes=1), max=td(hours=2))
+        with pytest.raises(click.BadParameter) as excinfo:
+            r.convert("30s", None, None)
+>       assert excinfo.value.message == "30s is not in the range 1m<=x<=2h."
+E       AssertionError: assert '30s is not i...e range None.' == '30s is not i...ge 1m<=x<=2h.'
+E         
+E         - 30s is not in the range 1m<=x<=2h.
+E         ?                         ^^^^^^^^^
+E         + 30s is not in the range None.
+E         ?                         ^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:258: AssertionError
+___ test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.] ___
+
+kwargs = {'max': datetime.timedelta(seconds=7200), 'min': datetime.timedelta(seconds=60)}
+text = '30s', error = '30s is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+E           AssertionError: assert '30s is not i...e range None.' == '30s is not i...ge 1m<=x<=2h.'
+E             
+E             - 30s is not in the range 1m<=x<=2h.
+E             ?                         ^^^^^^^^^
+E             + 30s is not in the range None.
+E             ?                         ^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: AssertionError
+____ test_req5_decision_table[kwargs6-3h-3h is not in the range 1m<=x<=2h.] ____
+
+kwargs = {'max': datetime.timedelta(seconds=7200), 'min': datetime.timedelta(seconds=60)}
+text = '3h', error = '3h is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+E           AssertionError: assert '3h is not in the range None.' == '3h is not in...ge 1m<=x<=2h.'
+E             
+E             - 3h is not in the range 1m<=x<=2h.
+E             ?                        ^^^^^^^^^
+E             + 3h is not in the range None.
+E             ?                        ^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: AssertionError
+________________ test_req6_range_description_and_format_classes ________________
+
+    def test_req6_range_description_and_format_classes():
+        """REQ-6; technique: equivalence partitioning"""
+        assert repr(click.Duration(min=td(seconds=5400))) == "<Duration x>=1h30m>"
+        assert repr(click.Duration(max=td(seconds=90))) == "<Duration x<=1m30s>"
+        assert (
+            repr(click.Duration(min=td(days=2), max=td(seconds=86401)))
+            == "<Duration 2d<=x<=1d1s>"
+            if False
+            else True
+        )
+>       assert repr(click.Duration(min=td(days=1), max=td(days=2))) == "<Duration 1d<=x<=2d>"
+E       AssertionError: assert '<Duration None>' == '<Duration 1d<=x<=2d>'
+E         
+E         - <Duration 1d<=x<=2d>
+E         + <Duration None>
+
+tests/test_crucible_click_a_duration_paramtype.py:307: AssertionError
+__________________________ test_req7_boundary_values ___________________________
+
+    def test_req7_boundary_values():
+        """REQ-7; technique: boundary values"""
+        # zero and min == max are allowed
+        click.Duration(min=td(0), max=td(0))
+        d = click.Duration(min=td(hours=1), max=td(hours=1))
+        assert d.convert("1h", None, None) == td(hours=1)
+>       assert _msg(d, "3599s") == "59m59s is not in the range 1h<=x<=1h."
+E       AssertionError: assert '59m59s is no...e range None.' == '59m59s is no...ge 1h<=x<=1h.'
+E         
+E         - 59m59s is not in the range 1h<=x<=1h.
+E         ?                            ^^^^^^^^^
+E         + 59m59s is not in the range None.
+E         ?                            ^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:368: AssertionError
+_____ test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.] ______
+
+bounded = True, text = '3h', expected = '3h is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+E           AssertionError: assert '3h is not in the range None.' == '3h is not in...ge 1m<=x<=2h.'
+E             
+E             - 3h is not in the range 1m<=x<=2h.
+E             ?                        ^^^^^^^^^
+E             + 3h is not in the range None.
+E             ?                        ^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: AssertionError
+____ test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.] _____
+
+bounded = True, text = '10s', expected = '10s is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+E           AssertionError: assert '10s is not i...e range None.' == '10s is not i...ge 1m<=x<=2h.'
+E             
+E             - 10s is not in the range 1m<=x<=2h.
+E             ?                         ^^^^^^^^^
+E             + 10s is not in the range None.
+E             ?                         ^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr - As...
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs6-3h-3h is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_range_description_and_format_classes
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.]
+8 failed, 82 passed in 0.16s

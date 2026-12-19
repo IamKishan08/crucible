@@ -1,0 +1,16 @@
+solution {'id': 'solution', 'feature_exit': 0, 'feature_all_passed': True, 'full_exit': 0}
+m001 {'id': 'm001', 'feature_exit': 1, 'feature_all_passed': False}
+m002 {'id': 'm002', 'feature_exit': 1, 'feature_all_passed': False}
+m003 {'id': 'm003', 'feature_exit': 1, 'feature_all_passed': False}
+m004 {'id': 'm004', 'feature_exit': 1, 'feature_all_passed': False}
+m005 {'id': 'm005', 'feature_exit': 1, 'feature_all_passed': False}
+m006 {'id': 'm006', 'feature_exit': 1, 'feature_all_passed': False}
+m007 {'id': 'm007', 'feature_exit': 1, 'feature_all_passed': False}
+m008 {'id': 'm008', 'feature_exit': 1, 'feature_all_passed': False}
+m009 {'id': 'm009', 'feature_exit': 1, 'feature_all_passed': False}
+m010 {'id': 'm010', 'feature_exit': 1, 'feature_all_passed': False}
+m011 {'id': 'm011', 'feature_exit': 1, 'feature_all_passed': False}
+m012 {'id': 'm012', 'feature_exit': 1, 'feature_all_passed': False}
+m013 {'id': 'm013', 'feature_exit': 1, 'feature_all_passed': False}
+m014 {'id': 'm014', 'feature_exit': 1, 'feature_all_passed': False}
+m015 {'id': 'm015', 'feature_exit': 1, 'feature_all_passed': False}
