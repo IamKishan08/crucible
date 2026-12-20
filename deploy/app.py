@@ -7,9 +7,15 @@ Only a fixed set of actions can run (no user text ever reaches a shell):
   mutant <id>       oracle run of a temp task copy: reference patch + one AST mutant
   unit              the pipeline's own unit tests (pytest unit_tests -q)
 Jobs run one at a time from a small bounded queue.
+
+The homepage (site/) has its own Live mode on the current tasks in output/tasks: GET /api/ping and
+GET /api/run?action=pipeline&task=A..E|all stream a rerun of the factory with REPLAY=1 (every model answer
+from the cache, 0 model calls) into output/live/<time>-<axis>/, exactly as `make serve` does. Only one
+heavy run at a time: a factory run and the Harbor job queue never overlap.
 """
 from __future__ import annotations
 
+import asyncio
 import collections
 import json
 import os
@@ -24,8 +30,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -304,6 +310,99 @@ class RunReq(BaseModel):
     ref: str | None = None
 
 
+# ------------------------------------------------- homepage live mode (factory replay)
+FACTORY: dict[str, Any] = {"busy": False}
+FACTORY_MAX_SECONDS = {"one": 30 * 60, "all": 100 * 60}
+KEEP_SANDBOXES = 3
+
+
+def _factory_cfg():
+    from crucible.config import load_config
+    return load_config()
+
+
+def _prune_sandboxes() -> None:
+    live = REPO / "output" / "live"
+    boxes = sorted((p for p in live.iterdir() if p.is_dir()), key=lambda p: p.stat().st_mtime) if live.is_dir() else []
+    for old in boxes[:-KEEP_SANDBOXES]:
+        shutil.rmtree(old, ignore_errors=True)
+
+
+def _stop(proc, sig: int = 15) -> None:
+    """Signal the whole process group: the factory starts docker and harbor children."""
+    try:
+        os.killpg(proc.pid, sig)
+    except (ProcessLookupError, AttributeError, PermissionError):
+        pass
+
+
+@app.get("/api/ping")
+def api_ping() -> dict[str, Any]:
+    from crucible import serve
+    cfg = _factory_cfg()
+    return {"live": True, "tasks": serve._tasks(cfg), "axes": serve._axes(cfg),
+            "actions": {"pipeline": serve.ACTIONS["pipeline"]["label"]}, "busy": FACTORY["busy"]}
+
+
+@app.get("/api/run")
+async def api_factory_run(request: Request, action: str = "", task: str | None = None):
+    from crucible import serve
+    cfg = _factory_cfg()
+    if action != "pipeline" or not serve._valid(cfg, action, task):
+        raise HTTPException(400, "unknown action or task")
+    with LOCK:
+        if FACTORY["busy"] or CURRENT["job"] or PENDING:
+            raise HTTPException(409, "another live run is in progress")
+        FACTORY["busy"] = True
+    try:
+        _prune_sandboxes()
+        cmd, env = serve._command(cfg, action, task)
+        env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
+        env.pop("ANTHROPIC_API_KEY", None)  # replay only: a cache miss must fail, never spend
+        proc = await asyncio.create_subprocess_exec(*cmd, cwd=REPO, env=env, stdout=asyncio.subprocess.PIPE,
+                                                    stderr=asyncio.subprocess.STDOUT, start_new_session=True)
+    except Exception:
+        FACTORY["busy"] = False
+        raise
+    box = env.get("CRUCIBLE_SANDBOX", "").replace(str(REPO) + "/", "")
+    shown = f"$ REPLAY=1 CRUCIBLE_SANDBOX={box} python -m crucible all" + ("" if task == "all" else f" {task}")
+    limit = FACTORY_MAX_SECONDS["all" if task == "all" else "one"]
+
+    def event(obj: dict) -> str:
+        return f"data: {json.dumps(obj)}\n\n"
+
+    async def stream():
+        started = time.time()
+        try:
+            yield event({"line": shown})
+            while True:
+                if time.time() - started > limit:
+                    yield event({"line": f"!! stopped: over the {limit // 60}-minute limit for the public server"})
+                    _stop(proc)
+                try:
+                    raw = await asyncio.wait_for(proc.stdout.readline(), timeout=15)
+                except asyncio.TimeoutError:
+                    yield ": keep-alive\n\n"
+                    continue
+                if not raw:
+                    break
+                text = ANSI.sub("", raw.decode("utf-8", "replace")).rstrip()
+                if text:
+                    yield event({"line": text})
+            yield event({"done": True, "code": await proc.wait()})
+        finally:  # page closed, Stop pressed, time limit or normal end
+            if proc.returncode is None:
+                _stop(proc)
+                try:
+                    await asyncio.wait_for(proc.wait(), timeout=15)
+                except Exception:
+                    _stop(proc, 9)
+            FACTORY["busy"] = False
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 @app.get("/api/data")
 def api_data() -> JSONResponse:
     return JSONResponse(DATA, headers={"Cache-Control": "public, max-age=300"})
@@ -313,6 +412,8 @@ def api_data() -> JSONResponse:
 def api_run(req: RunReq) -> dict[str, Any]:
     if req.kind not in ("nop", "oracle", "decoy", "mutant", "unit"):
         raise HTTPException(400, "unknown action")
+    if FACTORY["busy"]:
+        raise HTTPException(429, "The live runner is busy rebuilding a task; please try again in a few minutes.")
     if req.kind != "unit" and req.task not in TASK_IDS:
         raise HTTPException(400, "unknown task")
     if req.kind == "decoy":

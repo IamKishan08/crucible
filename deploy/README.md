@@ -13,6 +13,16 @@ matrix on demand:
 | Try a mutant | oracle run of a temp copy whose `solve.sh` applies the reference patch **plus one AST mutant** → killed mutants give **< 1.0**; known survivors give 1.0 (shown honestly) |
 | Crucible unit tests | `python -m pytest unit_tests -q` |
 
+Pages: `/` is the factory website (`site/`), `/v2` the Story view, `/engineer` the Engineer view. The buttons above
+run on the 6-Dec submission's tasks, frozen in `deploy/legacy/`.
+
+**Homepage Live mode (current tasks in `output/tasks`):** `GET /api/ping` and
+`GET /api/run?action=pipeline&task=A..E|all` stream `REPLAY=1 CRUCIBLE_SANDBOX=output/live/<time>-<axis> python -m crucible all <axis>`:
+the whole factory rebuilds the task from the replay cache (0 model calls; the server holds no API key) and
+writes only into the sandbox (the last 3 are kept). One heavy run at a time: while it runs, the Harbor buttons
+answer "busy". Closing the page stops it; time limit 30 min per task, 100 min for all. Needs `vendor/click`
+(`python -m crucible setup`, once).
+
 Output streams from the real process. Only these fixed actions exist (no user text reaches a shell); jobs run one at
 a time from a bounded queue; containers kept by `--no-delete` are removed after each run.
 

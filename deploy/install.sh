@@ -7,6 +7,7 @@ apt-get install -y -q docker-compose-v2 docker-buildx >/dev/null   # harbor need
 cd /home/crucible/crucible
 sudo -u crucible git pull --ff-only
 sudo -u crucible .venv/bin/pip install -q -r deploy/requirements.txt -r requirements.in
+[ -d vendor/click ] || sudo -u crucible env PATH=/home/crucible/crucible/.venv/bin:$PATH .venv/bin/python -m crucible setup
 install -m 644 deploy/crucible-live.service /etc/systemd/system/crucible-live.service
 install -m 644 deploy/Caddyfile /etc/caddy/Caddyfile
 systemctl daemon-reload
