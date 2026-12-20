@@ -1,0 +1,334 @@
+
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            pass
+>           target_state = state.get(id(target))
+                                        ^^^^^^
+E           NameError: name 'target' is not defined
+
+src/click/core.py:1132: NameError
+_____________ test_req8_decision_table_requires_excludes_abc[b+c] ______________
+
+argv = ['--b', '2', '--c', '3'], exit_code = 2
+any_of = ["Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+>       result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            pass
+>           target_state = state.get(id(target))
+                                        ^^^^^^
+E           NameError: name 'target' is not defined
+
+src/click/core.py:1132: NameError
+____________ test_req8_decision_table_requires_excludes_abc[a+b+c] _____________
+
+argv = ['--a', '1', '--b', '2', '--c', '3'], exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' requires option '--b'."], success = False
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+>       result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            pass
+>           target_state = state.get(id(target))
+                                        ^^^^^^
+E           NameError: name 'target' is not defined
+
+src/click/core.py:1132: NameError
+___________ test_req8_order_permutations_requires_excludes_abc[a+b] ____________
+
+argvs = [['--a', '1', '--b', '2'], ['--b', '2', '--a', '1']], exit_code = 0
+any_of = []
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'.", "Option '--c' cannot be used together with option '--b'."]
+success = True
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+>           result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            pass
+>           target_state = state.get(id(target))
+                                        ^^^^^^
+E           NameError: name 'target' is not defined
+
+src/click/core.py:1132: NameError
+___________ test_req8_order_permutations_requires_excludes_abc[a+c] ____________
+
+argvs = [['--a', '1', '--c', '3'], ['--c', '3', '--a', '1']], exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+none_of = ["Option '--c' cannot be used together with option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+>           result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            pass
+>           target_state = state.get(id(target))
+                                        ^^^^^^
+E           NameError: name 'target' is not defined
+
+src/click/core.py:1132: NameError
+___________ test_req8_order_permutations_requires_excludes_abc[b+c] ____________
+
+argvs = [['--b', '2', '--c', '3'], ['--c', '3', '--b', '2']], exit_code = 2
+any_of = ["Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--a' requires option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+>           result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            pass
+>           target_state = state.get(id(target))
+                                        ^^^^^^
+E           NameError: name 'target' is not defined
+
+src/click/core.py:1132: NameError
+__________ test_req8_order_permutations_requires_excludes_abc[a+b+c] ___________
+
+argvs = [['--a', '1', '--b', '2', '--c', '3'], ['--a', '1', '--c', '3', '--b', '2'], ['--b', '2', '--a', '1', '--c', '3'], ['--b', '2', '--c', '3', '--a', '1'], ['--c', '3', '--a', '1', '--b', '2'], ['--c', '3', '--b', '2', '--a', '1']]
+exit_code = 2
+any_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+none_of = ["Option '--a' requires option '--b'."], success = False
+
+    @pytest.mark.parametrize("argvs,exit_code,any_of,none_of,success", PERMUTATIONS_REQUIRES_EXCLUDES_ABC)
+    def test_req8_order_permutations_requires_excludes_abc(argvs, exit_code, any_of, none_of, success):
+        """REQ-8; technique: order / permutation"""
+        for argv in argvs:
+>           result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:14: in _make_cli_requires_excludes_abc
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1148: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+            pass
+>           target_state = state.get(id(target))
+                                        ^^^^^^
+E           NameError: name 'target' is not defined
+
+src/click/core.py:1132: NameError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_decorator_passes_through
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_info_dict_help_and_usage_unchanged
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_first_declared_opt_is_display_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_long_only_and_dashed_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_secondary_opts_used_when_opts_empty_as_target
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_first_of_two_secondary_opts_is_used
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_secondary_opts_used_for_declaring_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_uses_first_declared_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle_doc_example
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_stack_slice_only
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_long_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_acyclic_graphs_allowed
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_excludes_never_form_cycles
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_supplied_sources[commandline]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_supplied_sources[env]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_supplied_sources[autoenv]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_supplied_sources[prompt]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_not_supplied_sources[default]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_not_supplied_sources[default_map]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_not_supplied_sources[absent]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_value_irrelevant
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_doc_example_default_vs_env
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[commandline-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[env-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[autoenv-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[prompt-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[absent-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[commandline-False-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[env-False-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default-False-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-False-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[absent-False-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_raises_usage_error
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_decision_table[True-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_decision_table[True-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_decision_table[False-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_decision_table[False-False-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_multiple_requires_decision_table[True-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_multiple_requires_decision_table[True-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_multiple_requires_decision_table[False-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_multiple_requires_decision_table[False-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_requires_before_excludes_within_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_declaration_order_across_options
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_repeated_invocations_independent
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_processing_errors_win
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_eager_options_exit_early
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_extra_args_reported_only_without_violation
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_group_and_subcommand_checked_independently
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[none]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[b]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a+b]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[b+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a+b+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[a+b]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[a+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[b+c]
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_order_permutations_requires_excludes_abc[a+b+c]
+68 failed, 33 passed in 5.58s

@@ -1,0 +1,44 @@
+...F......................................................F............. [ 80%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+________________________________ test_req1_repr ________________________________
+
+    def test_req1_repr():
+        """REQ-1; technique: equivalence partitioning"""
+>       assert repr(click.Duration()) == "Duration"
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:716: in __repr__
+    return f"<Duration {self._describe_range()}>"
+                        ^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:662: in _describe_range
+    return f"x<={_format_duration(t.cast(timedelta, self.max))}"
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    def _format_duration(value: timedelta) -> str:
+        """Format a timedelta in the canonical ``1d2h3m4s`` form."""
+>       remaining = value.days * 86400 + value.seconds
+                    ^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'days'
+
+src/click/types.py:608: AttributeError
+________________ test_req6_range_description_and_format_classes ________________
+
+    def test_req6_range_description_and_format_classes():
+        """REQ-6; technique: equivalence partitioning"""
+>       assert repr(click.Duration(min=td(seconds=5400))) == "<Duration x>=1h30m>"
+E       AssertionError: assert 'Duration' == '<Duration x>=1h30m>'
+E         
+E         - <Duration x>=1h30m>
+E         + Duration
+
+tests/test_crucible_click_a_duration_paramtype.py:299: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr - At...
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_range_description_and_format_classes
+2 failed, 88 passed in 0.17s

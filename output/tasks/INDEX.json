@@ -1,0 +1,57 @@
+{
+ "repo": "pallets/click",
+ "base_tag": "8.5.1",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "tasks": [
+  {
+   "task_id": "click-a-duration-paramtype",
+   "axis": "A",
+   "kind": "New value type",
+   "title": "Duration parameter type",
+   "base_tag": "8.5.1",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "via_backup": false,
+   "path": "output/tasks/click-a-duration-paramtype"
+  },
+  {
+   "task_id": "click-b-option-requires-excludes",
+   "axis": "B",
+   "kind": "Cross-option constraint",
+   "title": "Option requires / excludes constraints",
+   "base_tag": "8.5.1",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "via_backup": false,
+   "path": "output/tasks/click-b-option-requires-excludes"
+  },
+  {
+   "task_id": "click-c-group-command-aliases",
+   "axis": "C",
+   "kind": "Flag-gated behaviour change",
+   "title": "Subcommand aliases",
+   "base_tag": "8.5.1",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "via_backup": true,
+   "path": "output/tasks/click-c-group-command-aliases"
+  },
+  {
+   "task_id": "click-d-command-see-also-section",
+   "axis": "D",
+   "kind": "Help rendering",
+   "title": "See-also section in help",
+   "base_tag": "8.5.1",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "via_backup": true,
+   "path": "output/tasks/click-d-command-see-also-section"
+  },
+  {
+   "task_id": "click-e-result-launch-log",
+   "axis": "E",
+   "kind": "Stateful testing utility",
+   "title": "Launch log on test results",
+   "base_tag": "8.5.1",
+   "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+   "via_backup": true,
+   "path": "output/tasks/click-e-result-launch-log"
+  }
+ ]
+}

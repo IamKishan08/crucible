@@ -1,0 +1,95 @@
+{
+ "_context_modules": [
+  "click.testing",
+  "click.termui"
+ ],
+ "_llm_key": "a41e1686a525ccce370281650ae753da009342acad8cafcfb464e854e9fa1b61",
+ "demo": {
+  "commands": [
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "basic"
+    ],
+    "title": "Record prompts, retries, hidden input and confirm"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "abort"
+    ],
+    "title": "Aborted prompt when input runs out"
+   }
+  ],
+  "files": {
+   "demo.py": "import sys\nimport click\nfrom click.testing import CliRunner\n\n\n@click.command()\ndef cli():\n    name = click.prompt(\"Name\", default=\"bob\")\n    age = click.prompt(\"Age\", type=int)\n    pw = click.prompt(\"Password\", hide_input=True)\n    ok = click.confirm(\"Continue?\")\n    click.echo(f\"{name} {age} {ok}\")\n\n\n@click.command()\ndef ask():\n    click.prompt(\"Name\")\n\n\nmode = sys.argv[1] if len(sys.argv) > 1 else \"basic\"\nrunner = CliRunner()\nif mode == \"abort\":\n    result = runner.invoke(ask, input=\"\")\nelse:\n    result = runner.invoke(cli, input=\"\\nx\\n42\\nsecret\\ny\\n\")\nprint(\"exit\", result.exit_code)\nfor r in result.prompts:\n    print((r.kind, r.text, r.inputs, r.value, r.hidden, r.aborted))\n"
+  }
+ },
+ "public_api": [
+  "click.testing.PromptRecord(kind: str, text: str, inputs: tuple[str, ...], value: typing.Any, hidden: bool, aborted: bool)  # frozen dataclass",
+  "click.testing.Result.__init__(..., exc_info: ExceptionInfo | None = None, prompts: Iterable[PromptRecord] | None = None)",
+  "click.testing.Result.prompts: tuple[PromptRecord, ...]"
+ ],
+ "reqs": [
+  {
+   "id": "REQ-1",
+   "techniques": [
+    "equivalence partitioning",
+    "negative / error cases"
+   ],
+   "title": "PromptRecord frozen dataclass in click.testing"
+  },
+  {
+   "id": "REQ-2",
+   "techniques": [
+    "state / sequence",
+    "boundary values",
+    "order / permutation"
+   ],
+   "title": "Result.prompts attribute, ordering and per-invoke isolation"
+  },
+  {
+   "id": "REQ-3",
+   "techniques": [
+    "equivalence partitioning"
+   ],
+   "title": "Recorded prompt text as shown, ANSI removed"
+  },
+  {
+   "id": "REQ-4",
+   "techniques": [
+    "state / sequence",
+    "boundary values",
+    "equivalence partitioning"
+   ],
+   "title": "All consumed input lines recorded in order"
+  },
+  {
+   "id": "REQ-5",
+   "techniques": [
+    "equivalence partitioning",
+    "negative / error cases"
+   ],
+   "title": "Returned value and aborted flag"
+  },
+  {
+   "id": "REQ-6",
+   "techniques": [
+    "decision table",
+    "property"
+   ],
+   "title": "Hidden input masked"
+  },
+  {
+   "id": "REQ-7",
+   "techniques": [
+    "property",
+    "equivalence partitioning"
+   ],
+   "title": "No behaviour change when not used"
+  }
+ ],
+ "technique_models": []
+}

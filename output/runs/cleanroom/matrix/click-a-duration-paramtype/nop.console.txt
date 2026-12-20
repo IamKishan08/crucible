@@ -1,0 +1,29 @@
+harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/output/tasks/click-a-duration-paramtype -a nop -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/click-a-duration-paramtype --job-name nop --no-delete -y -q
+
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:03:34 0:00:00
+
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 3m 41s
+Results written to 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/cl
+ick-a-duration-paramtype/nop/result.json
+Inspect results by running `harbor view 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/cl
+ick-a-duration-paramtype`
+Share results by running `harbor upload 
+/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/cl
+ick-a-duration-paramtype/nop`
+

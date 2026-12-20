@@ -1,0 +1,74 @@
+{
+ "api_keys_in_env": [],
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "byte_identical": "4/5",
+ "commit": "dc7f8084372a417908f4f224e967a665efab9234",
+ "exit_codes": {
+  "all": 1,
+  "plan": 0
+ },
+ "llm": {
+  "cached_calls": 64,
+  "live_calls": 0
+ },
+ "matrix": "5/5",
+ "minutes": 152.6,
+ "passed": false,
+ "replay": true,
+ "tasks": {
+  "click-a-duration-paramtype": {
+   "axis": "A",
+   "differences": [],
+   "files": 11,
+   "identical": true,
+   "matrix_pass": true,
+   "nop": 0.0,
+   "oracle": 1.0,
+   "regenerated": true
+  },
+  "click-b-option-requires-excludes": {
+   "axis": "B",
+   "differences": [],
+   "files": 12,
+   "identical": true,
+   "matrix_pass": true,
+   "nop": 0.0,
+   "oracle": 1.0,
+   "regenerated": true
+  },
+  "click-c-group-command-aliases": {
+   "axis": "C",
+   "differences": [
+    "tests/fail_to_pass.json",
+    "tests/feature/test_crucible_click_c_group_command_aliases.py"
+   ],
+   "files": 11,
+   "identical": false,
+   "matrix_pass": true,
+   "nop": 0.0,
+   "oracle": 1.0,
+   "regenerated": true
+  },
+  "click-d-command-see-also-section": {
+   "axis": "D",
+   "differences": [],
+   "files": 11,
+   "identical": true,
+   "matrix_pass": true,
+   "nop": 0.0,
+   "oracle": 1.0,
+   "regenerated": true
+  },
+  "click-e-result-launch-log": {
+   "axis": "E",
+   "differences": [],
+   "files": 11,
+   "identical": true,
+   "matrix_pass": true,
+   "nop": 0.0,
+   "oracle": 1.0,
+   "regenerated": true
+  }
+ },
+ "uncommitted_changes_ignored": 3
+}

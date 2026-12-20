@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/mutation/xcheck/m001/task"
+    },
+    "trial_name": "task__RXRLHUS",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/mutation/xcheck/m001/harbor/xcheck-m001",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "1d61ee8b-5323-479d-8954-4e0dcb97b6ff"
+}

@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-e-result-launch-log"
+    },
+    "trial_name": "click-e-result-launch-log__3LoVYfQ",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor/nop",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "81e99426-81e1-471e-9435-f0961621e7ed"
+}

@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/output/tasks/click-b-option-requires-excludes"
+    },
+    "trial_name": "click-b-option-requires-excludes__kTgq5Ka",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/cleanroom/matrix/click-b-option-requires-excludes/nop",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f06d00aa-2e34-4be8-a741-3a84d413b141"
+}

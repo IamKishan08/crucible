@@ -1,0 +1,45 @@
+{
+ "diversity": {
+  "axes": [
+   "A",
+   "B",
+   "C"
+  ],
+  "distinct_axes": true,
+  "max_overall_similarity": 0.3858,
+  "mean_overall_similarity": 0.1486,
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words",
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "overall": 0.037,
+    "reqs": 0.1111,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-c-group-prefix-matching",
+    "files": 0.0,
+    "overall": 0.023,
+    "reqs": 0.069,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-c-group-prefix-matching",
+    "files": 1.0,
+    "overall": 0.3858,
+    "reqs": 0.1573,
+    "symbols": 0.0
+   }
+  ],
+  "passed": true,
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes",
+   "click-c-group-prefix-matching"
+  ]
+ }
+}

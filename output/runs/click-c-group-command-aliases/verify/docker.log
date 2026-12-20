@@ -1,0 +1,2 @@
+before: pytest exit 1
+after: pytest exit 0

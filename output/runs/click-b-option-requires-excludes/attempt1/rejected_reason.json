@@ -1,0 +1,141 @@
+{
+ "backup_seed": "click-b-option-required-if",
+ "failed_gates": [
+  "mutation"
+ ],
+ "rounds": [
+  {
+   "failures": {
+    "REQ-2": [
+     "a behaviour change went undetected; a test must check: The document says 'If opts is empty, the first entry of secondary_opts is used instead.' Negating the condition breaks this: such an option gets its name instead, or an IndexError is raised.",
+     "a behaviour change went undetected; a test must check: The document requires the first entry of secondary_opts as the display name. Taking index 1 gives the wrong string or raises IndexError.",
+     "a behaviour change went undetected; a test must check: The secondary-opts fallback is skipped, so the parameter name is returned instead of the first secondary opt that REQ-2 requires.",
+     "a behaviour change went undetected; a test must check: The display name becomes None instead of the first secondary opt required when opts is empty."
+    ],
+    "REQ-4": [
+     "a behaviour change went undetected; a test must check: The cycle message must list 'the stack slice from the option that was revisited down to the current option'. If finished options are never popped, they stay on the stack and show up in that slice."
+    ],
+    "REQ-8": [
+     "a wrong implementation passed every test (reward 1.0). Its flaw: For each declaring option, the `excludes` entries are checked before the `requires` entries. When one option violates both, the \"cannot be used together\" message is reported instead of the \"requires\" message.",
+     "a behaviour change went undetected; a test must check: This is the early return in the runtime check. It most likely covers the case 'No checks run when ctx.resilient_parsing is True', and replacing it with pass would make resilient parsing enforce constraints."
+    ]
+   },
+   "gates": {
+    "decoys": false,
+    "mutation": false,
+    "novelty": true,
+    "static": true,
+    "sufficiency": true,
+    "technique_coverage": true,
+    "traceability": true
+   },
+   "repair": {
+    "feedback": "- REQ-2: Add a test for an option whose `opts` is empty and whose `secondary_opts` is non-empty, for example a boolean flag declared with only a secondary name such as `Option(['--x/--no-x'])`, or one built so that `opts=[]` and `secondary_opts=['--off', '--other']`. Use it as a constraint target and as a declarer. The message must show the first `secondary_opts` entry (`--off`), not the second entry, not the parameter name, not None, and with no IndexError. Check this in a runtime message (`Option '...' requires option '--off'.`) and in a definition-time message (for example the require-and-exclude conflict message).\n- REQ-4: Add a cycle test where an acyclic branch is fully explored before the cycle is found. Example: `--a` requires [`b`, `c`], `--b` has no requirements, `--c` requires [`d`], `--d` requires [`c`]. Expect exactly `Cycle detected in 'requires': '--c' -> '--d' -> '--c'.` with no finished option such as `--b` in the slice. Also add a case where the root is not part of the cycle: `--a` requires `b`, `--b` requires `c`, `--c` requires `b`, expecting `'--b' -> '--c' -> '--b'`. Add a diamond that must not raise.\n- REQ-8: Add a test where one option violates both a `requires` and an `excludes` constraint in the same invocation. Example: `--a` requires `b` and excludes `c`, with `--a` and `--c` given and `--b` missing. The reported error must be `Option '--a' requires option '--b'.`, not the exclusion message. Also add a case with several requires entries and several excludes entries to confirm stored order within each list.\n- REQ-8: Add a test that constraints are not enforced when `ctx.resilient_parsing` is True. Build a context with `resilient_parsing=True`, for example `cmd.make_context('cmd', ['--a'], resilil_parsing=True)` using the correct keyword `resilient_parsing=True`, where `--a` requires a missing `--b`, and likewise an excludes violation. Expect no exception. Verify that the same arguments raise `UsageError` when resilient_parsing is False.",
+    "outcome": {
+     "ok": true,
+     "verify": {
+      "existing_at_base": 2459,
+      "fail_to_pass": 75,
+      "feature": 75,
+      "ok": true,
+      "pass_to_pass": 2434,
+      "problems": []
+     }
+    },
+    "reason": "The failures are all mutations or wrong implementations that passed the hidden tests. The spec is precise on each point (secondary_opts fallback, stack popping in the cycle slice, requires-before-excludes order, resilient_parsing skip), and nothing suggests the reference solution is wrong. The tests need to cover these behaviours.",
+    "target": "tests"
+   },
+   "round": 0
+  },
+  {
+   "failures": {
+    "REQ-4": [
+     "a behaviour change went undetected; a test must check: Without the stack pop, finished options stay on the DFS stack. The cycle message is 'the stack slice from the option that was revisited down to the current option', so it would list extra finished options. For example, if a requires b and c, b requires nothing, and c requires a, the message should be '--a' -> '--c' -> '--a' but would also include '--b'."
+    ],
+    "REQ-8": [
+     "a behaviour change went undetected; a test must check: This is most likely the early return of the runtime constraint check, guarding resilient parsing and commands with no constraints. Removing it would make checks run when ctx.resilient_parsing is True. REQ-8 says 'No checks run when ctx.resilient_parsing is True'."
+    ]
+   },
+   "gates": {
+    "decoys": true,
+    "mutation": false,
+    "novelty": true,
+    "static": true,
+    "sufficiency": true,
+    "technique_coverage": true,
+    "traceability": true
+   },
+   "repair": {
+    "feedback": "- REQ-4: Add a test where finished options must not appear in the reported cycle path. Declare --a requires [\"b\", \"c\"], --b requires nothing, --c requires [\"a\"]. Creating the Command must raise ValueError with exactly \"Cycle detected in 'requires': '--a' -> '--c' -> '--a'.\" The message must not contain '--b'. Add a second case with a longer finished branch before the cycle. For example, --a requires [\"b\", \"c\"], --b requires [\"d\"], --d requires nothing, --c requires [\"a\"]. The expected message is again '--a' -> '--c' -> '--a'. Also check that a diamond (a requires b and c, both b and c require d) is accepted without error.\n- REQ-8: Add tests that no constraint checks run when ctx.resilient_parsing is True. Build a command with --password requires user, and another with --token excludes password. Create a context with resilient_parsing=True via cli.make_context(\"cli\", [\"--password\", \"x\"], resilient_parsing=True). It must not raise UsageError for the missing required option. Do the same for an excludes violation (--token t --password p). Also check that the same arguments without resilient_parsing do raise click.UsageError with the REQ-6 and REQ-7 messages. Add a check that a command with no requires/excludes parses normally.",
+    "outcome": {
+     "ok": false,
+     "verify": {
+      "existing_at_base": 2459,
+      "fail_to_pass": 63,
+      "feature": 64,
+      "ok": false,
+      "pass_to_pass": 2434,
+      "problems": [
+       "1 feature tests already pass without the feature"
+      ]
+     }
+    },
+    "reason": "The spec and reference solution are consistent. The failure summary describes mutations that went undetected, which means the hidden tests are too weak. They do not cover DFS stack unwinding for the cycle message, or the resilient-parsing skip.",
+    "target": "tests"
+   },
+   "round": 1
+  },
+  {
+   "failures": {
+    "general": [
+     "1 feature tests already pass without the feature"
+    ]
+   },
+   "gates": {},
+   "repair": {
+    "feedback": "- REQ-1: Assert that `Option(['--a'], requires=['b','c','b']).requires == ('b','c')`, that `requires='x'` gives `('x',)`, that `None` gives `()`, and that `excludes` is normalized the same way. Also pass the keywords through `@click.option` and check `cli.params[i].excludes`. These assertions fail on stock click because the attributes do not exist.\n- REQ-3: Constructing a Command with an unknown name, a self-reference, or a name in both requires and excludes must raise ValueError with the exact messages. Include a name that belongs only to an Argument, which counts as unknown. Do not rely on a test that merely builds a valid command.\n- REQ-4: Assert the exact cycle messages for the 2-cycle (`'--a' -> '--b' -> '--a'`) and for the tail-into-cycle case (`'--b' -> '--c' -> '--b'`). Also assert that chains and diamonds are accepted.\n- REQ-5, REQ-6: Invoke with `--password x` and only a default for `--user`. Expect exit code 2 and the last line `Error: Option '--password' requires option '--user'.` Then supply `--user` through the command line, through an env var, or through a prompt, and expect success. Passing a value equal to the default must still count as supplied.\n- REQ-7: Supply both an option and one it excludes and expect exit code 2 with the message naming the declaring option first. Assert that excludes is not enforced from the other side.\n- REQ-8: Assert the reported violation does not depend on the order typed on the command line. Assert that a missing required parameter or an invalid value is reported ahead of a constraint violation. Assert that a constraint violation is reported ahead of an unexpected extra argument. Assert that nothing is checked when `resilient_parsing` is True.",
+    "outcome": {
+     "ok": true,
+     "verify": {
+      "existing_at_base": 2459,
+      "fail_to_pass": 70,
+      "feature": 70,
+      "ok": true,
+      "pass_to_pass": 2434,
+      "problems": []
+     }
+    },
+    "reason": "The requirement document is specific and self-consistent, and nothing suggests the reference solution is wrong. One hidden feature test passes on a baseline with no requires/excludes support, so it does not exercise the new behaviour. It likely checks only an unconstrained success path or unchanged legacy behaviour. The tests need to assert outcomes that only an implementation of the feature can produce.",
+    "target": "tests"
+   },
+   "round": 2
+  },
+  {
+   "failures": {
+    "REQ-2": [
+     "a behaviour change went undetected; a test must check: The document says 'If opts is empty, the first entry of secondary_opts is used instead.' Negating the condition breaks this: such an option gets its name instead, or an IndexError is raised.",
+     "a behaviour change went undetected; a test must check: The document requires the first entry of secondary_opts as the display name. Taking index 1 gives the wrong string or raises IndexError.",
+     "a behaviour change went undetected; a test must check: The secondary-opts fallback is skipped, so the parameter name is returned instead of the first secondary opt that REQ-2 requires.",
+     "a behaviour change went undetected; a test must check: The display name becomes None instead of the first secondary opt required when opts is empty."
+    ],
+    "REQ-4": [
+     "a behaviour change went undetected; a test must check: The cycle message must list 'the stack slice from the option that was revisited down to the current option'. If finished options are never popped, they stay on the stack and show up in that slice."
+    ],
+    "REQ-8": [
+     "a behaviour change went undetected; a test must check: This is the early return in the runtime check. It most likely covers the case 'No checks run when ctx.resilient_parsing is True', and replacing it with pass would make resilient parsing enforce constraints."
+    ]
+   },
+   "gates": {
+    "decoys": true,
+    "mutation": false,
+    "novelty": true,
+    "static": true,
+    "sufficiency": true,
+    "technique_coverage": true,
+    "traceability": true
+   },
+   "round": 3
+  }
+ ],
+ "task_id": "click-b-option-requires-excludes"
+}

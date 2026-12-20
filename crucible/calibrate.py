@@ -1,85 +1,82 @@
-"""Difficulty calibration with a blind solver.
+"""Calibration (section 9): blind solvers attempt each shipped task once through Harbor's built-in
+claude-code agent and the task's own verifier, in Docker.
 
-Claude Code (headless) receives ONLY instruction.md in a fresh checkout at the base commit (no tests, no
-solution), then its patch is graded by the task's own verifier in Docker (network off). This is a cheap,
-key-free stand-in for running Harbor agents; we label it honestly as "first-attempt solve rate".
-"""
+A solver sees exactly what an evaluated agent sees: instruction.md and the repo at the base commit
+(Harbor keeps tests/ and solution/ out of the agent container). Web search is disabled and each attempt
+has a hard USD cap. One attempt per solver is indicative, not statistical.
+
+Results go to output/runs/<task>/calibration/ and reports/calibration.json. A task already calibrated is
+skipped (so REPLAY and reruns cost nothing); pass force=True to redo it."""
+
 from __future__ import annotations
 
+import json
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
-from typing import Any
 
-from rich.console import Console
-
-from . import config as C
-from . import docker_utils as D
-from . import llm, packager
-
-console = Console()
-
-PROMPT = """You are a software engineer working in the repository in the current directory (pallets/click).
-Implement the following task. Edit files under src/click/ only; do not modify existing tests. You may run
-`python -m pytest tests -q -x -p no:cacheprovider` (a few tests can fail on this Windows host for environmental
-reasons). Reply with a short summary when done.
-
-{instruction}
-"""
+from . import harbor_runner
+from .config import Config
 
 
-def solver_models() -> list[str]:
-    return C.cfg().get("calibration_models") or [llm.model_for("solver")]
+def _label(results: dict) -> str | None:
+    """easy: some blind solver fully solved it; hard: none did; None: no solver produced a reward (crashes)."""
+    if all(r.get("reward") is None for r in results.values()):
+        return None
+    return "easy" if any(r.get("reward") == 1.0 for r in results.values()) else "hard"
 
 
-def solve(task_dir: Path, attempt: int = 1, model: str | None = None) -> dict[str, Any]:
-    instr = (task_dir / "instruction.md").read_text(encoding="utf-8")
-    model = model or solver_models()[0]
-    suffix = "" if model == solver_models()[0] else "-" + model.split("-")[1]
-    try:
-        patch = llm.agent_edit("solver", PROMPT.format(instruction=instr),
-                               tag=f"{task_dir.name}:solver{suffix}:a{attempt}", model=model,
-                               name=f"{task_dir.name}-solver{suffix}-{attempt}", diff_paths=["src"])
-    except llm.ReplayMiss:
-        raise
-    except Exception as exc:
-        return {"attempt": attempt, "error": repr(exc)[:300], "reward": 0.0}
-    feature = next((task_dir / "tests" / "feature").glob("test_*.py"))
-    f2p = C.read_json(task_dir / "tests" / "fail_to_pass.json")
-    det = D.evaluate(patch, {feature.name: feature.read_text(encoding="utf-8")}, f2p)
-    failed = [k.split("::")[-1] for k, v in (det.get("fail_to_pass") or {}).items() if v != "passed"]
-    return {"model": model, "attempt": attempt, "reward": det.get("reward"), "applied": det.get("applied"),
-            "p2p_broken": len(det.get("pass_to_pass_failed") or {}), "failed_tests": failed,
-            "patch_lines": sum(1 for ln in patch.splitlines() if ln[:1] in "+-" and ln[:3] not in ("+++", "---"))}
+def _summary(res: dict) -> dict:
+    t = (res.get("trials") or [{}])[0]
+    ar = t.get("agent_result") or {}
+    g = t.get("grading") or {}
+    return {
+        "reward": (res.get("rewards") or [None])[0],
+        "feature_passed": g.get("feature_passed"), "feature_total": g.get("feature_total"),
+        "regression_failed": len(g["regression_failed"]) if isinstance(g.get("regression_failed"), list) else None,
+        "cost_usd": ar.get("cost_usd"), "input_tokens": ar.get("n_input_tokens"),
+        "output_tokens": ar.get("n_output_tokens"), "cache_tokens": ar.get("n_cache_tokens"),
+        "exceptions": res.get("exceptions"), "job_dir": res.get("job_dir"), "command": res.get("command"),
+    }
 
 
-def difficulty(solved_by: dict[str, bool]) -> str:
-    """easy: every solver model fully solves it; medium: only some; hard: none."""
-    n = sum(solved_by.values())
-    return "easy" if n == len(solved_by) else ("hard" if n == 0 else "medium")
+def run(cfg: Config, task_ids: list[str] | None = None, force: bool = False) -> dict:
+    c = cfg.raw["calibration"]
+    report_path = cfg.reports_dir / "calibration.json"
+    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {"tasks": {}}
+    tasks = task_ids or sorted(p.name for p in (cfg.output_dir / "tasks").iterdir() if p.is_dir())
+    jobs = []
+    for tid in tasks:
+        done = report["tasks"].get(tid, {}).get("solvers", {})
+        for role in c["solvers"]:
+            # a null reward means the environment crashed (G17): that is not a result, so retry it
+            if force or role not in done or done[role].get("reward") is None:
+                jobs.append((tid, role))
 
+    def one(job):
+        tid, role = job
+        model = cfg.raw["models"][role]
+        kwargs = {"max_budget_usd": c["max_budget_usd"][role], "max_turns": c["max_turns"]}
+        if c.get("disable_web_search"):
+            kwargs["disable_web_search"] = "true"
+        res = harbor_runner.run(cfg.output_dir / "tasks" / tid, c["agent"], cfg.runs_dir / tid / "calibration",
+                                f"{role}-{model}", model=f"anthropic/{model}", agent_kwargs=kwargs, timeout=5400,
+                                extra_args=["--agent-setup-timeout-multiplier",
+                                            str(c.get("agent_setup_timeout_multiplier", 1))])
+        return tid, role, model, res
 
-def run(parallel: int = 2, attempts: int = 1) -> dict[str, Any]:
-    tasks = sorted(p for p in C.TASKS.iterdir() if (p / "task.toml").exists())
-    jobs = [(t, a, m) for m in solver_models() for t in tasks for a in range(1, attempts + 1)]
-    with ThreadPoolExecutor(max_workers=parallel) as ex:
-        results = list(ex.map(lambda j: (j[0].name, solve(*j)), jobs))
-    by_task: dict[str, list] = {}
-    for tid, r in results:
-        by_task.setdefault(tid, []).append(r)
-    out = {"method": "blind solver: Claude Code headless (models " + ", ".join(solver_models()) +
-                     "), instruction.md only, 1 attempt each, graded by the task's own verifier in Docker",
-           "models": solver_models(), "tasks": {}}
-    for tid, rs in by_task.items():
-        rewards = [r.get("reward") or 0.0 for r in rs]
-        mean = sum(rewards) / len(rewards)
-        per_model = {m: [r.get("reward") or 0.0 for r in rs if r.get("model") == m] for m in solver_models()}
-        solved_by = {m: any(x == 1.0 for x in v) for m, v in per_model.items()}
-        diff = difficulty(solved_by)
-        out["tasks"][tid] = {"attempts": rs, "mean_reward": round(mean, 3),
-                             "reward_by_model": {m: (v[0] if v else None) for m, v in per_model.items()},
-                             "pass_rate": round(sum(x == 1.0 for x in rewards) / len(rewards), 3),
-                             "difficulty": diff}
-        packager.set_difficulty(C.TASKS / tid, diff)
-        console.print(f"{tid}: rewards={rewards} difficulty={diff}")
-    C.write_json(C.REPORTS / "calibration.json", out)
-    return out
+    with ThreadPoolExecutor(max_workers=int(c.get("concurrency", 3))) as pool:
+        for tid, role, model, res in pool.map(one, jobs):
+            entry = report["tasks"].setdefault(tid, {"solvers": {}})
+            prev = entry["solvers"].get(role)
+            entry["solvers"][role] = {"model": model, **_summary(res)}
+            if prev and prev.get("reward") is None:  # keep the crashed attempt on record
+                entry["solvers"][role]["earlier_crashes"] = prev.get("earlier_crashes", 0) + 1
+            print(f"  {tid} {role} ({model}): reward={entry['solvers'][role]['reward']}", flush=True)
+            entry["difficulty"] = _label(entry["solvers"])
+            report_path.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+    report["note"] = ("One attempt per solver through Harbor's claude-code agent, graded by the task's own "
+                      "verifier. Indicative, not statistical. easy = at least one blind solver scored 1.0.")
+    report["settings"] = {k: c[k] for k in ("agent", "solvers", "max_budget_usd", "max_turns", "disable_web_search")}
+    report["settings"]["models"] = {r: cfg.raw["models"][r] for r in c["solvers"]}
+    report_path.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return report

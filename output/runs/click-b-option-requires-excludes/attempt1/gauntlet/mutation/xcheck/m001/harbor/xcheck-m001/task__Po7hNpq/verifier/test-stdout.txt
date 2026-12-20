@@ -1,0 +1,43 @@
+agent patch: /tmp/crucible/agent.patch (7372 bytes)
+pytest exit code: 1
+                click.Option(["--d"]),
+            ],
+        )
+        # mutual excludes is not a cycle
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], excludes="b"),
+                click.Option(["--b"], excludes="a"),
+            ],
+        )
+        # long chain of 10 is fine
+        n = 10
+        chain = [
+            click.Option([f"--o{i}"], requires=[f"o{i + 1}"] if i < n - 1 else None)
+            for i in range(n)
+        ]
+        click.Command("c", params=chain)
+        # closing the long chain gives a cycle through all of them
+        ring = [click.Option([f"--o{i}"], requires=[f"o{(i + 1) % n}"]) for i in range(n)]
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:414: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_first_declared_provides_display
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_argument_name_counts_as_unknown
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_both_require_and_exclude
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_check_order_within_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_group_construction_validates
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_first_invalid_option_in_declaration_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_check_after_name_validation
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles
+13 failed, 2491 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.58s
+reward=0.8143 features 57/70 regressions failed 0/2434

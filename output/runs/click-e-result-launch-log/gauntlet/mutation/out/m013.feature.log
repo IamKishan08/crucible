@@ -1,0 +1,107 @@
+....................FFFF                                                 [100%]
+=================================== FAILURES ===================================
+_________________ test_req7_catch_exceptions_false_propagates __________________
+
+fake_open = []
+
+    def test_req7_catch_exceptions_false_propagates(fake_open):
+        """REQ-7; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def broken():
+            click.launch("inside", locate=True)
+            raise RuntimeError("boom")
+    
+        runner = CliRunner()
+        with pytest.raises(RuntimeError, match="boom"):
+            runner.invoke(broken, catch_exceptions=False)
+        # intercepted during invoke: open_url was not used
+        assert fake_open == []
+        # interception ended before the exception left invoke
+>       assert click.launch("after", wait=True, locate=False) == SENTINEL
+E       AssertionError: assert 0 == 42
+E        +  where 0 = <function launch at 0x79ed1e4abec0>('after', wait=True, locate=False)
+E        +    where <function launch at 0x79ed1e4abec0> = click.launch
+
+tests/test_crucible_click_e_result_launch_log.py:558: AssertionError
+____________________ test_req8_isolation_does_not_intercept ____________________
+
+fake_open = []
+
+    def test_req8_isolation_does_not_intercept(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+        rcs = []
+    
+        @click.command()
+        def cli():
+            rcs.append(click.launch("u", wait=True))
+    
+        runner = CliRunner()
+        r = runner.invoke(cli)
+        assert r.launches == [LaunchCall("u", True, False)]
+        assert rcs == [0]
+        assert fake_open == []
+    
+        with runner.isolation():
+            rv = click.launch("x", wait=True, locate=True)
+>       assert rv == SENTINEL
+E       assert 0 == 42
+
+tests/test_crucible_click_e_result_launch_log.py:590: AssertionError
+_____________ test_req8_launch_outside_invoke_unchanged_regression _____________
+
+fake_open = []
+
+    def test_req8_launch_outside_invoke_unchanged_regression(fake_open):
+        """REQ-8; technique: state / sequence"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def cli():
+            click.launch("u", wait=True, locate=True)
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+        assert result.launches == [LaunchCall("u", True, True)]
+        assert fake_open == []
+    
+        # after invoke returns: delegation restored
+>       assert click.launch("x", wait=True, locate=False) == SENTINEL
+E       AssertionError: assert 0 == 42
+E        +  where 0 = <function launch at 0x79ed1e4abec0>('x', wait=True, locate=False)
+E        +    where <function launch at 0x79ed1e4abec0> = click.launch
+
+tests/test_crucible_click_e_result_launch_log.py:616: AssertionError
+___________________ test_req8_after_raising_invoke_delegates ___________________
+
+fake_open = []
+
+    def test_req8_after_raising_invoke_delegates(fake_open):
+        """REQ-8; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("first", wait=True)
+            raise KeyError("k")
+    
+        runner = CliRunner()
+        with pytest.raises(KeyError):
+            runner.invoke(failing, catch_exceptions=False)
+        assert fake_open == []
+    
+>       assert click.termui.launch("p", wait=False, locate=False) == SENTINEL
+E       AssertionError: assert 0 == 42
+E        +  where 0 = <function launch at 0x79ed1e4abec0>('p', wait=False, locate=False)
+E        +    where <function launch at 0x79ed1e4abec0> = <module 'click.termui' from '/app/src/click/termui.py'>.launch
+E        +      where <module 'click.termui' from '/app/src/click/termui.py'> = click.termui
+
+tests/test_crucible_click_e_result_launch_log.py:653: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates
+4 failed, 20 passed in 0.11s

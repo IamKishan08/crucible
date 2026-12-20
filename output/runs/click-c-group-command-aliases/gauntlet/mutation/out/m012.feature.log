@@ -1,0 +1,100 @@
+...........................................FFF.....FFF......             [100%]
+=================================== FAILURES ===================================
+_________________ test_req6_conflict_raises_exact_value_error __________________
+
+    def test_req6_conflict_raises_exact_value_error():
+        """REQ-6; technique: negative / error cases"""
+        cli = _build({"ls": "list"})
+        cli.add_command(click.Command("ls", callback=lambda: None))
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_c_group_command_aliases.py:527: Failed
+----------------------------- Captured stdout call -----------------------------
+listing
+_________ test_req6_conflict_via_runner_exit_code_and_no_error_prefix __________
+
+    def test_req6_conflict_via_runner_exit_code_and_no_error_prefix():
+        """REQ-6; technique: negative / error cases"""
+        cli = _build({"list": "remove"})
+        res = CliRunner().invoke(cli, ["list"])
+>       assert res.exit_code == 1
+E       assert 0 == 1
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:538: AssertionError
+__________ test_req6_conflict_with_hidden_command_and_repr_formatting __________
+
+    def test_req6_conflict_with_hidden_command_and_repr_formatting():
+        """REQ-6; technique: negative / error cases"""
+        cli = _build({"it's": "list"})
+        cli.add_command(click.Command("it's", callback=lambda: None, hidden=True))
+        res = CliRunner().invoke(cli, ["list"])
+>       assert res.exit_code == 1
+E       assert 0 == 1
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:551: AssertionError
+_________________ test_req8_first_violation_in_insertion_order _________________
+
+    def test_req8_first_violation_in_insertion_order():
+        """REQ-8; technique: order / permutation"""
+        conflict = "Alias 'list' conflicts with a registered command of the same name."
+        dangling = "Alias 'x' points to 'nope', which is not a registered command."
+        cli1 = _build({"list": "remove", "x": "nope"})
+>       assert str(CliRunner().invoke(cli1, ["--help"]).exception) == conflict
+E       assert "Alias 'x' po...ered command." == "Alias 'list'...he same name."
+E         
+E         - Alias 'list' conflicts with a registered command of the same name.
+E         + Alias 'x' points to 'nope', which is not a registered command.
+
+tests/test_crucible_click_c_group_command_aliases.py:635: AssertionError
+____________ test_req8_conflict_reported_before_dangling_same_alias ____________
+
+    def test_req8_conflict_reported_before_dangling_same_alias():
+        """REQ-8; technique: order / permutation"""
+        cli = _build({"list": "nope"})
+        res = CliRunner().invoke(cli, ["remove", "a"])
+        assert res.exit_code == 1
+>       assert str(res.exception) == (
+            "Alias 'list' conflicts with a registered command of the same name."
+        )
+E       assert "Alias 'list'...ered command." == "Alias 'list'...he same name."
+E         
+E         - Alias 'list' conflicts with a registered command of the same name.
+E         + Alias 'list' points to 'nope', which is not a registered command.
+
+tests/test_crucible_click_c_group_command_aliases.py:645: AssertionError
+___________________ test_req8_validation_runs_on_every_call ____________________
+
+    def test_req8_validation_runs_on_every_call():
+        """REQ-8; technique: state / sequence"""
+        grp = click.Group("cli", command_aliases={"ls": "list"})  # no raise
+        r = CliRunner()
+        res = r.invoke(grp, ["ls"])
+        assert res.exit_code == 1
+        assert str(res.exception) == (
+            "Alias 'ls' points to 'list', which is not a registered command."
+        )
+    
+        grp.add_command(click.Command("list", callback=lambda: click.echo("listing")))
+        res = r.invoke(grp, ["ls"])
+        assert res.exit_code == 0
+        assert res.output == "listing\n"
+    
+        grp.add_command(click.Command("ls", callback=lambda: None))
+        res = r.invoke(grp, ["list"])
+>       assert res.exit_code == 1
+E       assert 0 == 1
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:667: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_raises_exact_value_error
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_via_runner_exit_code_and_no_error_prefix
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_with_hidden_command_and_repr_formatting
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_first_violation_in_insertion_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_conflict_reported_before_dangling_same_alias
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_runs_on_every_call
+6 failed, 54 passed in 0.39s

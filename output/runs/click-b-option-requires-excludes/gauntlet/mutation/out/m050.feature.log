@@ -1,0 +1,410 @@
+..............FFFFFF.....................FFF......FFF...........F.F...FF [ 71%]
+F........F..F.F..............                                            [100%]
+=================================== FAILURES ===================================
+_________________ test_req2_first_declared_opt_is_display_name _________________
+
+    def test_req2_first_declared_opt_is_display_name():
+        """REQ-2; technique: equivalence partitioning"""
+        cli = _cmd(
+            click.Option(["-v", "--verbose"], is_flag=True, requires=["user"]),
+            click.Option(["-u", "--user"]),
+        )
+        r = CliRunner().invoke(cli, ["--verbose"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:128: AssertionError
+_____________________ test_req2_long_only_and_dashed_names _____________________
+
+    def test_req2_long_only_and_dashed_names():
+        """REQ-2; technique: equivalence partitioning"""
+        cli = _cmd(
+            click.Option(["--long-name", "short"], requires=["dry_run"]),
+            click.Option(["--dry-run"], is_flag=True),
+        )
+        r = CliRunner().invoke(cli, ["--long-name", "x"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:139: AssertionError
+___________ test_req2_secondary_opts_used_when_opts_empty_as_target ____________
+
+    def test_req2_secondary_opts_used_when_opts_empty_as_target():
+        """REQ-2; technique: equivalence partitioning"""
+        debug = _secondary_only_flag(["--debug/--no-debug"])
+        cli = _cmd(click.Option(["--a"], requires=["debug"]), debug)
+        r = CliRunner().invoke(cli, ["--a", "x"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:148: AssertionError
+________________ test_req2_first_of_two_secondary_opts_is_used _________________
+
+    def test_req2_first_of_two_secondary_opts_is_used():
+        """REQ-2; technique: equivalence partitioning"""
+        debug = _secondary_only_flag(["--debug/--no-debug", "--dbg/--no-dbg"])
+        cli = _cmd(click.Option(["--a"], requires=["debug"]), debug)
+        r = CliRunner().invoke(cli, ["--a", "x"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:159: AssertionError
+______________ test_req2_secondary_opts_used_for_declaring_option ______________
+
+    def test_req2_secondary_opts_used_for_declaring_option():
+        """REQ-2; technique: equivalence partitioning"""
+        debug = _secondary_only_flag(["--debug/--no-debug"], requires=["b"])
+        cli = _cmd(debug, click.Option(["--b"]))
+        r = CliRunner().invoke(cli, ["--no-debug"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:169: AssertionError
+_______________ test_req2_shared_name_uses_first_declared_option _______________
+
+    def test_req2_shared_name_uses_first_declared_option():
+        """REQ-2; technique: equivalence partitioning"""
+        cli = _cmd(
+            click.Option(["--a"], requires=["tgt"]),
+            click.Option(["--first", "tgt"]),
+            click.Option(["--second", "tgt"]),
+        )
+        r = CliRunner().invoke(cli, ["--a", "x"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:181: AssertionError
+___________________ test_req5_not_supplied_sources[default] ____________________
+
+source = 'default'
+
+    @pytest.mark.parametrize("source", ["default", "default_map", "absent"])
+    def test_req5_not_supplied_sources(source):
+        """REQ-5; technique: equivalence partitioning"""
+        r = _req5_invoke(source)
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:542: AssertionError
+_________________ test_req5_not_supplied_sources[default_map] __________________
+
+source = 'default_map'
+
+    @pytest.mark.parametrize("source", ["default", "default_map", "absent"])
+    def test_req5_not_supplied_sources(source):
+        """REQ-5; technique: equivalence partitioning"""
+        r = _req5_invoke(source)
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:542: AssertionError
+____________________ test_req5_not_supplied_sources[absent] ____________________
+
+source = 'absent'
+
+    @pytest.mark.parametrize("source", ["default", "default_map", "absent"])
+    def test_req5_not_supplied_sources(source):
+        """REQ-5; technique: equivalence partitioning"""
+        r = _req5_invoke(source)
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:542: AssertionError
+_____________ test_req5_source_decision_table[default-True-False] ______________
+
+source = 'default', a_supplied = True, ok = False
+
+    @pytest.mark.parametrize(
+        "source, a_supplied, ok",
+        [
+            ("commandline", True, True),
+            ("env", True, True),
+            ("autoenv", True, True),
+            ("prompt", True, True),
+            ("default", True, False),
+            ("default_map", True, False),
+            ("absent", True, False),
+            ("commandline", False, True),
+            ("env", False, True),
+            ("default", False, True),
+            ("default_map", False, True),
+            ("absent", False, True),
+        ],
+    )
+    def test_req5_source_decision_table(source, a_supplied, ok):
+        """REQ-5; technique: decision table"""
+        r = _req5_invoke(source, a_supplied)
+        if ok:
+            assert r.exit_code == 0, r.output
+            assert "requires option" not in r.output
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:606: AssertionError
+___________ test_req5_source_decision_table[default_map-True-False] ____________
+
+source = 'default_map', a_supplied = True, ok = False
+
+    @pytest.mark.parametrize(
+        "source, a_supplied, ok",
+        [
+            ("commandline", True, True),
+            ("env", True, True),
+            ("autoenv", True, True),
+            ("prompt", True, True),
+            ("default", True, False),
+            ("default_map", True, False),
+            ("absent", True, False),
+            ("commandline", False, True),
+            ("env", False, True),
+            ("default", False, True),
+            ("default_map", False, True),
+            ("absent", False, True),
+        ],
+    )
+    def test_req5_source_decision_table(source, a_supplied, ok):
+        """REQ-5; technique: decision table"""
+        r = _req5_invoke(source, a_supplied)
+        if ok:
+            assert r.exit_code == 0, r.output
+            assert "requires option" not in r.output
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:606: AssertionError
+______________ test_req5_source_decision_table[absent-True-False] ______________
+
+source = 'absent', a_supplied = True, ok = False
+
+    @pytest.mark.parametrize(
+        "source, a_supplied, ok",
+        [
+            ("commandline", True, True),
+            ("env", True, True),
+            ("autoenv", True, True),
+            ("prompt", True, True),
+            ("default", True, False),
+            ("default_map", True, False),
+            ("absent", True, False),
+            ("commandline", False, True),
+            ("env", False, True),
+            ("default", False, True),
+            ("default_map", False, True),
+            ("absent", False, True),
+        ],
+    )
+    def test_req5_source_decision_table(source, a_supplied, ok):
+        """REQ-5; technique: decision table"""
+        r = _req5_invoke(source, a_supplied)
+        if ok:
+            assert r.exit_code == 0, r.output
+            assert "requires option" not in r.output
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:606: AssertionError
+_________________________ test_req6_raises_usage_error _________________________
+
+    def test_req6_raises_usage_error():
+        """REQ-6; technique: negative / error cases"""
+        cli = _cmd(click.Option(["--a"], requires=["b"]), click.Option(["--b"]))
+        r = CliRunner().invoke(cli, ["--a", "x"], standalone_mode=False)
+>       assert isinstance(r.exception, click.UsageError)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'click.exceptions.UsageError'>)
+E        +    where None = <Result okay>.exception
+E        +    and   <class 'click.exceptions.UsageError'> = click.UsageError
+
+tests/test_crucible_click_b_option_requires_excludes.py:671: AssertionError
+__________________ test_req6_decision_table[True-False-False] __________________
+
+a = True, b = False, ok = False
+
+    @pytest.mark.parametrize(
+        "a, b, ok",
+        [(True, True, True), (True, False, False), (False, True, True), (False, False, True)],
+    )
+    def test_req6_decision_table(a, b, ok):
+        """REQ-6; technique: decision table"""
+        cli = _cmd(click.Option(["--a"], requires=["b"]), click.Option(["--b"]))
+        args = (["--a", "x"] if a else []) + (["--b", "y"] if b else [])
+        r = CliRunner().invoke(cli, args)
+        if ok:
+            assert r.exit_code == 0, r.output
+            assert "ok" in r.output
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:691: AssertionError
+_________ test_req6_multiple_requires_decision_table[True-False-False] _________
+
+b_given = True, c_given = False, ok = False
+
+    @pytest.mark.parametrize(
+        "b_given, c_given, ok",
+        [(True, True, True), (True, False, False), (False, True, False), (False, False, False)],
+    )
+    def test_req6_multiple_requires_decision_table(b_given, c_given, ok):
+        """REQ-6; technique: decision table"""
+        cli = _cmd(
+            click.Option(["--a"], requires=["b", "c"]),
+            click.Option(["--b"]),
+            click.Option(["--c"]),
+        )
+        args = ["--a", "x"] + (["--b", "y"] if b_given else []) + (["--c", "z"] if c_given else [])
+        r = CliRunner().invoke(cli, args)
+        if ok:
+            assert r.exit_code == 0
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:711: AssertionError
+_________ test_req6_multiple_requires_decision_table[False-True-False] _________
+
+b_given = False, c_given = True, ok = False
+
+    @pytest.mark.parametrize(
+        "b_given, c_given, ok",
+        [(True, True, True), (True, False, False), (False, True, False), (False, False, False)],
+    )
+    def test_req6_multiple_requires_decision_table(b_given, c_given, ok):
+        """REQ-6; technique: decision table"""
+        cli = _cmd(
+            click.Option(["--a"], requires=["b", "c"]),
+            click.Option(["--b"]),
+            click.Option(["--c"]),
+        )
+        args = ["--a", "x"] + (["--b", "y"] if b_given else []) + (["--c", "z"] if c_given else [])
+        r = CliRunner().invoke(cli, args)
+        if ok:
+            assert r.exit_code == 0
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:711: AssertionError
+________ test_req6_multiple_requires_decision_table[False-False-False] _________
+
+b_given = False, c_given = False, ok = False
+
+    @pytest.mark.parametrize(
+        "b_given, c_given, ok",
+        [(True, True, True), (True, False, False), (False, True, False), (False, False, False)],
+    )
+    def test_req6_multiple_requires_decision_table(b_given, c_given, ok):
+        """REQ-6; technique: decision table"""
+        cli = _cmd(
+            click.Option(["--a"], requires=["b", "c"]),
+            click.Option(["--b"]),
+            click.Option(["--c"]),
+        )
+        args = ["--a", "x"] + (["--b", "y"] if b_given else []) + (["--c", "z"] if c_given else [])
+        r = CliRunner().invoke(cli, args)
+        if ok:
+            assert r.exit_code == 0
+        else:
+>           assert r.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:711: AssertionError
+__________________ test_req8_repeated_invocations_independent __________________
+
+    def test_req8_repeated_invocations_independent():
+        """REQ-8; technique: state / sequence"""
+        cli = _cmd(click.Option(["--a"], requires=["b"]), click.Option(["--b"]))
+        runner = CliRunner()
+        seq = [
+            (["--a", "x"], 2),
+            (["--a", "x", "--b", "y"], 0),
+            (["--a", "x"], 2),
+            ([], 0),
+            (["--a", "x"], 2),
+        ]
+        for args, code in seq:
+            r = runner.invoke(cli, args)
+>           assert r.exit_code == code, (args, r.output)
+E           AssertionError: (['--a', 'x'], 'ok
+E             ')
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:812: AssertionError
+_____________ test_req8_extra_args_reported_only_without_violation _____________
+
+    def test_req8_extra_args_reported_only_without_violation():
+        """REQ-8; technique: state / sequence"""
+        cli = _cmd(click.Option(["--a"], requires=["b"]), click.Option(["--b"]))
+        r = CliRunner().invoke(cli, ["--a", "x", "extra"])
+        assert r.exit_code == 2
+>       assert "Error: Option '--a' requires option '--b'." in r.output
+E       assert "Error: Option '--a' requires option '--b'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Got unexpected extra argument (extra)\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Got unexpected extra argument (extra)\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:861: AssertionError
+_____________ test_req8_group_and_subcommand_checked_independently _____________
+
+    def test_req8_group_and_subcommand_checked_independently():
+        """REQ-8; technique: state / sequence"""
+    
+        @click.group()
+        @click.option("--g", requires=["h"])
+        @click.option("--h")
+        def grp(g, h):
+            pass
+    
+        @grp.command()
+        @click.option("--s", requires=["t"])
+        @click.option("--t")
+        def sub(s, t):
+            click.echo("sub ok")
+    
+        runner = CliRunner()
+        r = runner.invoke(grp, ["--g", "1", "--h", "2", "sub", "--s", "x"])
+>       assert r.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:899: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_first_declared_opt_is_display_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_long_only_and_dashed_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_secondary_opts_used_when_opts_empty_as_target
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_first_of_two_secondary_opts_is_used
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_secondary_opts_used_for_declaring_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_uses_first_declared_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_not_supplied_sources[default]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_not_supplied_sources[default_map]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_not_supplied_sources[absent]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[absent-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_raises_usage_error
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_decision_table[True-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_multiple_requires_decision_table[True-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_multiple_requires_decision_table[False-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_multiple_requires_decision_table[False-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_repeated_invocations_independent
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_extra_args_reported_only_without_violation
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_group_and_subcommand_checked_independently
+20 failed, 81 passed in 0.57s

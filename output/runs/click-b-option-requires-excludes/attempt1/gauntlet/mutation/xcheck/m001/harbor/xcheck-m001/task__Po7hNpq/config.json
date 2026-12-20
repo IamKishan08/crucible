@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/gauntlet/mutation/xcheck/m001/task"
+    },
+    "trial_name": "task__Po7hNpq",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/gauntlet/mutation/xcheck/m001/harbor/xcheck-m001",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "74c624b7-1014-4383-886c-ceb91ba8fb3c"
+}

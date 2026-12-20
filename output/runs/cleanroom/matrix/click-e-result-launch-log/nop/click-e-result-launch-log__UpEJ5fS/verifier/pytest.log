@@ -1,0 +1,538 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 23%]
+FFFFFFFFFFFFFFF......................................................... [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+............................................................ssssssssssss [ 63%]
+sssssssss..................ss........................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+...............................s........................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+...................................                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_req1_launchcall_fields_defaults_and_export ________________
+
+    def test_req1_launchcall_fields_defaults_and_export():
+        """REQ-1; technique: equivalence partitioning"""
+        import click.testing as ct
+    
+>       LaunchCall = ct.LaunchCall
+                     ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:41: AttributeError
+________________ test_req1_launchcall_tuple_semantics_examples _________________
+
+    def test_req1_launchcall_tuple_semantics_examples():
+        """REQ-1; technique: equivalence partitioning"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+_____________________ test_req1_launchcall_property_random _____________________
+
+    def test_req1_launchcall_property_random():
+        """REQ-1; technique: property"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+__________________ test_req2_result_launches_default_and_none __________________
+
+    def test_req2_result_launches_default_and_none():
+        """REQ-2; technique: equivalence partitioning"""
+        from click.testing import Result
+    
+        r = Result(CliRunner(), b"", b"", b"", None, 0, None)
+>       assert r.launches == []
+               ^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'launches'
+
+tests/test_crucible_click_e_result_launch_log.py:96: AttributeError
+_________________ test_req2_result_launches_given_list_copied __________________
+
+    def test_req2_result_launches_given_list_copied():
+        """REQ-2; technique: equivalence partitioning"""
+        from click.testing import Result
+    
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+___________________ test_req2_result_launches_boundary_sizes ___________________
+
+    def test_req2_result_launches_boundary_sizes():
+        """REQ-2; technique: boundary values"""
+        from click.testing import Result
+    
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+___________________ test_req3_all_access_routes_intercepted ____________________
+
+fake_open = []
+
+    def test_req3_all_access_routes_intercepted(fake_open):
+        """REQ-3; technique: equivalence partitioning"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+_________________________ test_req3_no_output_written __________________________
+
+fake_open = []
+
+    def test_req3_no_output_written(fake_open):
+        """REQ-3; technique: equivalence partitioning"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+_____________ test_req3_property_random_calls_return_zero_silently _____________
+
+fake_open = [(('aaax:a.',), {'locate': False, 'wait': False}), (('aax',), {'locate': False, 'wait': False}), (('/bab.axa:',), {'lo...e, 'wait': False}), (('cb.b/',), {'locate': False, 'wait': False}), (('b././',), {'locate': False, 'wait': True}), ...]
+
+    def test_req3_property_random_calls_return_zero_silently(fake_open):
+        """REQ-3; technique: property"""
+        rng = random.Random(1234)
+        specs = []
+        for i in range(200):
+            url = "".join(rng.choice("abc/:.x") for _ in range(rng.randint(0, 10)))
+            mode = rng.randint(0, 3)
+            specs.append((url, mode, rng.choice([True, False]), rng.choice([True, False])))
+        rcs = []
+    
+        @click.command()
+        def cli():
+            for url, mode, w, l in specs:
+                if mode == 0:
+                    rcs.append(click.launch(url))
+                elif mode == 1:
+                    rcs.append(click.launch(url, w))
+                elif mode == 2:
+                    rcs.append(click.launch(url, wait=w, locate=l))
+                else:
+                    rcs.append(click.termui.launch(url, w, l))
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 0
+>       assert rcs == [0] * 200
+E       assert [42, 42, 42, 42, 42, 42, ...] == [0, 0, 0, 0, 0, 0, ...]
+E         
+E         At index 0 diff: 42 != 0
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:216: AssertionError
+______________ test_req4_positional_and_keyword_recorded_as_given ______________
+
+fake_open = []
+
+    def test_req4_positional_and_keyword_recorded_as_given(fake_open):
+        """REQ-4; technique: equivalence partitioning"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+_____________________ test_req4_decision_table_wait_locate _____________________
+
+fake_open = []
+
+    def test_req4_decision_table_wait_locate(fake_open):
+        """REQ-4; technique: decision table"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:252: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+________________________ test_req4_url_boundary_values _________________________
+
+fake_open = []
+
+    def test_req4_url_boundary_values(fake_open):
+        """REQ-4; technique: boundary values"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+___________ test_req5_order_follows_call_order_for_every_permutation ___________
+
+fake_open = []
+
+    def test_req5_order_follows_call_order_for_every_permutation(fake_open):
+        """REQ-5; technique: order / permutation"""
+        import itertools
+    
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+____________________ test_req5_duplicates_not_deduplicated _____________________
+
+fake_open = []
+
+    def test_req5_duplicates_not_deduplicated(fake_open):
+        """REQ-5; technique: order / permutation"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+_____________ test_req5_chained_group_and_result_callback_sequence _____________
+
+fake_open = []
+
+    def test_req5_chained_group_and_result_callback_sequence(fake_open):
+        """REQ-5; technique: state / sequence"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:349: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+___________________ test_req5_group_and_subcommand_sequence ____________________
+
+fake_open = []
+
+    def test_req5_group_and_subcommand_sequence(fake_open):
+        """REQ-5; technique: state / sequence"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:381: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+________________________ test_req6_zero_one_many_calls _________________________
+
+fake_open = []
+
+    def test_req6_zero_one_many_calls(fake_open):
+        """REQ-6; technique: boundary values"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:406: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+______________________ test_req6_fresh_record_per_invoke _______________________
+
+fake_open = []
+
+    def test_req6_fresh_record_per_invoke(fake_open):
+        """REQ-6; technique: state / sequence"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+_______________________ test_req7_decision_table_endings _______________________
+
+fake_open = []
+
+    def test_req7_decision_table_endings(fake_open):
+        """REQ-7; technique: decision table"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:483: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+________________ test_req7_usage_error_and_unexpected_exception ________________
+
+fake_open = []
+
+    def test_req7_usage_error_and_unexpected_exception(fake_open):
+        """REQ-7; technique: negative / error cases"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:517: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+_________________ test_req7_catch_exceptions_false_propagates __________________
+
+fake_open = []
+
+    def test_req7_catch_exceptions_false_propagates(fake_open):
+        """REQ-7; technique: negative / error cases"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:545: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+____________________ test_req8_isolation_does_not_intercept ____________________
+
+fake_open = []
+
+    def test_req8_isolation_does_not_intercept(fake_open):
+        """REQ-8; technique: state / sequence"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:575: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+_____________ test_req8_launch_outside_invoke_unchanged_regression _____________
+
+fake_open = []
+
+    def test_req8_launch_outside_invoke_unchanged_regression(fake_open):
+        """REQ-8; technique: state / sequence"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:604: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+___________________ test_req8_after_raising_invoke_delegates ___________________
+
+fake_open = []
+
+    def test_req8_after_raising_invoke_delegates(fake_open):
+        """REQ-8; technique: negative / error cases"""
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:641: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_fields_defaults_and_export
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_tuple_semantics_examples
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_property_random
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_default_and_none
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_given_list_copied
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_boundary_sizes
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_all_access_routes_intercepted
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_no_output_written
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_property_random_calls_return_zero_silently
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_positional_and_keyword_recorded_as_given
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_decision_table_wait_locate
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_order_follows_call_order_for_every_permutation
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_duplicates_not_deduplicated
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_chained_group_and_result_callback_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_group_and_subcommand_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_zero_one_many_calls
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_fresh_record_per_invoke
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates
+24 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.33s

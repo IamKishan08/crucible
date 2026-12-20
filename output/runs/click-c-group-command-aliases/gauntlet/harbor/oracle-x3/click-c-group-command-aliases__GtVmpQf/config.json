@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-c-group-command-aliases"
+    },
+    "trial_name": "click-c-group-command-aliases__GtVmpQf",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor/oracle-x3",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b0fcea5b-475e-41b6-87c1-67d7306a783f"
+}

@@ -1,0 +1,99 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..f8e60d0 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -920,6 +920,10 @@ def edit(
+     return None
+ 
+ 
++# Set by CliRunner.invoke to record launches instead of performing them.
++_launch_hook: t.Callable[[t.Any, t.Any, t.Any], int] | None = None
++
++
+ def launch(url: str, wait: bool = False, locate: bool = False) -> int:
+     """This function launches the given URL (or filename) in the default
+     viewer application for this file type.  If this is an executable, it
+@@ -944,6 +948,9 @@ def launch(url: str, wait: bool = False, locate: bool = False) -> int:
+                    might have weird effects if the URL does not point to
+                    the filesystem.
+     """
++    if _launch_hook is not None:
++        return _launch_hook(url, wait, locate)
++
+     from ._termui_impl import open_url
+ 
+     return open_url(url, wait=wait, locate=locate)
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..9de7379 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -26,6 +26,17 @@ if sys.platform == "win32":
+     CaptureMode: t.TypeAlias = t.Literal["sys"]  # pyright: ignore[reportRedeclaration]
+ else:
+     CaptureMode: t.TypeAlias = t.Literal["sys", "fd"]  # pyright: ignore[reportRedeclaration]
++
++
++class LaunchCall(t.NamedTuple):
++    """A recorded call to :func:`click.launch` made during
++    :meth:`CliRunner.invoke`."""
++
++    url: str
++    wait: bool = False
++    locate: bool = False
++
++
+ ExceptionInfo: t.TypeAlias = tuple[type[BaseException], BaseException, TracebackType]
+ 
+ 
+@@ -269,6 +280,7 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        launches: list[LaunchCall] | None = None,
+     ) -> None:
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+@@ -278,6 +290,7 @@ class Result:
+         self.exit_code = exit_code
+         self.exception = exception
+         self.exc_info = exc_info
++        self.launches: list[LaunchCall] = list(launches) if launches else []
+ 
+     @property
+     def output(self) -> str:
+@@ -662,7 +675,26 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
+-        with self.isolation(input=input, env=env, color=color) as outstreams:
++        launches: list[LaunchCall] = []
++
++        @contextlib.contextmanager
++        def _record_launches() -> cabc.Generator[None]:
++            previous = termui._launch_hook
++
++            def hook(url: t.Any, wait: t.Any, locate: t.Any) -> int:
++                launches.append(LaunchCall(url, wait, locate))
++                return 0
++
++            termui._launch_hook = hook
++            try:
++                yield
++            finally:
++                termui._launch_hook = previous
++
++        with (
++            _record_launches(),
++            self.isolation(input=input, env=env, color=color) as outstreams,
++        ):
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+             # while fd 1/2 are redirected to the capture tmpfile.
+@@ -735,6 +767,7 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            launches=launches,
+         )
+ 
+     @contextlib.contextmanager

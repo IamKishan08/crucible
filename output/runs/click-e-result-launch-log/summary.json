@@ -1,0 +1,36 @@
+{
+ "axis": "E",
+ "llm": {
+  "cached_calls": 3,
+  "live_calls": 4,
+  "replay": false
+ },
+ "reqs": 8,
+ "task_id": "click-e-result-launch-log",
+ "verify": {
+  "existing_at_base": 2459,
+  "fail_to_pass": 24,
+  "feature": 24,
+  "ok": true,
+  "pass_to_pass": 2434,
+  "problems": []
+ },
+ "verify_repairs": [
+  {
+   "problems": [
+    "test tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept already passes without the feature (it must fail at the base commit)"
+   ],
+   "reason": "test_req8_isolation_does_not_intercept checks that using CliRunner.isolation() directly leaves click.launch un-intercepted. That is also the behaviour at the base commit, so the test passes without the feature. The document and solution are fine; the test needs to be tied to the new feature so it fails at base.",
+   "round": 1,
+   "target": "tests"
+  },
+  {
+   "problems": [
+    "test tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression already passes without the feature (it must fail at the base commit)"
+   ],
+   "reason": "The failing test only checks that click.launch outside invoke still delegates to open_url, which is unchanged behaviour and so passes at the base commit. The spec (REQ-8) and the solution are fine. The test must be rewritten so that it fails without the feature, for example by tying it to a prior invoke that uses the new Result.launches.",
+   "round": 2,
+   "target": "tests"
+  }
+ ]
+}

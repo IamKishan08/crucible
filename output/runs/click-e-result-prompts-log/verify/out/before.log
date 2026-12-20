@@ -1,0 +1,959 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 23%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..F...................................... [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........sssssssssssssssssssss..................ss....................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+...................................................s.................... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+.......................................................                  [100%]
+=================================== FAILURES ===================================
+__________________ test_req1_frozen_dataclass_fields_in_order __________________
+
+    def test_req1_frozen_dataclass_fields_in_order():
+        """REQ-1; technique: equivalence partitioning"""
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:43: ImportError
+_________________ test_req1_keyword_construction_and_equality __________________
+
+    def test_req1_keyword_construction_and_equality():
+        """REQ-1; technique: equivalence partitioning"""
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:52: ImportError
+_________________ test_req1_not_exported_from_top_level_click __________________
+
+    def test_req1_not_exported_from_top_level_click():
+        """REQ-1; technique: equivalence partitioning"""
+        import click.testing
+    
+>       assert hasattr(click.testing, "PromptRecord")
+E       AssertionError: assert False
+E        +  where False = hasattr(<module 'click.testing' from '/app/src/click/testing.py'>, 'PromptRecord')
+E        +    where <module 'click.testing' from '/app/src/click/testing.py'> = <module 'click' from '/app/src/click/__init__.py'>.testing
+
+tests/test_crucible_click_e_result_prompts_log.py:80: AssertionError
+___________ test_req1_assignment_raises_frozen_instance_error[kind] ____________
+
+field = 'kind'
+
+    @pytest.mark.parametrize("field", ["kind", "text", "inputs", "value", "hidden", "aborted"])
+    def test_req1_assignment_raises_frozen_instance_error(field):
+        """REQ-1; technique: negative / error cases"""
+>       rec = _record(kind="confirm", text="Go? [y/N]: ", inputs=("y",), value=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_prompts_log.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'inputs': ('y',), 'kind': 'confirm', 'text': 'Go? [y/N]: ', 'value': True}
+
+    def _record(**kw):
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:16: ImportError
+___________ test_req1_assignment_raises_frozen_instance_error[text] ____________
+
+field = 'text'
+
+    @pytest.mark.parametrize("field", ["kind", "text", "inputs", "value", "hidden", "aborted"])
+    def test_req1_assignment_raises_frozen_instance_error(field):
+        """REQ-1; technique: negative / error cases"""
+>       rec = _record(kind="confirm", text="Go? [y/N]: ", inputs=("y",), value=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_prompts_log.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'inputs': ('y',), 'kind': 'confirm', 'text': 'Go? [y/N]: ', 'value': True}
+
+    def _record(**kw):
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:16: ImportError
+__________ test_req1_assignment_raises_frozen_instance_error[inputs] ___________
+
+field = 'inputs'
+
+    @pytest.mark.parametrize("field", ["kind", "text", "inputs", "value", "hidden", "aborted"])
+    def test_req1_assignment_raises_frozen_instance_error(field):
+        """REQ-1; technique: negative / error cases"""
+>       rec = _record(kind="confirm", text="Go? [y/N]: ", inputs=("y",), value=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_prompts_log.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'inputs': ('y',), 'kind': 'confirm', 'text': 'Go? [y/N]: ', 'value': True}
+
+    def _record(**kw):
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:16: ImportError
+___________ test_req1_assignment_raises_frozen_instance_error[value] ___________
+
+field = 'value'
+
+    @pytest.mark.parametrize("field", ["kind", "text", "inputs", "value", "hidden", "aborted"])
+    def test_req1_assignment_raises_frozen_instance_error(field):
+        """REQ-1; technique: negative / error cases"""
+>       rec = _record(kind="confirm", text="Go? [y/N]: ", inputs=("y",), value=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_prompts_log.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'inputs': ('y',), 'kind': 'confirm', 'text': 'Go? [y/N]: ', 'value': True}
+
+    def _record(**kw):
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:16: ImportError
+__________ test_req1_assignment_raises_frozen_instance_error[hidden] ___________
+
+field = 'hidden'
+
+    @pytest.mark.parametrize("field", ["kind", "text", "inputs", "value", "hidden", "aborted"])
+    def test_req1_assignment_raises_frozen_instance_error(field):
+        """REQ-1; technique: negative / error cases"""
+>       rec = _record(kind="confirm", text="Go? [y/N]: ", inputs=("y",), value=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_prompts_log.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'inputs': ('y',), 'kind': 'confirm', 'text': 'Go? [y/N]: ', 'value': True}
+
+    def _record(**kw):
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:16: ImportError
+__________ test_req1_assignment_raises_frozen_instance_error[aborted] __________
+
+field = 'aborted'
+
+    @pytest.mark.parametrize("field", ["kind", "text", "inputs", "value", "hidden", "aborted"])
+    def test_req1_assignment_raises_frozen_instance_error(field):
+        """REQ-1; technique: negative / error cases"""
+>       rec = _record(kind="confirm", text="Go? [y/N]: ", inputs=("y",), value=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_prompts_log.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'inputs': ('y',), 'kind': 'confirm', 'text': 'Go? [y/N]: ', 'value': True}
+
+    def _record(**kw):
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:16: ImportError
+__________________ test_req2_invocations_record_independently __________________
+
+    def test_req2_invocations_record_independently():
+        """REQ-2; technique: state / sequence"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Name")
+    
+        @click.command()
+        def quiet():
+            click.echo("hi")
+    
+        runner = CliRunner()
+        r1 = runner.invoke(cli, input="Ann\n")
+        r2 = runner.invoke(cli, input="Bob\n")
+        r3 = runner.invoke(quiet)
+        r4 = runner.invoke(cli, input="Cy\n")
+>       assert r1.prompts == (_record(kind="prompt", text="Name: ", inputs=("Ann",), value="Ann"),)
+               ^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:112: AttributeError
+_______________________ test_req2_zero_one_many_prompts ________________________
+
+    def test_req2_zero_one_many_prompts():
+        """REQ-2; technique: boundary values"""
+    
+        @click.command()
+        @click.option("--n", type=int, default=0)
+        def cli(n):
+            for i in range(n):
+                click.prompt(f"Q{i}")
+    
+        runner = CliRunner()
+        r0 = runner.invoke(cli, ["--n", "0"])
+>       assert r0.prompts == ()
+               ^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:131: AttributeError
+________________ test_req2_result_constructor_prompts_parameter ________________
+
+    def test_req2_result_constructor_prompts_parameter():
+        """REQ-2; technique: boundary values"""
+>       rec = _record(kind="prompt", text="A: ", inputs=("x",), value="x")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_e_result_prompts_log.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'inputs': ('x',), 'kind': 'prompt', 'text': 'A: ', 'value': 'x'}
+
+    def _record(**kw):
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:16: ImportError
+______________ test_req2_option_prompt_and_confirmations_recorded ______________
+
+    def test_req2_option_prompt_and_confirmations_recorded():
+        """REQ-2; technique: state / sequence"""
+    
+        @click.command()
+        @click.option("--name", prompt=True)
+        def hello(name):
+            click.echo(name)
+    
+        runner = CliRunner()
+>       assert runner.invoke(hello, input="Ann\n").prompts == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            _record(kind="prompt", text="Name: ", inputs=("Ann",), value="Ann"),
+        )
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:170: AttributeError
+___________ test_req2_records_follow_call_order_in_every_permutation ___________
+
+    def test_req2_records_follow_call_order_in_every_permutation():
+        """REQ-2; technique: order / permutation"""
+        calls = {
+            "a": (lambda: click.prompt("A", default="x"), "\n",
+>                 _record(kind="prompt", text="A [x]: ", inputs=("",), value="x")),
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "b": (lambda: click.confirm("B"), "y\n",
+                  _record(kind="confirm", text="B [y/N]: ", inputs=("y",), value=True)),
+            "c": (lambda: click.prompt("C", type=int), "5\n",
+                  _record(kind="prompt", text="C: ", inputs=("5",), value=5)),
+        }
+
+tests/test_crucible_click_e_result_prompts_log.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kw = {'inputs': ('',), 'kind': 'prompt', 'text': 'A [x]: ', 'value': 'x'}
+
+    def _record(**kw):
+>       from click.testing import PromptRecord
+E       ImportError: cannot import name 'PromptRecord' from 'click.testing' (/app/src/click/testing.py)
+
+tests/test_crucible_click_e_result_prompts_log.py:16: ImportError
+______________ test_req3_text_examples[<lambda>-\n-Name [bob]: ] _______________
+
+call = <function <lambda> at 0x7ec9cd948040>, inp = '\n'
+expected = 'Name [bob]: '
+
+    @pytest.mark.parametrize(
+        "call, inp, expected",
+        [
+            (lambda: click.prompt("Name", default="bob"), "\n", "Name [bob]: "),
+            (lambda: click.prompt("Age", type=int), "3\n", "Age: "),
+            (lambda: click.confirm("Continue?"), "y\n", "Continue? [y/N]: "),
+            (lambda: click.confirm("Continue?", default=None), "y\n", "Continue? [y/n]: "),
+            (lambda: click.prompt("Pick", type=click.Choice(["a", "b"])), "a\n", "Pick (a, b): "),
+        ],
+    )
+    def test_req3_text_examples(call, inp, expected):
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            call()
+    
+        res = CliRunner().invoke(cli, input=inp)
+        assert res.exit_code == 0
+>       assert len(res.prompts) == 1
+                   ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:249: AttributeError
+_________________ test_req3_text_examples[<lambda>-3\n-Age: ] __________________
+
+call = <function <lambda> at 0x7ec9cd948a40>, inp = '3\n', expected = 'Age: '
+
+    @pytest.mark.parametrize(
+        "call, inp, expected",
+        [
+            (lambda: click.prompt("Name", default="bob"), "\n", "Name [bob]: "),
+            (lambda: click.prompt("Age", type=int), "3\n", "Age: "),
+            (lambda: click.confirm("Continue?"), "y\n", "Continue? [y/N]: "),
+            (lambda: click.confirm("Continue?", default=None), "y\n", "Continue? [y/n]: "),
+            (lambda: click.prompt("Pick", type=click.Choice(["a", "b"])), "a\n", "Pick (a, b): "),
+        ],
+    )
+    def test_req3_text_examples(call, inp, expected):
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            call()
+    
+        res = CliRunner().invoke(cli, input=inp)
+        assert res.exit_code == 0
+>       assert len(res.prompts) == 1
+                   ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:249: AttributeError
+___________ test_req3_text_examples[<lambda>-y\n-Continue? [y/N]: ] ____________
+
+call = <function <lambda> at 0x7ec9cd948ae0>, inp = 'y\n'
+expected = 'Continue? [y/N]: '
+
+    @pytest.mark.parametrize(
+        "call, inp, expected",
+        [
+            (lambda: click.prompt("Name", default="bob"), "\n", "Name [bob]: "),
+            (lambda: click.prompt("Age", type=int), "3\n", "Age: "),
+            (lambda: click.confirm("Continue?"), "y\n", "Continue? [y/N]: "),
+            (lambda: click.confirm("Continue?", default=None), "y\n", "Continue? [y/n]: "),
+            (lambda: click.prompt("Pick", type=click.Choice(["a", "b"])), "a\n", "Pick (a, b): "),
+        ],
+    )
+    def test_req3_text_examples(call, inp, expected):
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            call()
+    
+        res = CliRunner().invoke(cli, input=inp)
+        assert res.exit_code == 0
+>       assert len(res.prompts) == 1
+                   ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:249: AttributeError
+___________ test_req3_text_examples[<lambda>-y\n-Continue? [y/n]: ] ____________
+
+call = <function <lambda> at 0x7ec9cd948b80>, inp = 'y\n'
+expected = 'Continue? [y/n]: '
+
+    @pytest.mark.parametrize(
+        "call, inp, expected",
+        [
+            (lambda: click.prompt("Name", default="bob"), "\n", "Name [bob]: "),
+            (lambda: click.prompt("Age", type=int), "3\n", "Age: "),
+            (lambda: click.confirm("Continue?"), "y\n", "Continue? [y/N]: "),
+            (lambda: click.confirm("Continue?", default=None), "y\n", "Continue? [y/n]: "),
+            (lambda: click.prompt("Pick", type=click.Choice(["a", "b"])), "a\n", "Pick (a, b): "),
+        ],
+    )
+    def test_req3_text_examples(call, inp, expected):
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            call()
+    
+        res = CliRunner().invoke(cli, input=inp)
+        assert res.exit_code == 0
+>       assert len(res.prompts) == 1
+                   ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:249: AttributeError
+_____________ test_req3_text_examples[<lambda>-a\n-Pick (a, b): ] ______________
+
+call = <function <lambda> at 0x7ec9cd948c20>, inp = 'a\n'
+expected = 'Pick (a, b): '
+
+    @pytest.mark.parametrize(
+        "call, inp, expected",
+        [
+            (lambda: click.prompt("Name", default="bob"), "\n", "Name [bob]: "),
+            (lambda: click.prompt("Age", type=int), "3\n", "Age: "),
+            (lambda: click.confirm("Continue?"), "y\n", "Continue? [y/N]: "),
+            (lambda: click.confirm("Continue?", default=None), "y\n", "Continue? [y/n]: "),
+            (lambda: click.prompt("Pick", type=click.Choice(["a", "b"])), "a\n", "Pick (a, b): "),
+        ],
+    )
+    def test_req3_text_examples(call, inp, expected):
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            call()
+    
+        res = CliRunner().invoke(cli, input=inp)
+        assert res.exit_code == 0
+>       assert len(res.prompts) == 1
+                   ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:249: AttributeError
+_________________ test_req3_ansi_removed_whatever_color[False] _________________
+
+color = False
+
+    @pytest.mark.parametrize("color", [False, True])
+    def test_req3_ansi_removed_whatever_color(color):
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            click.prompt(click.style("Name", fg="red"), default="bob")
+    
+        res = CliRunner().invoke(cli, input="\n", color=color)
+        assert res.exit_code == 0
+>       assert res.prompts[0].text == "Name [bob]: "
+               ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:264: AttributeError
+_________________ test_req3_ansi_removed_whatever_color[True] __________________
+
+color = True
+
+    @pytest.mark.parametrize("color", [False, True])
+    def test_req3_ansi_removed_whatever_color(color):
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            click.prompt(click.style("Name", fg="red"), default="bob")
+    
+        res = CliRunner().invoke(cli, input="\n", color=color)
+        assert res.exit_code == 0
+>       assert res.prompts[0].text == "Name [bob]: "
+               ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:264: AttributeError
+______________ test_req3_reprompts_not_recorded_as_separate_texts ______________
+
+    def test_req3_reprompts_not_recorded_as_separate_texts():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Code", confirmation_prompt=True)
+            click.prompt("Age", type=int)
+    
+        res = CliRunner().invoke(cli, input="a\na\nx\n7\n")
+        assert res.exit_code == 0
+>       assert [r.text for r in res.prompts] == ["Code: ", "Age: "]
+                                ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:279: AttributeError
+__________________ test_req4_invalid_lines_recorded_in_order ___________________
+
+    def test_req4_invalid_lines_recorded_in_order():
+        """REQ-4; technique: state / sequence"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Age", type=int)
+            click.confirm("Go?")
+    
+        res = CliRunner().invoke(cli, input="x\nnope\n42\nmaybe\ny\n")
+        assert res.exit_code == 0
+>       assert res.prompts[0].inputs == ("x", "nope", "42")
+               ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:295: AttributeError
+____________________ test_req4_confirmation_lines_recorded _____________________
+
+    def test_req4_confirmation_lines_recorded():
+        """REQ-4; technique: state / sequence"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Code", confirmation_prompt=True)
+    
+        runner = CliRunner()
+        res = runner.invoke(cli, input="a\na\n")
+>       assert res.prompts[0].inputs == ("a", "a")
+               ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:310: AttributeError
+______________________ test_req4_empty_one_and_many_lines ______________________
+
+    def test_req4_empty_one_and_many_lines():
+        """REQ-4; technique: boundary values"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Age", type=int, default=5)
+    
+        runner = CliRunner()
+        # input runs out before any line
+        res = runner.invoke(cli, input="")
+>       assert res.prompts[0].inputs == ()
+               ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:329: AttributeError
+_____________________ test_req4_lines_recorded_unmodified ______________________
+
+    def test_req4_lines_recorded_unmodified():
+        """REQ-4; technique: equivalence partitioning"""
+    
+        @click.command()
+        def cli():
+            click.confirm("Go?")
+            click.prompt("Name")
+    
+        res = CliRunner().invoke(cli, input=" Y \n  Ann Lee  \n")
+        assert res.exit_code == 0
+>       assert res.prompts[0].inputs == (" Y ",)
+               ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:351: AttributeError
+______________________ test_req5_values_on_normal_return _______________________
+
+    def test_req5_values_on_normal_return():
+        """REQ-5; technique: equivalence partitioning"""
+        returned = {}
+    
+        @click.command()
+        def cli():
+            returned["age"] = click.prompt("Age", type=int)
+            returned["name"] = click.prompt("Name", default="bob")
+            returned["yes"] = click.confirm("Yes?")
+            returned["no"] = click.confirm("No?")
+            returned["dflt"] = click.confirm("Dflt?", default=True)
+    
+        res = CliRunner().invoke(cli, input="42\n\ny\nn\n\n")
+        assert res.exit_code == 0
+>       values = [r.value for r in res.prompts]
+                                   ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:373: AttributeError
+_______________________ test_req5_input_runs_out_aborts ________________________
+
+    def test_req5_input_runs_out_aborts():
+        """REQ-5; technique: negative / error cases"""
+    
+        @click.command()
+        def ask():
+            click.prompt("Name")
+    
+        res = CliRunner().invoke(ask, input="")
+        assert res.exit_code == 1
+        assert "Aborted!" in res.output
+>       assert res.prompts == (
+               ^^^^^^^^^^^
+            _record(kind="prompt", text="Name: ", inputs=(), value=None, aborted=True),
+        )
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:392: AttributeError
+____________________ test_req5_confirm_abort_true_negative _____________________
+
+    def test_req5_confirm_abort_true_negative():
+        """REQ-5; technique: negative / error cases"""
+    
+        @click.command()
+        def rm():
+            click.confirm("Delete?", abort=True)
+            click.echo("deleted")
+    
+        res = CliRunner().invoke(rm, input="n\n")
+        assert res.exit_code == 1
+        assert "Aborted!" in res.output
+        assert "deleted" not in res.output
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:409: AttributeError
+_____________ test_req5_other_exception_propagates_and_is_recorded _____________
+
+    def test_req5_other_exception_propagates_and_is_recorded():
+        """REQ-5; technique: negative / error cases"""
+    
+        class Boom(Exception):
+            pass
+    
+        def proc(value):
+            raise Boom("bad")
+    
+        @click.command()
+        def cli():
+            click.prompt("Thing", value_proc=proc)
+    
+        res = CliRunner().invoke(cli, input="x\n")
+        assert isinstance(res.exception, Boom)
+        assert res.exit_code == 1
+>       assert len(res.prompts) == 1
+                   ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:432: AttributeError
+___________________ test_req6_decision_table[True-True-True] ___________________
+
+hide = True, confirm_prompt = True, aborts = True
+
+    @pytest.mark.parametrize("hide", [True, False])
+    @pytest.mark.parametrize("confirm_prompt", [True, False])
+    @pytest.mark.parametrize("aborts", [True, False])
+    def test_req6_decision_table(hide, confirm_prompt, aborts):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Pw", hide_input=hide, confirmation_prompt=confirm_prompt)
+    
+        if aborts:
+            inp = "s3cr3t\n" if confirm_prompt else ""
+            raw = ("s3cr3t",) if confirm_prompt else ()
+        else:
+            inp = "s3cr3t\ns3cr3t\n" if confirm_prompt else "s3cr3t\n"
+            raw = ("s3cr3t", "s3cr3t") if confirm_prompt else ("s3cr3t",)
+    
+        res = CliRunner().invoke(cli, input=inp)
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:459: AttributeError
+__________________ test_req6_decision_table[True-True-False] ___________________
+
+hide = False, confirm_prompt = True, aborts = True
+
+    @pytest.mark.parametrize("hide", [True, False])
+    @pytest.mark.parametrize("confirm_prompt", [True, False])
+    @pytest.mark.parametrize("aborts", [True, False])
+    def test_req6_decision_table(hide, confirm_prompt, aborts):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Pw", hide_input=hide, confirmation_prompt=confirm_prompt)
+    
+        if aborts:
+            inp = "s3cr3t\n" if confirm_prompt else ""
+            raw = ("s3cr3t",) if confirm_prompt else ()
+        else:
+            inp = "s3cr3t\ns3cr3t\n" if confirm_prompt else "s3cr3t\n"
+            raw = ("s3cr3t", "s3cr3t") if confirm_prompt else ("s3cr3t",)
+    
+        res = CliRunner().invoke(cli, input=inp)
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:459: AttributeError
+__________________ test_req6_decision_table[True-False-True] ___________________
+
+hide = True, confirm_prompt = False, aborts = True
+
+    @pytest.mark.parametrize("hide", [True, False])
+    @pytest.mark.parametrize("confirm_prompt", [True, False])
+    @pytest.mark.parametrize("aborts", [True, False])
+    def test_req6_decision_table(hide, confirm_prompt, aborts):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Pw", hide_input=hide, confirmation_prompt=confirm_prompt)
+    
+        if aborts:
+            inp = "s3cr3t\n" if confirm_prompt else ""
+            raw = ("s3cr3t",) if confirm_prompt else ()
+        else:
+            inp = "s3cr3t\ns3cr3t\n" if confirm_prompt else "s3cr3t\n"
+            raw = ("s3cr3t", "s3cr3t") if confirm_prompt else ("s3cr3t",)
+    
+        res = CliRunner().invoke(cli, input=inp)
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:459: AttributeError
+__________________ test_req6_decision_table[True-False-False] __________________
+
+hide = False, confirm_prompt = False, aborts = True
+
+    @pytest.mark.parametrize("hide", [True, False])
+    @pytest.mark.parametrize("confirm_prompt", [True, False])
+    @pytest.mark.parametrize("aborts", [True, False])
+    def test_req6_decision_table(hide, confirm_prompt, aborts):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Pw", hide_input=hide, confirmation_prompt=confirm_prompt)
+    
+        if aborts:
+            inp = "s3cr3t\n" if confirm_prompt else ""
+            raw = ("s3cr3t",) if confirm_prompt else ()
+        else:
+            inp = "s3cr3t\ns3cr3t\n" if confirm_prompt else "s3cr3t\n"
+            raw = ("s3cr3t", "s3cr3t") if confirm_prompt else ("s3cr3t",)
+    
+        res = CliRunner().invoke(cli, input=inp)
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:459: AttributeError
+__________________ test_req6_decision_table[False-True-True] ___________________
+
+hide = True, confirm_prompt = True, aborts = False
+
+    @pytest.mark.parametrize("hide", [True, False])
+    @pytest.mark.parametrize("confirm_prompt", [True, False])
+    @pytest.mark.parametrize("aborts", [True, False])
+    def test_req6_decision_table(hide, confirm_prompt, aborts):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Pw", hide_input=hide, confirmation_prompt=confirm_prompt)
+    
+        if aborts:
+            inp = "s3cr3t\n" if confirm_prompt else ""
+            raw = ("s3cr3t",) if confirm_prompt else ()
+        else:
+            inp = "s3cr3t\ns3cr3t\n" if confirm_prompt else "s3cr3t\n"
+            raw = ("s3cr3t", "s3cr3t") if confirm_prompt else ("s3cr3t",)
+    
+        res = CliRunner().invoke(cli, input=inp)
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:459: AttributeError
+__________________ test_req6_decision_table[False-True-False] __________________
+
+hide = False, confirm_prompt = True, aborts = False
+
+    @pytest.mark.parametrize("hide", [True, False])
+    @pytest.mark.parametrize("confirm_prompt", [True, False])
+    @pytest.mark.parametrize("aborts", [True, False])
+    def test_req6_decision_table(hide, confirm_prompt, aborts):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Pw", hide_input=hide, confirmation_prompt=confirm_prompt)
+    
+        if aborts:
+            inp = "s3cr3t\n" if confirm_prompt else ""
+            raw = ("s3cr3t",) if confirm_prompt else ()
+        else:
+            inp = "s3cr3t\ns3cr3t\n" if confirm_prompt else "s3cr3t\n"
+            raw = ("s3cr3t", "s3cr3t") if confirm_prompt else ("s3cr3t",)
+    
+        res = CliRunner().invoke(cli, input=inp)
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:459: AttributeError
+__________________ test_req6_decision_table[False-False-True] __________________
+
+hide = True, confirm_prompt = False, aborts = False
+
+    @pytest.mark.parametrize("hide", [True, False])
+    @pytest.mark.parametrize("confirm_prompt", [True, False])
+    @pytest.mark.parametrize("aborts", [True, False])
+    def test_req6_decision_table(hide, confirm_prompt, aborts):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Pw", hide_input=hide, confirmation_prompt=confirm_prompt)
+    
+        if aborts:
+            inp = "s3cr3t\n" if confirm_prompt else ""
+            raw = ("s3cr3t",) if confirm_prompt else ()
+        else:
+            inp = "s3cr3t\ns3cr3t\n" if confirm_prompt else "s3cr3t\n"
+            raw = ("s3cr3t", "s3cr3t") if confirm_prompt else ("s3cr3t",)
+    
+        res = CliRunner().invoke(cli, input=inp)
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:459: AttributeError
+_________________ test_req6_decision_table[False-False-False] __________________
+
+hide = False, confirm_prompt = False, aborts = False
+
+    @pytest.mark.parametrize("hide", [True, False])
+    @pytest.mark.parametrize("confirm_prompt", [True, False])
+    @pytest.mark.parametrize("aborts", [True, False])
+    def test_req6_decision_table(hide, confirm_prompt, aborts):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.prompt("Pw", hide_input=hide, confirmation_prompt=confirm_prompt)
+    
+        if aborts:
+            inp = "s3cr3t\n" if confirm_prompt else ""
+            raw = ("s3cr3t",) if confirm_prompt else ()
+        else:
+            inp = "s3cr3t\ns3cr3t\n" if confirm_prompt else "s3cr3t\n"
+            raw = ("s3cr3t", "s3cr3t") if confirm_prompt else ("s3cr3t",)
+    
+        res = CliRunner().invoke(cli, input=inp)
+>       r = res.prompts[0]
+            ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:459: AttributeError
+_______________ test_req6_confirm_never_hidden_and_masking_types _______________
+
+    def test_req6_confirm_never_hidden_and_masking_types():
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        def cli():
+            click.confirm("Go?")
+            click.prompt("Pin", hide_input=True, type=int)
+            click.prompt("Pw", hide_input=True, default="dflt")
+    
+        res = CliRunner().invoke(cli, input="y\nx\n1234\n\n")
+        assert res.exit_code == 0
+>       c, pin, pw = res.prompts
+                     ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:488: AttributeError
+___________________ test_req6_secret_never_recorded_property ___________________
+
+    def test_req6_secret_never_recorded_property():
+        """REQ-6; technique: property"""
+        rng = random.Random(1234)
+        runner = CliRunner()
+        alphabet = string.ascii_letters + string.digits + " !?-_"
+        for _ in range(60):
+            secret = "SECRET-" + "".join(rng.choice(alphabet) for _ in range(rng.randint(1, 12)))
+            use_confirm = rng.choice([True, False])
+            use_empty = rng.choice([True, False])
+    
+            @click.command()
+            def cli():
+                click.prompt(
+                    "Pw", hide_input=True, confirmation_prompt=use_confirm,
+                    default="DEFAULT-xyz" if use_empty else None,
+                )
+    
+            if use_empty:
+                lines = [""] * (2 if use_confirm else 1)
+            else:
+                lines = [secret] * (2 if use_confirm else 1)
+            res = runner.invoke(cli, input="".join(l + "\n" for l in lines))
+>           assert res.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result SystemExit(1)>.exit_code
+
+tests/test_crucible_click_e_result_prompts_log.py:520: AssertionError
+_________________ test_req7_isolation_outside_invoke_unchanged _________________
+
+    def test_req7_isolation_outside_invoke_unchanged():
+        """REQ-7; technique: equivalence partitioning"""
+        runner = CliRunner()
+        with runner.isolation(input="Ann\ny\n") as outs:
+            assert isinstance(outs, tuple)
+            assert len(outs) == 3
+            assert click.prompt("Name") == "Ann"
+            assert click.confirm("Go?") is True
+    
+        @click.command()
+        def quiet():
+            click.echo("hi")
+    
+        res = runner.invoke(quiet)
+>       assert res.prompts == ()
+               ^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'prompts'
+
+tests/test_crucible_click_e_result_prompts_log.py:582: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_frozen_dataclass_fields_in_order
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_keyword_construction_and_equality
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_not_exported_from_top_level_click
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_assignment_raises_frozen_instance_error[kind]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_assignment_raises_frozen_instance_error[text]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_assignment_raises_frozen_instance_error[inputs]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_assignment_raises_frozen_instance_error[value]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_assignment_raises_frozen_instance_error[hidden]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req1_assignment_raises_frozen_instance_error[aborted]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req2_invocations_record_independently
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req2_zero_one_many_prompts
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req2_result_constructor_prompts_parameter
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req2_option_prompt_and_confirmations_recorded
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req2_records_follow_call_order_in_every_permutation
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req3_text_examples[<lambda>-\n-Name [bob]: ]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req3_text_examples[<lambda>-3\n-Age: ]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req3_text_examples[<lambda>-y\n-Continue? [y/N]: ]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req3_text_examples[<lambda>-y\n-Continue? [y/n]: ]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req3_text_examples[<lambda>-a\n-Pick (a, b): ]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req3_ansi_removed_whatever_color[False]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req3_ansi_removed_whatever_color[True]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req3_reprompts_not_recorded_as_separate_texts
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req4_invalid_lines_recorded_in_order
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req4_confirmation_lines_recorded
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req4_empty_one_and_many_lines
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req4_lines_recorded_unmodified
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req5_values_on_normal_return
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req5_input_runs_out_aborts
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req5_confirm_abort_true_negative
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req5_other_exception_propagates_and_is_recorded
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_decision_table[True-True-True]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_decision_table[True-True-False]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_decision_table[True-False-True]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_decision_table[True-False-False]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_decision_table[False-True-True]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_decision_table[False-True-False]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_decision_table[False-False-True]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_decision_table[False-False-False]
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_confirm_never_hidden_and_masking_types
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req6_secret_never_recorded_property
+FAILED tests/test_crucible_click_e_result_prompts_log.py::test_req7_isolation_outside_invoke_unchanged
+41 failed, 2437 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.25s

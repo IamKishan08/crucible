@@ -1,0 +1,113 @@
+{
+ "_context_modules": [
+  "click.testing",
+  "click.termui"
+ ],
+ "_llm_key": "7f7ee8e4dd18011c1d7525f63e9555739d8cd6e6633d995940e2debd39fa4785",
+ "demo": {
+  "commands": [
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "https://example.com",
+     "https://example.org"
+    ],
+    "title": "Two URLs recorded in order"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--locate",
+     "--wait",
+     "/tmp/report.txt"
+    ],
+    "title": "Locate a file with wait"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py"
+    ],
+    "title": "No launches gives an empty record"
+   }
+  ],
+  "files": {
+   "demo.py": "import sys\n\nimport click\nfrom click.testing import CliRunner\n\n\n@click.command()\n@click.argument(\"urls\", nargs=-1)\n@click.option(\"--wait\", is_flag=True)\n@click.option(\"--locate\", is_flag=True)\ndef cli(urls, wait, locate):\n    for u in urls:\n        rc = click.launch(u, wait=wait, locate=locate)\n        click.echo(f\"launched {u} -> {rc}\")\n\n\nif __name__ == \"__main__\":\n    result = CliRunner().invoke(cli, sys.argv[1:])\n    print(result.output, end=\"\")\n    print(f\"{len(result.launches)} launch call(s) recorded\")\n    for call in result.launches:\n        print(call)\n"
+  }
+ },
+ "public_api": [
+  "click.testing.LaunchCall(url: str, wait: bool = False, locate: bool = False)  # typing.NamedTuple, not exported from click",
+  "click.testing.Result.__init__(self, runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception, exc_info=None, launches: list[LaunchCall] | None = None)",
+  "click.testing.Result.launches: list[click.testing.LaunchCall]"
+ ],
+ "reqs": [
+  {
+   "id": "REQ-1",
+   "techniques": [
+    "equivalence partitioning",
+    "property"
+   ],
+   "title": "LaunchCall named tuple in click.testing"
+  },
+  {
+   "id": "REQ-2",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values"
+   ],
+   "title": "Result.launches attribute and constructor parameter"
+  },
+  {
+   "id": "REQ-3",
+   "techniques": [
+    "equivalence partitioning",
+    "property"
+   ],
+   "title": "launch intercepted during invoke, returns 0, no output"
+  },
+  {
+   "id": "REQ-4",
+   "techniques": [
+    "equivalence partitioning",
+    "decision table",
+    "boundary values"
+   ],
+   "title": "Recorded values as passed with defaults"
+  },
+  {
+   "id": "REQ-5",
+   "techniques": [
+    "order / permutation",
+    "state / sequence"
+   ],
+   "title": "Recording order across calls and subcommands"
+  },
+  {
+   "id": "REQ-6",
+   "techniques": [
+    "boundary values",
+    "state / sequence"
+   ],
+   "title": "Empty record and per-invocation independence"
+  },
+  {
+   "id": "REQ-7",
+   "techniques": [
+    "negative / error cases",
+    "decision table"
+   ],
+   "title": "Calls recorded when command fails"
+  },
+  {
+   "id": "REQ-8",
+   "techniques": [
+    "state / sequence",
+    "negative / error cases"
+   ],
+   "title": "Interception scoped to invoke; behaviour unchanged otherwise"
+  }
+ ],
+ "technique_models": []
+}

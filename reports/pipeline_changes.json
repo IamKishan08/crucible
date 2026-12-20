@@ -1,0 +1,59 @@
+[
+ {
+  "id": "fix-1",
+  "title": "Repair feedback now accumulates",
+  "trigger": "click-b-option-requires-excludes, attempt 1",
+  "problem": "Each repair round only saw its own feedback, so round 3 undid what round 1 fixed (kill rate 0.979 back to 0.917). The task was rejected.",
+  "fix": "Feedback from every earlier round is carried into the next one.",
+  "effect": "Task B rebuilt and shipped after 2 repair rounds.",
+  "files": [
+   "crucible/repair.py"
+  ]
+ },
+ {
+  "id": "fix-2",
+  "title": "Mutation gate matches the spec",
+  "trigger": "click-b-option-requires-excludes, attempt 1",
+  "problem": "The gate also demanded zero surviving real gaps, stricter than the written rule (kill rate >= 0.85).",
+  "fix": "Gate = kill rate >= 0.85 and Harbor cross-check agrees. Real gaps still go to repair and are listed.",
+  "effect": "Same rule for every task, as written in the plan.",
+  "files": [
+   "crucible/gauntlet/__init__.py",
+   "crucible/gauntlet/mutation.py"
+  ]
+ },
+ {
+  "id": "fix-3",
+  "title": "Replay-safe repair feedback",
+  "trigger": "click-b-option-requires-excludes, rebuild",
+  "problem": "An error message carried a random temp path, so the LLM cache key changed and replay would miss.",
+  "fix": "Temp paths are normalised to <repo> and <tmp> before they enter a prompt.",
+  "effect": "REPLAY=1 serves the same call from cache.",
+  "files": [
+   "crucible/pipeline.py"
+  ]
+ },
+ {
+  "id": "fix-4",
+  "title": "Build check gets the repair loop too",
+  "trigger": "C backup, D primary, E primary and E backup",
+  "problem": "A failed Docker build check (1 to 4 bad tests out of 44 to 58) ended the attempt at once. Repair only ran later, in the gauntlet.",
+  "fix": "A failed build check now gets up to 3 blame-and-repair rounds, naming the failing tests.",
+  "effect": "C backup passed after 3 repairs and E backup after 2; both then shipped with all 10 checks.",
+  "files": [
+   "crucible/pipeline.py",
+   "crucible/repair.py"
+  ]
+ },
+ {
+  "id": "fix-5",
+  "title": "Isolation audit no longer depends on cache order",
+  "trigger": "live replay of click-d-command-see-also-section into a sandbox (REPLAY=1, 0 LLM calls)",
+  "problem": "The static check audits cached prompts. In the original run it ran before the fairness judge and decoy writer were called, so it only saw the examiner prompt. On replay those prompts were already cached, and the audit flagged the fairness judge for seeing an error message that is in the hidden tests, which that judge is given by design. Same task, different verdict depending on cache order.",
+  "fix": "The fairness judge prompt is audited without its test-modules section (the tests were already audited at the examiner call). Examiner and decoy-writer prompts are audited in full, as before.",
+  "effect": "The replayed task passes the static check with all three roles audited, instead of one.",
+  "files": [
+   "crucible/gauntlet/checks.py"
+  ]
+ }
+]

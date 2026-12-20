@@ -1,0 +1,80 @@
+......................F....FF........................................... [ 71%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+______________________ test_req3_require_and_exclude_same ______________________
+
+    def test_req3_require_and_exclude_same():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:213: Failed
+_____________________ test_req3_declaration_order_decides ______________________
+
+    def test_req3_declaration_order_decides():
+        """REQ-3; technique: order / permutation"""
+    
+        def x():
+            return click.Option(["--x"], requires=["nope1"])
+    
+        def y():
+            return click.Option(["--y"], requires=["nope2"])
+    
+        with pytest.raises(ValueError) as e:
+            click.Command("c", params=[x(), y()])
+        assert str(e.value) == "Option '--x' refers to unknown option 'nope1'."
+        with pytest.raises(ValueError) as e:
+            click.Command("c", params=[y(), x()])
+        assert str(e.value) == "Option '--y' refers to unknown option 'nope2'."
+    
+        # an earlier option's overlap error wins over a later option's unknown name
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"], excludes=["b"]),
+                    click.Option(["--b"], requires=["zzz"]),
+                ],
+            )
+>       assert str(e.value) == "Option '--a' cannot both require and exclude option '--b'."
+E       assert "Option '--b'...option 'zzz'." == "Option '--a'...option '--b'."
+E         
+E         - Option '--a' cannot both require and exclude option '--b'.
+E         + Option '--b' refers to unknown option 'zzz'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:310: AssertionError
+____________ test_req3_name_checks_before_overlap_and_overlap_order ____________
+
+    def test_req3_name_checks_before_overlap_and_overlap_order():
+        """REQ-3; technique: order / permutation"""
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"], excludes=["b", "zzz"]),
+                    click.Option(["--b"]),
+                ],
+            )
+        assert str(e.value) == "Option '--a' refers to unknown option 'zzz'."
+    
+        def build(req, exc):
+            return click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=req, excludes=exc),
+                    click.Option(["--b"]),
+                    click.Option(["--c"]),
+                ],
+            )
+    
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:335: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_require_and_exclude_same
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_declaration_order_decides
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_name_checks_before_overlap_and_overlap_order
+3 failed, 98 passed in 0.32s

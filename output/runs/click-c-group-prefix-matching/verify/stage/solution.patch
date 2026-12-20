@@ -1,0 +1,71 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..b96b90c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1689,6 +1689,9 @@ class Group(Command):
+         all the commands. If ``invoke_without_command`` is enabled, the value
+         will be the value returned by the group's callback, or an empty list if
+         ``chain`` is enabled.
++    :param prefix_matching: Allow invoking a subcommand by any unambiguous
++        prefix of its name. An exact name always takes precedence. An
++        ambiguous prefix fails with a usage error listing the candidates.
+     :param kwargs: Other arguments passed to :class:`Command`.
+ 
+     .. versionchanged:: 8.0
+@@ -1725,6 +1728,7 @@ class Group(Command):
+     invoke_without_command: bool
+     subcommand_metavar: str
+     chain: bool
++    prefix_matching: bool
+     _result_callback: t.Callable[..., t.Any] | None
+ 
+     def __init__(
+@@ -1738,10 +1742,14 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        prefix_matching: bool = False,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+ 
++        #: Whether subcommands can be invoked by an unambiguous prefix.
++        self.prefix_matching = prefix_matching
++
+         if commands is None:
+             commands = {}
+         elif isinstance(commands, abc.Sequence):
+@@ -2099,6 +2107,33 @@ class Group(Command):
+             cmd_name = ctx.token_normalize_func(cmd_name)
+             cmd = self.get_command(ctx, cmd_name)
+ 
++        # Try to resolve the token as an unambiguous prefix of a command.
++        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
++            candidates = []
++
++            for name in self.list_commands(ctx):
++                if not name.startswith(cmd_name):
++                    continue
++
++                candidate = self.get_command(ctx, name)
++
++                if candidate is not None and not candidate.hidden:
++                    candidates.append((name, candidate))
++
++            if len(candidates) == 1:
++                cmd_name, cmd = candidates[0]
++            elif len(candidates) > 1:
++                if ctx.resilient_parsing:
++                    return None, None, args[1:]
++
++                names = ", ".join(sorted(name for name, _cmd in candidates))
++                raise UsageError(
++                    _("Ambiguous command '{name}'. Could be: {names}.").format(
++                        name=cmd_name, names=names
++                    ),
++                    ctx=ctx,
++                )
++
+         # If we don't find the command we want to show an error message
+         # to the user that it was not provided.  However, there is
+         # something else we should do: if the first argument looks like

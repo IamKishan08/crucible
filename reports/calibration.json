@@ -1,158 +1,190 @@
 {
-  "method": "blind solver: Claude Code headless (models claude-sonnet-5-5, claude-haiku-5-5), instruction.md only, 1 attempt each, graded by the task's own verifier in Docker",
-  "models": [
-    "claude-sonnet-5-5",
-    "claude-haiku-5-5"
-  ],
-  "tasks": {
-    "click-a-duration-paramtype": {
-      "attempts": [
-        {
-          "model": "claude-sonnet-5-5",
-          "attempt": 1,
-          "reward": 1.0,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 3291
-        },
-        {
-          "model": "claude-haiku-5-5",
-          "attempt": 1,
-          "reward": 1.0,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 107
-        }
-      ],
-      "mean_reward": 1.0,
-      "reward_by_model": {
-        "claude-sonnet-5-5": 1.0,
-        "claude-haiku-5-5": 1.0
-      },
-      "pass_rate": 1.0,
-      "difficulty": "easy"
+ "note": "One attempt per solver through Harbor's claude-code agent, graded by the task's own verifier. Indicative, not statistical. easy = at least one blind solver scored 1.0.",
+ "settings": {
+  "agent": "claude-code",
+  "disable_web_search": true,
+  "max_budget_usd": {
+   "solver_1": "1.50",
+   "solver_2": "0.75"
+  },
+  "max_turns": 60,
+  "models": {
+   "solver_1": "claude-sonnet-5-5",
+   "solver_2": "claude-haiku-5-5"
+  },
+  "solvers": [
+   "solver_1",
+   "solver_2"
+  ]
+ },
+ "tasks": {
+  "click-a-duration-paramtype": {
+   "difficulty": "easy",
+   "solvers": {
+    "solver_1": {
+     "cache_tokens": 53818,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-a-duration-paramtype -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/calibration --job-name solver_1-claude-sonnet-5-5 --no-delete -y -q -m anthropic/claude-sonnet-5-5 --ak max_budget_usd=1.50 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.055208799999999995,
+     "earlier_crashes": 1,
+     "exceptions": [],
+     "feature_passed": 90,
+     "feature_total": 90,
+     "input_tokens": 64902,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/calibration/solver_1-claude-sonnet-5-5",
+     "model": "claude-sonnet-5-5",
+     "output_tokens": 2212,
+     "regression_failed": 0,
+     "reward": 1.0
     },
-    "click-b-option-requires-excludes": {
-      "attempts": [
-        {
-          "model": "claude-sonnet-5-5",
-          "attempt": 1,
-          "reward": 1.0,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 62
-        },
-        {
-          "model": "claude-haiku-5-5",
-          "attempt": 1,
-          "reward": 1.0,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 108
-        }
-      ],
-      "mean_reward": 1.0,
-      "reward_by_model": {
-        "claude-sonnet-5-5": 1.0,
-        "claude-haiku-5-5": 1.0
-      },
-      "pass_rate": 1.0,
-      "difficulty": "easy"
-    },
-    "click-c-group-prefix-matching": {
-      "attempts": [
-        {
-          "model": "claude-sonnet-5-5",
-          "attempt": 1,
-          "reward": 0.875,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [
-            "test_req3_candidate_selection_rules"
-          ],
-          "patch_lines": 27
-        },
-        {
-          "model": "claude-haiku-5-5",
-          "attempt": 1,
-          "reward": 0.875,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [
-            "test_req3_candidate_selection_rules"
-          ],
-          "patch_lines": 30
-        }
-      ],
-      "mean_reward": 0.875,
-      "reward_by_model": {
-        "claude-sonnet-5-5": 0.875,
-        "claude-haiku-5-5": 0.875
-      },
-      "pass_rate": 0.0,
-      "difficulty": "hard"
-    },
-    "click-d-command-examples-section": {
-      "attempts": [
-        {
-          "model": "claude-sonnet-5-5",
-          "attempt": 1,
-          "reward": 1.0,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 36
-        },
-        {
-          "model": "claude-haiku-5-5",
-          "attempt": 1,
-          "reward": 1.0,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 54
-        }
-      ],
-      "mean_reward": 1.0,
-      "reward_by_model": {
-        "claude-sonnet-5-5": 1.0,
-        "claude-haiku-5-5": 1.0
-      },
-      "pass_rate": 1.0,
-      "difficulty": "easy"
-    },
-    "click-e-result-prompts-log": {
-      "attempts": [
-        {
-          "model": "claude-sonnet-5-5",
-          "attempt": 1,
-          "reward": 1.0,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 28
-        },
-        {
-          "model": "claude-haiku-5-5",
-          "attempt": 1,
-          "reward": 1.0,
-          "applied": true,
-          "p2p_broken": 0,
-          "failed_tests": [],
-          "patch_lines": 36
-        }
-      ],
-      "mean_reward": 1.0,
-      "reward_by_model": {
-        "claude-sonnet-5-5": 1.0,
-        "claude-haiku-5-5": 1.0
-      },
-      "pass_rate": 1.0,
-      "difficulty": "easy"
+    "solver_2": {
+     "cache_tokens": 613828,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-a-duration-paramtype -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/calibration --job-name solver_2-claude-haiku-5-5 --no-delete -y -q -m anthropic/claude-haiku-5-5 --ak max_budget_usd=0.75 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.017434555,
+     "earlier_crashes": 1,
+     "exceptions": [],
+     "feature_passed": 90,
+     "feature_total": 90,
+     "input_tokens": 648189,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-a-duration-paramtype/calibration/solver_2-claude-haiku-5-5",
+     "model": "claude-haiku-5-5",
+     "output_tokens": 14004,
+     "regression_failed": 0,
+     "reward": 1.0
     }
+   }
+  },
+  "click-b-option-requires-excludes": {
+   "difficulty": "easy",
+   "solvers": {
+    "solver_1": {
+     "cache_tokens": 103248,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-b-option-requires-excludes -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/calibration --job-name solver_1-claude-sonnet-5-5 --no-delete -y -q -m anthropic/claude-sonnet-5-5 --ak max_budget_usd=1.50 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.10497730000000002,
+     "earlier_crashes": 1,
+     "exceptions": [],
+     "feature_passed": 101,
+     "feature_total": 101,
+     "input_tokens": 119491,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/calibration/solver_1-claude-sonnet-5-5",
+     "model": "claude-sonnet-5-5",
+     "output_tokens": 5405,
+     "regression_failed": 0,
+     "reward": 1.0
+    },
+    "solver_2": {
+     "cache_tokens": 490725,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-b-option-requires-excludes -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/calibration --job-name solver_2-claude-haiku-5-5 --no-delete -y -q -m anthropic/claude-haiku-5-5 --ak max_budget_usd=0.75 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.015794874999999996,
+     "exceptions": [],
+     "feature_passed": 101,
+     "feature_total": 101,
+     "input_tokens": 521724,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/calibration/solver_2-claude-haiku-5-5",
+     "model": "claude-haiku-5-5",
+     "output_tokens": 14027,
+     "regression_failed": 0,
+     "reward": 1.0
+    }
+   }
+  },
+  "click-c-group-command-aliases": {
+   "difficulty": "easy",
+   "solvers": {
+    "solver_1": {
+     "cache_tokens": 219004,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-c-group-command-aliases -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/calibration --job-name solver_1-claude-sonnet-5-5 --no-delete -y -q -m anthropic/claude-sonnet-5-5 --ak max_budget_usd=1.50 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.11739640000000001,
+     "exceptions": [],
+     "feature_passed": 60,
+     "feature_total": 60,
+     "input_tokens": 236074,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/calibration/solver_1-claude-sonnet-5-5",
+     "model": "claude-sonnet-5-5",
+     "output_tokens": 5283,
+     "regression_failed": 0,
+     "reward": 1.0
+    },
+    "solver_2": {
+     "cache_tokens": 332020,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-c-group-command-aliases -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/calibration --job-name solver_2-claude-haiku-5-5 --no-delete -y -q -m anthropic/claude-haiku-5-5 --ak max_budget_usd=0.75 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.012515450000000001,
+     "exceptions": [],
+     "feature_passed": 60,
+     "feature_total": 60,
+     "input_tokens": 362958,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/calibration/solver_2-claude-haiku-5-5",
+     "model": "claude-haiku-5-5",
+     "output_tokens": 10657,
+     "regression_failed": 0,
+     "reward": 1.0
+    }
+   }
+  },
+  "click-d-command-see-also-section": {
+   "difficulty": "easy",
+   "solvers": {
+    "solver_1": {
+     "cache_tokens": 99551,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-d-command-see-also-section -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-d-command-see-also-section/calibration --job-name solver_1-claude-sonnet-5-5 --no-delete -y -q -m anthropic/claude-sonnet-5-5 --ak max_budget_usd=1.50 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.0642951,
+     "exceptions": [],
+     "feature_passed": 31,
+     "feature_total": 31,
+     "input_tokens": 112929,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-d-command-see-also-section/calibration/solver_1-claude-sonnet-5-5",
+     "model": "claude-sonnet-5-5",
+     "output_tokens": 2090,
+     "regression_failed": 0,
+     "reward": 1.0
+    },
+    "solver_2": {
+     "cache_tokens": 478185,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-d-command-see-also-section -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-d-command-see-also-section/calibration --job-name solver_2-claude-haiku-5-5 --no-delete -y -q -m anthropic/claude-haiku-5-5 --ak max_budget_usd=0.75 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.013808525000000002,
+     "exceptions": [],
+     "feature_passed": 31,
+     "feature_total": 31,
+     "input_tokens": 510568,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-d-command-see-also-section/calibration/solver_2-claude-haiku-5-5",
+     "model": "claude-haiku-5-5",
+     "output_tokens": 9959,
+     "regression_failed": 0,
+     "reward": 1.0
+    }
+   }
+  },
+  "click-e-result-launch-log": {
+   "difficulty": "easy",
+   "solvers": {
+    "solver_1": {
+     "cache_tokens": 75394,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-e-result-launch-log -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/calibration --job-name solver_1-claude-sonnet-5-5 --no-delete -y -q -m anthropic/claude-sonnet-5-5 --ak max_budget_usd=1.50 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.0604379,
+     "exceptions": [],
+     "feature_passed": 24,
+     "feature_total": 24,
+     "input_tokens": 88099,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/calibration/solver_1-claude-sonnet-5-5",
+     "model": "claude-sonnet-5-5",
+     "output_tokens": 2114,
+     "regression_failed": 0,
+     "reward": 1.0
+    },
+    "solver_2": {
+     "cache_tokens": 454255,
+     "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-e-result-launch-log -a claude-code -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/calibration --job-name solver_2-claude-haiku-5-5 --no-delete -y -q -m anthropic/claude-haiku-5-5 --ak max_budget_usd=0.75 --ak max_turns=60 --ak disable_web_search=true --agent-setup-timeout-multiplier 4",
+     "cost_usd": 0.013817725,
+     "exceptions": [],
+     "feature_passed": 24,
+     "feature_total": 24,
+     "input_tokens": 485646,
+     "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/calibration/solver_2-claude-haiku-5-5",
+     "model": "claude-haiku-5-5",
+     "output_tokens": 10704,
+     "regression_failed": 0,
+     "reward": 1.0
+    }
+   }
   }
+ }
 }

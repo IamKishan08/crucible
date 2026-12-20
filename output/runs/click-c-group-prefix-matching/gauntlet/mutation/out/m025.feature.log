@@ -1,0 +1,18 @@
+...........................................F.....                        [100%]
+=================================== FAILURES ===================================
+____________________ test_req7_resilient_ambiguous_no_error ____________________
+
+    def test_req7_resilient_ambiguous_no_error():
+        """REQ-7; technique: negative / error cases"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp, resilient_parsing=True)
+>       assert grp.resolve_command(ctx, ["st", "x", "y"]) == (None, None, ["x", "y"])
+E       AssertionError: assert (None, None, ['y']) == (None, None, ['x', 'y'])
+E         
+E         At index 2 diff: ['y'] != ['x', 'y']
+E         Use -v to get more diff
+
+tests/test_crucible_click_c_group_prefix_matching.py:474: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_ambiguous_no_error
+1 failed, 48 passed in 0.07s

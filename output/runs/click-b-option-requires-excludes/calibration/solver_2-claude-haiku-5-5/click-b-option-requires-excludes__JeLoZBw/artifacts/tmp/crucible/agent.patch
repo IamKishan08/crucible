@@ -1,0 +1,351 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..a2e7881 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,15 @@
++## Version 8.6.0
++
++Unreleased
++
++- {class}`Option` accepts `requires` and `excludes`, which name other options of the
++  same command. Supplying an option that requires an option that was not supplied, or
++  that excludes an option that was supplied, raises a usage error. Only values given on
++  the command line, from an environment variable, or from a prompt count as supplied;
++  defaults do not. Invalid declarations, including cycles in `requires`, raise
++  `ValueError` when the command is created.
++
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..cc8779b 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1067,6 +1067,7 @@ class Command:
+         #: should show up in the help page and execute.  Eager parameters
+         #: will automatically be handled before non eager ones.
+         self.params = params or []
++        _validate_option_constraints(self.params)
+         self.help = help
+         self.epilog = epilog
+         self.options_metavar = options_metavar
+@@ -1364,6 +1365,48 @@ class Command:
+             self.parse_args(ctx, args)
+         return ctx
+ 
++    def _check_option_constraints(self, ctx: Context) -> None:
++        """Enforce the ``requires`` and ``excludes`` of the options that were
++        supplied. Only the first violation is reported.
++        """
++        supplied_sources = (
++            ParameterSource.COMMANDLINE,
++            ParameterSource.ENVIRONMENT,
++            ParameterSource.PROMPT,
++        )
++        params = self.get_params(ctx)
++        options = [p for p in params if isinstance(p, Option)]
++
++        def is_supplied(name: str) -> bool:
++            return ctx.get_parameter_source(name) in supplied_sources
++
++        def display(name: str) -> str:
++            for opt in options:
++                if opt.name == name:
++                    return _option_display_name(opt)
++
++            return name
++
++        for opt in options:
++            if not opt.name or not is_supplied(opt.name):
++                continue
++
++            for name in opt.requires:
++                if not is_supplied(name):
++                    raise UsageError(
++                        f"Option '{_option_display_name(opt)}' requires option"
++                        f" '{display(name)}'.",
++                        ctx,
++                    )
++
++            for name in opt.excludes:
++                if is_supplied(name):
++                    raise UsageError(
++                        f"Option '{_option_display_name(opt)}' cannot be used"
++                        f" together with option '{display(name)}'.",
++                        ctx,
++                    )
++
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+             raise NoArgsIsHelpError(ctx)
+@@ -1384,6 +1427,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._check_option_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2196,6 +2242,89 @@ class CommandCollection(Group):
+         return sorted(rv)
+ 
+ 
++def _normalize_option_names(value: str | cabc.Sequence[str] | None) -> tuple[str, ...]:
++    """Normalize a ``requires`` or ``excludes`` value to a tuple of unique names,
++    keeping the first occurrence of each.
++    """
++    if value is None:
++        return ()
++
++    if isinstance(value, str):
++        return (value,)
++
++    return tuple(dict.fromkeys(value))
++
++
++def _option_display_name(opt: Option) -> str:
++    """The name used to refer to an option in constraint error messages."""
++    if opt.opts:
++        return opt.opts[0]
++
++    if opt.secondary_opts:
++        return opt.secondary_opts[0]
++
++    return opt.name or ""
++
++
++def _validate_option_constraints(params: cabc.Sequence[Parameter]) -> None:
++    """Check the ``requires`` and ``excludes`` declarations of a command's options.
++
++    Raises :exc:`ValueError` for an unknown or self reference, a name that is both
++    required and excluded, or a cycle in ``requires``.
++    """
++    options = [p for p in params if isinstance(p, Option)]
++    by_name: dict[str, Option] = {}
++
++    for opt in options:
++        if opt.name is not None:
++            by_name.setdefault(opt.name, opt)
++
++    for opt in options:
++        disp = _option_display_name(opt)
++
++        for name in (*opt.requires, *opt.excludes):
++            if name == opt.name:
++                raise ValueError(f"Option '{disp}' cannot require or exclude itself.")
++
++            if name not in by_name:
++                raise ValueError(f"Option '{disp}' refers to unknown option '{name}'.")
++
++        for name in opt.requires:
++            if name in opt.excludes:
++                target = _option_display_name(by_name[name])
++                raise ValueError(
++                    f"Option '{disp}' cannot both require and exclude option"
++                    f" '{target}'."
++                )
++
++    # Depth-first search over the ``requires`` graph to find cycles.
++    done: set[int] = set()
++    on_stack: list[Option] = []
++
++    def visit(opt: Option) -> None:
++        on_stack.append(opt)
++
++        for name in opt.requires:
++            target = by_name[name]
++
++            if any(o is target for o in on_stack):
++                start = next(i for i, o in enumerate(on_stack) if o is target)
++                chain = [_option_display_name(o) for o in on_stack[start:]]
++                chain.append(_option_display_name(target))
++                path = " -> ".join(f"'{d}'" for d in chain)
++                raise ValueError(f"Cycle detected in 'requires': {path}.")
++
++            if id(target) not in done:
++                visit(target)
++
++        on_stack.pop()
++        done.add(id(opt))
++
++    for opt in options:
++        if id(opt) not in done:
++            visit(opt)
++
++
+ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+     """Check if the value is iterable but not a string. Raises a type
+     error, or return an iterator over the value.
+@@ -2999,6 +3128,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3141,13 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        #: Parameter names of options that must be supplied when this option is
++        #: supplied. See :meth:`Command.parse_args`.
++        self.requires: tuple[str, ...] = _normalize_option_names(requires)
++        #: Parameter names of options that must not be supplied when this option
++        #: is supplied. See :meth:`Command.parse_args`.
++        self.excludes: tuple[str, ...] = _normalize_option_names(excludes)
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+diff --git a/tests/test_option_constraints.py b/tests/test_option_constraints.py
+new file mode 100644
+index 0000000..75a97b7
+--- /dev/null
++++ b/tests/test_option_constraints.py
+@@ -0,0 +1,141 @@
++from __future__ import annotations
++
++import pytest
++
++import click
++from click.testing import CliRunner
++
++
++@click.command()
++@click.option("--user", envvar="DEMO_USER", default="admin")
++@click.option("--password", requires=["user"])
++@click.option("--token", excludes="password")
++def cli(user, password, token):
++    click.echo("ok")
++
++
++def test_normalization():
++    assert click.Option(["--a"]).requires == ()
++    assert click.Option(["--a"]).excludes == ()
++    assert click.Option(["--a"], requires="x").requires == ("x",)
++    assert click.Option(["--a"], requires=["b", "c", "b"]).requires == ("b", "c")
++    assert click.Option(["--a"], excludes=[]).excludes == ()
++
++
++def test_requires_rejects_default_value():
++    res = CliRunner().invoke(cli, ["--password", "x"])
++    assert res.exit_code == 2
++    assert res.output.splitlines()[-1] == (
++        "Error: Option '--password' requires option '--user'."
++    )
++
++
++def test_requires_satisfied_by_env_or_commandline():
++    runner = CliRunner()
++    assert runner.invoke(cli, ["--password", "x"], env={"DEMO_USER": "bob"}).output == (
++        "ok\n"
++    )
++    assert runner.invoke(cli, ["--password", "x", "--user", "bob"]).output == "ok\n"
++
++
++def test_excludes_reports_declaring_option_first():
++    res = CliRunner().invoke(cli, ["--user", "u", "--token", "t", "--password", "p"])
++    assert res.exit_code == 2
++    assert res.output.splitlines()[-1] == (
++        "Error: Option '--token' cannot be used together with option '--password'."
++    )
++
++
++def test_unused_option_is_not_checked():
++    # A default value on the required option must not trigger the requires check.
++    res = CliRunner().invoke(cli, ["--user", "u"])
++    assert res.exit_code == 0
++
++
++def test_violation_is_reported_before_extra_args():
++    res = CliRunner().invoke(cli, ["--password", "x", "extra"])
++    assert res.exit_code == 2
++    assert "requires option '--user'" in res.output
++    assert "unexpected extra argument" not in res.output
++
++
++def test_first_violation_in_declaration_order():
++    res = CliRunner().invoke(cli, ["--token", "t", "--password", "p"])
++    assert res.exit_code == 2
++    assert res.output.splitlines()[-1] == (
++        "Error: Option '--password' requires option '--user'."
++    )
++
++
++def test_display_name_uses_first_option_string():
++    @click.command()
++    @click.option("-u", "--user")
++    @click.option("--password", requires=["user"])
++    def cmd(user, password):
++        pass
++
++    res = CliRunner().invoke(cmd, ["--password", "x"])
++    assert res.output.splitlines()[-1] == (
++        "Error: Option '--password' requires option '-u'."
++    )
++
++
++@pytest.mark.parametrize(
++    ("params", "message"),
++    [
++        (
++            [
++                click.Option(["--a"], requires=["b"]),
++                click.Option(["--b"], requires=["a"]),
++            ],
++            "Cycle detected in 'requires': '--a' -> '--b' -> '--a'.",
++        ),
++        (
++            [
++                click.Option(["--a"], requires=["b"]),
++                click.Option(["--b"], requires=["c"]),
++                click.Option(["--c"], requires=["b"]),
++            ],
++            "Cycle detected in 'requires': '--b' -> '--c' -> '--b'.",
++        ),
++        (
++            [click.Option(["--a"], requires=["zzz"])],
++            "Option '--a' refers to unknown option 'zzz'.",
++        ),
++        (
++            [click.Option(["--a"], excludes=["a"])],
++            "Option '--a' cannot require or exclude itself.",
++        ),
++        (
++            [
++                click.Option(["--a"], requires=["b"], excludes=["b"]),
++                click.Option(["--b"]),
++            ],
++            "Option '--a' cannot both require and exclude option '--b'.",
++        ),
++    ],
++)
++def test_definition_errors(params, message):
++    with pytest.raises(ValueError) as exc:
++        click.Command("c", params=params)
++    assert str(exc.value) == message
++
++
++def test_requires_chain_and_diamond_allowed():
++    click.Command(
++        "c",
++        params=[
++            click.Option(["--a"], requires=["b", "c"]),
++            click.Option(["--b"], requires=["d"]),
++            click.Option(["--c"], requires=["d"]),
++            click.Option(["--d"]),
++        ],
++    )
++
++
++def test_argument_name_is_unknown():
++    with pytest.raises(ValueError, match="refers to unknown option 'arg'"):
++        click.Command(
++            "c",
++            params=[click.Argument(["arg"]), click.Option(["--a"], requires=["arg"])],
++        )

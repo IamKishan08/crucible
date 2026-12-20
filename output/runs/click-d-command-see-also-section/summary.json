@@ -1,0 +1,18 @@
+{
+ "axis": "D",
+ "llm": {
+  "cached_calls": 0,
+  "live_calls": 3,
+  "replay": false
+ },
+ "reqs": 7,
+ "task_id": "click-d-command-see-also-section",
+ "verify": {
+  "existing_at_base": 2459,
+  "fail_to_pass": 31,
+  "feature": 31,
+  "ok": true,
+  "pass_to_pass": 2434,
+  "problems": []
+ }
+}

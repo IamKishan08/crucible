@@ -1,0 +1,394 @@
+ ______________________
+
+    def test_req5_info_name_and_args_passed():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(prefix_matching=True)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("name")
+        @click.pass_context
+        def status(ctx, name):
+            click.echo(f"{ctx.info_name}:{name}")
+    
+        @cli.command()
+        def start():
+            pass
+    
+        runner = CliRunner()
+        r = runner.invoke(cli, ["stat", "alice"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:326: AssertionError
+_______________________ test_req5_unique_prefix_property _______________________
+
+    def test_req5_unique_prefix_property():
+        """REQ-5; technique: property"""
+        rng = random.Random(1234)
+        checked = 0
+        attempts = 0
+        while checked < 200 and attempts < 5000:
+            attempts += 1
+            names = set()
+            for _ in range(rng.randint(1, 6)):
+                names.add("".join(rng.choice("abc") for _ in range(rng.randint(1, 5))))
+            names = sorted(names)
+            grp = _make(names)
+            ctx = _ctx(grp)
+            name = rng.choice(names)
+            prefix = name[: rng.randint(1, len(name))]
+            cands = [n for n in names if n.startswith(prefix)]
+            if cands != [name]:
+                continue
+            rest = ["x", str(checked)]
+>           assert grp.resolve_command(ctx, [prefix] + rest) == (
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                name,
+                grp.commands[name],
+                rest,
+            )
+
+tests/test_crucible_click_c_group_prefix_matching.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x7ef5e4f82ab0>
+args = ['ab', 'x', '3']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if (candidate is None) and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                cmd_name, cmd = candidates[0]
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+                raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'ab'.
+
+src/click/core.py:2146: NoSuchCommand
+________________________ test_req6_ambiguous_cli_output ________________________
+
+    def test_req6_ambiguous_cli_output():
+        """REQ-6; technique: negative / error cases"""
+        grp = _make(["start", "status", "stop"])
+        r = CliRunner().invoke(grp, ["sta"])
+        assert r.exit_code == 2
+>       assert r.output.splitlines() == [
+            "Usage: cli [OPTIONS] COMMAND [ARGS]...",
+            "Try 'cli --help' for help.",
+            "",
+            "Error: Ambiguous command 'sta'. Could be: start, status.",
+        ]
+E       assert ['Usage: cli ..., 'status'?)"] == ['Usage: cli ...art, status.']
+E         
+E         At index 3 diff: "Error: No such command 'sta'. (Did you mean one of: 'start', 'status'?)" != "Error: Ambiguous command 'sta'. Could be: start, status."
+E         Use -v to get more diff
+
+tests/test_crucible_click_c_group_prefix_matching.py:369: AssertionError
+________________ test_req6_ambiguous_exception_type_message_ctx ________________
+
+    def test_req6_ambiguous_exception_type_message_ctx():
+        """REQ-6; technique: negative / error cases"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp)
+        with pytest.raises(click.UsageError) as ei:
+            grp.resolve_command(ctx, ["st"])
+>       assert type(ei.value) is click.UsageError
+E       assert <class 'click.exceptions.NoSuchCommand'> is <class 'click.exceptions.UsageError'>
+E        +  where <class 'click.exceptions.NoSuchCommand'> = type(NoSuchCommand("No such command 'st'."))
+E        +    where NoSuchCommand("No such command 'st'.") = <ExceptionInfo NoSuchCommand("No such command 'st'.") tblen=2>.value
+E        +  and   <class 'click.exceptions.UsageError'> = click.UsageError
+
+tests/test_crucible_click_c_group_prefix_matching.py:388: AssertionError
+________________ test_req6_message_uses_normalized_lookup_token ________________
+
+    def test_req6_message_uses_normalized_lookup_token():
+        """REQ-6; technique: negative / error cases"""
+        grp = _make(["start", "stop"], context_settings={"token_normalize_func": str.lower})
+        r = CliRunner().invoke(grp, ["ST"])
+        assert r.exit_code == 2
+>       assert "Error: Ambiguous command 'st'. Could be: start, stop." in r.output
+E       assert "Error: Ambiguous command 'st'. Could be: start, stop." in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'st'. Did you mean 'stop'?\n"
+E        +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'st'. Did you mean 'stop'?\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_c_group_prefix_matching.py:400: AssertionError
+_______________ test_req6_candidates_sorted_regardless_of_order ________________
+
+    def test_req6_candidates_sorted_regardless_of_order():
+        """REQ-6; technique: order / permutation"""
+        base = ["sb", "sA", "sC", "sa"]
+        expected = "Ambiguous command 's'. Could be: " + ", ".join(sorted(base)) + "."
+        for perm in itertools.permutations(base):
+            grp = _make(list(perm))
+            with pytest.raises(click.UsageError) as ei:
+                grp.resolve_command(_ctx(grp), ["s"])
+>           assert ei.value.format_message() == expected
+E           assert "No such comm... 'sa', 'sb'?)" == 'Ambiguous co..., sC, sa, sb.'
+E             
+E             - Ambiguous command 's'. Could be: sA, sC, sa, sb.
+E             + No such command 's'. (Did you mean one of: 'sC', 'sa', 'sb'?)
+
+tests/test_crucible_click_c_group_prefix_matching.py:411: AssertionError
+_________________ test_req6_collection_source_order_irrelevant _________________
+
+    def test_req6_collection_source_order_irrelevant():
+        """REQ-6; technique: order / permutation"""
+        a = _make(["stop", "status"], prefix_matching=False, name="a")
+        b = _make(["start"], prefix_matching=False, name="b")
+        outputs = set()
+        for sources in ([a, b], [b, a]):
+            cc = click.CommandCollection("cli", sources=sources, prefix_matching=True)
+            r = CliRunner().invoke(cc, ["st"])
+            assert r.exit_code == 2
+>           assert "Error: Ambiguous command 'st'. Could be: start, status, stop." in (
+                r.output
+            )
+E           assert "Error: Ambiguous command 'st'. Could be: start, status, stop." in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'st'.\n"
+E            +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'st'.\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_c_group_prefix_matching.py:423: AssertionError
+____________ test_req6_candidate_count_boundaries[names0-sta-start] ____________
+
+names = ['start'], token = 'sta', outcome = 'start'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+            assert r.exit_code == 2
+            assert f"Error: Ambiguous command '{token}'. {outcome}" in r.output
+        else:
+>           assert r.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:447: AssertionError
+__ test_req6_candidate_count_boundaries[names1-sta-Could be: start, status.] ___
+
+names = ['start', 'status'], token = 'sta', outcome = 'Could be: start, status.'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+            assert r.exit_code == 2
+>           assert f"Error: Ambiguous command '{token}'. {outcome}" in r.output
+E           assert "Error: Ambiguous command 'sta'. Could be: start, status." in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'sta'. (Did you mean one of: 'start', 'status'?)\n"
+E            +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 'sta'. (Did you mean one of: 'start', 'status'?)\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_c_group_prefix_matching.py:445: AssertionError
+___________ test_req6_candidate_count_boundaries[names2-star-start] ____________
+
+names = ['start', 'status'], token = 'star', outcome = 'start'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+            assert r.exit_code == 2
+            assert f"Error: Ambiguous command '{token}'. {outcome}" in r.output
+        else:
+>           assert r.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:447: AssertionError
+_ test_req6_candidate_count_boundaries[names3-s-Could be: sa, sb, sc, sd, se.] _
+
+names = ['sa', 'sb', 'sc', 'sd', 'se'], token = 's'
+outcome = 'Could be: sa, sb, sc, sd, se.'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+            assert r.exit_code == 2
+>           assert f"Error: Ambiguous command '{token}'. {outcome}" in r.output
+E           assert "Error: Ambiguous command 's'. Could be: sa, sb, sc, sd, se." in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 's'. (Did you mean one of: 'sc', 'sd', 'se'?)\n"
+E            +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such command 's'. (Did you mean one of: 'sc', 'sd', 'se'?)\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_c_group_prefix_matching.py:445: AssertionError
+__________________ test_req7_resilient_unique_prefix_resolves __________________
+
+    def test_req7_resilient_unique_prefix_resolves():
+        """REQ-7; technique: equivalence partitioning"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp, resilient_parsing=True)
+>       assert grp.resolve_command(ctx, ["stat", "x"]) == (
+            "status",
+            grp.commands["status"],
+            ["x"],
+        )
+E       AssertionError: assert (None, None, ['x']) == ('status', <C...tatus>, ['x'])
+E         
+E         At index 0 diff: None != 'status'
+E         Use -v to get more diff
+
+tests/test_crucible_click_c_group_prefix_matching.py:458: AssertionError
+_____________________ test_req8_chain_sequence_of_prefixes _____________________
+
+    def test_req8_chain_sequence_of_prefixes():
+        """REQ-8; technique: state / sequence"""
+        grp = _make(["start", "stop"], chain=True)
+        runner = CliRunner()
+        r = runner.invoke(grp, ["sta", "sto"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:492: AssertionError
+____________________ test_req8_chain_ambiguous_token_errors ____________________
+
+    def test_req8_chain_ambiguous_token_errors():
+        """REQ-8; technique: state / sequence"""
+        grp = _make(["start", "stop"], chain=True)
+        runner = CliRunner()
+        r = runner.invoke(grp, ["sta", "st"])
+        assert r.exit_code == 2
+>       assert "Error: Ambiguous command 'st'. Could be: start, stop." in r.output
+E       assert "Error: Ambiguous command 'st'. Could be: start, stop." in "Usage: cli [OPTIONS] COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\nTry 'cli --help' for help.\n\nError: No such command 'sta'. Did you mean 'start'?\n"
+E        +  where "Usage: cli [OPTIONS] COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\nTry 'cli --help' for help.\n\nError: No such command 'sta'. Did you mean 'start'?\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_c_group_prefix_matching.py:505: AssertionError
+__________________ test_req8_nested_each_group_uses_own_flag ___________________
+
+    def test_req8_nested_each_group_uses_own_flag():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli", prefix_matching=True)
+        inner = _make(["start", "stop"], prefix_matching=False, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["da", "start"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:519: AssertionError
+________________ test_req8_nested_inner_enabled_outer_disabled _________________
+
+    def test_req8_nested_inner_enabled_outer_disabled():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli")
+        inner = _make(["start", "stop"], prefix_matching=True, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["data", "sta"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:533: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names4-None-sta-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names5-lower-STA-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names6-None-sta-AMBIGUOUS]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_hidden_excluded_from_candidates
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_only_hidden_match_is_no_such_command
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_digit_first_token_and_collection_sources
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_token_length_boundaries[s-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_token_length_boundaries[star-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_resolve_command_returns_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_invoked_subcommand_is_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_info_name_and_args_passed
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_unique_prefix_property
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_ambiguous_cli_output
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_ambiguous_exception_type_message_ctx
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_message_uses_normalized_lookup_token
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidates_sorted_regardless_of_order
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_collection_source_order_irrelevant
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names0-sta-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names1-sta-Could be: start, status.]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names2-star-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names3-s-Could be: sa, sb, sc, sd, se.]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_unique_prefix_resolves
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_sequence_of_prefixes
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_ambiguous_token_errors
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_each_group_uses_own_flag
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_inner_enabled_outer_disabled
+26 failed, 23 passed in 0.34s

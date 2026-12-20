@@ -1,0 +1,1 @@
+{"mode": "probe", "candidates": [{"id": "solution", "patch": "solution.patch"}, {"id": "m008", "patch": "solution.patch", "files": {"src/click/core.py": "mutants/m008/core.py"}}]}

@@ -1,0 +1,434 @@
+    TypeError: 'see_also' must be a list of command names, not a string.
+
+src/click/core.py:1086: TypeError
+____________________ test_req6_property_behaviour_unchanged ____________________
+
+    def test_req6_property_behaviour_unchanged():
+        """REQ-6; technique: property"""
+        rng = random.Random(1234)
+        runner = CliRunner()
+>       base_cli, base_run = _req6_build(None)
+                             ^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:668: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:633: in _req6_build
+    @click.group()
+     ^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1803: in __init__
+    super().__init__(name, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, name = 'cli', context_settings = {}
+callback = <function _req6_build.<locals>.cli at 0x7ba643c68720>, params = []
+help = 'Tool.', epilog = None, short_help = None, options_metavar = '[OPTIONS]'
+add_help_option = True, no_args_is_help = False, hidden = False
+deprecated = False, see_also = None
+
+    def __init__(
+        self,
+        name: str | None,
+        context_settings: cabc.MutableMapping[str, t.Any] | None = None,
+        callback: t.Callable[..., t.Any] | None = None,
+        params: list[Parameter] | None = None,
+        help: str | None = None,
+        epilog: str | None = None,
+        short_help: str | None = None,
+        options_metavar: str | None = "[OPTIONS]",
+        add_help_option: bool = True,
+        no_args_is_help: bool = False,
+        hidden: bool = False,
+        deprecated: bool | str = False,
+        see_also: cabc.Iterable[str] | None = None,
+    ) -> None:
+        #: the name the command thinks it has.  Upon registering a command
+        #: on a :class:`Group` the group will default the command name
+        #: with this information.  You should instead use the
+        #: :class:`Context`\'s :attr:`~Context.info_name` attribute.
+        self.name = name
+    
+        if context_settings is None:
+            context_settings = {}
+    
+        #: an optional dictionary with defaults passed to the context.
+        self.context_settings = context_settings
+    
+        #: the callback to execute when the command fires.  This might be
+        #: `None` in which case nothing happens.
+        self.callback = callback
+        #: the list of parameters for this command in the order they
+        #: should show up in the help page and execute.  Eager parameters
+        #: will automatically be handled before non eager ones.
+        self.params = params or []
+        self.help = help
+        self.epilog = epilog
+        self.options_metavar = options_metavar
+        self.short_help = short_help
+        self.add_help_option = add_help_option
+        self._help_option = None
+        self.no_args_is_help = no_args_is_help
+        self.hidden = hidden
+        self.deprecated = deprecated
+    
+        if not (isinstance(see_also, str)):
+>           raise TypeError(
+                "'see_also' must be a list of command names, not a string."
+            )
+E           TypeError: 'see_also' must be a list of command names, not a string.
+
+src/click/core.py:1086: TypeError
+____________________ test_req6_unknown_names_raise_no_error ____________________
+
+    def test_req6_unknown_names_raise_no_error():
+        """REQ-6; technique: negative / error cases"""
+>       cmd = click.Command("x", see_also=["does-not-exist", "nor-this"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:713: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command x>, name = 'x', context_settings = {}, callback = None
+params = None, help = None, epilog = None, short_help = None
+options_metavar = '[OPTIONS]', add_help_option = True, no_args_is_help = False
+hidden = False, deprecated = False, see_also = ['does-not-exist', 'nor-this']
+
+    def __init__(
+        self,
+        name: str | None,
+        context_settings: cabc.MutableMapping[str, t.Any] | None = None,
+        callback: t.Callable[..., t.Any] | None = None,
+        params: list[Parameter] | None = None,
+        help: str | None = None,
+        epilog: str | None = None,
+        short_help: str | None = None,
+        options_metavar: str | None = "[OPTIONS]",
+        add_help_option: bool = True,
+        no_args_is_help: bool = False,
+        hidden: bool = False,
+        deprecated: bool | str = False,
+        see_also: cabc.Iterable[str] | None = None,
+    ) -> None:
+        #: the name the command thinks it has.  Upon registering a command
+        #: on a :class:`Group` the group will default the command name
+        #: with this information.  You should instead use the
+        #: :class:`Context`\'s :attr:`~Context.info_name` attribute.
+        self.name = name
+    
+        if context_settings is None:
+            context_settings = {}
+    
+        #: an optional dictionary with defaults passed to the context.
+        self.context_settings = context_settings
+    
+        #: the callback to execute when the command fires.  This might be
+        #: `None` in which case nothing happens.
+        self.callback = callback
+        #: the list of parameters for this command in the order they
+        #: should show up in the help page and execute.  Eager parameters
+        #: will automatically be handled before non eager ones.
+        self.params = params or []
+        self.help = help
+        self.epilog = epilog
+        self.options_metavar = options_metavar
+        self.short_help = short_help
+        self.add_help_option = add_help_option
+        self._help_option = None
+        self.no_args_is_help = no_args_is_help
+        self.hidden = hidden
+        self.deprecated = deprecated
+    
+        if not (isinstance(see_also, str)):
+>           raise TypeError(
+                "'see_also' must be a list of command names, not a string."
+            )
+E           TypeError: 'see_also' must be a list of command names, not a string.
+
+src/click/core.py:1086: TypeError
+______________ test_req6_error_messages_and_exit_codes_unchanged _______________
+
+    def test_req6_error_messages_and_exit_codes_unchanged():
+        """REQ-6; technique: negative / error cases"""
+        runner = CliRunner()
+>       base_cli, _ = _req6_build(None)
+                      ^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:729: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:633: in _req6_build
+    @click.group()
+     ^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1803: in __init__
+    super().__init__(name, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, name = 'cli', context_settings = {}
+callback = <function _req6_build.<locals>.cli at 0x7ba643c68c20>, params = []
+help = 'Tool.', epilog = None, short_help = None, options_metavar = '[OPTIONS]'
+add_help_option = True, no_args_is_help = False, hidden = False
+deprecated = False, see_also = None
+
+    def __init__(
+        self,
+        name: str | None,
+        context_settings: cabc.MutableMapping[str, t.Any] | None = None,
+        callback: t.Callable[..., t.Any] | None = None,
+        params: list[Parameter] | None = None,
+        help: str | None = None,
+        epilog: str | None = None,
+        short_help: str | None = None,
+        options_metavar: str | None = "[OPTIONS]",
+        add_help_option: bool = True,
+        no_args_is_help: bool = False,
+        hidden: bool = False,
+        deprecated: bool | str = False,
+        see_also: cabc.Iterable[str] | None = None,
+    ) -> None:
+        #: the name the command thinks it has.  Upon registering a command
+        #: on a :class:`Group` the group will default the command name
+        #: with this information.  You should instead use the
+        #: :class:`Context`\'s :attr:`~Context.info_name` attribute.
+        self.name = name
+    
+        if context_settings is None:
+            context_settings = {}
+    
+        #: an optional dictionary with defaults passed to the context.
+        self.context_settings = context_settings
+    
+        #: the callback to execute when the command fires.  This might be
+        #: `None` in which case nothing happens.
+        self.callback = callback
+        #: the list of parameters for this command in the order they
+        #: should show up in the help page and execute.  Eager parameters
+        #: will automatically be handled before non eager ones.
+        self.params = params or []
+        self.help = help
+        self.epilog = epilog
+        self.options_metavar = options_metavar
+        self.short_help = short_help
+        self.add_help_option = add_help_option
+        self._help_option = None
+        self.no_args_is_help = no_args_is_help
+        self.hidden = hidden
+        self.deprecated = deprecated
+    
+        if not (isinstance(see_also, str)):
+>           raise TypeError(
+                "'see_also' must be a list of command names, not a string."
+            )
+E           TypeError: 'see_also' must be a list of command names, not a string.
+
+src/click/core.py:1086: TypeError
+________________ test_req7_property_help_identical_when_unused _________________
+
+    def test_req7_property_help_identical_when_unused():
+        """REQ-7; technique: property"""
+        rng = random.Random(1234)
+        runner = CliRunner()
+        variants = [
+            lambda: {"see_also": None},
+            lambda: {"see_also": []},
+            lambda: {"see_also": ()},
+            lambda: {"see_also": iter([])},
+        ]
+        for _ in range(40):
+            spec = _req7_spec(rng)
+>           base = _req7_build(spec, {})
+                   ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:785: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:760: in _req7_build
+    grp = click.Group("cli", help=spec["ghelp"], epilog=spec["gepilog"], **see_kw)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1803: in __init__
+    super().__init__(name, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, name = 'cli', context_settings = {}, callback = None
+params = None, help = None, epilog = 'beta.', short_help = None
+options_metavar = '[OPTIONS]', add_help_option = True, no_args_is_help = False
+hidden = False, deprecated = False, see_also = None
+
+    def __init__(
+        self,
+        name: str | None,
+        context_settings: cabc.MutableMapping[str, t.Any] | None = None,
+        callback: t.Callable[..., t.Any] | None = None,
+        params: list[Parameter] | None = None,
+        help: str | None = None,
+        epilog: str | None = None,
+        short_help: str | None = None,
+        options_metavar: str | None = "[OPTIONS]",
+        add_help_option: bool = True,
+        no_args_is_help: bool = False,
+        hidden: bool = False,
+        deprecated: bool | str = False,
+        see_also: cabc.Iterable[str] | None = None,
+    ) -> None:
+        #: the name the command thinks it has.  Upon registering a command
+        #: on a :class:`Group` the group will default the command name
+        #: with this information.  You should instead use the
+        #: :class:`Context`\'s :attr:`~Context.info_name` attribute.
+        self.name = name
+    
+        if context_settings is None:
+            context_settings = {}
+    
+        #: an optional dictionary with defaults passed to the context.
+        self.context_settings = context_settings
+    
+        #: the callback to execute when the command fires.  This might be
+        #: `None` in which case nothing happens.
+        self.callback = callback
+        #: the list of parameters for this command in the order they
+        #: should show up in the help page and execute.  Eager parameters
+        #: will automatically be handled before non eager ones.
+        self.params = params or []
+        self.help = help
+        self.epilog = epilog
+        self.options_metavar = options_metavar
+        self.short_help = short_help
+        self.add_help_option = add_help_option
+        self._help_option = None
+        self.no_args_is_help = no_args_is_help
+        self.hidden = hidden
+        self.deprecated = deprecated
+    
+        if not (isinstance(see_also, str)):
+>           raise TypeError(
+                "'see_also' must be a list of command names, not a string."
+            )
+E           TypeError: 'see_also' must be a list of command names, not a string.
+
+src/click/core.py:1086: TypeError
+_______________________ test_req7_boundary_empty_values ________________________
+
+    def test_req7_boundary_empty_values():
+        """REQ-7; technique: boundary values"""
+        runner = CliRunner()
+    
+        def build(**kw):
+            @click.group(**kw)
+            def cli():
+                """Tool."""
+    
+            @cli.command(**kw)
+            @click.option("--x", help="X.")
+            def run(x):
+                """Run."""
+    
+            return cli
+    
+>       base = build()
+               ^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:814: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:803: in build
+    @click.group(**kw)
+     ^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1803: in __init__
+    super().__init__(name, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, name = 'cli', context_settings = {}
+callback = <function test_req7_boundary_empty_values.<locals>.build.<locals>.cli at 0x7ba643c69080>
+params = [], help = 'Tool.', epilog = None, short_help = None
+options_metavar = '[OPTIONS]', add_help_option = True, no_args_is_help = False
+hidden = False, deprecated = False, see_also = None
+
+    def __init__(
+        self,
+        name: str | None,
+        context_settings: cabc.MutableMapping[str, t.Any] | None = None,
+        callback: t.Callable[..., t.Any] | None = None,
+        params: list[Parameter] | None = None,
+        help: str | None = None,
+        epilog: str | None = None,
+        short_help: str | None = None,
+        options_metavar: str | None = "[OPTIONS]",
+        add_help_option: bool = True,
+        no_args_is_help: bool = False,
+        hidden: bool = False,
+        deprecated: bool | str = False,
+        see_also: cabc.Iterable[str] | None = None,
+    ) -> None:
+        #: the name the command thinks it has.  Upon registering a command
+        #: on a :class:`Group` the group will default the command name
+        #: with this information.  You should instead use the
+        #: :class:`Context`\'s :attr:`~Context.info_name` attribute.
+        self.name = name
+    
+        if context_settings is None:
+            context_settings = {}
+    
+        #: an optional dictionary with defaults passed to the context.
+        self.context_settings = context_settings
+    
+        #: the callback to execute when the command fires.  This might be
+        #: `None` in which case nothing happens.
+        self.callback = callback
+        #: the list of parameters for this command in the order they
+        #: should show up in the help page and execute.  Eager parameters
+        #: will automatically be handled before non eager ones.
+        self.params = params or []
+        self.help = help
+        self.epilog = epilog
+        self.options_metavar = options_metavar
+        self.short_help = short_help
+        self.add_help_option = add_help_option
+        self._help_option = None
+        self.no_args_is_help = no_args_is_help
+        self.hidden = hidden
+        self.deprecated = deprecated
+    
+        if not (isinstance(see_also, str)):
+>           raise TypeError(
+                "'see_also' must be a list of command names, not a string."
+            )
+E           TypeError: 'see_also' must be a list of command names, not a string.
+
+src/click/core.py:1086: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_accepts_iterable_kinds
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_entries_stored_verbatim
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_decorators_and_subclasses_pass_through
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_attribute_is_new_list
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_boundary_sizes_and_dedup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req1_order_permutation
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_exact_error_messages
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_typename_in_message
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_decorator_raises
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_first_offending_entry_wins_in_any_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_format_help_call_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_repeated_help_render_stable
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_group_section_after_commands_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_example3_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_format_see_also_direct_call
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example2_name_only_rows
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_boundary_empty_one_many
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_empty_writes_nothing
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_rows_follow_attribute_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_description_kinds
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_only_immediate_parent_and_exact_lookup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_command_collection_parent_resolves
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_limit_boundary
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_property_behaviour_unchanged
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_unknown_names_raise_no_error
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_error_messages_and_exit_codes_unchanged
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req7_property_help_identical_when_unused
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req7_boundary_empty_values
+31 failed in 1.08s

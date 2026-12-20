@@ -1,0 +1,230 @@
+.................FF.FF................................................   [100%]
+=================================== FAILURES ===================================
+_____________________________ test_req4_two_cycle ______________________________
+
+    def test_req4_two_cycle():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+>           click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"]),
+                    click.Option(["--b"], requires=["a"]),
+                ],
+            )
+
+tests/test_crucible_click_b_option_requires_excludes.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+src/click/core.py:1147: in visit
+    visit(target)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option b>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 1:
+                pass
+                chain = " -> ".join(
+>                   f"'{_option_display_name(o)}'" for o in [*stack[idx:], target]
+                                                                    ^^^
+                )
+E               NameError: name 'idx' is not defined
+
+src/click/core.py:1142: NameError
+__________________________ test_req4_tail_into_cycle ___________________________
+
+    def test_req4_tail_into_cycle():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+>           click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"]),
+                    click.Option(["--b"], requires=["c"]),
+                    click.Option(["--c"], requires=["b"]),
+                ],
+            )
+
+tests/test_crucible_click_b_option_requires_excludes.py:332: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option c>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 1:
+                pass
+                chain = " -> ".join(
+>                   f"'{_option_display_name(o)}'" for o in [*stack[idx:], target]
+                                                                    ^^^
+                )
+E               NameError: name 'idx' is not defined
+
+src/click/core.py:1142: NameError
+_______________ test_req4_cycle_via_decorator_uses_display_names _______________
+
+    def test_req4_cycle_via_decorator_uses_display_names():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+    
+>           @click.command()
+             ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+src/click/core.py:1147: in visit
+    visit(target)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option yy>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 1:
+                pass
+                chain = " -> ".join(
+>                   f"'{_option_display_name(o)}'" for o in [*stack[idx:], target]
+                                                                    ^^^
+                )
+E               NameError: name 'idx' is not defined
+
+src/click/core.py:1142: NameError
+_____________ test_req4_boundaries_chains_diamonds_and_long_cycles _____________
+
+    def test_req4_boundaries_chains_diamonds_and_long_cycles():
+        """REQ-4; technique: boundary values"""
+        # no edges
+        click.Command("c", params=[click.Option(["--a"])])
+        # single edge
+        click.Command(
+            "c", params=[click.Option(["--a"], requires="b"), click.Option(["--b"])]
+        )
+        # chain a -> b -> c
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires="b"),
+                click.Option(["--b"], requires="c"),
+                click.Option(["--c"]),
+            ],
+        )
+        # diamond
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires=["b", "c"]),
+                click.Option(["--b"], requires="d"),
+                click.Option(["--c"], requires="d"),
+                click.Option(["--d"]),
+            ],
+        )
+        # mutual excludes is not a cycle
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], excludes="b"),
+                click.Option(["--b"], excludes="a"),
+            ],
+        )
+        # long chain of 10 is fine
+        n = 10
+        chain = [
+            click.Option([f"--o{i}"], requires=[f"o{i + 1}"] if i < n - 1 else None)
+            for i in range(n)
+        ]
+        click.Command("c", params=chain)
+        # closing the long chain gives a cycle through all of them
+        ring = [click.Option([f"--o{i}"], requires=[f"o{(i + 1) % n}"]) for i in range(n)]
+        with pytest.raises(ValueError) as exc:
+>           click.Command("c", params=ring)
+
+tests/test_crucible_click_b_option_requires_excludes.py:415: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+src/click/core.py:1147: in visit
+    visit(target)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option o9>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 1:
+                pass
+                chain = " -> ".join(
+>                   f"'{_option_display_name(o)}'" for o in [*stack[idx:], target]
+                                                                    ^^^
+                )
+E               NameError: name 'idx' is not defined
+
+src/click/core.py:1142: NameError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles
+4 failed, 66 passed in 1.20s

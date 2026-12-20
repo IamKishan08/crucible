@@ -1,0 +1,399 @@
+uous_exception_type_message_ctx():
+        """REQ-6; technique: negative / error cases"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp)
+        with pytest.raises(click.UsageError) as ei:
+>           grp.resolve_command(ctx, ["st"])
+
+tests/test_crucible_click_c_group_prefix_matching.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x72410e2dcb30>
+args = ['st']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+>       if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'prefix_matching'
+
+src/click/core.py:2111: AttributeError
+________________ test_req6_message_uses_normalized_lookup_token ________________
+
+    def test_req6_message_uses_normalized_lookup_token():
+        """REQ-6; technique: negative / error cases"""
+        grp = _make(["start", "stop"], context_settings={"token_normalize_func": str.lower})
+        r = CliRunner().invoke(grp, ["ST"])
+>       assert r.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:399: AssertionError
+_______________ test_req6_candidates_sorted_regardless_of_order ________________
+
+    def test_req6_candidates_sorted_regardless_of_order():
+        """REQ-6; technique: order / permutation"""
+        base = ["sb", "sA", "sC", "sa"]
+        expected = "Ambiguous command 's'. Could be: " + ", ".join(sorted(base)) + "."
+        for perm in itertools.permutations(base):
+            grp = _make(list(perm))
+            with pytest.raises(click.UsageError) as ei:
+>               grp.resolve_command(_ctx(grp), ["s"])
+
+tests/test_crucible_click_c_group_prefix_matching.py:410: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x72410e2cf410>
+args = ['s']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+>       if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'prefix_matching'
+
+src/click/core.py:2111: AttributeError
+_________________ test_req6_collection_source_order_irrelevant _________________
+
+    def test_req6_collection_source_order_irrelevant():
+        """REQ-6; technique: order / permutation"""
+        a = _make(["stop", "status"], prefix_matching=False, name="a")
+        b = _make(["start"], prefix_matching=False, name="b")
+        outputs = set()
+        for sources in ([a, b], [b, a]):
+            cc = click.CommandCollection("cli", sources=sources, prefix_matching=True)
+            r = CliRunner().invoke(cc, ["st"])
+>           assert r.exit_code == 2
+E           assert 1 == 2
+E            +  where 1 = <Result AttributeError("'CommandCollection' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:422: AssertionError
+____________ test_req6_candidate_count_boundaries[names0-sta-start] ____________
+
+names = ['start'], token = 'sta', outcome = 'start'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+            assert r.exit_code == 2
+            assert f"Error: Ambiguous command '{token}'. {outcome}" in r.output
+        else:
+>           assert r.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:447: AssertionError
+__ test_req6_candidate_count_boundaries[names1-sta-Could be: start, status.] ___
+
+names = ['start', 'status'], token = 'sta', outcome = 'Could be: start, status.'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+>           assert r.exit_code == 2
+E           assert 1 == 2
+E            +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:444: AssertionError
+___________ test_req6_candidate_count_boundaries[names2-star-start] ____________
+
+names = ['start', 'status'], token = 'star', outcome = 'start'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+            assert r.exit_code == 2
+            assert f"Error: Ambiguous command '{token}'. {outcome}" in r.output
+        else:
+>           assert r.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:447: AssertionError
+_ test_req6_candidate_count_boundaries[names3-s-Could be: sa, sb, sc, sd, se.] _
+
+names = ['sa', 'sb', 'sc', 'sd', 'se'], token = 's'
+outcome = 'Could be: sa, sb, sc, sd, se.'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+>           assert r.exit_code == 2
+E           assert 1 == 2
+E            +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:444: AssertionError
+__________________ test_req7_resilient_unique_prefix_resolves __________________
+
+    def test_req7_resilient_unique_prefix_resolves():
+        """REQ-7; technique: equivalence partitioning"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp, resilient_parsing=True)
+>       assert grp.resolve_command(ctx, ["stat", "x"]) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "status",
+            grp.commands["status"],
+            ["x"],
+        )
+
+tests/test_crucible_click_c_group_prefix_matching.py:458: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x72410e2df4d0>
+args = ['stat', 'x']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+>       if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'prefix_matching'
+
+src/click/core.py:2111: AttributeError
+____________________ test_req7_resilient_ambiguous_no_error ____________________
+
+    def test_req7_resilient_ambiguous_no_error():
+        """REQ-7; technique: negative / error cases"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp, resilient_parsing=True)
+>       assert grp.resolve_command(ctx, ["st", "x", "y"]) == (None, None, ["x", "y"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:474: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x72410e2df9b0>
+args = ['st', 'x', 'y']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+>       if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'prefix_matching'
+
+src/click/core.py:2111: AttributeError
+__________________ test_req7_resilient_no_match_returns_none ___________________
+
+    def test_req7_resilient_no_match_returns_none():
+        """REQ-7; technique: negative / error cases"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp, resilient_parsing=True)
+>       assert grp.resolve_command(ctx, ["xyz", "x"]) == (None, None, ["x"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x72410e2dfe30>
+args = ['xyz', 'x']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+>       if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'prefix_matching'
+
+src/click/core.py:2111: AttributeError
+_____________________ test_req8_chain_sequence_of_prefixes _____________________
+
+    def test_req8_chain_sequence_of_prefixes():
+        """REQ-8; technique: state / sequence"""
+        grp = _make(["start", "stop"], chain=True)
+        runner = CliRunner()
+        r = runner.invoke(grp, ["sta", "sto"])
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:492: AssertionError
+____________________ test_req8_chain_ambiguous_token_errors ____________________
+
+    def test_req8_chain_ambiguous_token_errors():
+        """REQ-8; technique: state / sequence"""
+        grp = _make(["start", "stop"], chain=True)
+        runner = CliRunner()
+        r = runner.invoke(grp, ["sta", "st"])
+>       assert r.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:504: AssertionError
+__________________ test_req8_nested_each_group_uses_own_flag ___________________
+
+    def test_req8_nested_each_group_uses_own_flag():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli", prefix_matching=True)
+        inner = _make(["start", "stop"], prefix_matching=False, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["da", "start"])
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:519: AssertionError
+________________ test_req8_nested_inner_enabled_outer_disabled _________________
+
+    def test_req8_nested_inner_enabled_outer_disabled():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli")
+        inner = _make(["start", "stop"], prefix_matching=True, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["data", "sta"])
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'Group' object has no attribute 'prefix_matching'")>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:533: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_constructor_default_and_true
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_decorators_pass_through
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req1_subgroup_does_not_inherit
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_resilient_no_match_returns_none
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_prefix_is_no_such_command
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_unique_prefix_still_fails
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names4-None-sta-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names5-lower-STA-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names6-None-sta-AMBIGUOUS]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names7-None-xyz-NOSUCH]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names8-None-STA-NOSUCH]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_unknown_command_error
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_unknown_output_matches_default_group
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_hidden_excluded_from_candidates
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_only_hidden_match_is_no_such_command
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_non_alnum_and_case_sensitive_not_matched
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_digit_first_token_and_collection_sources
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_token_length_boundaries[s-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_token_length_boundaries[star-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_token_length_boundaries[startx-None]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_empty_token_not_prefix_matched
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_resolve_command_returns_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_invoked_subcommand_is_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_info_name_and_args_passed
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_unique_prefix_property
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_ambiguous_cli_output
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_ambiguous_exception_type_message_ctx
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_message_uses_normalized_lookup_token
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidates_sorted_regardless_of_order
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_collection_source_order_irrelevant
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names0-sta-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names1-sta-Could be: start, status.]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names2-star-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names3-s-Could be: sa, sb, sc, sd, se.]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_unique_prefix_resolves
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_ambiguous_no_error
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_no_match_returns_none
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_sequence_of_prefixes
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_ambiguous_token_errors
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_each_group_uses_own_flag
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_inner_enabled_outer_disabled
+41 failed, 8 passed in 0.73s

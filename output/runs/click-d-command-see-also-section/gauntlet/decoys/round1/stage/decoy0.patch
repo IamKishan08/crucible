@@ -1,0 +1,75 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..21fdda3 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,6 +1047,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        see_also: cabc.Iterable[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1077,6 +1078,23 @@ class Command:
+         self.hidden = hidden
+         self.deprecated = deprecated
+ 
++        if isinstance(see_also, str):
++            raise TypeError("'see_also' must be a list of command names, not a string.")
++
++        names: list[str] = []
++        if see_also is not None:
++            for entry in see_also:
++                if not isinstance(entry, str):
++                    raise TypeError(
++                        "'see_also' entries must be strings, got"
++                        f" {type(entry).__name__}."
++                    )
++                if entry == "":
++                    raise ValueError("'see_also' entries must not be empty.")
++                if entry not in names:
++                    names.append(entry)
++        self.see_also = names
++
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+             "name": self.name,
+@@ -1273,6 +1291,7 @@ class Command:
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_see_also(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1318,6 +1337,30 @@ class Command:
+             with formatter.section(_("Positional arguments")):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
++    def format_see_also(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the "See also" section if any names are set."""
++        if not self.see_also:
++            return
++
++        parent = ctx.parent
++        group = (
++            parent.command
++            if parent is not None and isinstance(parent.command, Group)
++            else None
++        )
++        limit = formatter.width - 6 - max(len(n) for n in self.see_also)
++        rows = []
++        for name in self.see_also:
++            desc = ""
++            if group is not None:
++                cmd = group.get_command(parent, name)
++                if cmd is not None and not cmd.hidden:
++                    desc = cmd.get_short_help_str(limit)
++            rows.append((name, desc))
++
++        with formatter.section(_("See also")):
++            formatter.write_dl(rows)
++
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+         if self.epilog:

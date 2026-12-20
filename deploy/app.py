@@ -5,7 +5,7 @@ Only a fixed set of actions can run (no user text ever reaches a shell):
   nop / oracle      the official `harbor run -a nop|oracle -k 1 ... --no-delete -y`
   decoy <i>         oracle run of a temp task copy whose solution is an LLM-written decoy
   mutant <id>       oracle run of a temp task copy: reference patch + one AST mutant
-  unit              the pipeline's own unit tests (pytest tests -q)
+  unit              the pipeline's own unit tests (pytest unit_tests -q)
 Jobs run one at a time from a small bounded queue.
 """
 from __future__ import annotations
@@ -30,9 +30,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 REPO = Path(__file__).resolve().parents[1]
-TASKS = REPO / "output" / "tasks"
-RUNS = REPO / "output" / "runs"
-REPORTS = REPO / "reports"
+# The live runner, Story (/v2) and Engineer views use the frozen, validated 6-Dec submission data
+# (5 tasks + gauntlet evidence), kept under deploy/legacy/ so the newer factory tree can own output/.
+LEGACY = Path(__file__).resolve().parent / "legacy"
+TASKS = LEGACY / "tasks"
+RUNS = LEGACY / "runs"
+REPORTS = LEGACY / "reports"
+SITE = REPO / "site"
 WORK = Path(os.environ.get("CRUCIBLE_LIVE_WORK", "/tmp/crucible-live"))
 STATIC = Path(__file__).resolve().parent / "static"
 VIDEO_ID = "1rr6EQeg1r9e5jbSTa4pjBWrEnPzg0hcf"
@@ -216,8 +220,8 @@ def _run_job(job: Job) -> None:
     root = WORK / job.id
     root.mkdir(parents=True, exist_ok=True)
     if job.kind == "unit":
-        cmd = [sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"]
-        job.command = "python -m pytest tests -q"
+        cmd = [sys.executable, "-m", "pytest", "unit_tests", "-q", "-p", "no:cacheprovider"]
+        job.command = "python -m pytest unit_tests -q"
         job.log(f"$ {job.command}")
         rc = _stream(job, cmd, REPO, timeout=300)
         job.result = {"exit_code": rc, "passed": rc == 0}
@@ -284,8 +288,6 @@ def worker() -> None:
 # --------------------------------------------------------------------------- api
 app = FastAPI(title="Crucible Live", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-# Frontend of the `crucible-submission` branch, served as-is (static, replay mode only: it has no /v2/api).
-app.mount("/v2", StaticFiles(directory=Path(__file__).resolve().parent / "site_v2", html=True), name="v2")
 
 
 @app.on_event("startup")
@@ -362,8 +364,9 @@ def report() -> FileResponse:
     return FileResponse(REPORTS / "summary.html")
 
 
-@app.get("/")
-def index() -> HTMLResponse:
+@app.get("/v2")
+@app.get("/v2/")
+def story() -> HTMLResponse:
     """Story view: plain-language walkthrough for every audience."""
     return HTMLResponse((STATIC / "index.html").read_text(encoding="utf-8"))
 
@@ -372,3 +375,8 @@ def index() -> HTMLResponse:
 def engineer() -> HTMLResponse:
     """Engineer view: task packages, live Harbor lab, raw evidence."""
     return HTMLResponse((STATIC / "engineer.html").read_text(encoding="utf-8"))
+
+
+# Homepage: the factory website in site/ (static, replay mode: it finds no api/ping here).
+# Mounted last so every route above takes priority over the catch-all.
+app.mount("/", StaticFiles(directory=SITE, html=True), name="site")

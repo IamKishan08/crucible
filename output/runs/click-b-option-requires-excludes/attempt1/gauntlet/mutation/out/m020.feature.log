@@ -1,0 +1,73 @@
+..........F.FF.F......................................................   [100%]
+=================================== FAILURES ===================================
+___________________________ test_req3_self_reference ___________________________
+
+    def test_req3_self_reference():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:195: Failed
+_____________________ test_req3_check_order_within_option ______________________
+
+    def test_req3_check_order_within_option():
+        """REQ-3; technique: negative / error cases"""
+        # requires names are checked before excludes names
+        with pytest.raises(ValueError) as exc:
+            click.Command("c", params=[click.Option(["--a"], requires=["zzz"], excludes=["a"])])
+        assert str(exc.value) == "Option '--a' refers to unknown option 'zzz'."
+    
+        with pytest.raises(ValueError) as exc:
+            click.Command("c", params=[click.Option(["--a"], requires=["a"], excludes=["zzz"])])
+>       assert str(exc.value) == "Option '--a' cannot require or exclude itself."
+E       assert "Option '--a'...option 'zzz'." == "Option '--a'...clude itself."
+E         
+E         - Option '--a' cannot require or exclude itself.
+E         + Option '--a' refers to unknown option 'zzz'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:243: AssertionError
+____________________ test_req3_group_construction_validates ____________________
+
+    def test_req3_group_construction_validates():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+            click.Group("g", params=[click.Option(["--a"], requires=["zzz"])])
+        assert str(exc.value) == "Option '--a' refers to unknown option 'zzz'."
+    
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:263: Failed
+_____________ test_req3_first_invalid_option_in_declaration_order ______________
+
+    def test_req3_first_invalid_option_in_declaration_order():
+        """REQ-3; technique: order / permutation"""
+        makers = {
+            "p": lambda: click.Option(["--p"], requires=["zzz"]),
+            "q": lambda: click.Option(["--q"], excludes=["q"]),
+            "r": lambda: click.Option(["--r"]),
+        }
+        expected = {
+            "p": "Option '--p' refers to unknown option 'zzz'.",
+            "q": "Option '--q' cannot require or exclude itself.",
+        }
+        for perm in itertools.permutations("pqr"):
+            first_bad = next(k for k in perm if k in expected)
+            with pytest.raises(ValueError) as exc:
+                _make_command([makers[k]() for k in perm])
+>           assert str(exc.value) == expected[first_bad], perm
+E           AssertionError: ('q', 'p', 'r')
+E           assert "Option '--p'...option 'zzz'." == "Option '--q'...clude itself."
+E             
+E             - Option '--q' cannot require or exclude itself.
+E             + Option '--p' refers to unknown option 'zzz'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:294: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_check_order_within_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_group_construction_validates
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_first_invalid_option_in_declaration_order
+4 failed, 66 passed in 0.48s

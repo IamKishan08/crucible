@@ -1,0 +1,25 @@
+{
+    "job_name": "haiku-pilot",
+    "jobs_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/calibration_pilot",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "claude-code",
+            "model_name": "anthropic/claude-haiku-5-5",
+            "kwargs": {
+                "max_budget_usd": 0.75,
+                "max_turns": 60,
+                "disable_web_search": true
+            }
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-e-result-launch-log"
+        }
+    ]
+}

@@ -1,0 +1,10 @@
+Plan for pallets/click @ 8.5.1 (cf19179e8e2fd54c601378cec9e0d21bb12b6fb1)
+Upstream main checked: 656c391b60c93f2cb052967f7e9c66a8d678900d (fetched 2026-12-18T18:31:59Z)
+
+[A] New value type              click-a-duration-paramtype             NOVEL (2 items, 0 conflicts, 0 keyword hits) using primary
+[B] Cross-option constraint     click-b-option-requires-excludes       NOVEL (4 items, 0 conflicts, 0 keyword hits) using primary
+[C] Flag-gated behaviour change click-c-group-prefix-matching          NOVEL (2 items, 0 conflicts, 2 keyword hits) using primary
+[D] Help rendering              click-d-command-examples-section       NOVEL (2 items, 0 conflicts, 2 keyword hits) using primary
+[E] Stateful testing utility    click-e-result-prompts-log             NOVEL (2 items, 0 conflicts, 0 keyword hits) using primary
+
+all novel: True   distinct axes: True

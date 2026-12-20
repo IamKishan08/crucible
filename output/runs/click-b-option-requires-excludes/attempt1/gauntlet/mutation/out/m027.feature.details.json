@@ -1,0 +1,4 @@
+{
+ "tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_first_declared_provides_display": "def test_req2_shared_name_first_declared_provides_display():\n        \"\"\"REQ-2; technique: equivalence partitioning\"\"\"\n>       with pytest.raises(ValueError) as exc:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:155: Failed",
+ "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_both_require_and_exclude": "def test_req3_both_require_and_exclude():\n        \"\"\"REQ-3; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as exc:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:211: Failed"
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crucible · tasks that prove themselves</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="gem" aria-hidden="true">◆</span>Crucible <small>turns a one-line idea into a tested coding task</small></div>
+  <span class="sp"></span>
+  <div class="pick">Show <div class="seg" role="group" aria-label="Which task" id="taskSeg"></div></div>
+  <div class="seg" role="group" aria-label="Mode" id="modeSeg" hidden>
+    <button id="mReplay" class="on" data-tip="Replays the real recorded run.">Replay</button>
+    <button id="mLive" data-tip="Runs the factory again now, on this computer.">Live</button>
+  </div>
+</header>
+
+<main class="stage">
+  <svg id="tree" role="img" aria-label="The click library branches into five tasks. Each one goes through requirements, solution, tests, a test run and ten quality checks before it is ready.">
+    <defs>
+      <marker id="mArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#C98200"/>
+      </marker>
+    </defs>
+    <g id="gE"></g><g id="gL"></g><g id="gN"></g><g id="gP"></g>
+  </svg>
+<div class="legend" aria-hidden="true">
+  <span><i></i>Not started</span>
+  <span><i class="run"></i>Working</span>
+  <span><i class="done"></i>Passed</span>
+  <span><i class="rep"></i>Being fixed</span>
+  <span><i class="fail"></i>Failed</span>
+</div>
+</main>
+
+<section class="steps" aria-label="Steps">
+  <div class="shead">
+    <div class="stitle"><b id="stepNo">Steps</b><span id="stepHint">Hover any <b>?</b> on the map to learn what a step is. Open “Details” to see what really happened. Keys: → next, ← back.</span></div>
+    <div class="ctrl">
+      <button class="btn" id="resetBtn" data-tip="Start over">↺</button>
+      <button class="btn" id="backBtn">Back</button>
+      <button class="btn" id="autoBtn">▶ Auto</button>
+      <button class="btn primary" id="nextBtn">Next →</button>
+    </div>
+  </div>
+  <div class="slist" id="slist" aria-live="polite"></div>
+</section>
+
+
+<div class="tip" id="tip"></div>
+<script src="data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

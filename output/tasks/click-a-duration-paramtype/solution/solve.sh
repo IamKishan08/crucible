@@ -1,5 +1,5 @@
 #!/bin/bash
-# Oracle: apply the reference implementation patch to the Click checkout.
+# Reference solution: apply the reference patch to the repository at the base commit.
 set -euo pipefail
 cd /app
 git apply --whitespace=nowarn /solution/solution.patch

@@ -1,0 +1,471 @@
+tswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                pass
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+                raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 's'.
+
+src/click/core.py:2146: NoSuchCommand
+________________ test_req4_token_length_boundaries[star-start] _________________
+
+token = 'star', expected = 'start'
+
+    @pytest.mark.parametrize(
+        "token, expected",
+        [
+            ("s", "start"),
+            ("star", "start"),
+            ("start", "start"),
+            ("startx", None),
+        ],
+    )
+    def test_req4_token_length_boundaries(token, expected):
+        """REQ-4; technique: boundary values"""
+        grp = _make(["start"])
+        ctx = _ctx(grp)
+        if expected is None:
+            with pytest.raises(click.NoSuchCommand):
+                grp.resolve_command(ctx, [token])
+        else:
+>           assert grp.resolve_command(ctx, [token]) == (
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                expected,
+                grp.commands[expected],
+                [],
+            )
+
+tests/test_crucible_click_c_group_prefix_matching.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x7e714cd26150>
+args = ['star']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                pass
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+                raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'star'.
+
+src/click/core.py:2146: NoSuchCommand
+_________________ test_req5_resolve_command_returns_full_name __________________
+
+    def test_req5_resolve_command_returns_full_name():
+        """REQ-5; technique: equivalence partitioning"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp)
+>       assert grp.resolve_command(ctx, ["stat", "a", "b"]) == (
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "status",
+            grp.commands["status"],
+            ["a", "b"],
+        )
+
+tests/test_crucible_click_c_group_prefix_matching.py:283: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x7e714cd24d10>
+args = ['stat', 'a', 'b']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                pass
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+                raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'stat'.
+
+src/click/core.py:2146: NoSuchCommand
+__________________ test_req5_invoked_subcommand_is_full_name ___________________
+
+    def test_req5_invoked_subcommand_is_full_name():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(prefix_matching=True)
+        @click.pass_context
+        def h(ctx):
+            click.echo(f"sub={ctx.invoked_subcommand}")
+    
+        @h.command()
+        def deploy():
+            click.echo("deploying")
+    
+        r = CliRunner().invoke(h, ["dep"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:303: AssertionError
+_____________________ test_req5_info_name_and_args_passed ______________________
+
+    def test_req5_info_name_and_args_passed():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(prefix_matching=True)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("name")
+        @click.pass_context
+        def status(ctx, name):
+            click.echo(f"{ctx.info_name}:{name}")
+    
+        @cli.command()
+        def start():
+            pass
+    
+        runner = CliRunner()
+        r = runner.invoke(cli, ["stat", "alice"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:326: AssertionError
+_______________________ test_req5_unique_prefix_property _______________________
+
+    def test_req5_unique_prefix_property():
+        """REQ-5; technique: property"""
+        rng = random.Random(1234)
+        checked = 0
+        attempts = 0
+        while checked < 200 and attempts < 5000:
+            attempts += 1
+            names = set()
+            for _ in range(rng.randint(1, 6)):
+                names.add("".join(rng.choice("abc") for _ in range(rng.randint(1, 5))))
+            names = sorted(names)
+            grp = _make(names)
+            ctx = _ctx(grp)
+            name = rng.choice(names)
+            prefix = name[: rng.randint(1, len(name))]
+            cands = [n for n in names if n.startswith(prefix)]
+            if cands != [name]:
+                continue
+            rest = ["x", str(checked)]
+>           assert grp.resolve_command(ctx, [prefix] + rest) == (
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                name,
+                grp.commands[name],
+                rest,
+            )
+
+tests/test_crucible_click_c_group_prefix_matching.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x7e714cd7b1d0>
+args = ['ab', 'x', '3']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                pass
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    return None, None, args[1:]
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+                raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'ab'.
+
+src/click/core.py:2146: NoSuchCommand
+____________ test_req6_candidate_count_boundaries[names0-sta-start] ____________
+
+names = ['start'], token = 'sta', outcome = 'start'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+            assert r.exit_code == 2
+            assert f"Error: Ambiguous command '{token}'. {outcome}" in r.output
+        else:
+>           assert r.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:447: AssertionError
+___________ test_req6_candidate_count_boundaries[names2-star-start] ____________
+
+names = ['start', 'status'], token = 'star', outcome = 'start'
+
+    @pytest.mark.parametrize(
+        "names, token, outcome",
+        [
+            (["start"], "sta", "start"),
+            (["start", "status"], "sta", "Could be: start, status."),
+            (["start", "status"], "star", "start"),
+            (["sa", "sb", "sc", "sd", "se"], "s", "Could be: sa, sb, sc, sd, se."),
+        ],
+    )
+    def test_req6_candidate_count_boundaries(names, token, outcome):
+        """REQ-6; technique: boundary values"""
+        grp = _make(names)
+        r = CliRunner().invoke(grp, [token])
+        if outcome.startswith("Could be"):
+            assert r.exit_code == 2
+            assert f"Error: Ambiguous command '{token}'. {outcome}" in r.output
+        else:
+>           assert r.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:447: AssertionError
+__________________ test_req7_resilient_unique_prefix_resolves __________________
+
+    def test_req7_resilient_unique_prefix_resolves():
+        """REQ-7; technique: equivalence partitioning"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp, resilient_parsing=True)
+>       assert grp.resolve_command(ctx, ["stat", "x"]) == (
+            "status",
+            grp.commands["status"],
+            ["x"],
+        )
+E       AssertionError: assert (None, None, ['x']) == ('status', <C...tatus>, ['x'])
+E         
+E         At index 0 diff: None != 'status'
+E         Use -v to get more diff
+
+tests/test_crucible_click_c_group_prefix_matching.py:458: AssertionError
+_____________________ test_req8_chain_sequence_of_prefixes _____________________
+
+    def test_req8_chain_sequence_of_prefixes():
+        """REQ-8; technique: state / sequence"""
+        grp = _make(["start", "stop"], chain=True)
+        runner = CliRunner()
+        r = runner.invoke(grp, ["sta", "sto"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:492: AssertionError
+____________________ test_req8_chain_ambiguous_token_errors ____________________
+
+    def test_req8_chain_ambiguous_token_errors():
+        """REQ-8; technique: state / sequence"""
+        grp = _make(["start", "stop"], chain=True)
+        runner = CliRunner()
+        r = runner.invoke(grp, ["sta", "st"])
+        assert r.exit_code == 2
+>       assert "Error: Ambiguous command 'st'. Could be: start, stop." in r.output
+E       assert "Error: Ambiguous command 'st'. Could be: start, stop." in "Usage: cli [OPTIONS] COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\nTry 'cli --help' for help.\n\nError: No such command 'sta'. Did you mean 'start'?\n"
+E        +  where "Usage: cli [OPTIONS] COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...\nTry 'cli --help' for help.\n\nError: No such command 'sta'. Did you mean 'start'?\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_c_group_prefix_matching.py:505: AssertionError
+__________________ test_req8_nested_each_group_uses_own_flag ___________________
+
+    def test_req8_nested_each_group_uses_own_flag():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli", prefix_matching=True)
+        inner = _make(["start", "stop"], prefix_matching=False, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["da", "start"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:519: AssertionError
+________________ test_req8_nested_inner_enabled_outer_disabled _________________
+
+    def test_req8_nested_inner_enabled_outer_disabled():
+        """REQ-8; technique: equivalence partitioning"""
+        outer = click.Group("cli")
+        inner = _make(["start", "stop"], prefix_matching=True, name="data")
+        outer.add_command(inner)
+        runner = CliRunner()
+        r = runner.invoke(outer, ["data", "sta"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_prefix_matching.py:533: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names4-None-sta-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req3_resolution_decision_table[names5-lower-STA-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_hidden_excluded_from_candidates
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_digit_first_token_and_collection_sources
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_token_length_boundaries[s-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req4_token_length_boundaries[star-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_resolve_command_returns_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_invoked_subcommand_is_full_name
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_info_name_and_args_passed
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req5_unique_prefix_property
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names0-sta-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req6_candidate_count_boundaries[names2-star-start]
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_unique_prefix_resolves
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_sequence_of_prefixes
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_chain_ambiguous_token_errors
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_each_group_uses_own_flag
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req8_nested_inner_enabled_outer_disabled
+17 failed, 32 passed in 0.36s

@@ -1,0 +1,254 @@
+{
+ "fair": 35,
+ "judged": 35,
+ "passed": true,
+ "unfair": 0,
+ "unfair_tests": [],
+ "verdicts": [
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "`Group().prefix_matching` is `False`. `Group(prefix_matching=True).prefix_matching` is `True`.",
+   "test": "test_req1_constructor_default_and_true",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "It is placed after `result_callback` and before `**kwargs`. ... `prefix_matching: bool = False`",
+   "test": "test_req1_signature_position",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "`click.group(prefix_matching=True)`, `some_group.group(prefix_matching=True)`, `click.CommandCollection(prefix_matching=True)`; \"No new names are added to the top-level `click` package.\"",
+   "test": "test_req1_decorators_pass_through",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "Subgroups do not inherit it: a subgroup has `prefix_matching=False` unless the flag is passed for it explicitly.",
+   "test": "test_req1_subgroup_does_not_inherit",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "When `prefix_matching` is `False`... subcommand resolution behaves exactly as in click 8.5.1. This covers results, ... and `Group.resolve_command` return values.",
+   "test": "test_req2_default_exact_names_resolve",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "no match returns `(None, None, args[1:])`, as before. (default behaviour unchanged)",
+   "test": "test_req2_default_resilient_no_match_returns_none",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "invoking `sta` fails with `NoSuchCommand`. The output contains `Error: No such command 'sta'.` and the exit code is 2.",
+   "test": "test_req2_default_prefix_is_no_such_command",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "Without the flag, nothing changes ... `Error: No such command 'stat'.` exit code 2.",
+   "test": "test_req2_default_unique_prefix_still_fails",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "REQ-3 resolution order: exact lookup, normalized exact lookup, prefix lookup using the normalized token if a normalize func is set, then NoSuchCommand; ambiguous is a plain UsageError.",
+   "test": "test_req3_resolution_decision_table",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "An exact name always wins over any prefix match. With commands `st` and `start`, the token `st` invokes `st`. ... `stop` vs `stopall` invokes the exact command.",
+   "test": "test_req3_exact_beats_prefix_cli",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "`NoSuchCommand` is raised with the usual message `No such command '<token>'.` ... and the exit code is 2.",
+   "test": "test_req3_unknown_command_error",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "If nothing was found: the existing behaviour for unknown commands. A token that looks like an option is re-parsed as before.",
+   "test": "test_req3_unknown_output_matches_default_group",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Hidden commands can still be invoked by their exact name. They are never chosen by prefix and never appear in candidate lists.",
+   "test": "test_req4_hidden_excluded_from_candidates",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Hidden commands are excluded from candidates; no candidates gives step 4 (NoSuchCommand); ambiguous message lists sorted candidate names.",
+   "test": "test_req4_only_hidden_match_is_no_such_command",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Tokens such as `--help`, `-x`, `_foo`... are never prefix-matched; \"case-sensitive `str.startswith`\".",
+   "test": "test_req4_non_alnum_and_case_sensitive_not_matched",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "first character is alphanumeric (`str.isalnum()`); \"For `CommandCollection`, the candidates include commands from its sources\".",
+   "test": "test_req4_digit_first_token_and_collection_sources",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Candidates are names that start with the lookup token; an exact name is found by step 1; a token longer than the name matches nothing.",
+   "test": "test_req4_token_length_boundaries",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "the empty string `\"\"` [is] never prefix-matched. They go straight to step 4 of REQ-3; resilient no match returns `(None, None, args[1:])`.",
+   "test": "test_req4_empty_token_not_prefix_matched",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "`resolve_command` returns `(full_name, command, args[1:])`.",
+   "test": "test_req5_resolve_command_returns_full_name",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "`ctx.invoked_subcommand` is the full name. (example with `dep` -> `sub=deploy`)",
+   "test": "test_req5_invoked_subcommand_is_full_name",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "The subcommand's context has `info_name` equal to the full name... usage line reads `Usage: cli status ...`; remaining arguments are passed normally.",
+   "test": "test_req5_info_name_and_args_passed",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "If there is exactly one candidate, that command is invoked... `resolve_command` returns `(full_name, command, args[1:])`.",
+   "test": "test_req5_unique_prefix_property",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "Example output with usage line, `Try 'cli --help' for help.`, blank line and `Error: Ambiguous command 'sta'. Could be: start, status.`; exit code 2.",
+   "test": "test_req6_ambiguous_cli_output",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "a plain `UsageError`, not a `NoSuchCommand`, and its `ctx` is set to the group's context. The message is exactly: `Ambiguous command '<lookup token>'. Could be: <names>.`",
+   "test": "test_req6_ambiguous_exception_type_message_ctx",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "The *lookup token* ... is the normalized token if `ctx.token_normalize_func` is set; the message uses `<lookup token>`.",
+   "test": "test_req6_message_uses_normalized_lookup_token",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "`<names>` is the candidate names sorted with Python's `sorted()` and joined by `\", \"`.",
+   "test": "test_req6_candidates_sorted_regardless_of_order",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "candidates include commands from its sources; names sorted with `sorted()`.",
+   "test": "test_req6_collection_source_order_irrelevant",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "Exactly one candidate invokes it; two or more raise the Ambiguous UsageError with the exact message format.",
+   "test": "test_req6_candidate_count_boundaries",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "When `ctx.resilient_parsing` is `True`: a unique prefix still resolves as in REQ-5.",
+   "test": "test_req7_resilient_unique_prefix_resolves",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "an ambiguous prefix raises no error, and `resolve_command` returns `(None, None, args[1:])`.",
+   "test": "test_req7_resilient_ambiguous_no_error",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "no match returns `(None, None, args[1:])`, as before.",
+   "test": "test_req7_resilient_no_match_returns_none",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "In a group with `chain=True` and `prefix_matching=True`, every subcommand token in the chain is resolved using REQ-3 to REQ-6. For example, `cli sta sto` invokes `start` and then `stop`.",
+   "test": "test_req8_chain_sequence_of_prefixes",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "every subcommand token in the chain is resolved using REQ-3 to REQ-6 (ambiguous -> UsageError, exit 2, message format).",
+   "test": "test_req8_chain_ambiguous_token_errors",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "In nested groups, each group applies its own `prefix_matching` setting when resolving its own subcommands.",
+   "test": "test_req8_nested_each_group_uses_own_flag",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-8",
+   "source": "each group applies its own `prefix_matching` setting; with the flag off, `NoSuchCommand` with exit code 2 as before.",
+   "test": "test_req8_nested_inner_enabled_outer_disabled",
+   "verdict": "fair"
+  }
+ ]
+}

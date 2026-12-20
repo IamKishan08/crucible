@@ -1,0 +1,43 @@
+agent patch: /tmp/crucible/agent.patch (0 bytes)
+pytest exit code: 1
+>       LaunchCall = _LC()
+                     ^^^^^
+
+tests/test_crucible_click_e_result_launch_log.py:641: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _LC():
+        import click.testing as ct
+    
+>       return ct.LaunchCall
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'click.testing' has no attribute 'LaunchCall'
+
+tests/test_crucible_click_e_result_launch_log.py:31: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_fields_defaults_and_export
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_tuple_semantics_examples
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_property_random
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_default_and_none
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_given_list_copied
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_boundary_sizes
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_all_access_routes_intercepted
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_no_output_written
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req3_property_random_calls_return_zero_silently
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_positional_and_keyword_recorded_as_given
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_decision_table_wait_locate
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_order_follows_call_order_for_every_permutation
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_duplicates_not_deduplicated
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_chained_group_and_result_callback_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req5_group_and_subcommand_sequence
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_zero_one_many_calls
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req6_fresh_record_per_invoke
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates
+24 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.33s
+reward=0.0000 features 0/24 regressions failed 0/2434

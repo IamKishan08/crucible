@@ -1,0 +1,14 @@
+{
+    "job_name": "xcheck-m012",
+    "jobs_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/gauntlet/mutation/xcheck/m012/harbor",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/gauntlet/mutation/xcheck/m012/task"
+        }
+    ]
+}

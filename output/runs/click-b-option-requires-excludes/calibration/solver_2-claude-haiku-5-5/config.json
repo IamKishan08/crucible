@@ -1,0 +1,26 @@
+{
+    "job_name": "solver_2-claude-haiku-5-5",
+    "jobs_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-b-option-requires-excludes/calibration",
+    "agent_setup_timeout_multiplier": 4.0,
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "claude-code",
+            "model_name": "anthropic/claude-haiku-5-5",
+            "kwargs": {
+                "max_budget_usd": 0.75,
+                "max_turns": 60,
+                "disable_web_search": true
+            }
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-b-option-requires-excludes"
+        }
+    ]
+}

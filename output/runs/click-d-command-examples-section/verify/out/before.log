@@ -1,0 +1,1500 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 22%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF....................... [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+......................sssssssssssssssssssss..................ss......... [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+.................................................................s...... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+.....................................................................    [100%]
+=================================== FAILURES ===================================
+___________________ test_req1_command_class_accepts_examples ___________________
+
+    def test_req1_command_class_accepts_examples():
+        """REQ-1; technique: equivalence partitioning"""
+>       cmd = click.Command("x", callback=noop, examples=["a", ("b", "c")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:57: TypeError
+____________________ test_req1_group_class_accepts_examples ____________________
+
+    def test_req1_group_class_accepts_examples():
+        """REQ-1; technique: equivalence partitioning"""
+>       grp = click.Group("g", examples=["sub --x", ("sub", "Run sub.")])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_examples_section.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x774a55ef2d80>
+name = 'g', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'examples': ['sub --x', ('sub', 'Run sub.')]}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+src/click/core.py:1743: TypeError
+_____________________ test_req1_decorators_accept_examples _____________________
+
+    def test_req1_decorators_accept_examples():
+        """REQ-1; technique: equivalence partitioning"""
+    
+>       @click.command(examples=["--a"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_examples_section.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req1_decorators_accept_examples.<locals>.cmd at 0x774a55fbaf20>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+src/click/decorators.py:248: TypeError
+_______________________ test_req2_normalization_classes ________________________
+
+    def test_req2_normalization_classes():
+        """REQ-2; technique: equivalence partitioning"""
+>       cmd = click.Command(
+            "x",
+            examples=["a", ("b", "d"), ["c", "e"], ("f", ""), "  --x  ", ("g", " h ")],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:98: TypeError
+___________________________ test_req2_empty_one_many ___________________________
+
+    def test_req2_empty_one_many():
+        """REQ-2; technique: boundary values"""
+>       assert click.Command("x", examples=None).examples == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:118: TypeError
+__________________________ test_req2_always_new_list ___________________________
+
+    def test_req2_always_new_list():
+        """REQ-2; technique: boundary values"""
+        empty = []
+>       cmd = click.Command("x", examples=empty)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:132: TypeError
+_______________ test_req2_order_preserved_for_every_permutation ________________
+
+    def test_req2_order_preserved_for_every_permutation():
+        """REQ-2; technique: order / permutation"""
+        items = ["a", ("b", "B"), ["c", "C"], ("d", "")]
+        norm = {0: ("a", None), 1: ("b", "B"), 2: ("c", "C"), 3: ("d", "")}
+        for perm in itertools.permutations(range(4)):
+>           cmd = click.Command("x", examples=[items[i] for i in perm])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:149: TypeError
+_________________ test_req3_invalid_container_message[--foo0] __________________
+
+value = '--foo'
+
+    @pytest.mark.parametrize(
+        "value",
+        ["--foo", "", b"--foo", {"a": "b"}, {"a"}, 5, 1.5, (x for x in ["a"])],
+    )
+    def test_req3_invalid_container_message(value):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=value)
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:164: AssertionError
+____________________ test_req3_invalid_container_message[] _____________________
+
+value = ''
+
+    @pytest.mark.parametrize(
+        "value",
+        ["--foo", "", b"--foo", {"a": "b"}, {"a"}, 5, 1.5, (x for x in ["a"])],
+    )
+    def test_req3_invalid_container_message(value):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=value)
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:164: AssertionError
+_________________ test_req3_invalid_container_message[--foo1] __________________
+
+value = b'--foo'
+
+    @pytest.mark.parametrize(
+        "value",
+        ["--foo", "", b"--foo", {"a": "b"}, {"a"}, 5, 1.5, (x for x in ["a"])],
+    )
+    def test_req3_invalid_container_message(value):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=value)
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:164: AssertionError
+_________________ test_req3_invalid_container_message[value3] __________________
+
+value = {'a': 'b'}
+
+    @pytest.mark.parametrize(
+        "value",
+        ["--foo", "", b"--foo", {"a": "b"}, {"a"}, 5, 1.5, (x for x in ["a"])],
+    )
+    def test_req3_invalid_container_message(value):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=value)
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:164: AssertionError
+_________________ test_req3_invalid_container_message[value4] __________________
+
+value = {'a'}
+
+    @pytest.mark.parametrize(
+        "value",
+        ["--foo", "", b"--foo", {"a": "b"}, {"a"}, 5, 1.5, (x for x in ["a"])],
+    )
+    def test_req3_invalid_container_message(value):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=value)
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:164: AssertionError
+____________________ test_req3_invalid_container_message[5] ____________________
+
+value = 5
+
+    @pytest.mark.parametrize(
+        "value",
+        ["--foo", "", b"--foo", {"a": "b"}, {"a"}, 5, 1.5, (x for x in ["a"])],
+    )
+    def test_req3_invalid_container_message(value):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=value)
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:164: AssertionError
+___________________ test_req3_invalid_container_message[1.5] ___________________
+
+value = 1.5
+
+    @pytest.mark.parametrize(
+        "value",
+        ["--foo", "", b"--foo", {"a": "b"}, {"a"}, 5, 1.5, (x for x in ["a"])],
+    )
+    def test_req3_invalid_container_message(value):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=value)
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:164: AssertionError
+________________ test_req3_invalid_container_message[<genexpr>] ________________
+
+value = <generator object <genexpr> at 0x774a5bedb400>
+
+    @pytest.mark.parametrize(
+        "value",
+        ["--foo", "", b"--foo", {"a": "b"}, {"a"}, 5, 1.5, (x for x in ["a"])],
+    )
+    def test_req3_invalid_container_message(value):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=value)
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:164: AssertionError
+_____________________ test_req3_invalid_item_message[None] _____________________
+
+item = None
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example None: expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+______________________ test_req3_invalid_item_message[3] _______________________
+
+item = 3
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example 3: expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+_____________________ test_req3_invalid_item_message[1.5] ______________________
+
+item = 1.5
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example 1.5: expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+______________________ test_req3_invalid_item_message[x] _______________________
+
+item = b'x'
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example b'x': expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+____________________ test_req3_invalid_item_message[item4] _____________________
+
+item = ('a',)
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example ('a',): expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+____________________ test_req3_invalid_item_message[item5] _____________________
+
+item = ('a', 'b', 'c')
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example ('a', 'b', 'c'): expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+____________________ test_req3_invalid_item_message[item6] _____________________
+
+item = ('x', None)
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example ('x', None): expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+____________________ test_req3_invalid_item_message[item7] _____________________
+
+item = (None, 'x')
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example (None, 'x'): expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+____________________ test_req3_invalid_item_message[item8] _____________________
+
+item = ['a', 1]
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example ['a', 1]: expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+____________________ test_req3_invalid_item_message[item9] _____________________
+
+item = []
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example []: expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+____________________ test_req3_invalid_item_message[item10] ____________________
+
+item = ()
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example (): expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+____________________ test_req3_invalid_item_message[item11] ____________________
+
+item = {'a': 'b'}
+
+    @pytest.mark.parametrize(
+        "item",
+        [
+            None,
+            3,
+            1.5,
+            b"x",
+            ("a",),
+            ("a", "b", "c"),
+            ("x", None),
+            (None, "x"),
+            ["a", 1],
+            [],
+            (),
+            {"a": "b"},
+        ],
+    )
+    def test_req3_invalid_item_message(item):
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", item])
+>       assert str(exc.value) == item_msg(item)
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example {'a': 'b'}: expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:188: AssertionError
+_______________ test_req3_decorator_validates_at_decoration_time _______________
+
+    def test_req3_decorator_validates_at_decoration_time():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+    
+            @click.command(examples="--foo")
+            def a():
+                pass
+    
+>       assert str(exc.value) == CONTAINER_MSG
+E       assert "Command.__in...nt 'examples'" == "'examples' m... of examples."
+E         
+E         - 'examples' must be a list or tuple of examples.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:199: AssertionError
+_____________________ test_req3_valid_and_invalid_classes ______________________
+
+    def test_req3_valid_and_invalid_classes():
+        """REQ-3; technique: equivalence partitioning"""
+        # valid classes do not raise
+>       click.Command("x", examples=None)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:213: TypeError
+_______________ test_req3_first_invalid_item_wins_in_every_order _______________
+
+    def test_req3_first_invalid_item_wins_in_every_order():
+        """REQ-3; technique: order / permutation"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", examples=["ok", ("a", None), 3])
+>       assert str(exc.value) == (
+            "Invalid example ('a', None): expected a string or a "
+            "(command line, description) pair of strings."
+        )
+E       assert "Command.__in...nt 'examples'" == 'Invalid exam...r of strings.'
+E         
+E         - Invalid example ('a', None): expected a string or a (command line, description) pair of strings.
+E         + Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:236: AssertionError
+_______________________ test_req4_command_section_order ________________________
+
+    def test_req4_command_section_order():
+        """REQ-4; technique: state / sequence"""
+    
+>       @click.command(epilog="The epilog.", examples=["--name A"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_examples_section.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req4_command_section_order.<locals>.prog at 0x774a55a12660>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+src/click/decorators.py:248: TypeError
+________________________ test_req4_group_section_order _________________________
+
+    def test_req4_group_section_order():
+        """REQ-4; technique: state / sequence"""
+    
+>       @click.group(epilog="Group epilog.", examples=["sub --x"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_examples_section.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x774a55e1c050>
+name = 'grp', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req4_group_section_order.<locals>.grp at 0x774a55a128e0>, 'epilog': 'Group epilog.', 'examples': ['sub --x'], 'help': 'Group help.', ...}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+src/click/core.py:1743: TypeError
+_________ test_req4_format_examples_called_between_options_and_epilog __________
+
+    def test_req4_format_examples_called_between_options_and_epilog():
+        """REQ-4; technique: state / sequence"""
+        calls = []
+    
+        class Rec(click.Command):
+            def format_options(self, ctx, formatter):
+                calls.append("options")
+                super().format_options(ctx, formatter)
+    
+            def format_examples(self, ctx, formatter):
+                calls.append("examples")
+                super().format_examples(ctx, formatter)
+    
+            def format_epilog(self, ctx, formatter):
+                calls.append("epilog")
+                super().format_epilog(ctx, formatter)
+    
+>       cmd = Rec("rec", callback=noop, epilog="E.", examples=["a"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:313: TypeError
+_______________ test_req4_examples_after_options_classes[plain] ________________
+
+kind = 'plain'
+
+    @pytest.mark.parametrize("kind", ["plain", "epilog", "group"])
+    def test_req4_examples_after_options_classes(kind):
+        """REQ-4; technique: equivalence partitioning"""
+        if kind == "group":
+            cmd = click.Group("p", examples=["x"])
+            cmd.add_command(click.Command("x", callback=noop))
+        elif kind == "epilog":
+            cmd = click.Command("p", callback=noop, epilog="EPI", examples=["x"])
+        else:
+>           cmd = click.Command("p", callback=noop, examples=["x"])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:331: TypeError
+_______________ test_req4_examples_after_options_classes[epilog] _______________
+
+kind = 'epilog'
+
+    @pytest.mark.parametrize("kind", ["plain", "epilog", "group"])
+    def test_req4_examples_after_options_classes(kind):
+        """REQ-4; technique: equivalence partitioning"""
+        if kind == "group":
+            cmd = click.Group("p", examples=["x"])
+            cmd.add_command(click.Command("x", callback=noop))
+        elif kind == "epilog":
+>           cmd = click.Command("p", callback=noop, epilog="EPI", examples=["x"])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:329: TypeError
+_______________ test_req4_examples_after_options_classes[group] ________________
+
+kind = 'group'
+
+    @pytest.mark.parametrize("kind", ["plain", "epilog", "group"])
+    def test_req4_examples_after_options_classes(kind):
+        """REQ-4; technique: equivalence partitioning"""
+        if kind == "group":
+>           cmd = click.Group("p", examples=["x"])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_examples_section.py:326: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x774a5663e000>
+name = 'p', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'examples': ['x']}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+src/click/core.py:1743: TypeError
+___________________ test_req5_empty_examples_identical_help ____________________
+
+    def test_req5_empty_examples_identical_help():
+        """REQ-5; technique: boundary values"""
+    
+>       @click.command(examples=[])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_examples_section.py:346: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req5_empty_examples_identical_help.<locals>.plain at 0x774a55a122a0>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+src/click/decorators.py:248: TypeError
+_____________ test_req5_format_examples_writes_nothing_when_empty ______________
+
+    def test_req5_format_examples_writes_nothing_when_empty():
+        """REQ-5; technique: boundary values"""
+>       cmd = click.Command("p", callback=noop, examples=[])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:363: TypeError
+________________ test_req5_property_unchanged_without_examples _________________
+
+    def test_req5_property_unchanged_without_examples():
+        """REQ-5; technique: property"""
+        rng = random.Random(1234)
+        words = ["alpha", "beta", "gamma", "delta", "word", "longerword", "x", "zz"]
+        all_names = ["name", "count", "mode", "path", "level", "color", "size"]
+        runner = CliRunner()
+        for _ in range(100):
+            names = rng.sample(all_names, rng.randint(0, 4))
+            helps = {
+                n: " ".join(rng.choice(words) for _ in range(rng.randint(0, 15)))
+                for n in names
+            }
+            doc = " ".join(rng.choice(words) for _ in range(rng.randint(0, 30))) or None
+            epilog = (
+                " ".join(rng.choice(words) for _ in range(rng.randint(0, 20))) or None
+            )
+            is_group = rng.random() < 0.3
+            empty = rng.choice([None, [], ()])
+            width = rng.randint(50, 120)
+    
+            def build(**extra):
+                params = [
+                    click.Option([f"--{n}"], default="d", help=helps[n] or None)
+                    for n in names
+                ]
+    
+                def cb(**kw):
+                    click.echo(repr(sorted(kw.items())))
+    
+                if is_group:
+                    g = click.Group(
+                        "prog",
+                        params=params,
+                        help=doc,
+                        epilog=epilog,
+                        callback=cb,
+                        invoke_without_command=True,
+                        **extra,
+                    )
+                    g.add_command(
+                        click.Command("sub", callback=lambda: click.echo("sub ran"))
+                    )
+                    return g
+                return click.Command(
+                    "prog", params=params, help=doc, epilog=epilog, callback=cb, **extra
+                )
+    
+            base = build()
+>           new = build(examples=empty)
+                  ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_examples_section.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+extra = {'examples': None}
+params = [<Option name>, <Option size>, <Option color>]
+cb = <function test_req5_property_unchanged_without_examples.<locals>.build.<locals>.cb at 0x774a55a11620>
+
+    def build(**extra):
+        params = [
+            click.Option([f"--{n}"], default="d", help=helps[n] or None)
+            for n in names
+        ]
+    
+        def cb(**kw):
+            click.echo(repr(sorted(kw.items())))
+    
+        if is_group:
+            g = click.Group(
+                "prog",
+                params=params,
+                help=doc,
+                epilog=epilog,
+                callback=cb,
+                invoke_without_command=True,
+                **extra,
+            )
+            g.add_command(
+                click.Command("sub", callback=lambda: click.echo("sub ran"))
+            )
+            return g
+>       return click.Command(
+            "prog", params=params, help=doc, epilog=epilog, callback=cb, **extra
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:414: TypeError
+__________________ test_req6_top_level_command_example_output __________________
+
+    def test_req6_top_level_command_example_output():
+        """REQ-6; technique: equivalence partitioning"""
+    
+>       @click.command(
+            examples=[
+                "--name Alice",
+                ("--name Bob --count 3", "Greet Bob three times."),
+            ]
+        )
+
+tests/test_crucible_click_d_command_examples_section.py:458: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req6_top_level_command_example_output.<locals>.hello at 0x774a55a12480>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+src/click/decorators.py:248: TypeError
+_________________ test_req6_subcommand_uses_full_command_path __________________
+
+    def test_req6_subcommand_uses_full_command_path():
+        """REQ-6; technique: equivalence partitioning"""
+    
+        @click.group()
+        def tool():
+            pass
+    
+>       @tool.command(
+            context_settings={"terminal_width": 60},
+            epilog="See the manual.",
+            examples=[
+                (
+                    "--src a --dst b",
+                    "Copy every file from the source directory into the destination "
+                    "directory, overwriting existing files.",
+                ),
+                "--src /very/long/path/to/the/source/directory --dst /backup/target",
+                "",
+            ],
+        )
+
+tests/test_crucible_click_d_command_examples_section.py:499: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+f = <function test_req6_subcommand_uses_full_command_path.<locals>.sync at 0x774a55a13240>
+
+    def decorator(f: _AnyCallable) -> CmdType:
+        if isinstance(f, Command):
+            raise TypeError("Attempted to convert a callback into a command twice.")
+    
+        attr_params = attrs.pop("params", None)
+        params = attr_params if attr_params is not None else []
+    
+        try:
+            decorator_params = f.__click_params__  # type: ignore
+        except AttributeError:
+            pass
+        else:
+            del f.__click_params__  # type: ignore
+            params.extend(reversed(decorator_params))
+    
+        if attrs.get("help") is None:
+            attrs["help"] = f.__doc__
+    
+        if t.TYPE_CHECKING:
+            assert cls is not None
+            assert not callable(name)
+    
+        if name is not None:
+            cmd_name = name
+        else:
+            cmd_name = f.__name__.lower().replace("_", "-")
+            cmd_left, sep, suffix = cmd_name.rpartition("-")
+    
+            if sep and suffix in {"command", "cmd", "group", "grp"}:
+                cmd_name = cmd_left
+    
+>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+src/click/decorators.py:248: TypeError
+__________ test_req6_empty_and_whitespace_command_lines_are_stripped ___________
+
+    def test_req6_empty_and_whitespace_command_lines_are_stripped():
+        """REQ-6; technique: boundary values"""
+>       cmd = click.Command(
+            "p", callback=noop, examples=["", "   ", "\t\n", "  --a  ", "\t--b c\n", "x"]
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:534: TypeError
+________________ test_req6_long_command_lines_never_wrapped[59] ________________
+
+total = 59
+
+    @pytest.mark.parametrize("total", [59, 60, 61, 200])
+    def test_req6_long_command_lines_never_wrapped(total):
+        """REQ-6; technique: boundary values"""
+        cmdline = long_cmdline(total - len("  p "))
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            context_settings={"terminal_width": 60},
+            examples=[cmdline],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:545: TypeError
+________________ test_req6_long_command_lines_never_wrapped[60] ________________
+
+total = 60
+
+    @pytest.mark.parametrize("total", [59, 60, 61, 200])
+    def test_req6_long_command_lines_never_wrapped(total):
+        """REQ-6; technique: boundary values"""
+        cmdline = long_cmdline(total - len("  p "))
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            context_settings={"terminal_width": 60},
+            examples=[cmdline],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:545: TypeError
+________________ test_req6_long_command_lines_never_wrapped[61] ________________
+
+total = 61
+
+    @pytest.mark.parametrize("total", [59, 60, 61, 200])
+    def test_req6_long_command_lines_never_wrapped(total):
+        """REQ-6; technique: boundary values"""
+        cmdline = long_cmdline(total - len("  p "))
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            context_settings={"terminal_width": 60},
+            examples=[cmdline],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:545: TypeError
+_______________ test_req6_long_command_lines_never_wrapped[200] ________________
+
+total = 200
+
+    @pytest.mark.parametrize("total", [59, 60, 61, 200])
+    def test_req6_long_command_lines_never_wrapped(total):
+        """REQ-6; technique: boundary values"""
+        cmdline = long_cmdline(total - len("  p "))
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            context_settings={"terminal_width": 60},
+            examples=[cmdline],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:545: TypeError
+___________ test_req6_lines_follow_input_order_for_every_permutation ___________
+
+    def test_req6_lines_follow_input_order_for_every_permutation():
+        """REQ-6; technique: order / permutation"""
+        items = ["--one", ("--two", "Second."), "--three"]
+        for perm in itertools.permutations(items):
+>           cmd = click.Command("p", callback=noop, examples=list(perm))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:560: TypeError
+______________ test_req7_description_indented_under_command_line _______________
+
+    def test_req7_description_indented_under_command_line():
+        """REQ-7; technique: equivalence partitioning"""
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            examples=[("--a", "First."), "--b", ("--c", "Third.")],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:577: TypeError
+_________________ test_req7_description_cleaned_with_cleandoc __________________
+
+    def test_req7_description_cleaned_with_cleandoc():
+        """REQ-7; technique: equivalence partitioning"""
+        desc = "\n        Indented first line\n        and second line.\n    "
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            context_settings={"terminal_width": 60},
+            examples=[("--a", desc)],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:589: TypeError
+__________________ test_req7_paragraphs_kept_like_write_text ___________________
+
+    def test_req7_paragraphs_kept_like_write_text():
+        """REQ-7; technique: equivalence partitioning"""
+        desc = "First paragraph here.\n\nSecond paragraph follows."
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            context_settings={"terminal_width": 60},
+            examples=[("--a", desc), "--b"],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:603: TypeError
+______________ test_req7_empty_descriptions_produce_no_line[None] ______________
+
+desc = None
+
+    @pytest.mark.parametrize("desc", [None, "", "   ", "\n\t\n  "])
+    def test_req7_empty_descriptions_produce_no_line(desc):
+        """REQ-7; technique: boundary values"""
+>       cmd = click.Command("p", callback=noop, examples=[("--a", desc) if desc is not None else "--a", "--b"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:618: TypeError
+________________ test_req7_empty_descriptions_produce_no_line[] ________________
+
+desc = ''
+
+    @pytest.mark.parametrize("desc", [None, "", "   ", "\n\t\n  "])
+    def test_req7_empty_descriptions_produce_no_line(desc):
+        """REQ-7; technique: boundary values"""
+>       cmd = click.Command("p", callback=noop, examples=[("--a", desc) if desc is not None else "--a", "--b"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:618: TypeError
+______________ test_req7_empty_descriptions_produce_no_line[   ] _______________
+
+desc = '   '
+
+    @pytest.mark.parametrize("desc", [None, "", "   ", "\n\t\n  "])
+    def test_req7_empty_descriptions_produce_no_line(desc):
+        """REQ-7; technique: boundary values"""
+>       cmd = click.Command("p", callback=noop, examples=[("--a", desc) if desc is not None else "--a", "--b"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:618: TypeError
+____________ test_req7_empty_descriptions_produce_no_line[\n\t\n  ] ____________
+
+desc = '\n\t\n  '
+
+    @pytest.mark.parametrize("desc", [None, "", "   ", "\n\t\n  "])
+    def test_req7_empty_descriptions_produce_no_line(desc):
+        """REQ-7; technique: boundary values"""
+>       cmd = click.Command("p", callback=noop, examples=[("--a", desc) if desc is not None else "--a", "--b"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:618: TypeError
+_____________________ test_req7_wrap_at_exact_width_limit ______________________
+
+    def test_req7_wrap_at_exact_width_limit():
+        """REQ-7; technique: boundary values"""
+        on_limit = "x" * 27 + " " + "y" * 28  # 4 + 56 == 60
+        past_limit = "x" * 27 + " " + "y" * 29  # 4 + 57 == 61
+        one_char = "z"
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            context_settings={"terminal_width": 60},
+            examples=[("a", on_limit), ("b", past_limit), ("c", one_char)],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:630: TypeError
+____________ test_req8_terminal_width_affects_description_wrapping _____________
+
+    def test_req8_terminal_width_affects_description_wrapping():
+        """REQ-8; technique: equivalence partitioning"""
+        desc = (
+            "Copy every file from the source directory into the destination "
+            "directory, overwriting existing files and keeping permissions."
+        )
+        blocks = {}
+        for width in (50, 100):
+>           cmd = click.Command(
+                "p",
+                callback=noop,
+                context_settings={"terminal_width": width},
+                examples=[("--a", desc)],
+            )
+E           TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:659: TypeError
+____________________ test_req8_max_content_width_respected _____________________
+
+    def test_req8_max_content_width_respected():
+        """REQ-8; technique: equivalence partitioning"""
+        desc = " ".join(["wordy"] * 40)
+>       cmd = click.Command(
+            "p",
+            callback=noop,
+            context_settings={"max_content_width": 60},
+            examples=[("--a", desc)],
+        )
+E       TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:676: TypeError
+__________________ test_req8_property_same_formatter_wrapping __________________
+
+    def test_req8_property_same_formatter_wrapping():
+        """REQ-8; technique: property"""
+        rng = random.Random(1234)
+        letters = "abcdefghijklmnopqrstuvwxyz"
+        for _ in range(100):
+            width = rng.randint(50, 120)
+            n_words = rng.randint(1, 60)
+            desc = " ".join(
+                "".join(rng.choice(letters) for _ in range(rng.randint(1, 12)))
+                for _ in range(n_words)
+            )
+            use_max = rng.random() < 0.3
+>           cmd = click.Command("p", callback=noop, examples=[("--a", desc)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Command.__init__() got an unexpected keyword argument 'examples'
+
+tests/test_crucible_click_d_command_examples_section.py:707: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req1_command_class_accepts_examples
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req1_group_class_accepts_examples
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req1_decorators_accept_examples
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req2_normalization_classes
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req2_empty_one_many
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req2_always_new_list
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req2_order_preserved_for_every_permutation
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_container_message[--foo0]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_container_message[]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_container_message[--foo1]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_container_message[value3]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_container_message[value4]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_container_message[5]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_container_message[1.5]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_container_message[<genexpr>]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[None]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[3]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[1.5]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[x]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[item4]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[item5]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[item6]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[item7]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[item8]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[item9]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[item10]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_invalid_item_message[item11]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_decorator_validates_at_decoration_time
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_valid_and_invalid_classes
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req3_first_invalid_item_wins_in_every_order
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req4_command_section_order
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req4_group_section_order
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req4_format_examples_called_between_options_and_epilog
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req4_examples_after_options_classes[plain]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req4_examples_after_options_classes[epilog]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req4_examples_after_options_classes[group]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req5_empty_examples_identical_help
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req5_format_examples_writes_nothing_when_empty
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req5_property_unchanged_without_examples
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req6_top_level_command_example_output
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req6_subcommand_uses_full_command_path
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req6_empty_and_whitespace_command_lines_are_stripped
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req6_long_command_lines_never_wrapped[59]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req6_long_command_lines_never_wrapped[60]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req6_long_command_lines_never_wrapped[61]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req6_long_command_lines_never_wrapped[200]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req6_lines_follow_input_order_for_every_permutation
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req7_description_indented_under_command_line
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req7_description_cleaned_with_cleandoc
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req7_paragraphs_kept_like_write_text
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req7_empty_descriptions_produce_no_line[None]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req7_empty_descriptions_produce_no_line[]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req7_empty_descriptions_produce_no_line[   ]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req7_empty_descriptions_produce_no_line[\n\t\n  ]
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req7_wrap_at_exact_width_limit
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req8_terminal_width_affects_description_wrapping
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req8_max_content_width_respected
+FAILED tests/test_crucible_click_d_command_examples_section.py::test_req8_property_same_formatter_wrapping
+58 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.20s

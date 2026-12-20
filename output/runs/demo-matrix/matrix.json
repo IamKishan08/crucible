@@ -1,0 +1,11 @@
+{
+ "tasks": [
+  {
+   "task_id": "click-d-command-see-also-section",
+   "nop": 0.0,
+   "oracle": 1.0,
+   "pass": true
+  }
+ ],
+ "passed": true
+}

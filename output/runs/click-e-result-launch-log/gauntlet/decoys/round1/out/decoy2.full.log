@@ -1,0 +1,127 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+.........FF...F......................................................... [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+............................................................ssssssssssss [ 63%]
+sssssssss..................ss........................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+...............................s........................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+...................................                                      [100%]
+=================================== FAILURES ===================================
+_______________________ test_req7_decision_table_endings _______________________
+
+fake_open = []
+
+    def test_req7_decision_table_endings(fake_open):
+        """REQ-7; technique: decision table"""
+        LaunchCall = _LC()
+        expected_codes = {
+            "return": 0,
+            "ctx_exit": 3,
+            "sysexit": 4,
+            "usage": 2,
+            "error": 1,
+        }
+        for ending in ("return", "ctx_exit", "sysexit", "usage", "abort", "error"):
+            results = {}
+            for do_launch in (True, False):
+                r = CliRunner().invoke(
+                    _make_cmd(ending, do_launch), [], standalone_mode=(ending != "return")
+                )
+                results[do_launch] = r
+                if do_launch:
+>                   assert r.launches == [LaunchCall("before", True, False)], ending
+E                   AssertionError: ctx_exit
+E                   assert [] == [LaunchCall(u...locate=False)]
+E                     
+E                     Right contains one more item: LaunchCall(url='before', wait=True, locate=False)
+E                     Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:499: AssertionError
+________________ test_req7_usage_error_and_unexpected_exception ________________
+
+fake_open = []
+
+    def test_req7_usage_error_and_unexpected_exception(fake_open):
+        """REQ-7; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("a.html", wait=True)
+            raise click.UsageError("nope")
+    
+        runner = CliRunner()
+        r = runner.invoke(failing)
+        assert r.exit_code == 2
+        assert "nope" in r.output
+>       assert r.launches == [LaunchCall(url="a.html", wait=True, locate=False)]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains one more item: LaunchCall(url='a.html', wait=True, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:528: AssertionError
+___________________ test_req8_after_raising_invoke_delegates ___________________
+
+fake_open = [(('p',), {'locate': False, 'wait': False})]
+
+    def test_req8_after_raising_invoke_delegates(fake_open):
+        """REQ-8; technique: negative / error cases"""
+        LaunchCall = _LC()
+    
+        @click.command()
+        def failing():
+            click.launch("first", wait=True)
+            raise KeyError("k")
+    
+        runner = CliRunner()
+        with pytest.raises(KeyError):
+            runner.invoke(failing, catch_exceptions=False)
+        assert fake_open == []
+    
+        assert click.termui.launch("p", wait=False, locate=False) == SENTINEL
+        assert fake_open == [(("p",), {"wait": False, "locate": False})]
+    
+        # caught failure: recorded, and delegation restored afterwards
+        r = runner.invoke(failing)
+        assert r.exit_code == 1
+        assert isinstance(r.exception, KeyError)
+>       assert r.launches == [LaunchCall("first", True, False)]
+E       AssertionError: assert [] == [LaunchCall(u...locate=False)]
+E         
+E         Right contains one more item: LaunchCall(url='first', wait=True, locate=False)
+E         Use -v to get more diff
+
+tests/test_crucible_click_e_result_launch_log.py:660: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception
+FAILED tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates
+3 failed, 2455 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.23s

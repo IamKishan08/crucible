@@ -1,0 +1,298 @@
+.............F.FFFF.FF.F.F.F...                                          [100%]
+=================================== FAILURES ===================================
+_____________ test_req3_group_section_after_commands_before_epilog _____________
+
+    def test_req3_group_section_after_commands_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(see_also=["other"], epilog="Group epilog.")
+        def cli():
+            """Group."""
+    
+        @cli.command()
+        def sub():
+            """Sub."""
+    
+        result = CliRunner().invoke(cli, ["--help"])
+        assert result.exit_code == 0
+        out = result.output
+        assert out.index("Options:") < out.index("Commands:") < out.index("See also:") < out.index("Group epilog.")
+>       assert _see_also_lines(out) == ["  other"]
+E       AssertionError: assert ['  other  XX'] == ['  other']
+E         
+E         At index 0 diff: '  other  XX' != '  other'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:307: AssertionError
+____________________ test_req3_format_see_also_direct_call _____________________
+
+    def test_req3_format_see_also_direct_call():
+        """REQ-3; technique: equivalence partitioning"""
+        cmd = click.Command("x", see_also=["a", "b"])
+        text, _ = _direct_render(cmd)
+>       assert text.splitlines() == ["See also:", "  a", "  b"]
+E       AssertionError: assert ['See also:',...X', '  b  XX'] == ['See also:', '  a', '  b']
+E         
+E         At index 1 diff: '  a  XX' != '  a'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:335: AssertionError
+_______________________ test_req4_example1_exact_output ________________________
+
+    def test_req4_example1_exact_output():
+        """REQ-4; technique: equivalence partitioning"""
+        cli, status = _vcs(["log", "push", "docs", "log"])
+        assert status.see_also == ["log", "push", "docs"]
+        result = CliRunner().invoke(cli, ["status", "--help"])
+        assert result.exit_code == 0
+>       assert result.output == (
+            "Usage: cli status [OPTIONS]\n"
+            "\n"
+            "  Show the working tree status.\n"
+            "\n"
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+            "\n"
+            "See also:\n"
+            "  log   Show commit logs.\n"
+            "  push  Upload local commits.\n"
+            "  docs\n"
+        )
+E       AssertionError: assert 'Usage: cli s...n  docs  XX\n' == 'Usage: cli s...ts.\n  docs\n'
+E         
+E         Skipping 172 identical leading characters in diff, use -v to show
+E           ts.
+E         -   docs
+E         +   docs  XX
+E         ?       ++++
+
+tests/test_crucible_click_d_command_see_also_section.py:349: AssertionError
+______________________ test_req4_example2_name_only_rows _______________________
+
+    def test_req4_example2_name_only_rows():
+        """REQ-4; technique: equivalence partitioning"""
+    
+        @click.command(see_also=["git-log", "git-diff"])
+        def status():
+            """Show status."""
+    
+        result = CliRunner().invoke(status, ["--help"])
+        assert result.exit_code == 0
+>       assert result.output == (
+            "Usage: status [OPTIONS]\n"
+            "\n"
+            "  Show status.\n"
+            "\n"
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+            "\n"
+            "See also:\n"
+            "  git-log\n"
+            "  git-diff\n"
+        )
+E       AssertionError: assert 'Usage: statu...it-diff  XX\n' == 'Usage: statu...n  git-diff\n'
+E         
+E         Skipping 98 identical leading characters in diff, use -v to show
+E           
+E         -   git-log
+E         +   git-log   XX
+E         ?          +++++
+E         -   git-diff
+E         +   git-diff  XX
+E         ?           ++++
+
+tests/test_crucible_click_d_command_see_also_section.py:373: AssertionError
+______________________ test_req4_boundary_empty_one_many _______________________
+
+    def test_req4_boundary_empty_one_many():
+        """REQ-4; technique: boundary values"""
+        runner = CliRunner()
+    
+        cli_none, _ = _vcs([])
+        out_empty = runner.invoke(cli_none, ["status", "--help"]).output
+        assert "See also" not in out_empty
+        assert out_empty.endswith("  --help  Show this message and exit.\n")
+    
+        cli_one, _ = _vcs(["log"])
+        out_one = runner.invoke(cli_one, ["status", "--help"]).output
+        assert _see_also_lines(out_one) == ["  log  Show commit logs."]
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command(see_also=["a", "bbbb", "cc", "zz"])
+        def x():
+            pass
+    
+        @cli.command(help="Alpha.")
+        def a():
+            pass
+    
+        @cli.command(help="Bee.")
+        def bbbb():
+            pass
+    
+        @cli.command()
+        def cc():
+            pass
+    
+        out_many = runner.invoke(cli, ["x", "--help"]).output
+>       assert _see_also_lines(out_many) == [
+            "  a     Alpha.",
+            "  bbbb  Bee.",
+            "  cc",
+            "  zz",
+        ]
+E       AssertionError: assert ['  a     Alp... '  zz    XX'] == ['  a     Alp...  cc', '  zz']
+E         
+E         At index 3 diff: '  zz    XX' != '  zz'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:423: AssertionError
+____________________ test_req4_rows_follow_attribute_order _____________________
+
+    def test_req4_rows_follow_attribute_order():
+        """REQ-4; technique: order / permutation"""
+        expected_line = {
+            "log": "  log   Show commit logs.",
+            "push": "  push  Upload local commits.",
+            "docs": "  docs",
+        }
+        for perm in itertools.permutations(["log", "push", "docs"]):
+            cli, status = _vcs(list(perm))
+            result = CliRunner().invoke(cli, ["status", "--help"])
+            assert result.exit_code == 0
+>           assert _see_also_lines(result.output) == [expected_line[n] for n in status.see_also]
+E           AssertionError: assert ['  log   Sho... '  docs  XX'] == ['  log   Sho...s.', '  docs']
+E             
+E             At index 2 diff: '  docs  XX' != '  docs'
+E             Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:452: AssertionError
+___________________________ test_req5_decision_table ___________________________
+
+    def test_req5_decision_table():
+        """REQ-5; technique: decision table"""
+        grp = click.Group("grp")
+        sib = click.Command("sib", help="Sibling help.")
+        grp.add_command(sib)
+    
+        # no parent context
+        cmd = click.Command("x", see_also=["sib"])
+        text, _ = _direct_render(cmd)
+>       assert _see_also_lines(text) == ["  sib"]
+E       AssertionError: assert ['  sib  XX'] == ['  sib']
+E         
+E         At index 0 diff: '  sib  XX' != '  sib'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:470: AssertionError
+_______________ test_req5_only_immediate_parent_and_exact_lookup _______________
+
+    def test_req5_only_immediate_parent_and_exact_lookup():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(context_settings={"token_normalize_func": str.lower})
+        def top():
+            pass
+    
+        @top.command()
+        def toplevel():
+            """Top level command."""
+    
+        @top.group()
+        def sub():
+            pass
+    
+        @sub.command()
+        def sib():
+            """Sibling."""
+    
+        @sub.command(see_also=["toplevel", "sib", "SIB"])
+        def x():
+            pass
+    
+        result = CliRunner().invoke(top, ["sub", "x", "--help"])
+        assert result.exit_code == 0
+>       assert _see_also_lines(result.output) == [
+            "  toplevel",
+            "  sib       Sibling.",
+            "  SIB",
+        ]
+E       AssertionError: assert ['  toplevel ...SIB       XX'] == ['  toplevel'...ng.', '  SIB']
+E         
+E         At index 0 diff: '  toplevel  XX' != '  toplevel'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:562: AssertionError
+___________________________ test_req5_limit_boundary ___________________________
+
+    def test_req5_limit_boundary():
+        """REQ-5; technique: boundary values"""
+        width = 60
+        unit = "abcd "
+        pattern = unit * 30
+        limit = width - 6 - len("sib")  # 51
+    
+        for n, full_expected in [(limit, True), (limit + 1, False)]:
+            text_help = pattern[:n]
+            assert len(text_help) == n and not text_help.endswith(" ")
+            grp = click.Group("grp")
+            sib = click.Command("sib", help=text_help)
+            grp.add_command(sib)
+            cmd = click.Command("x", see_also=["sib"])
+            gctx = click.Context(grp, info_name="grp")
+            out, fmt = _direct_render(cmd, parent_ctx=gctx, width=width)
+            assert fmt.width == width
+            rows = _see_also_lines(out)
+            assert rows == ["  sib  " + sib.get_short_help_str(limit)]
+            desc = _rows_to_dict(rows)["sib"]
+            if full_expected:
+                assert desc == text_help
+            else:
+                assert desc != text_help
+    
+        # limit uses the longest name in see_also
+        grp = click.Group("grp")
+        sib = click.Command("sib", help=pattern[:60])
+        grp.add_command(sib)
+        cmd = click.Command("x", see_also=["sib", "longername"])
+        gctx = click.Context(grp, info_name="grp")
+        out, fmt = _direct_render(cmd, parent_ctx=gctx, width=width)
+        desc = _rows_to_dict(_see_also_lines(out))
+        assert desc["sib"] == sib.get_short_help_str(width - 6 - len("longername"))
+>       assert desc["longername"] == ""
+E       AssertionError: assert 'XX' == ''
+E         
+E         + XX
+
+tests/test_crucible_click_d_command_see_also_section.py:624: AssertionError
+____________________ test_req6_unknown_names_raise_no_error ____________________
+
+    def test_req6_unknown_names_raise_no_error():
+        """REQ-6; technique: negative / error cases"""
+        cmd = click.Command("x", see_also=["does-not-exist", "nor-this"])
+        assert cmd.see_also == ["does-not-exist", "nor-this"]
+        result = CliRunner().invoke(cmd, ["--help"])
+        assert result.exit_code == 0
+        assert result.exception is None
+>       assert _see_also_lines(result.output) == ["  does-not-exist", "  nor-this"]
+E       AssertionError: assert ['  does-not-...is        XX'] == ['  does-not-... '  nor-this']
+E         
+E         At index 0 diff: '  does-not-exist  XX' != '  does-not-exist'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:718: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_group_section_after_commands_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_format_see_also_direct_call
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example2_name_only_rows
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_boundary_empty_one_many
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_rows_follow_attribute_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_only_immediate_parent_and_exact_lookup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_limit_boundary
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_unknown_names_raise_no_error
+10 failed, 21 passed in 0.44s

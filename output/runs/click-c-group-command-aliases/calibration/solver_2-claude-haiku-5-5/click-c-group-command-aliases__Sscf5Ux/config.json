@@ -1,0 +1,22 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-c-group-command-aliases"
+    },
+    "trial_name": "click-c-group-command-aliases__Sscf5Ux",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/calibration/solver_2-claude-haiku-5-5",
+    "agent_setup_timeout_multiplier": 4.0,
+    "agent": {
+        "name": "claude-code",
+        "model_name": "anthropic/claude-haiku-5-5",
+        "kwargs": {
+            "max_budget_usd": 0.75,
+            "max_turns": 60,
+            "disable_web_search": true
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a85edd4f-6ec1-4fd9-a7e5-2f66285b6376"
+}

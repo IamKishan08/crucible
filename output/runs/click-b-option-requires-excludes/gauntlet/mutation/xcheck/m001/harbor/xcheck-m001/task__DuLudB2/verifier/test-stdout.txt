@@ -1,0 +1,43 @@
+agent patch: /tmp/crucible/agent.patch (6994 bytes)
+pytest exit code: 1
+tests/test_crucible_click_b_option_requires_excludes.py:389: Failed
+_______________ test_req4_decorator_order_and_name_checks_first ________________
+
+    def test_req4_decorator_order_and_name_checks_first():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:404: Failed
+_____________________________ test_req4_long_cycle _____________________________
+
+    def test_req4_long_cycle():
+        """REQ-4; technique: boundary values"""
+        names = ["a", "b", "c", "d", "e"]
+        params = [
+            click.Option([f"--{n}"], requires=[names[(i + 1) % len(names)]])
+            for i, n in enumerate(names)
+        ]
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:443: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name_and_argument_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_require_and_exclude_same
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_decorators_and_group_validate
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_requires_checked_before_excludes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_listed_order_within_requires
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_declaration_order_decides
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_name_checks_before_overlap_and_overlap_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle_doc_example
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_stack_slice_only
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_long_cycle
+14 failed, 2521 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.56s
+reward=0.8614 features 87/101 regressions failed 0/2434

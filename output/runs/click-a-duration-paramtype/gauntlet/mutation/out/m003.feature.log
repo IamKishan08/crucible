@@ -1,0 +1,493 @@
+
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:693: in convert
+    self.fail(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, message = "'999999999d23h59m59s' is not a valid duration."
+param = None, ctx = None
+
+    def fail(
+        self,
+        message: str,
+        param: Parameter | None = None,
+        ctx: Context | None = None,
+    ) -> t.NoReturn:
+        """Helper method to fail with an invalid value message."""
+>       raise BadParameter(message, ctx=ctx, param=param)
+E       click.exceptions.BadParameter: '999999999d23h59m59s' is not a valid duration.
+
+src/click/types.py:224: BadParameter
+_____________________ test_req2_property_sum_of_components _____________________
+
+    def test_req2_property_sum_of_components():
+        """REQ-2; technique: property"""
+        rng = random.Random(1234)
+        d = click.Duration()
+        units = [("d", 86400), ("h", 3600), ("m", 60), ("s", 1)]
+        for _ in range(200):
+            chosen = [u for u in units if rng.random() < 0.5]
+            if not chosen:
+                chosen = [rng.choice(units)]
+            parts = []
+            total = 0
+            for letter, secs in chosen:
+                n = rng.randint(0, 10000)
+                digits = str(n)
+                if rng.random() < 0.2:
+                    digits = "0" * rng.randint(1, 3) + digits
+                parts.append(f"{digits}{letter}")
+                total += n * secs
+            text = "".join(parts)
+>           assert d.convert(text, None, None) == td(seconds=total), text
+E           AssertionError: 7933d0002433h1874s
+E           assert datetime.timedelta(days=8034, seconds=36148) == datetime.timedelta(days=8034, seconds=34274)
+E            +  where datetime.timedelta(days=8034, seconds=36148) = convert('7933d0002433h1874s', None, None)
+E            +    where convert = Duration.convert
+E            +  and   datetime.timedelta(days=8034, seconds=34274) = td(seconds=694171874)
+
+tests/test_crucible_click_a_duration_paramtype.py:145: AssertionError
+______________________ test_req3_unit_order_permutations _______________________
+
+    def test_req3_unit_order_permutations():
+        """REQ-3; technique: order / permutation"""
+        d = click.Duration()
+        comps = ["1d", "2h", "3m", "4s"]
+        for perm in itertools.permutations(comps):
+            text = "".join(perm)
+            if list(perm) == comps:
+>               assert d.convert(text, None, None) == td(
+                    days=1, hours=2, minutes=3, seconds=4
+                )
+E               AssertionError: assert datetime.timedelta(days=1, seconds=7388) == datetime.timedelta(days=1, seconds=7384)
+E                +  where datetime.timedelta(days=1, seconds=7388) = convert('1d2h3m4s', None, None)
+E                +    where convert = Duration.convert
+E                +  and   datetime.timedelta(days=1, seconds=7384) = td(days=1, hours=2, minutes=3, seconds=4)
+
+tests/test_crucible_click_a_duration_paramtype.py:197: AssertionError
+__________________________ test_req5_boundary_values ___________________________
+
+    def test_req5_boundary_values():
+        """REQ-5; technique: boundary values"""
+        lo = click.Duration(min=td(minutes=1))
+>       assert lo.convert("60s", None, None) == td(seconds=60)
+E       AssertionError: assert datetime.timedelta(seconds=120) == datetime.timedelta(seconds=60)
+E        +  where datetime.timedelta(seconds=120) = convert('60s', None, None)
+E        +    where convert = <Duration x>=1m>.convert
+E        +  and   datetime.timedelta(seconds=60) = td(seconds=60)
+
+tests/test_crucible_click_a_duration_paramtype.py:242: AssertionError
+____________________ test_req5_out_of_range_exact_messages _____________________
+
+    def test_req5_out_of_range_exact_messages():
+        """REQ-5; technique: negative / error cases"""
+        r = click.Duration(min=td(minutes=1), max=td(hours=2))
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:256: Failed
+_____ test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.] _____
+
+kwargs = {'min': datetime.timedelta(seconds=60)}, text = '30s'
+error = '30s is not in the range x>=1m.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+dtype = <Duration x>=1m>, value = '30s'
+
+    def _msg(dtype, value):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:13: Failed
+___ test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.] ___
+
+kwargs = {'max': datetime.timedelta(seconds=7200), 'min': datetime.timedelta(seconds=60)}
+text = '30s', error = '30s is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+dtype = <Duration 1m<=x<=2h>, value = '30s'
+
+    def _msg(dtype, value):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_crucible_click_a_duration_paramtype.py:13: Failed
+________________ test_req6_range_description_and_format_classes ________________
+
+    def test_req6_range_description_and_format_classes():
+        """REQ-6; technique: equivalence partitioning"""
+        assert repr(click.Duration(min=td(seconds=5400))) == "<Duration x>=1h30m>"
+>       assert repr(click.Duration(max=td(seconds=90))) == "<Duration x<=1m30s>"
+E       AssertionError: assert '<Duration x<=1m15s>' == '<Duration x<=1m30s>'
+E         
+E         - <Duration x<=1m30s>
+E         ?                ^^
+E         + <Duration x<=1m15s>
+E         ?                ^^
+
+tests/test_crucible_click_a_duration_paramtype.py:300: AssertionError
+_________________ test_req6_canonical_format_boundaries[1-1s] __________________
+
+seconds = 1, text = '1s'
+
+    @pytest.mark.parametrize(
+        ("seconds", "text"),
+        [
+            (0, "0s"),
+            (1, "1s"),
+            (59, "59s"),
+            (60, "1m"),
+            (61, "1m1s"),
+            (3599, "59m59s"),
+            (3600, "1h"),
+            (3601, "1h1s"),
+            (86399, "23h59m59s"),
+            (86400, "1d"),
+            (86401, "1d1s"),
+            (90000, "1d1h"),
+        ],
+    )
+    def test_req6_canonical_format_boundaries(seconds, text):
+        """REQ-6; technique: boundary values"""
+>       assert repr(click.Duration(max=td(seconds=seconds))) == f"<Duration x<={text}>"
+E       AssertionError: assert '<Duration x<=0s>' == '<Duration x<=1s>'
+E         
+E         - <Duration x<=1s>
+E         ?              ^
+E         + <Duration x<=0s>
+E         ?              ^
+
+tests/test_crucible_click_a_duration_paramtype.py:335: AssertionError
+________________ test_req6_canonical_format_boundaries[59-59s] _________________
+
+seconds = 59, text = '59s'
+
+    @pytest.mark.parametrize(
+        ("seconds", "text"),
+        [
+            (0, "0s"),
+            (1, "1s"),
+            (59, "59s"),
+            (60, "1m"),
+            (61, "1m1s"),
+            (3599, "59m59s"),
+            (3600, "1h"),
+            (3601, "1h1s"),
+            (86399, "23h59m59s"),
+            (86400, "1d"),
+            (86401, "1d1s"),
+            (90000, "1d1h"),
+        ],
+    )
+    def test_req6_canonical_format_boundaries(seconds, text):
+        """REQ-6; technique: boundary values"""
+>       assert repr(click.Duration(max=td(seconds=seconds))) == f"<Duration x<={text}>"
+E       AssertionError: assert '<Duration x<=29s>' == '<Duration x<=59s>'
+E         
+E         - <Duration x<=59s>
+E         ?              ^
+E         + <Duration x<=29s>
+E         ?              ^
+
+tests/test_crucible_click_a_duration_paramtype.py:335: AssertionError
+________________ test_req6_canonical_format_boundaries[61-1m1s] ________________
+
+seconds = 61, text = '1m1s'
+
+    @pytest.mark.parametrize(
+        ("seconds", "text"),
+        [
+            (0, "0s"),
+            (1, "1s"),
+            (59, "59s"),
+            (60, "1m"),
+            (61, "1m1s"),
+            (3599, "59m59s"),
+            (3600, "1h"),
+            (3601, "1h1s"),
+            (86399, "23h59m59s"),
+            (86400, "1d"),
+            (86401, "1d1s"),
+            (90000, "1d1h"),
+        ],
+    )
+    def test_req6_canonical_format_boundaries(seconds, text):
+        """REQ-6; technique: boundary values"""
+>       assert repr(click.Duration(max=td(seconds=seconds))) == f"<Duration x<={text}>"
+E       AssertionError: assert '<Duration x<=1m>' == '<Duration x<=1m1s>'
+E         
+E         - <Duration x<=1m1s>
+E         ?                --
+E         + <Duration x<=1m>
+
+tests/test_crucible_click_a_duration_paramtype.py:335: AssertionError
+______________ test_req6_canonical_format_boundaries[3599-59m59s] ______________
+
+seconds = 3599, text = '59m59s'
+
+    @pytest.mark.parametrize(
+        ("seconds", "text"),
+        [
+            (0, "0s"),
+            (1, "1s"),
+            (59, "59s"),
+            (60, "1m"),
+            (61, "1m1s"),
+            (3599, "59m59s"),
+            (3600, "1h"),
+            (3601, "1h1s"),
+            (86399, "23h59m59s"),
+            (86400, "1d"),
+            (86401, "1d1s"),
+            (90000, "1d1h"),
+        ],
+    )
+    def test_req6_canonical_format_boundaries(seconds, text):
+        """REQ-6; technique: boundary values"""
+>       assert repr(click.Duration(max=td(seconds=seconds))) == f"<Duration x<={text}>"
+E       AssertionError: assert '<Duration x<=59m29s>' == '<Duration x<=59m59s>'
+E         
+E         - <Duration x<=59m59s>
+E         ?                 ^
+E         + <Duration x<=59m29s>
+E         ?                 ^
+
+tests/test_crucible_click_a_duration_paramtype.py:335: AssertionError
+_______________ test_req6_canonical_format_boundaries[3601-1h1s] _______________
+
+seconds = 3601, text = '1h1s'
+
+    @pytest.mark.parametrize(
+        ("seconds", "text"),
+        [
+            (0, "0s"),
+            (1, "1s"),
+            (59, "59s"),
+            (60, "1m"),
+            (61, "1m1s"),
+            (3599, "59m59s"),
+            (3600, "1h"),
+            (3601, "1h1s"),
+            (86399, "23h59m59s"),
+            (86400, "1d"),
+            (86401, "1d1s"),
+            (90000, "1d1h"),
+        ],
+    )
+    def test_req6_canonical_format_boundaries(seconds, text):
+        """REQ-6; technique: boundary values"""
+>       assert repr(click.Duration(max=td(seconds=seconds))) == f"<Duration x<={text}>"
+E       AssertionError: assert '<Duration x<=1h>' == '<Duration x<=1h1s>'
+E         
+E         - <Duration x<=1h1s>
+E         ?                --
+E         + <Duration x<=1h>
+
+tests/test_crucible_click_a_duration_paramtype.py:335: AssertionError
+____________ test_req6_canonical_format_boundaries[86399-23h59m59s] ____________
+
+seconds = 86399, text = '23h59m59s'
+
+    @pytest.mark.parametrize(
+        ("seconds", "text"),
+        [
+            (0, "0s"),
+            (1, "1s"),
+            (59, "59s"),
+            (60, "1m"),
+            (61, "1m1s"),
+            (3599, "59m59s"),
+            (3600, "1h"),
+            (3601, "1h1s"),
+            (86399, "23h59m59s"),
+            (86400, "1d"),
+            (86401, "1d1s"),
+            (90000, "1d1h"),
+        ],
+    )
+    def test_req6_canonical_format_boundaries(seconds, text):
+        """REQ-6; technique: boundary values"""
+>       assert repr(click.Duration(max=td(seconds=seconds))) == f"<Duration x<={text}>"
+E       AssertionError: assert '<Duration x<=23h59m29s>' == '<Duration x<=23h59m59s>'
+E         
+E         - <Duration x<=23h59m59s>
+E         ?                    ^
+E         + <Duration x<=23h59m29s>
+E         ?                    ^
+
+tests/test_crucible_click_a_duration_paramtype.py:335: AssertionError
+______________ test_req6_canonical_format_boundaries[86401-1d1s] _______________
+
+seconds = 86401, text = '1d1s'
+
+    @pytest.mark.parametrize(
+        ("seconds", "text"),
+        [
+            (0, "0s"),
+            (1, "1s"),
+            (59, "59s"),
+            (60, "1m"),
+            (61, "1m1s"),
+            (3599, "59m59s"),
+            (3600, "1h"),
+            (3601, "1h1s"),
+            (86399, "23h59m59s"),
+            (86400, "1d"),
+            (86401, "1d1s"),
+            (90000, "1d1h"),
+        ],
+    )
+    def test_req6_canonical_format_boundaries(seconds, text):
+        """REQ-6; technique: boundary values"""
+>       assert repr(click.Duration(max=td(seconds=seconds))) == f"<Duration x<={text}>"
+E       AssertionError: assert '<Duration x<=1d>' == '<Duration x<=1d1s>'
+E         
+E         - <Duration x<=1d1s>
+E         ?                --
+E         + <Duration x<=1d>
+
+tests/test_crucible_click_a_duration_paramtype.py:335: AssertionError
+__________________________ test_req7_boundary_values ___________________________
+
+    def test_req7_boundary_values():
+        """REQ-7; technique: boundary values"""
+        # zero and min == max are allowed
+        click.Duration(min=td(0), max=td(0))
+        d = click.Duration(min=td(hours=1), max=td(hours=1))
+        assert d.convert("1h", None, None) == td(hours=1)
+>       assert _msg(d, "3599s") == "59m59s is not in the range 1h<=x<=1h."
+E       AssertionError: assert '1h59m29s is ...ge 1h<=x<=1h.' == '59m59s is no...ge 1h<=x<=1h.'
+E         
+E         - 59m59s is not in the range 1h<=x<=1h.
+E         ?    ^
+E         + 1h59m29s is not in the range 1h<=x<=1h.
+E         ? ++   ^
+
+tests/test_crucible_click_a_duration_paramtype.py:368: AssertionError
+__________________________ test_req9_cli_valid_inputs __________________________
+
+    def test_req9_cli_valid_inputs():
+        """REQ-9; technique: equivalence partitioning"""
+        cli = _timeout_cli()
+        runner = CliRunner()
+        r = runner.invoke(cli, [])
+        assert r.exit_code == 0
+>       assert "timeout=0:00:30" in r.output
+E       AssertionError: assert 'timeout=0:00:30' in 'timeout=0:01:00\n'
+E        +  where 'timeout=0:01:00\n' = <Result okay>.output
+
+tests/test_crucible_click_a_duration_paramtype.py:488: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90s-expected3]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d2h3m4s-expected5]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d4s-expected6]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2h7s-expected7]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3600s-expected11]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[1s-expected3]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[59s-expected5]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[60s-expected6]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d23h59m59s-expected9]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_property_sum_of_components
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_unit_order_permutations
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_range_description_and_format_classes
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[1-1s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[59-59s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[61-1m1s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3599-59m59s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[3601-1h1s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86399-23h59m59s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_canonical_format_boundaries[86401-1d1s]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_valid_inputs
+25 failed, 65 passed in 0.26s

@@ -11,7 +11,7 @@ matrix on demand:
 | `harbor run -a oracle` | same with `-a oracle` → expect **1.0** |
 | Try a decoy | oracle run of a temp copy of the task whose `solution.patch` is an LLM-written decoy → expect **< 1.0** |
 | Try a mutant | oracle run of a temp copy whose `solve.sh` applies the reference patch **plus one AST mutant** → killed mutants give **< 1.0**; known survivors give 1.0 (shown honestly) |
-| Crucible unit tests | `python -m pytest tests -q` |
+| Crucible unit tests | `python -m pytest unit_tests -q` |
 
 Output streams from the real process. Only these fixed actions exist (no user text reaches a shell); jobs run one at
 a time from a bounded queue; containers kept by `--no-delete` are removed after each run.

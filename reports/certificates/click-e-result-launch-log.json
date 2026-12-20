@@ -1,0 +1,809 @@
+{
+ "axis": "E",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "base_tag": "8.5.1",
+ "decoys": {
+  "all_rejected_right_reason": true,
+  "decoys": [
+   {
+    "breaks": "REQ-4",
+    "description": "The recorded `url` is converted with `str()`, so non-string values such as a `pathlib.Path` or `None` are recorded as strings instead of exactly as given.",
+    "failed_reqs": [
+     "REQ-4"
+    ],
+    "feature_failed": 1,
+    "kind": "misread requirement",
+    "reward": 0.9583333333333334,
+    "status": "rejected_right_reason"
+   },
+   {
+    "breaks": "REQ-7",
+    "description": "Interception is only removed on the normal path, so when `catch_exceptions=False` lets an exception propagate out of `invoke`, `click.launch` stays intercepted afterwards instead of reverting to `open_url`.",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "feature_failed": 4,
+    "kind": "missed edge case",
+    "reward": 0.8333333333333334,
+    "status": "rejected_right_reason"
+   },
+   {
+    "breaks": "REQ-7",
+    "description": "Launch calls are only exposed on the Result when the command exits with code 0; for failing commands (usage error, abort, exception, nonzero exit) `Result.launches` is empty.",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "feature_failed": 3,
+    "kind": "happy path only",
+    "reward": 0.875,
+    "status": "rejected_right_reason"
+   }
+  ]
+ },
+ "diversity": {
+  "axes": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "distinct_axes": true,
+  "max_overall_similarity": 0.403,
+  "mean_overall_similarity": 0.1351,
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words",
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "overall": 0.037,
+    "reqs": 0.1111,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-c-group-command-aliases",
+    "files": 0.0,
+    "overall": 0.041,
+    "reqs": 0.1231,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-d-command-see-also-section",
+    "files": 0.0,
+    "overall": 0.005,
+    "reqs": 0.0149,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "overall": 0.0278,
+    "reqs": 0.0833,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-c-group-command-aliases",
+    "files": 1.0,
+    "overall": 0.379,
+    "reqs": 0.137,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "overall": 0.3714,
+    "reqs": 0.1143,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "overall": 0.0288,
+    "reqs": 0.0864,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-c-group-command-aliases",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "overall": 0.403,
+    "reqs": 0.1091,
+    "symbols": 0.1
+   },
+   {
+    "a": "click-c-group-command-aliases",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "overall": 0.0423,
+    "reqs": 0.127,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-d-command-see-also-section",
+    "b": "click-e-result-launch-log",
+    "files": 0.0,
+    "overall": 0.0159,
+    "reqs": 0.0476,
+    "symbols": 0.0
+   }
+  ],
+  "passed": true,
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes",
+   "click-c-group-command-aliases",
+   "click-d-command-see-also-section",
+   "click-e-result-launch-log"
+  ]
+ },
+ "flakiness": {
+  "oracle_runs": 3,
+  "passed": true,
+  "rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "gates": {
+  "decoys": true,
+  "diversity": true,
+  "flakiness": true,
+  "matrix": true,
+  "mutation": true,
+  "novelty": true,
+  "static": true,
+  "sufficiency": true,
+  "technique_coverage": true,
+  "traceability": true
+ },
+ "hard_gates": [
+  "static",
+  "matrix",
+  "flakiness",
+  "novelty"
+ ],
+ "llm_this_run": {
+  "cached_calls": 0,
+  "live_calls": 2,
+  "replay": false
+ },
+ "matrix": {
+  "nop": {
+   "agent": "nop",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-e-result-launch-log -a nop -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor --job-name nop --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [
+      "tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_fields_defaults_and_export",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_property_random",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req1_launchcall_tuple_semantics_examples",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_boundary_sizes",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_default_and_none",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req2_result_launches_given_list_copied",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req3_all_access_routes_intercepted",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req3_no_output_written",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req3_property_random_calls_return_zero_silently",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req4_decision_table_wait_locate",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req4_positional_and_keyword_recorded_as_given",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req4_url_boundary_values",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req5_chained_group_and_result_callback_sequence",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req5_duplicates_not_deduplicated",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req5_group_and_subcommand_sequence",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req5_order_follows_call_order_for_every_permutation",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req6_fresh_record_per_invoke",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req6_zero_one_many_calls",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req7_catch_exceptions_false_propagates",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req7_decision_table_endings",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req7_usage_error_and_unexpected_exception",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req8_after_raising_invoke_delegates",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req8_isolation_does_not_intercept",
+      "tests/test_crucible_click_e_result_launch_log.py::test_req8_launch_outside_invoke_unchanged_regression"
+     ],
+     "feature_passed": 0,
+     "feature_total": 24,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 0.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor/nop",
+   "rewards": [
+    0.0
+   ]
+  },
+  "oracle": {
+   "agent": "oracle",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-e-result-launch-log -a oracle -k 3 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor --job-name oracle-x3 --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [],
+     "feature_passed": 24,
+     "feature_total": 24,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 24,
+     "feature_total": 24,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 24,
+     "feature_total": 24,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/harbor/oracle-x3",
+   "rewards": [
+    1.0
+   ]
+  },
+  "passed": true
+ },
+ "mutation": {
+  "by_operator": {
+   "compare": {
+    "killed": 2,
+    "total": 2
+   },
+   "constant flip": {
+    "killed": 2,
+    "total": 2
+   },
+   "constant n+1": {
+    "killed": 1,
+    "total": 1
+   },
+   "delete statement": {
+    "killed": 7,
+    "total": 7
+   },
+   "negate condition": {
+    "killed": 1,
+    "total": 1
+   },
+   "return None": {
+    "killed": 2,
+    "total": 2
+   }
+  },
+  "equivalent": 0,
+  "evaluated": 15,
+  "generated": 15,
+  "harbor_crosscheck": [
+   {
+    "agree": true,
+    "harbor_killed": true,
+    "harbor_reward": 0.25,
+    "id": "m001",
+    "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/mutation/xcheck/m001/harbor/xcheck-m001",
+    "line": 947,
+    "local_killed": true,
+    "operator": "compare IsNot->Is"
+   },
+   {
+    "agree": true,
+    "harbor_killed": true,
+    "harbor_reward": 0.25,
+    "id": "m002",
+    "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/mutation/xcheck/m002/harbor/xcheck-m002",
+    "line": 947,
+    "local_killed": true,
+    "operator": "negate condition"
+   }
+  ],
+  "kill_rate": 1.0,
+  "kill_rate_formula": "killed / (evaluated - equivalent)",
+  "killed": 15,
+  "sampled": false,
+  "seed": 1234,
+  "survived": 0,
+  "survivors": [],
+  "threshold": 0.85
+ },
+ "novelty": {
+  "absent_at_base_and_upstream": true,
+  "conflicts": [],
+  "introduced_by_solution": {
+   "click.testing.Result.__init__:launches": true,
+   "click.testing.Result.launches": true
+  },
+  "keyword_hits_upstream": 0,
+  "new_public_symbols": [
+   "click.testing.LaunchCall",
+   "click.testing.LaunchCall.locate",
+   "click.testing.LaunchCall.url",
+   "click.testing.LaunchCall.wait",
+   "click.testing.Result.__init__:launches",
+   "click.testing.Result.launches"
+  ],
+  "new_public_symbols_on_upstream": [],
+  "passed": true,
+  "upstream_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d"
+ },
+ "repair_rounds": [
+  {
+   "failures": {},
+   "gates": {
+    "decoys": true,
+    "mutation": true,
+    "novelty": true,
+    "static": true,
+    "sufficiency": true,
+    "technique_coverage": true,
+    "traceability": true
+   },
+   "repair": null,
+   "round": 0
+  }
+ ],
+ "repairs_applied": 0,
+ "repo": "pallets/click",
+ "shipped": true,
+ "static": {
+  "items": [
+   {
+    "check": "package files present",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "task.toml schema (1.4, verifier no-network)",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "base_commit is a 40-char SHA equal to the configured base",
+    "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo present",
+    "detail": "pallets/click",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo_url present",
+    "detail": "https://github.com/pallets/click.git",
+    "ok": true
+   },
+   {
+    "check": "metadata.base_tag present",
+    "detail": "8.5.1",
+    "ok": true
+   },
+   {
+    "check": "metadata.license present",
+    "detail": "BSD-3-Clause",
+    "ok": true
+   },
+   {
+    "check": "metadata.axis present",
+    "detail": "E",
+    "ok": true
+   },
+   {
+    "check": "Dockerfile asserts base SHA and pins base image by digest",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "no network use in tests (socket/urllib/requests/http)",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "test.sh makes no network calls",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "no bug-fix wording in instruction.md",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "solution touches only source files (never tests)",
+    "detail": [
+     "src/click/termui.py",
+     "src/click/testing.py"
+    ],
+    "ok": true
+   },
+   {
+    "check": "no credentials in the package",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "isolation audit: no solution line in examiner / decoy-writer prompts",
+    "detail": {
+     "calls_checked": [
+      {
+       "files_given": [],
+       "key": "1b0bbdce29df",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "760b6b788c45",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "d021553ac5fd",
+       "role": "examiner"
+      }
+     ],
+     "ok": true,
+     "solution_lines_probed": 23,
+     "violations": []
+    },
+    "ok": true
+   }
+  ],
+  "passed": true
+ },
+ "sufficiency": {
+  "fair": 24,
+  "judged": 24,
+  "unfair": 0,
+  "unfair_tests": []
+ },
+ "task_id": "click-e-result-launch-log",
+ "technique_coverage": {
+  "coverage": 1.0,
+  "covered_pairs": 17,
+  "labelled_pairs": 17,
+  "matrix": {
+   "REQ-1": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-2": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-3": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-4": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-5": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    }
+   },
+   "REQ-6": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    }
+   },
+   "REQ-7": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-8": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    }
+   }
+  },
+  "missing": [],
+  "techniques_used": [
+   "boundary values",
+   "decision table",
+   "equivalence partitioning",
+   "negative / error cases",
+   "order / permutation",
+   "property",
+   "state / sequence"
+  ]
+ },
+ "traceability": {
+  "cases_per_req": {
+   "REQ-1": 3,
+   "REQ-2": 3,
+   "REQ-3": 3,
+   "REQ-4": 3,
+   "REQ-5": 4,
+   "REQ-6": 2,
+   "REQ-7": 3,
+   "REQ-8": 3
+  },
+  "req_coverage": 1.0,
+  "reqs": 8,
+  "reqs_with_tests": 8,
+  "test_cases": 24,
+  "test_functions": 24,
+  "test_functions_mapped": 24,
+  "test_mapping": 1.0
+ },
+ "verify": {
+  "fail_to_pass": 24,
+  "pass_to_pass": 2434
+ }
+}

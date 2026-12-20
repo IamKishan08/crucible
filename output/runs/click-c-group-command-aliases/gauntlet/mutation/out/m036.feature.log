@@ -1,0 +1,236 @@
+..........F......FF....F...FFFF.............................             [100%]
+=================================== FAILURES ===================================
+__________ test_req2_chain_mode_with_normalizer_runs_targets_in_order __________
+
+    def test_req2_chain_mode_with_normalizer_runs_targets_in_order():
+        """REQ-2; technique: equivalence partitioning"""
+        seen = []
+        grp = click.Group(
+            "cli",
+            chain=True,
+            command_aliases={"ls": "list", "rm": "remove"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+    
+        @grp.command("list")
+        def list_():
+            seen.append(click.get_current_context().info_name)
+            click.echo("listing")
+    
+        @grp.command()
+        @click.argument("name")
+        def remove(name):
+            seen.append(click.get_current_context().info_name)
+            click.echo(f"removing {name}")
+    
+        res = CliRunner().invoke(grp, ["LS", "RM", "foo"])
+        assert res.exit_code == 0
+        assert res.output == "listing\nremoving foo\n"
+>       assert seen == ["list", "remove"]
+E       AssertionError: assert ['ls', 'rm'] == ['list', 'remove']
+E         
+E         At index 0 diff: 'ls' != 'list'
+E         Use -v to get more diff
+
+tests/test_crucible_click_c_group_command_aliases.py:181: AssertionError
+___________ test_req2_decision_table_resolution_steps[True-LS-list] ____________
+
+normalize = True, token = 'LS', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp, str.lower if normalize else None)
+        name, cmd, rest = grp.resolve_command(ctx, [token, "x"])
+>       assert name == expected
+E       AssertionError: assert 'ls' == 'list'
+E         
+E         - list
+E         + ls
+
+tests/test_crucible_click_c_group_command_aliases.py:206: AssertionError
+___________ test_req2_decision_table_resolution_steps[True-Ls-list] ____________
+
+normalize = True, token = 'Ls', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp, str.lower if normalize else None)
+        name, cmd, rest = grp.resolve_command(ctx, [token, "x"])
+>       assert name == expected
+E       AssertionError: assert 'ls' == 'list'
+E         
+E         - list
+E         + ls
+
+tests/test_crucible_click_c_group_command_aliases.py:206: AssertionError
+___________________ test_req2_decision_table_step_priorities ___________________
+
+    def test_req2_decision_table_step_priorities():
+        """REQ-2; technique: decision table"""
+        grp = click.Group("cli", command_aliases={"X": "a"})
+        grp.add_command(click.Command("a", callback=lambda: None))
+        grp.add_command(click.Command("x", callback=lambda: None))
+        ctx = _ctx(grp, str.lower)
+        # raw token "X" is an alias: step 2 wins over step 3 (normalized "x")
+        name, cmd, rest = grp.resolve_command(ctx, ["X"])
+        assert name == "a"
+        assert cmd is grp.get_command(ctx, "a")
+        assert rest == []
+    
+        # raw token neither command nor alias, normalized is alias -> step 4
+        grp2 = _build({"ls": "list"})
+        ctx2 = _ctx(grp2, str.lower)
+        name, cmd, rest = grp2.resolve_command(ctx2, ["LS", "a", "b"])
+>       assert name == "list"
+E       AssertionError: assert 'ls' == 'list'
+E         
+E         - list
+E         + ls
+
+tests/test_crucible_click_c_group_command_aliases.py:244: AssertionError
+_________________ test_req3_resolve_command_returns_real_name __________________
+
+    def test_req3_resolve_command_returns_real_name():
+        """REQ-3; technique: equivalence partitioning"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp)
+        name, cmd, rest = grp.resolve_command(ctx, ["ls", "x"])
+        assert name == "list"
+        assert cmd is grp.get_command(ctx, "list")
+        assert rest == ["x"]
+    
+        ctx2 = _ctx(grp, str.lower)
+        result = grp.resolve_command(ctx2, ["LS", "x"])
+>       assert result[0] == "list"
+E       AssertionError: assert 'ls' == 'list'
+E         
+E         - list
+E         + ls
+
+tests/test_crucible_click_c_group_command_aliases.py:276: AssertionError
+__________________ test_req3_invoked_subcommand_is_real_name ___________________
+
+    def test_req3_invoked_subcommand_is_real_name():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(
+            command_aliases={"ls": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+        @click.pass_context
+        def cli(ctx):
+            click.echo(f"sub={ctx.invoked_subcommand}")
+    
+        @cli.command("list")
+        def list_():
+            click.echo("listing")
+    
+        r = CliRunner()
+        for token in ["ls", "LS", "list", "LIST"]:
+            res = r.invoke(cli, [token])
+            assert res.exit_code == 0
+>           assert res.output == "sub=list\nlisting\n"
+E           AssertionError: assert 'sub=ls\nlisting\n' == 'sub=list\nlisting\n'
+E             
+E             - sub=list
+E             ?      - -
+E             + sub=ls
+E               listing
+
+tests/test_crucible_click_c_group_command_aliases.py:301: AssertionError
+___________________ test_req3_subcommand_info_name_and_usage ___________________
+
+    def test_req3_subcommand_info_name_and_usage():
+        """REQ-3; technique: equivalence partitioning"""
+        cli = _build({"ls": "list"})
+        res = CliRunner().invoke(cli, ["ls", "--help"])
+        assert res.exit_code == 0
+        assert res.output == (
+            "Usage: cli list [OPTIONS]\n\n"
+            "  List all items.\n\n"
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+        )
+    
+        cli2 = _build(
+            {"ls": "list"}, context_settings={"token_normalize_func": str.lower}
+        )
+        res = CliRunner().invoke(cli2, ["LS", "--help"])
+        assert res.exit_code == 0
+>       assert "Usage: cli list [OPTIONS]" in res.output
+E       AssertionError: assert 'Usage: cli list [OPTIONS]' in 'Usage: cli ls [OPTIONS]\n\n  List all items.\n\nOptions:\n  --help  Show this message and exit.\n'
+E        +  where 'Usage: cli ls [OPTIONS]\n\n  List all items.\n\nOptions:\n  --help  Show this message and exit.\n' = <Result okay>.output
+
+tests/test_crucible_click_c_group_command_aliases.py:321: AssertionError
+___________________ test_req3_info_name_seen_inside_command ____________________
+
+    def test_req3_info_name_seen_inside_command():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(
+            command_aliases={"ls": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+        def cli():
+            pass
+    
+        @cli.command("list")
+        def list_():
+            click.echo(click.get_current_context().info_name)
+    
+        r = CliRunner()
+        assert r.invoke(cli, ["ls"]).output == "list\n"
+>       assert r.invoke(cli, ["LS"]).output == "list\n"
+E       AssertionError: assert 'ls\n' == 'list\n'
+E         
+E         - list
+E         ?  - -
+E         + ls
+
+tests/test_crucible_click_c_group_command_aliases.py:342: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_with_normalizer_runs_targets_in_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LS-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-Ls-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_step_priorities
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_resolve_command_returns_real_name
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_invoked_subcommand_is_real_name
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_subcommand_info_name_and_usage
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_info_name_seen_inside_command
+8 failed, 52 passed in 0.37s

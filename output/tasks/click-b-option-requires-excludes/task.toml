@@ -1,47 +1,40 @@
 schema_version = "1.4"
-artifacts = []
-source = "https://github.com/pallets/click@cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+artifacts = ["/tmp/crucible/agent.patch"]
 
 [task]
-name = "vektor-labs/click-b-option-requires-excludes"
+name = "crucible/click-b-option-requires-excludes"
 version = "1.0.0"
-description = "Add declarative `requires` and `excludes` constraints to `click.Option`"
-authors = [{ name = "Vektor Labs (Crucible pipeline)" }]
-keywords = ["click", "python", "feature", "axis-b"]
+description = "Option requires / excludes constraints: Add Option(requires=[...], excludes=[...]). Constraints are checked against parameter sources: only values the user actually supplied (command line, environment variable or prompt) count, never defaults. Violations raise UsageError with exact messages. Cycles among \"requires\" declarations are detected when the command is defined."
+authors = []
+keywords = ["click", "python", "feature", "cross-option constraint"]
 
 [metadata]
-repo = "https://github.com/pallets/click"
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click.git"
 base_tag = "8.5.1"
 base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 license = "BSD-3-Clause"
-license_note = "Task targets pallets/click (BSD-3-Clause). Crucible pipeline and task scaffolding are MIT."
-task_type = "feature"
 axis = "B"
-axis_name = "Cross-parameter constraint (rules between options)"
-requirements = ["REQ-1", "REQ-2", "REQ-3", "REQ-4", "REQ-5", "REQ-6", "REQ-7"]
-feature_tests = 7
-generator = "crucible"
-generator_model = "claude-opus-5-5"
-difficulty = "easy"
-category = "software_engineering"
-tags = ["click", "feature-development", "track-1"]
+kind = "Cross-option constraint"
+task_type = "feature"
+requirements = 9
+generator = "crucible 0.1.0"
+models = { spec_writer = "claude-opus-5-5", engineer = "claude-opus-5-5", examiner = "claude-opus-5-5" }
 
 [verifier]
 timeout_sec = 900.0
-environment_mode = "shared"
-collect = []
+environment_mode = "separate"
+network_mode = "no-network"
 
-[verifier.env]
+# After the agent phase, snapshot every change the agent made to /app as one binary-safe patch
+# against the base commit; Harbor carries it into the fresh verifier container.
+[[verifier.collect]]
+command = "mkdir -p /tmp/crucible && cd /app && git add -A && git diff --cached --binary cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 > /tmp/crucible/agent.patch"
 
 [agent]
 timeout_sec = 1800.0
 
 [environment]
 network_mode = "public"
-build_timeout_sec = 900.0
+build_timeout_sec = 1200.0
 os = "linux"
-mcp_servers = []
-
-[environment.env]
-
-[solution.env]

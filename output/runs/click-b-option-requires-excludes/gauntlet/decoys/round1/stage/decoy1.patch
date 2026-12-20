@@ -1,0 +1,138 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..738a4c6 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -99,6 +99,19 @@ def _check_nested_chain(
+     raise RuntimeError(message)
+ 
+ 
++def _normalize_names(value: t.Any) -> tuple[str, ...]:
++    if value is None:
++        return ()
++    if isinstance(value, str):
++        return (value,)
++    return tuple(value)
++
++
++def _option_display_name(option: Option) -> str:
++    names = option.opts or option.secondary_opts
++    return names[0] if names else option.name
++
++
+ def _echo_aborted() -> None:
+     """Write the final abort message to standard error."""
+     echo(_("Aborted!"), file=sys.stderr)
+@@ -1076,6 +1089,85 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self._validate_option_constraints()
++
++    def _validate_option_constraints(self) -> None:
++        options = [p for p in self.params if isinstance(p, Option)]
++        if not any(o.requires or o.excludes for o in options):
++            return
++        by_name: dict[str, Option] = {}
++        for o in options:
++            by_name.setdefault(o.name, o)
++        for opt in options:
++            label = _option_display_name(opt)
++            for name in (*opt.requires, *opt.excludes):
++                if name == opt.name:
++                    raise ValueError(
++                        f"Option '{label}' cannot require or exclude itself."
++                    )
++                if name not in by_name:
++                    raise ValueError(
++                        f"Option '{label}' refers to unknown option '{name}'."
++                    )
++            for name in opt.requires:
++                if name in opt.excludes:
++                    target = _option_display_name(by_name[name])
++                    raise ValueError(
++                        f"Option '{label}' cannot both require and exclude"
++                        f" option '{target}'."
++                    )
++
++        done: set[int] = set()
++        on_stack: set[int] = set()
++        stack: list[Option] = []
++
++        def visit(o: Option) -> None:
++            stack.append(o)
++            on_stack.add(id(o))
++            for n in o.requires:
++                nxt = by_name[n]
++                if id(nxt) in on_stack:
++                    cycle = [*stack[stack.index(nxt) :], nxt]
++                    path = " -> ".join(f"'{_option_display_name(x)}'" for x in cycle)
++                    raise ValueError(f"Cycle detected in 'requires': {path}.")
++                if id(nxt) not in done:
++                    visit(nxt)
++            stack.pop()
++            on_stack.discard(id(o))
++            done.add(id(o))
++
++        for o in options:
++            if id(o) not in done:
++                visit(o)
++
++    def _check_option_constraints(self, ctx: Context) -> None:
++        options = [p for p in self.params if isinstance(p, Option)]
++        by_name: dict[str, Option] = {}
++        for o in options:
++            by_name.setdefault(o.name, o)
++
++        def supplied(name: str) -> bool:
++            return ctx.get_parameter_source(name) in (
++                ParameterSource.COMMANDLINE,
++                ParameterSource.ENVIRONMENT,
++                ParameterSource.PROMPT,
++            )
++
++        for opt in options:
++            if not (opt.requires or opt.excludes) or not supplied(opt.name):
++                continue
++            label = _option_display_name(opt)
++            for name in opt.requires:
++                if not supplied(name):
++                    other = _option_display_name(by_name[name])
++                    ctx.fail(f"Option '{label}' requires option '{other}'.")
++            for name in opt.excludes:
++                if supplied(name):
++                    other = _option_display_name(by_name[name])
++                    ctx.fail(
++                        f"Option '{label}' cannot be used together with"
++                        f" option '{other}'."
++                    )
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1384,6 +1476,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._check_option_constraints(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2999,6 +3094,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: str | cabc.Sequence[str] | None = None,
++        excludes: str | cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3150,8 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.requires: tuple[str, ...] = _normalize_names(requires)
++        self.excludes: tuple[str, ...] = _normalize_names(excludes)
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)

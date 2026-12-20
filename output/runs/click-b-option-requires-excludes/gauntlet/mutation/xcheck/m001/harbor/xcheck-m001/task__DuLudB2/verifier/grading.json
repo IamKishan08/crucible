@@ -1,0 +1,23 @@
+{
+ "reward": 0.8613861386138614,
+ "feature_total": 101,
+ "feature_passed": 87,
+ "feature_failed": [
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_declaration_order_decides",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_decorators_and_group_validate",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_listed_order_within_requires",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_name_checks_before_overlap_and_overlap_order",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_require_and_exclude_same",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_requires_checked_before_excludes",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name_and_argument_name",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_long_cycle",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_stack_slice_only",
+  "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle_doc_example"
+ ],
+ "regression_total": 2434,
+ "regression_failed": []
+}

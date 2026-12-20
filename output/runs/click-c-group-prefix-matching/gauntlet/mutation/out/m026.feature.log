@@ -1,0 +1,63 @@
+...........................................F.....                        [100%]
+=================================== FAILURES ===================================
+____________________ test_req7_resilient_ambiguous_no_error ____________________
+
+    def test_req7_resilient_ambiguous_no_error():
+        """REQ-7; technique: negative / error cases"""
+        grp = _make(["start", "status", "stop"])
+        ctx = _ctx(grp, resilient_parsing=True)
+>       assert grp.resolve_command(ctx, ["st", "x", "y"]) == (None, None, ["x", "y"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_prefix_matching.py:474: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x7bcd6b087dd0>
+args = ['st', 'x', 'y']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # Try to resolve the token as an unambiguous prefix of a command.
+        if cmd is None and self.prefix_matching and cmd_name[:1].isalnum():
+            candidates = []
+    
+            for name in self.list_commands(ctx):
+                if not name.startswith(cmd_name):
+                    continue
+    
+                candidate = self.get_command(ctx, name)
+    
+                if candidate is not None and not candidate.hidden:
+                    candidates.append((name, candidate))
+    
+            if len(candidates) == 1:
+                cmd_name, cmd = candidates[0]
+            elif len(candidates) > 1:
+                if ctx.resilient_parsing:
+                    pass
+    
+                names = ", ".join(sorted(name for name, _cmd in candidates))
+>               raise UsageError(
+                    _("Ambiguous command '{name}'. Could be: {names}.").format(
+                        name=cmd_name, names=names
+                    ),
+                    ctx=ctx,
+                )
+E               click.exceptions.UsageError: Ambiguous command 'st'. Could be: start, status, stop.
+
+src/click/core.py:2130: UsageError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_ambiguous_no_error
+1 failed, 48 passed in 0.10s

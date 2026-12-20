@@ -1,0 +1,917 @@
+{
+ "axis": "C",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "base_tag": "8.5.1",
+ "decoys": {
+  "all_rejected_right_reason": true,
+  "decoys": [
+   {
+    "breaks": "REQ-8",
+    "description": "For each alias the dangling rule is checked before the conflict rule, so an alias that is both conflicting and dangling reports the \"points to ... not a registered command\" message instead of the conflict message.",
+    "failed_reqs": [
+     "REQ-8"
+    ],
+    "feature_failed": 1,
+    "kind": "misread requirement",
+    "reward": 0.9833333333333333,
+    "status": "rejected_right_reason"
+   },
+   {
+    "breaks": "REQ-2",
+    "description": "When a token_normalize_func is set, the normalized token is only tried as a real command name and never looked up in command_aliases, so e.g. an uppercase \"LS\" with a lowercasing normalizer does not resolve to the alias \"ls\".",
+    "failed_reqs": [
+     "REQ-2",
+     "REQ-3"
+    ],
+    "feature_failed": 8,
+    "kind": "missed edge case",
+    "reward": 0.8666666666666667,
+    "status": "rejected_right_reason"
+   },
+   {
+    "breaks": "REQ-7",
+    "description": "The dangling-alias validation is skipped entirely, so an alias pointing at an unregistered target raises no ValueError at parse time (only conflicts are rejected) and the alias just fails as an unknown command.",
+    "failed_reqs": [
+     "REQ-7",
+     "REQ-8"
+    ],
+    "feature_failed": 11,
+    "kind": "happy path only",
+    "reward": 0.8166666666666667,
+    "status": "rejected_right_reason"
+   }
+  ]
+ },
+ "diversity": {
+  "axes": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "distinct_axes": true,
+  "max_overall_similarity": 0.403,
+  "mean_overall_similarity": 0.2061,
+  "note": "report-only score; similarity = Jaccard over files touched, public symbols and REQ-title words",
+  "pairs": [
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-b-option-requires-excludes",
+    "files": 0.0,
+    "overall": 0.037,
+    "reqs": 0.1111,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-c-group-command-aliases",
+    "files": 0.0,
+    "overall": 0.041,
+    "reqs": 0.1231,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-a-duration-paramtype",
+    "b": "click-d-command-see-also-section",
+    "files": 0.0,
+    "overall": 0.005,
+    "reqs": 0.0149,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-c-group-command-aliases",
+    "files": 1.0,
+    "overall": 0.379,
+    "reqs": 0.137,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-b-option-requires-excludes",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "overall": 0.3714,
+    "reqs": 0.1143,
+    "symbols": 0.0
+   },
+   {
+    "a": "click-c-group-command-aliases",
+    "b": "click-d-command-see-also-section",
+    "files": 1.0,
+    "overall": 0.403,
+    "reqs": 0.1091,
+    "symbols": 0.1
+   }
+  ],
+  "passed": true,
+  "tasks": [
+   "click-a-duration-paramtype",
+   "click-b-option-requires-excludes",
+   "click-c-group-command-aliases",
+   "click-d-command-see-also-section"
+  ]
+ },
+ "flakiness": {
+  "oracle_runs": 3,
+  "passed": true,
+  "rewards": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "gates": {
+  "decoys": true,
+  "diversity": true,
+  "flakiness": true,
+  "matrix": true,
+  "mutation": true,
+  "novelty": true,
+  "static": true,
+  "sufficiency": true,
+  "technique_coverage": true,
+  "traceability": true
+ },
+ "hard_gates": [
+  "static",
+  "matrix",
+  "flakiness",
+  "novelty"
+ ],
+ "llm_this_run": {
+  "cached_calls": 1,
+  "live_calls": 7,
+  "replay": false
+ },
+ "matrix": {
+  "nop": {
+   "agent": "nop",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-c-group-command-aliases -a nop -k 1 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor --job-name nop --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_attribute_is_new_dict_copy",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_decorators_and_collection_forward_parameter",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping0]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping1]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping2]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_later_mutation_of_original_does_not_affect_group",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req1_none_and_omitted_give_empty_dict",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_runs_target_with_remaining_tokens",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_to_hidden_command_resolves",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_each_token_may_be_alias",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_with_normalizer_runs_targets_in_order",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[False-list-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[False-ls-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LIST-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LS-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LiSt-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-Ls-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-list-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-ls-list]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_step_priorities",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-LIST]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-LS]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-nope]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[True-NOPE]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[0]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[10]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[1]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req3_info_name_seen_inside_command",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req3_invoked_subcommand_is_real_name",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req3_resolve_command_returns_real_name",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req3_subcommand_info_name_and_usage",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_completion_does_not_offer_aliases",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_list_and_get_command_ignore_aliases",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_to_info_dict_unchanged",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_no_such_command",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_with_normalizer_suggests_real_names_only",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_alias_order_follows_insertion_order",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_help_matches_documented_example",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_hidden_command_and_its_aliases_omitted",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_same_help_regardless_of_registration_or_interleaving",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases0-None]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases1-list (ls)]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases2-list (a, b, c)]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_raises_exact_value_error",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_via_runner_exit_code_and_no_error_prefix",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_with_hidden_command_and_repr_formatting",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_command_collection_dangling_and_valid",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases0-Alias 'ls' points to 'lst', which is not a registered command.]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases1-Alias 'b' points to 'a', which is not a registered command.]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases2-Alias 'x' points to 'x', which is not a registered command.]",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_documented_example",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_conflict_reported_before_dangling_same_alias",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_empty_one_many_and_last_bad",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_first_violation_in_insertion_order",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_nested_group_validated_only_when_it_parses",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_resilient_parsing_and_standalone_false_propagate",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_precedes_help_no_args_and_resolution",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_runs_on_every_call",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req9_omitted_none_empty_identical",
+      "tests/test_crucible_click_c_group_command_aliases.py::test_req9_property_random_groups_behave_identically"
+     ],
+     "feature_passed": 0,
+     "feature_total": 60,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 0.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor/nop",
+   "rewards": [
+    0.0
+   ]
+  },
+  "oracle": {
+   "agent": "oracle",
+   "command": "harbor run -p /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/tasks/click-c-group-command-aliases -a oracle -k 3 -o /run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor --job-name oracle-x3 --no-delete -y -q",
+   "exceptions": [],
+   "grading": [
+    {
+     "feature_failed": [],
+     "feature_passed": 60,
+     "feature_total": 60,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 60,
+     "feature_total": 60,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    },
+    {
+     "feature_failed": [],
+     "feature_passed": 60,
+     "feature_total": 60,
+     "regression_failed": [],
+     "regression_total": 2434,
+     "reward": 1.0
+    }
+   ],
+   "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/harbor/oracle-x3",
+   "rewards": [
+    1.0
+   ]
+  },
+  "passed": true
+ },
+ "mutation": {
+  "by_operator": {
+   "boolean and<->or": {
+    "killed": 2,
+    "total": 2
+   },
+   "compare": {
+    "killed": 9,
+    "total": 9
+   },
+   "delete statement": {
+    "killed": 14,
+    "total": 15
+   },
+   "negate condition": {
+    "killed": 7,
+    "total": 7
+   },
+   "remove not": {
+    "killed": 1,
+    "total": 1
+   },
+   "string change": {
+    "killed": 2,
+    "total": 2
+   }
+  },
+  "equivalent": 1,
+  "evaluated": 36,
+  "generated": 36,
+  "harbor_crosscheck": [
+   {
+    "agree": true,
+    "harbor_killed": true,
+    "harbor_reward": 0.0,
+    "id": "m001",
+    "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/mutation/xcheck/m001/harbor/xcheck-m001",
+    "line": 1751,
+    "local_killed": true,
+    "operator": "delete statement"
+   },
+   {
+    "agree": true,
+    "harbor_killed": false,
+    "harbor_reward": 1.0,
+    "id": "m008",
+    "job_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-c-group-command-aliases/gauntlet/mutation/xcheck/m008/harbor/xcheck-m008",
+    "line": 2029,
+    "local_killed": false,
+    "operator": "delete statement"
+   }
+  ],
+  "kill_rate": 1.0,
+  "kill_rate_formula": "killed / (evaluated - equivalent)",
+  "killed": 35,
+  "sampled": false,
+  "seed": 1234,
+  "survived": 1,
+  "survivors": [
+   {
+    "category": "equivalent",
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2028,3 +2028,3 @@\n         if not self.command_aliases:\n-            return\n+            pass\n \n",
+    "differential": {
+     "differences": 0,
+     "examples": [],
+     "inputs": 3
+    },
+    "id": "m008",
+    "line": 2029,
+    "operator": "delete statement",
+    "path": "src/click/core.py",
+    "reason": "The mutant only removes the early return for an empty `command_aliases`. The document says an empty `command_aliases` never raises. With no aliases, the later validation has nothing to check, so no error can be raised and no output changes. The differential run found 0 differences. The only possible difference would be extra `list_commands` calls, which the document does not define as observable.",
+    "req": "REQ-8"
+   }
+  ],
+  "threshold": 0.85
+ },
+ "novelty": {
+  "absent_at_base_and_upstream": true,
+  "conflicts": [],
+  "introduced_by_solution": {
+   "click.core.Group.__init__:command_aliases": true,
+   "click.core.Group.command_aliases": true
+  },
+  "keyword_hits_upstream": 1,
+  "new_public_symbols": [
+   "click.core.Group.__init__:command_aliases",
+   "click.core.Group.command_aliases"
+  ],
+  "new_public_symbols_on_upstream": [],
+  "passed": true,
+  "upstream_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d"
+ },
+ "repair_rounds": [
+  {
+   "failures": {
+    "REQ-3": [
+     "a behaviour change went undetected; a test must check: I could not see the code, so this assumes line 2160 is the branch that renames the token to the alias target after normalization. Inverting the check means a found alias target keeps the alias or normalized name. REQ-3 says `resolve_command` returns the target's real name, and `invoked_subcommand` and `info_name` use it. The 0-difference result suggests the generated inputs never reached this path.",
+     "a behaviour change went undetected; a test must check: This negates the same condition, so the real name is not adopted when the target is found. That contradicts REQ-3's requirement that the target's real name is used after resolution, including via a normalized alias (REQ-2 step 4).",
+     "a behaviour change went undetected; a test must check: Without the assignment, a command found through a normalized alias is returned under the alias/normalized name instead of the target's real name. REQ-3 says `resolve_command` returns the target's real name as its first element."
+    ]
+   },
+   "gates": {
+    "decoys": true,
+    "mutation": true,
+    "novelty": true,
+    "static": true,
+    "sufficiency": true,
+    "technique_coverage": true,
+    "traceability": true
+   },
+   "repair": {
+    "feedback": "- REQ-3 / REQ-2 (step 4): Add tests where the Context has a `token_normalize_func` (for example lower-casing) and the group has `command_aliases={'ls': 'list'}`. Invoke with the upper-case alias `LS`. Expected: the `list` command runs. `Group.resolve_command(ctx, ['LS', 'x'])` returns a tuple whose first element is exactly `'list'`, whose second element is the list command, and whose remaining args are `['x']`. It must not return `'LS'` or `'ls'`.\n- REQ-3: With the same normalizer, `ctx.invoked_subcommand` must equal `'list'` in non-chain mode when invoked as `LS`. Also check that the subcommand's `info_name` is `'list'`: `cli LS --help` prints `Usage: cli list [OPTIONS]`.\n- REQ-2 (step 3): With a normalizer and no alias involved, the token `LIST` resolves to the command and `resolve_command` returns `'list'`. Check that a normalizer which maps a differently-cased real command name works.\n- REQ-2 (step 4) priority: Use a case where the raw token is not a command or alias but the normalized token is an alias. Another case: the raw token is an alias, so step 2 wins before normalization. Both must return the real target name.\n- REQ-2 / REQ-3 chain mode: With `chain=True` and a normalizer, a chain such as `LS RM foo` runs the real targets in order. Assert the invoked order and the outputs.\n- REQ-4: With a normalizer, an unknown token (neither command nor alias, before or after normalization) still raises `NoSuchCommand` with exit code 2. Suggestions list only real command names.",
+    "outcome": {
+     "ok": true,
+     "verify": {
+      "existing_at_base": 2459,
+      "fail_to_pass": 60,
+      "feature": 60,
+      "ok": true,
+      "pass_to_pass": 2434,
+      "problems": []
+     }
+    },
+    "reason": "The spec (REQ-2 steps 3-4, REQ-3) clearly says that a command found through a normalized token or through a normalized alias is reported under the target's real name. The hidden tests never use `token_normalize_func` together with aliases. A solution that keeps the alias or normalized name when the target is found through normalization therefore passes. The spec and the reference solution are consistent, so only the tests need strengthening.",
+    "target": "tests"
+   },
+   "round": 0
+  },
+  {
+   "failures": {},
+   "gates": {
+    "decoys": true,
+    "mutation": true,
+    "novelty": true,
+    "static": true,
+    "sufficiency": true,
+    "technique_coverage": true,
+    "traceability": true
+   },
+   "repair": null,
+   "round": 1
+  }
+ ],
+ "repairs_applied": 1,
+ "repo": "pallets/click",
+ "shipped": true,
+ "static": {
+  "items": [
+   {
+    "check": "package files present",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "task.toml schema (1.4, verifier no-network)",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "base_commit is a 40-char SHA equal to the configured base",
+    "detail": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo present",
+    "detail": "pallets/click",
+    "ok": true
+   },
+   {
+    "check": "metadata.repo_url present",
+    "detail": "https://github.com/pallets/click.git",
+    "ok": true
+   },
+   {
+    "check": "metadata.base_tag present",
+    "detail": "8.5.1",
+    "ok": true
+   },
+   {
+    "check": "metadata.license present",
+    "detail": "BSD-3-Clause",
+    "ok": true
+   },
+   {
+    "check": "metadata.axis present",
+    "detail": "C",
+    "ok": true
+   },
+   {
+    "check": "Dockerfile asserts base SHA and pins base image by digest",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "no network use in tests (socket/urllib/requests/http)",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "test.sh makes no network calls",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "no bug-fix wording in instruction.md",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "solution touches only source files (never tests)",
+    "detail": [
+     "src/click/core.py"
+    ],
+    "ok": true
+   },
+   {
+    "check": "no credentials in the package",
+    "detail": [],
+    "ok": true
+   },
+   {
+    "check": "isolation audit: no solution line in examiner / decoy-writer prompts",
+    "detail": {
+     "calls_checked": [
+      {
+       "files_given": [],
+       "key": "3843cbef9c68",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "4eadbaa41631",
+       "role": "sufficiency_judge"
+      },
+      {
+       "files_given": [],
+       "key": "883c97ed2ce3",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "a34e31c30a5b",
+       "role": "examiner"
+      },
+      {
+       "files_given": [],
+       "key": "b069ace7e56d",
+       "role": "examiner"
+      },
+      {
+       "files_given": [
+        "src/click/core.py"
+       ],
+       "key": "c1b1ac39082d",
+       "role": "decoy_writer"
+      },
+      {
+       "files_given": [],
+       "key": "d06da84b0aa9",
+       "role": "examiner"
+      }
+     ],
+     "ok": true,
+     "solution_lines_probed": 24,
+     "violations": []
+    },
+    "ok": true
+   }
+  ],
+  "passed": true
+ },
+ "sufficiency": {
+  "fair": 42,
+  "judged": 42,
+  "unfair": 0,
+  "unfair_tests": []
+ },
+ "task_id": "click-c-group-command-aliases",
+ "technique_coverage": {
+  "coverage": 1.0,
+  "covered_pairs": 20,
+  "labelled_pairs": 20,
+  "matrix": {
+   "REQ-1": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 4
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-2": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": true,
+     "labelled": true,
+     "tests": 3
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 4
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-3": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 4
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-4": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 3
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-5": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-6": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 3
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-7": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   },
+   "REQ-8": {
+    "boundary values": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "negative / error cases": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "order / permutation": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    },
+    "property": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "state / sequence": {
+     "covered": true,
+     "labelled": true,
+     "tests": 2
+    }
+   },
+   "REQ-9": {
+    "boundary values": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "decision table": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "equivalence partitioning": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "negative / error cases": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "order / permutation": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    },
+    "property": {
+     "covered": true,
+     "labelled": true,
+     "tests": 1
+    },
+    "state / sequence": {
+     "covered": false,
+     "labelled": false,
+     "tests": 0
+    }
+   }
+  },
+  "missing": [],
+  "techniques_used": [
+   "boundary values",
+   "decision table",
+   "equivalence partitioning",
+   "negative / error cases",
+   "order / permutation",
+   "property",
+   "state / sequence"
+  ]
+ },
+ "traceability": {
+  "cases_per_req": {
+   "REQ-1": 7,
+   "REQ-2": 20,
+   "REQ-3": 4,
+   "REQ-4": 5,
+   "REQ-5": 7,
+   "REQ-6": 3,
+   "REQ-7": 5,
+   "REQ-8": 7,
+   "REQ-9": 2
+  },
+  "req_coverage": 1.0,
+  "reqs": 9,
+  "reqs_with_tests": 9,
+  "test_cases": 60,
+  "test_functions": 42,
+  "test_functions_mapped": 42,
+  "test_mapping": 1.0
+ },
+ "verify": {
+  "fail_to_pass": 60,
+  "pass_to_pass": 2434
+ }
+}

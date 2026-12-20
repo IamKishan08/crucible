@@ -1,12 +1,17 @@
-.venv/
+# secrets: API keys live only in environment variables / this untracked file (G13)
+.env
 __pycache__/
 *.pyc
-.env
-work/
-jobs/
 .pytest_cache/
-output/runs/**/junit.xml
-output/runs/**/outcomes.json
-output/runs/**/mutant_tasks/
-output/runs/**/raw/
-*.egg-info/
+# the click clone made by `make setup` (pinned to base_commit) and scratch space for the clean room
+vendor/
+.work/
+
+# sandboxes written by the website's Live mode
+output/live/
+
+# local dev leftovers (not part of the factory output)
+.venv/
+work/
+output/runs/*/harbor/
+output/runs/skeleton/

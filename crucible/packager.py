@@ -1,50 +1,102 @@
-"""Write a verified Draft as a self-contained Harbor 0.25 task directory."""
+"""Write one Harbor task package (G14): instruction.md, task.toml, environment/, solution/, tests/.
+Output is a pure function of its inputs (no timestamps), so REPLAY reproduces it byte for byte."""
+
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
+from string import Template
 
-from jinja2 import Environment, FileSystemLoader
+from . import __version__
+from .config import Config
 
-from . import config as C
-from . import docker_utils as D
-from .generator import Draft
+TEMPLATES = Path(__file__).parent / "templates"
 
 
-def package(d: Draft, dest_root: Path | None = None, difficulty: str = "unknown") -> Path:
-    dest = (dest_root or C.TASKS) / d.task_id
+def _tpl(name: str, **kw) -> str:
+    return Template((TEMPLATES / name).read_text(encoding="utf-8")).substitute(**kw)
+
+
+def _w(path: Path, text: str, executable: bool = False) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    if executable:
+        path.chmod(0o755)
+
+
+def dockerfile(cfg: Config) -> str:
+    d, r = cfg.docker, cfg.repo
+    return _tpl("Dockerfile", repo=r["name"], repo_url=r["url"], base_tag=cfg.base_tag,
+                base_commit=cfg.base_commit, base_image=d["base_image"],
+                apt_packages=" ".join(d["apt_packages"]), build_deps=" ".join(d["build_deps"]),
+                test_deps=" ".join(d["test_deps"]))
+
+
+def _toml_str(s: str) -> str:
+    return json.dumps(s, ensure_ascii=False)  # JSON string escaping is valid TOML basic-string escaping
+
+
+def task_toml(cfg: Config, axis: dict, spec: dict) -> str:
+    r = cfg.repo
+    models = {k: cfg.model(k) for k in ("spec_writer", "engineer", "examiner")}
+    return f"""schema_version = "1.4"
+artifacts = ["/tmp/crucible/agent.patch"]
+
+[task]
+name = {_toml_str("crucible/" + axis["task_id"])}
+version = "1.0.0"
+description = {_toml_str(axis["title"] + ": " + axis["seed"])}
+authors = []
+keywords = ["click", "python", "feature", {_toml_str(axis["kind"].lower())}]
+
+[metadata]
+repo = {_toml_str(r["name"])}
+repo_url = {_toml_str(r["url"])}
+base_tag = {_toml_str(cfg.base_tag)}
+base_commit = {_toml_str(cfg.base_commit)}
+license = {_toml_str(r["license"])}
+axis = {_toml_str(axis["axis"])}
+kind = {_toml_str(axis["kind"])}
+task_type = "feature"
+requirements = {len(spec["reqs"])}
+generator = {_toml_str("crucible " + __version__)}
+models = {{ spec_writer = {_toml_str(models["spec_writer"])}, engineer = {_toml_str(models["engineer"])}, examiner = {_toml_str(models["examiner"])} }}
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+# After the agent phase, snapshot every change the agent made to /app as one binary-safe patch
+# against the base commit; Harbor carries it into the fresh verifier container.
+[[verifier.collect]]
+command = "mkdir -p /tmp/crucible && cd /app && git add -A && git diff --cached --binary {cfg.base_commit} > /tmp/crucible/agent.patch"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1200.0
+os = "linux"
+"""
+
+
+def write(cfg: Config, dest: Path, axis: dict, instruction: str, spec: dict, patch: str,
+          feature_files: dict[str, str], f2p: list[str], p2p: list[str]) -> Path:
     if dest.exists():
         shutil.rmtree(dest)
-    env = Environment(loader=FileSystemLoader(str(C.TEMPLATES)), keep_trailing_newline=True)
-    reqs = [r["id"] for r in d.spec["requirements"]]
-    toml = env.get_template("task.toml.j2").render(
-        task_id=d.task_id, title=d.spec["title"], axis=d.axis, axis_name=d.axis_name,
-        base_tag=C.base_tag(), base_commit=C.base_commit(), requirements=reqs, n_tests=len(d.f2p),
-        generator_model=C.cfg()["models"]["solution"], difficulty=difficulty)
-    C.write(dest / "task.toml", toml)
-    C.write(dest / "instruction.md", fix_fences(d.instruction))
-    C.write(dest / "environment" / "Dockerfile", D.render_dockerfile())
-    (dest / "solution").mkdir(parents=True, exist_ok=True)
-    shutil.copy(C.TEMPLATES / "solution" / "solve.sh", dest / "solution" / "solve.sh")
-    C.write(dest / "solution" / "solution.patch", d.solution_patch)
-    D.stage_tests_dir(dest / "tests", {d.feature_name: d.feature_test}, d.f2p, D.baseline_p2p())
+    _w(dest / "instruction.md", instruction)
+    _w(dest / "task.toml", task_toml(cfg, axis, spec))
+    _w(dest / "environment" / "Dockerfile", dockerfile(cfg))
+    _w(dest / "solution" / "solve.sh", (TEMPLATES / "solve.sh").read_text(encoding="utf-8"), True)
+    _w(dest / "solution" / "solution.patch", patch)
+    _w(dest / "tests" / "test.sh", _tpl("test.sh", base_commit=cfg.base_commit), True)
+    for name in ("grade.py", "crucible_report.py"):
+        _w(dest / "tests" / name, (TEMPLATES / name).read_text(encoding="utf-8"))
+    for name, src in sorted(feature_files.items()):
+        _w(dest / "tests" / "feature" / name, src)
+    _w(dest / "tests" / "fail_to_pass.json", json.dumps(f2p, indent=1) + "\n")
+    _w(dest / "tests" / "pass_to_pass.json", json.dumps(p2p, indent=1) + "\n")
     return dest
-
-
-def fix_fences(md: str) -> str:
-    """Label example blocks correctly: Python snippets fenced as bash become python."""
-    import re
-
-    def repl(m: "re.Match[str]") -> str:
-        body = m.group(1)
-        is_shell = all(ln.startswith("$ ") or not ln.strip() for ln in body.splitlines())
-        return "```" + ("bash" if is_shell else "python") + "\n" + body + "```"
-
-    return re.sub(r"```bash\n(.*?)```", repl, md, flags=re.S)
-
-
-def set_difficulty(task_dir: Path, difficulty: str) -> None:
-    p = task_dir / "task.toml"
-    lines = p.read_text().splitlines()
-    out = [f'difficulty = "{difficulty}"' if ln.startswith("difficulty = ") else ln for ln in lines]
-    C.write(p, "\n".join(out) + "\n")

@@ -1,0 +1,483 @@
+ommandline-False-False] ___________
+
+user_source = 'commandline', password_given = False, expect_error = False
+
+    @pytest.mark.parametrize(
+        "user_source, password_given, expect_error",
+        [
+            ("none", False, False),
+            ("none", True, True),
+            ("default_map", False, False),
+            ("default_map", True, True),
+            ("commandline", False, False),
+            ("commandline", True, False),
+            ("env", False, False),
+            ("env", True, False),
+        ],
+    )
+    def test_req5_source_decision_table(user_source, password_given, expect_error):
+        """REQ-5; technique: decision table"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+___________ test_req5_source_decision_table[commandline-True-False] ____________
+
+user_source = 'commandline', password_given = True, expect_error = False
+
+    @pytest.mark.parametrize(
+        "user_source, password_given, expect_error",
+        [
+            ("none", False, False),
+            ("none", True, True),
+            ("default_map", False, False),
+            ("default_map", True, True),
+            ("commandline", False, False),
+            ("commandline", True, False),
+            ("env", False, False),
+            ("env", True, False),
+        ],
+    )
+    def test_req5_source_decision_table(user_source, password_given, expect_error):
+        """REQ-5; technique: decision table"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+_______________ test_req5_source_decision_table[env-False-False] _______________
+
+user_source = 'env', password_given = False, expect_error = False
+
+    @pytest.mark.parametrize(
+        "user_source, password_given, expect_error",
+        [
+            ("none", False, False),
+            ("none", True, True),
+            ("default_map", False, False),
+            ("default_map", True, True),
+            ("commandline", False, False),
+            ("commandline", True, False),
+            ("env", False, False),
+            ("env", True, False),
+        ],
+    )
+    def test_req5_source_decision_table(user_source, password_given, expect_error):
+        """REQ-5; technique: decision table"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+_______________ test_req5_source_decision_table[env-True-False] ________________
+
+user_source = 'env', password_given = True, expect_error = False
+
+    @pytest.mark.parametrize(
+        "user_source, password_given, expect_error",
+        [
+            ("none", False, False),
+            ("none", True, True),
+            ("default_map", False, False),
+            ("default_map", True, True),
+            ("commandline", False, False),
+            ("commandline", True, False),
+            ("env", False, False),
+            ("env", True, False),
+        ],
+    )
+    def test_req5_source_decision_table(user_source, password_given, expect_error):
+        """REQ-5; technique: decision table"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+__________________ test_req6_standalone_output_and_exit_code ___________________
+
+    def test_req6_standalone_output_and_exit_code():
+        """REQ-6; technique: negative / error cases"""
+>       res = CliRunner().invoke(_demo_cli(), ["--password", "x"])
+                                 ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:543: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+_________________________ test_req6_raises_usage_error _________________________
+
+    def test_req6_raises_usage_error():
+        """REQ-6; technique: negative / error cases"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:553: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+_____________________ test_req7_excludes_violation_output ______________________
+
+    def test_req7_excludes_violation_output():
+        """REQ-7; technique: negative / error cases"""
+>       res = CliRunner().invoke(_demo_cli(), ["--user", "u", "--token", "t", "--password", "p"])
+                                 ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:605: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+________________ test_req8_sequence_of_invocations_independent _________________
+
+    def test_req8_sequence_of_invocations_independent():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:681: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+___________________ test_req8_resilient_parsing_skips_checks ___________________
+
+    def test_req8_resilient_parsing_skips_checks():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:699: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+________ test_req8_processing_errors_and_eager_options_take_precedence _________
+
+    def test_req8_processing_errors_and_eager_options_take_precedence():
+        """REQ-8; technique: state / sequence"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:715: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+_______________ test_req8_constraint_reported_before_extra_args ________________
+
+    def test_req8_constraint_reported_before_extra_args():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:742: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1154: in _validate_option_constraints
+    visit(option)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+option = <Option password>
+
+    def visit(option: Option) -> None:
+        state[id(option)] = 1
+        stack.append(option)
+    
+        for name in getattr(option, "requires", ()):
+            target = by_name[name]
+            target_state = state.get(id(target))
+    
+            if target_state == 2:
+>               idx = next(i for i, o in enumerate(stack) if o is target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               StopIteration
+
+src/click/core.py:1140: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_decorator_pass_through
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_valid_declarations_accepted_in_every_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_sources_equivalence_classes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_auto_envvar_prefix_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_prompt_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[none-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[none-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[commandline-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[commandline-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[env-False-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[env-True-False]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_raises_usage_error
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_violation_output
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_sequence_of_invocations_independent
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_processing_errors_and_eager_options_take_precedence
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_constraint_reported_before_extra_args
+24 failed, 46 passed in 3.16s

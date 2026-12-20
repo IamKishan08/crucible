@@ -1,0 +1,3 @@
+{
+ "tests/test_crucible_click_c_group_prefix_matching.py::test_req7_resilient_ambiguous_no_error": "def test_req7_resilient_ambiguous_no_error():\n        \"\"\"REQ-7; technique: negative / error cases\"\"\"\n        grp = _make([\"start\", \"status\", \"stop\"])\n        ctx = _ctx(grp, resilient_parsing=True)\n>       assert grp.resolve_command(ctx, [\"st\", \"x\", \"y\"]) == (None, None, [\"x\", \"y\"])\nE       AssertionError: assert (None, None, ['y']) == (None, None, ['x', 'y'])\nE         \nE         At index 2 diff: ['y'] != ['x', 'y']\nE         Use -v to get more diff\n\ntests/test_crucible_click_c_group_prefix_matching.py:474: AssertionError"
+}

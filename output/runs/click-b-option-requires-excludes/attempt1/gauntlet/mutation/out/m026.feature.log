@@ -1,0 +1,125 @@
+.......F...F..........................................................   [100%]
+=================================== FAILURES ===================================
+____________ test_req2_shared_name_first_declared_provides_display _____________
+
+    def test_req2_shared_name_first_declared_provides_display():
+        """REQ-2; technique: equivalence partitioning"""
+        with pytest.raises(ValueError) as exc:
+>           click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["x"], excludes=["x"]),
+                    click.Option(["--x1", "x"]),
+                    click.Option(["--x2", "x"]),
+                ],
+            )
+
+tests/test_crucible_click_b_option_requires_excludes.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command c>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+                    raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+    
+            for name in requires:
+                if name in excludes:
+                    pass
+                    raise ValueError(
+                        f"Option '{display}' cannot both require and exclude"
+>                       f" option '{target}'."
+                                    ^^^^^^
+                    )
+E                   NameError: name 'target' is not defined
+
+src/click/core.py:1125: NameError
+______________________ test_req3_both_require_and_exclude ______________________
+
+    def test_req3_both_require_and_exclude():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+>           click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"], excludes=["b"]),
+                    click.Option(["--b"]),
+                ],
+            )
+
+tests/test_crucible_click_b_option_requires_excludes.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command c>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+                    raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+    
+            for name in requires:
+                if name in excludes:
+                    pass
+                    raise ValueError(
+                        f"Option '{display}' cannot both require and exclude"
+>                       f" option '{target}'."
+                                    ^^^^^^
+                    )
+E                   NameError: name 'target' is not defined
+
+src/click/core.py:1125: NameError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_first_declared_provides_display
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_both_require_and_exclude
+2 failed, 68 passed in 0.57s

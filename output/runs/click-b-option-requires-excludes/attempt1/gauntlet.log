@@ -1,0 +1,61 @@
+[15:40:12] click-b-option-requires-excludes: gauntlet round 0
+[15:40:16]   static: PASS []
+[15:40:59]   novelty: PASS introduced={'click.core.Option.requires': True, 'click.core.Option.excludes': True, 'click.core.Option.__init__:requires': True, 'click.core.Option.__init__:excludes': True}
+[15:40:59]   traceability: 9/9 REQs, 34/34 tests mapped
+[15:40:59]   technique coverage: 17/17 missing=[]
+[15:41:43]   sufficiency: 34/34 fair
+[15:43:18]   decoys: misread requirement->accepted, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[15:50:42]   mutation: 88/98 killed, 2 equivalent, kill rate 0.9167 (threshold 0.85), survivors [('m012', 'equivalent'), ('m044', 'real gap'), ('m045', 'equivalent'), ('m055', 'real gap'), ('m082', 'real gap'), ('m083', 'real gap'), ('m084', 'real gap'), ('m085', 'real gap'), ('m086', 'unspecified'), ('m087', 'unspecified')]
+[15:50:42] click-b-option-requires-excludes: repair round 1: {"REQ-8": ["a wrong implementation passed every test (reward 1.0). Its flaw: For each declaring option, the `excludes` entries are checked before the `requires` entries. When one option violates both, the \"cannot be used together\" message is reported instead of the \"requires\" message.", "a behaviour change went undetected; a test must check: This is the early return in the runtime check. It most likely covers the case 'No checks run when ctx.resilient_parsing is True', and replacing it with pass would make resilient parsing enforce constraints."], "REQ-4": ["a behaviour change went undetec
+[15:50:49]   blame -> tests: The failures are all mutations or wrong implementations that passed the hidden tests. The spec is precise on each point (secondary_opts fallback, stack popping in the cycle slice, requires-before-excl
+[15:54:08] click-b-option-requires-excludes: docker verify
+[15:54:39]   verify ok=True {'feature': 75, 'fail_to_pass': 75, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[15:54:39] click-b-option-requires-excludes: package
+[15:54:41] click-b-option-requires-excludes: gauntlet round 1
+[15:54:46]   static: PASS []
+[15:55:30]   novelty: PASS introduced={'click.core.Option.requires': True, 'click.core.Option.excludes': True, 'click.core.Option.__init__:requires': True, 'click.core.Option.__init__:excludes': True}
+[15:55:30]   traceability: 9/9 REQs, 42/42 tests mapped
+[15:55:30]   technique coverage: 17/17 missing=[]
+[15:56:17]   sufficiency: 42/42 fair
+[15:57:00]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[16:05:28]   mutation: 92/98 killed, 4 equivalent, kill rate 0.9787 (threshold 0.85), survivors [('m012', 'equivalent'), ('m044', 'real gap'), ('m045', 'equivalent'), ('m055', 'real gap'), ('m086', 'equivalent'), ('m087', 'equivalent')]
+[16:05:28] click-b-option-requires-excludes: repair round 2: {"REQ-4": ["a behaviour change went undetected; a test must check: Without the stack pop, finished options stay on the DFS stack. The cycle message is 'the stack slice from the option that was revisited down to the current option', so it would list extra finished options. For example, if a requires b and c, b requires nothing, and c requires a, the message should be '--a' -> '--c' -> '--a' but would also include '--b'."], "REQ-8": ["a behaviour change went undetected; a test must check: This is most likely the early return of the runtime constraint check, guarding resilient parsing and command
+[16:05:32]   blame -> tests: The spec and reference solution are consistent. The failure summary describes mutations that went undetected, which means the hidden tests are too weak. They do not cover DFS stack unwinding for the c
+[16:07:22] click-b-option-requires-excludes: docker verify
+[16:07:52]   verify ok=False {'feature': 64, 'fail_to_pass': 63, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature']
+[16:07:52] click-b-option-requires-excludes: repair round 3: {"general": ["1 feature tests already pass without the feature"]}
+[16:07:59]   blame -> tests: The requirement document is specific and self-consistent, and nothing suggests the reference solution is wrong. One hidden feature test passes on a baseline with no requires/excludes support, so it do
+[16:10:15] click-b-option-requires-excludes: docker verify
+[16:10:38]   verify ok=True {'feature': 70, 'fail_to_pass': 70, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[16:10:38] click-b-option-requires-excludes: package
+[16:10:39] click-b-option-requires-excludes: gauntlet round 3
+[16:10:44]   static: PASS []
+[16:11:13]   novelty: PASS introduced={'click.core.Option.requires': True, 'click.core.Option.excludes': True, 'click.core.Option.__init__:requires': True, 'click.core.Option.__init__:excludes': True}
+[16:11:13]   traceability: 9/9 REQs, 43/43 tests mapped
+[16:11:13]   technique coverage: 17/17 missing=[]
+[16:11:54]   sufficiency: 43/43 fair
+[16:12:22]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[16:18:42]   mutation: 88/98 killed, 2 equivalent, kill rate 0.9167 (threshold 0.85), survivors [('m012', 'equivalent'), ('m044', 'real gap'), ('m045', 'equivalent'), ('m055', 'real gap'), ('m082', 'real gap'), ('m083', 'real gap'), ('m084', 'real gap'), ('m085', 'real gap'), ('m086', 'unspecified'), ('m087', 'unspecified')]
+[16:18:42] click-b-option-requires-excludes: harbor nop
+[16:19:54]   nop rewards=[0.0]
+[16:19:54] click-b-option-requires-excludes: harbor oracle x3
+[16:22:01]   oracle rewards=[1.0, 1.0, 1.0]
+[16:22:01] click-b-option-requires-excludes: harbor cross-check of 2 mutants
+[16:24:50]   cross-check: [('m001', 0.8142857142857143, True), ('m012', 1.0, True)]
+[16:24:52] click-b-option-requires-excludes: REJECTED (failed gates: ['mutation']); moved to output/rejected/click-b-option-requires-excludes
+{
+ "task": "click-b-option-requires-excludes",
+ "shipped": false,
+ "gates": {
+  "static": true,
+  "matrix": true,
+  "flakiness": true,
+  "mutation": false,
+  "decoys": true,
+  "novelty": true,
+  "traceability": true,
+  "sufficiency": true,
+  "diversity": true,
+  "technique_coverage": true
+ }
+}

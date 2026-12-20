@@ -1,0 +1,154 @@
+...F............................................F..F......F............. [ 80%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+________________________________ test_req1_repr ________________________________
+
+    def test_req1_repr():
+        """REQ-1; technique: equivalence partitioning"""
+        assert repr(click.Duration()) == "Duration"
+        assert (
+            repr(click.Duration(min=td(minutes=1), max=td(hours=2)))
+            == "<Duration 1m<=x<=2h>"
+        )
+>       assert repr(click.Duration(min=td(minutes=1))) == "<Duration x>=1m>"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:716: in __repr__
+    return f"<Duration {self._describe_range()}>"
+                        ^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:667: in _describe_range
+    return f"{_format_duration(self.min)}<=x<={_format_duration(self.max)}"
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    def _format_duration(value: timedelta) -> str:
+        """Format a timedelta in the canonical ``1d2h3m4s`` form."""
+>       remaining = value.days * 86400 + value.seconds
+                    ^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'days'
+
+src/click/types.py:608: AttributeError
+__________________________ test_req5_boundary_values ___________________________
+
+    def test_req5_boundary_values():
+        """REQ-5; technique: boundary values"""
+        lo = click.Duration(min=td(minutes=1))
+        assert lo.convert("60s", None, None) == td(seconds=60)
+        assert lo.convert("1m", None, None) == td(minutes=1)
+        assert lo.convert("61s", None, None) == td(seconds=61)
+>       assert _msg(lo, "59s") == "59s is not in the range x>=1m."
+               ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+src/click/types.py:704: in convert
+    value=_format_duration(rv), range=self._describe_range()
+                                      ^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:667: in _describe_range
+    return f"{_format_duration(self.min)}<=x<={_format_duration(self.max)}"
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    def _format_duration(value: timedelta) -> str:
+        """Format a timedelta in the canonical ``1d2h3m4s`` form."""
+>       remaining = value.days * 86400 + value.seconds
+                    ^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'days'
+
+src/click/types.py:608: AttributeError
+_____ test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.] _____
+
+kwargs = {'min': datetime.timedelta(seconds=60)}, text = '30s'
+error = '30s is not in the range x>=1m.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+src/click/types.py:704: in convert
+    value=_format_duration(rv), range=self._describe_range()
+                                      ^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:667: in _describe_range
+    return f"{_format_duration(self.min)}<=x<={_format_duration(self.max)}"
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    def _format_duration(value: timedelta) -> str:
+        """Format a timedelta in the canonical ``1d2h3m4s`` form."""
+>       remaining = value.days * 86400 + value.seconds
+                    ^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'days'
+
+src/click/types.py:608: AttributeError
+________________ test_req6_range_description_and_format_classes ________________
+
+    def test_req6_range_description_and_format_classes():
+        """REQ-6; technique: equivalence partitioning"""
+>       assert repr(click.Duration(min=td(seconds=5400))) == "<Duration x>=1h30m>"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:716: in __repr__
+    return f"<Duration {self._describe_range()}>"
+                        ^^^^^^^^^^^^^^^^^^^^^^
+src/click/types.py:667: in _describe_range
+    return f"{_format_duration(self.min)}<=x<={_format_duration(self.max)}"
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = None
+
+    def _format_duration(value: timedelta) -> str:
+        """Format a timedelta in the canonical ``1d2h3m4s`` form."""
+>       remaining = value.days * 86400 + value.seconds
+                    ^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'days'
+
+src/click/types.py:608: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr - At...
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req6_range_description_and_format_classes
+4 failed, 86 passed in 0.23s

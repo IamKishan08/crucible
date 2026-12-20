@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/mutation/xcheck/m002/task"
+    },
+    "trial_name": "task__UGEoGux",
+    "trials_dir": "/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/output/runs/click-e-result-launch-log/gauntlet/mutation/xcheck/m002/harbor/xcheck-m002",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cdb9c8ff-c838-4dcc-917e-e966ac0ac685"
+}

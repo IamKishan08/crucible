@@ -1,0 +1,74 @@
+[17:00:54] === axis A: click-a-duration-paramtype
+[17:00:54] click-a-duration-paramtype: spec
+[17:02:02]   9 requirements, 0 technique models
+[17:02:02] click-a-duration-paramtype: solution (engineer sees instruction.md + repo only)
+[17:02:24]   patch: 161 lines
+[17:02:24] click-a-duration-paramtype: tests (examiner sees instruction.md + API signatures only)
+[17:03:35]   1 feature test modules
+[17:03:35] click-a-duration-paramtype: docker verify
+[17:03:48]   verify ok=True {'feature': 90, 'fail_to_pass': 90, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:03:48] click-a-duration-paramtype: package
+[17:03:48] click-a-duration-paramtype: gauntlet round 0
+[17:03:50]   static: PASS []
+[17:04:16]   novelty: PASS introduced={'click.Duration': True, 'click.types.Duration': True}
+[17:04:17]   traceability: 9/9 REQs, 24/24 tests mapped
+[17:04:17]   technique coverage: 21/21 missing=[]
+[17:04:36]   sufficiency: 24/24 fair
+[17:05:27]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[17:08:58]   mutation: 98/99 killed, 1 equivalent, kill rate 1.0 (threshold 0.85), survivors [('m073', 'equivalent')]
+[17:08:58] click-a-duration-paramtype: harbor nop
+[17:10:02]   nop rewards=[0.0]
+[17:10:02] click-a-duration-paramtype: harbor oracle x3
+[17:11:58]   oracle rewards=[1.0, 1.0, 1.0]
+[17:11:58] click-a-duration-paramtype: harbor cross-check of 2 mutants
+[17:14:51]   cross-check: [('m001', 0.28888888888888886, True), ('m073', 1.0, True)]
+[17:14:51] click-a-duration-paramtype: SHIPPED - all 10 gates passed
+[17:14:51] === axis A: click-a-duration-paramtype: shipped
+[17:14:51] === axis C: click-c-group-prefix-matching
+[17:14:51] click-c-group-prefix-matching: spec
+[17:15:52]   8 requirements, 0 technique models
+[17:15:52] click-c-group-prefix-matching: solution (engineer sees instruction.md + repo only)
+[17:16:12]   patch: 71 lines
+[17:16:12] click-c-group-prefix-matching: tests (examiner sees instruction.md + API signatures only)
+[17:17:57]   1 feature test modules
+[17:17:57] click-c-group-prefix-matching: docker verify
+[17:18:10]   verify ok=True {'feature': 49, 'fail_to_pass': 49, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:18:10] click-c-group-prefix-matching: package
+[17:18:12] click-c-group-prefix-matching: gauntlet round 0
+[17:18:17]   static: PASS []
+[17:18:42]   novelty: PASS introduced={'click.core.Group.prefix_matching': True, 'click.core.Group.__init__:prefix_matching': True}
+[17:18:42]   traceability: 8/8 REQs, 35/35 tests mapped
+[17:18:42]   technique coverage: 16/16 missing=[]
+[17:19:21]   sufficiency: 35/35 fair
+[17:20:10]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[17:21:18]   mutation: 29/31 killed, 1 equivalent, kill rate 0.9667 (threshold 0.85), survivors [('m005', 'real gap'), ('m021', 'equivalent')]
+[17:21:18] click-c-group-prefix-matching: repair round 1: {"REQ-4": ["a behaviour change went undetected; a test must check: REQ-4 says prefix lookup is attempted when the lookup token is non-empty and its first character is alphanumeric. The mutant tests the first two characters, so a token like 'd-' or 'db-' with a second non-alphanumeric character is no longer prefix-matched."]}
+[17:21:22]   blame -> tests: The spec is clear: REQ-4 requires only that the first character of the lookup token be alphanumeric. A mutant that also checks the second character passes the hidden tests, so they are too weak. The t
+[17:23:16] click-c-group-prefix-matching: docker verify
+[17:23:28]   verify ok=False {'feature': 42, 'fail_to_pass': 41, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature']
+[17:23:28] click-c-group-prefix-matching: repair round 2: {"general": ["test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_prefix_is_no_such_command already passes without the feature (it must fail at the base commit)"]}
+[17:23:35]   blame -> tests: The requirement document and reference solution are consistent. The test test_req2_default_prefix_is_no_such_command checks only the unchanged default behaviour (a prefix yields NoSuchCommand without 
+[17:25:29] click-c-group-prefix-matching: docker verify
+[17:25:42]   verify ok=False {'feature': 42, 'fail_to_pass': 38, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['3 feature tests already pass without the feature', '1 feature tests fail with the solution']
+[17:25:42] click-c-group-prefix-matching: repair round 3: {"general": ["test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_exact_resolution_unchanged already passes without the feature (it must fail at the base commit)", "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_resolve_command_raises_no_such_command already passes without the feature (it must fail at the base commit)", "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_unique_prefix_still_fails already passes without the feature (it must fail at the base commit)", "test tests/test_crucible_click_c_group_prefix_m
+[17:25:54]   blame -> tests: The requirement document is consistent. The failures point to the hidden tests. Three REQ-2 tests pass at the base commit, so they never touch the new feature and cannot tell a correct implementation 
+[17:28:18] click-c-group-prefix-matching: docker verify
+[17:28:31]   verify ok=False {'feature': 42, 'fail_to_pass': 41, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[17:28:37] click-c-group-prefix-matching: REJECTED (failed gates: ['static', 'matrix', 'flakiness', 'mutation', 'decoys', 'novelty', 'traceability', 'sufficiency', 'technique_coverage']); moved to output/rejected/click-c-group-prefix-matching
+[17:28:37] === axis C: click-c-group-prefix-matching: gauntlet rejected: static, matrix, flakiness, mutation, decoys, novelty, traceability, sufficiency, technique_coverage
+[17:28:55] === axis C: trying backup seed click-c-group-command-aliases
+[17:28:55] click-c-group-command-aliases: spec
+[17:30:17]   9 requirements, 0 technique models
+[17:30:17] click-c-group-command-aliases: solution (engineer sees instruction.md + repo only)
+[17:30:44]   patch: 125 lines
+[17:30:44] click-c-group-command-aliases: tests (examiner sees instruction.md + API signatures only)
+[17:32:47]   1 feature test modules
+[17:32:47] click-c-group-command-aliases: docker verify
+[17:33:00]   verify ok=False {'feature': 57, 'fail_to_pass': 55, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature', '1 feature tests fail with the solution']
+[17:33:00] === axis C: click-c-group-command-aliases: build failed at verify: 1 feature tests already pass without the feature; 1 feature tests fail with the solution
+[17:33:00] === axis D: click-d-command-examples-section
+[17:33:00] click-d-command-examples-section: spec
+[17:34:15]   8 requirements, 0 technique models
+[17:34:15] click-d-command-examples-section: solution (engineer sees instruction.md + repo only)
+[17:34:39]   patch: 123 lines
+[17:34:39] click-d-command-examples-section: tests (examiner sees instruction.md + API signatures only)

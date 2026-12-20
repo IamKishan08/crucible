@@ -1,0 +1,230 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..0faa1a2 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,12 @@
++## Version 8.6.0
++
++Unreleased
++
++- {meth}`CliRunner.invoke` records calls to {func}`click.launch` instead of
++  opening anything. They are available in order as the new
++  {attr}`Result.launches` attribute, as {class}`testing.LaunchCall` tuples of
++  `(url, wait, locate)`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..adbe25c 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -920,6 +920,11 @@ def edit(
+     return None
+ 
+ 
++# If this is set, launch() calls it with (url, wait, locate) and does not
++# open anything. ``CliRunner.invoke`` uses this to record launch calls.
++_launch_recorder: t.Callable[[str, bool, bool], None] | None = None
++
++
+ def launch(url: str, wait: bool = False, locate: bool = False) -> int:
+     """This function launches the given URL (or filename) in the default
+     viewer application for this file type.  If this is an executable, it
+@@ -944,6 +949,10 @@ def launch(url: str, wait: bool = False, locate: bool = False) -> int:
+                    might have weird effects if the URL does not point to
+                    the filesystem.
+     """
++    if _launch_recorder is not None:
++        _launch_recorder(url, wait, locate)
++        return 0
++
+     from ._termui_impl import open_url
+ 
+     return open_url(url, wait=wait, locate=locate)
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..f9c855a 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -228,6 +228,31 @@ def make_input_stream(
+     return io.BytesIO(input)
+ 
+ 
++class LaunchCall(t.NamedTuple):
++    """A call to :func:`click.launch` recorded during :meth:`CliRunner.invoke`.
++
++    .. versionadded:: 8.6
++    """
++
++    url: str
++    wait: bool = False
++    locate: bool = False
++
++
++@contextlib.contextmanager
++def _record_launches(launches: list[LaunchCall]) -> cabc.Generator[None]:
++    old_recorder = termui._launch_recorder
++
++    def record(url: str, wait: bool, locate: bool) -> None:
++        launches.append(LaunchCall(url, wait, locate))
++
++    termui._launch_recorder = record
++    try:
++        yield
++    finally:
++        termui._launch_recorder = old_recorder
++
++
+ class Result:
+     """Holds the captured result of an invoked CLI script.
+ 
+@@ -241,6 +266,11 @@ class Result:
+     :param exception: The exception that happened if one did.
+     :param exc_info: Exception information (exception type, exception instance,
+         traceback type).
++    :param launches: The :func:`click.launch` calls made during the
++        invocation, in order. Nothing is actually opened.
++
++    .. versionadded:: 8.6
++        Added the ``launches`` attribute.
+ 
+     .. versionchanged:: 8.2
+         ``stderr_bytes`` no longer optional, ``output_bytes`` introduced and
+@@ -258,6 +288,7 @@ class Result:
+     exit_code: int
+     exception: BaseException | None
+     exc_info: ExceptionInfo | None
++    launches: list[LaunchCall]
+ 
+     def __init__(
+         self,
+@@ -269,6 +300,7 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        launches: list[LaunchCall] | None = None,
+     ) -> None:
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+@@ -278,6 +310,7 @@ class Result:
+         self.exit_code = exit_code
+         self.exception = exception
+         self.exc_info = exc_info
++        self.launches = list(launches) if launches is not None else []
+ 
+     @property
+     def output(self) -> str:
+@@ -646,6 +679,7 @@ class CliRunner:
+             traceback if available.
+         """
+         exc_info = None
++        launches: list[LaunchCall] = []
+         if catch_exceptions is None:
+             catch_exceptions = self.catch_exceptions
+ 
+@@ -662,7 +696,10 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
+-        with self.isolation(input=input, env=env, color=color) as outstreams:
++        with (
++            self.isolation(input=input, env=env, color=color) as outstreams,
++            _record_launches(launches),
++        ):
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+             # while fd 1/2 are redirected to the capture tmpfile.
+@@ -735,6 +772,7 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            launches=launches,
+         )
+ 
+     @contextlib.contextmanager
+diff --git a/tests/test_testing.py b/tests/test_testing.py
+index 808b0ef..d221999 100644
+--- a/tests/test_testing.py
++++ b/tests/test_testing.py
+@@ -836,3 +836,81 @@ def test_capture_pytest_matrix(
+     # Click output is not leaking into Pytest.
+     assert "inside-stdout" not in captured.out
+     assert "inside-stderr" not in captured.err
++
++
++def test_launch_recorded_during_invoke(monkeypatch):
++    import click
++    from click import termui
++    from click.testing import LaunchCall
++
++    opened = []
++    monkeypatch.setattr(
++        "click._termui_impl.open_url",
++        lambda url, wait=False, locate=False: opened.append(url),
++    )
++
++    from click import launch as bound_launch
++
++    @click.command()
++    def cli():
++        rc = click.launch("https://example.com")
++        click.launch("/tmp/report.txt", locate=True)
++        click.launch("https://example.com", True)
++        termui.launch("x")
++        bound_launch("y", wait=True)
++        click.echo(f"rc={rc}")
++
++    result = CliRunner().invoke(cli)
++    assert result.exit_code == 0
++    assert result.output == "rc=0\n"
++    assert result.launches == [
++        LaunchCall("https://example.com"),
++        LaunchCall("/tmp/report.txt", False, True),
++        LaunchCall("https://example.com", True, False),
++        LaunchCall("x"),
++        LaunchCall("y", True, False),
++    ]
++    assert result.launches[1] == ("/tmp/report.txt", False, True)
++    assert repr(LaunchCall("x")) == "LaunchCall(url='x', wait=False, locate=False)"
++    assert opened == []
++
++
++def test_launch_recorded_on_failure_and_scoped(monkeypatch):
++    import click
++    from click.testing import LaunchCall
++
++    opened = []
++    monkeypatch.setattr(
++        "click._termui_impl.open_url",
++        lambda url, wait=False, locate=False: opened.append(url),
++    )
++
++    @click.command()
++    def quiet():
++        click.echo("hi")
++
++    @click.command()
++    def failing():
++        click.launch("a.html", wait=True)
++        raise click.UsageError("nope")
++
++    runner = CliRunner()
++    assert runner.invoke(quiet).launches == []
++    r = runner.invoke(failing)
++    assert r.exit_code == 2
++    assert r.launches == [LaunchCall("a.html", True, False)]
++    assert runner.invoke(failing).launches == [LaunchCall("a.html", True, False)]
++
++    # Outside invoke, launch still delegates to open_url.
++    click.launch("outside")
++    assert opened == ["outside"]
++    with runner.isolation():
++        click.launch("isolated")
++    assert opened == ["outside", "isolated"]
++
++
++def test_result_launches_default():
++    from click.testing import Result
++
++    r = Result(CliRunner(), b"", b"", b"", None, 0, None)
++    assert r.launches == []

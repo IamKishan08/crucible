@@ -1,0 +1,52 @@
+......F..F.....................                                          [100%]
+=================================== FAILURES ===================================
+________________________ test_req2_exact_error_messages ________________________
+
+    def test_req2_exact_error_messages():
+        """REQ-2; technique: negative / error cases"""
+        with pytest.raises(TypeError) as exc:
+            click.Command("x", see_also="log")
+>       assert str(exc.value) == "'see_also' must be a list of command names, not a string."
+E       assert "XX'see_also'...not a string." == "'see_also' m...not a string."
+E         
+E         - 'see_also' must be a list of command names, not a string.
+E         + XX'see_also' must be a list of command names, not a string.
+E         ? ++
+
+tests/test_crucible_click_d_command_see_also_section.py:152: AssertionError
+___________________________ test_req2_decision_table ___________________________
+
+    def test_req2_decision_table():
+        """REQ-2; technique: decision table"""
+        str_msg = "'see_also' must be a list of command names, not a string."
+        int_msg = "'see_also' entries must be strings, got int."
+        empty_msg = "'see_also' entries must not be empty."
+        table = [
+            ("log", TypeError, str_msg),
+            ("", TypeError, str_msg),
+            (["a"], None, None),
+            ([3], TypeError, int_msg),
+            ([""], ValueError, empty_msg),
+            (["", 3], ValueError, empty_msg),
+            ([3, ""], TypeError, int_msg),
+            (["a", "b"], None, None),
+        ]
+        for value, exc_type, msg in table:
+            if exc_type is None:
+                click.Command("x", see_also=value)
+            else:
+                with pytest.raises(exc_type) as exc:
+                    click.Command("x", see_also=value)
+                assert type(exc.value) is exc_type
+>               assert str(exc.value) == msg
+E               assert "XX'see_also'...not a string." == "'see_also' m...not a string."
+E                 
+E                 - 'see_also' must be a list of command names, not a string.
+E                 + XX'see_also' must be a list of command names, not a string.
+E                 ? ++
+
+tests/test_crucible_click_d_command_see_also_section.py:212: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_exact_error_messages
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req2_decision_table
+2 failed, 29 passed in 0.37s

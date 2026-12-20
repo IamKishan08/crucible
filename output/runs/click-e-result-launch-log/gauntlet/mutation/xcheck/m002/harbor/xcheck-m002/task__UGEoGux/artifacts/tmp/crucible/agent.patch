@@ -1,0 +1,122 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..f6ebd18 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -944,11 +944,19 @@ def launch(url: str, wait: bool = False, locate: bool = False) -> int:
+                    might have weird effects if the URL does not point to
+                    the filesystem.
+     """
++    if not (_launch is not None):
++        return _launch(url, wait, locate)
++
+     from ._termui_impl import open_url
+ 
+     return open_url(url, wait=wait, locate=locate)
+ 
+ 
++# If this is provided, launch() calls into this instead of opening
++# anything.  This is used by ``CliRunner.invoke`` to record launches.
++_launch: t.Callable[[str, bool, bool], int] | None = None
++
++
+ # If this is provided, getchar() calls into this instead.  This is used
+ # for unittesting purposes.
+ _getchar: t.Callable[[bool], str] | None = None
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..47519e9 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -208,6 +208,38 @@ class _NamedTextIOWrapper(io.TextIOWrapper):
+         return self._mode
+ 
+ 
++class LaunchCall(t.NamedTuple):
++    """A call to :func:`click.launch` recorded during
++    :meth:`CliRunner.invoke`.
++
++    :param url: The URL or filename passed to ``launch``.
++    :param wait: The ``wait`` argument passed to ``launch``.
++    :param locate: The ``locate`` argument passed to ``launch``.
++    """
++
++    url: str
++    wait: bool = False
++    locate: bool = False
++
++
++@contextlib.contextmanager
++def _intercept_launch(launches: list[LaunchCall]) -> cabc.Generator[None]:
++    """Record calls to :func:`click.launch` into ``launches`` instead of
++    opening anything.
++    """
++
++    def record(url: str, wait: bool, locate: bool) -> int:
++        launches.append(LaunchCall(url, wait, locate))
++        return 0
++
++    old_launch = termui._launch
++    termui._launch = record
++    try:
++        yield
++    finally:
++        termui._launch = old_launch
++
++
+ def make_input_stream(
+     input: str | bytes | t.IO[t.Any] | None, charset: str
+ ) -> t.BinaryIO:
+@@ -241,6 +273,8 @@ class Result:
+     :param exception: The exception that happened if one did.
+     :param exc_info: Exception information (exception type, exception instance,
+         traceback type).
++    :param launches: The calls to :func:`click.launch` recorded during the
++        invocation, in call order.
+ 
+     .. versionchanged:: 8.2
+         ``stderr_bytes`` no longer optional, ``output_bytes`` introduced and
+@@ -258,6 +292,7 @@ class Result:
+     exit_code: int
+     exception: BaseException | None
+     exc_info: ExceptionInfo | None
++    launches: list[LaunchCall]
+ 
+     def __init__(
+         self,
+@@ -269,6 +304,7 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        launches: list[LaunchCall] | None = None,
+     ) -> None:
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+@@ -278,6 +314,7 @@ class Result:
+         self.exit_code = exit_code
+         self.exception = exception
+         self.exc_info = exc_info
++        self.launches = list(launches) if launches is not None else []
+ 
+     @property
+     def output(self) -> str:
+@@ -662,7 +699,12 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
+-        with self.isolation(input=input, env=env, color=color) as outstreams:
++        launches: list[LaunchCall] = []
++
++        with (
++            _intercept_launch(launches),
++            self.isolation(input=input, env=env, color=color) as outstreams,
++        ):
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+             # while fd 1/2 are redirected to the capture tmpfile.
+@@ -735,6 +777,7 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            launches=launches,
+         )
+ 
+     @contextlib.contextmanager

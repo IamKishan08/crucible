@@ -1,0 +1,20 @@
+{
+ "m005": {
+  "id": "m005",
+  "probe": "{\"demo: python demo.py st\": [2, \"\", \"Usage: demo.py [OPTIONS] COMMAND [ARGS]...\\nTry 'demo.py --help' for help.\\n\\nError: Ambiguous command 'st'. Could be: start, status, stop.\\n\"], \"demo: python demo.py star\": [0, \"starting\\n\", \"\"], \"demo: python demo.py stat\": [0, \"all good\\n\", \"\"]}\n",
+  "probe_exit": 0,
+  "probe_stderr": ""
+ },
+ "m021": {
+  "id": "m021",
+  "probe": "{\"demo: python demo.py st\": [2, \"\", \"Usage: demo.py [OPTIONS] COMMAND [ARGS]...\\nTry 'demo.py --help' for help.\\n\\nError: Ambiguous command 'st'. Could be: start, status, stop.\\n\"], \"demo: python demo.py star\": [0, \"starting\\n\", \"\"], \"demo: python demo.py stat\": [0, \"all good\\n\", \"\"]}\n",
+  "probe_exit": 0,
+  "probe_stderr": ""
+ },
+ "solution": {
+  "id": "solution",
+  "probe": "{\"demo: python demo.py st\": [2, \"\", \"Usage: demo.py [OPTIONS] COMMAND [ARGS]...\\nTry 'demo.py --help' for help.\\n\\nError: Ambiguous command 'st'. Could be: start, status, stop.\\n\"], \"demo: python demo.py star\": [0, \"starting\\n\", \"\"], \"demo: python demo.py stat\": [0, \"all good\\n\", \"\"]}\n",
+  "probe_exit": 0,
+  "probe_stderr": ""
+ }
+}

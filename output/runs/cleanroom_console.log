@@ -1,0 +1,292 @@
+python -m crucible cleanroom
+[16:47:05] cleanroom: note: 3 uncommitted change(s) in the working tree; the clean room uses commit dc7f8084372a
+[16:48:02] cleanroom: fresh clone of dc7f8084372a into .work/cleanroom/crucible
+[17:01:47] cleanroom: /usr/local/bin/python -m crucible plan  (log: plan.log)
+Plan for pallets/click @ 8.5.1 (cf19179e8e2fd54c601378cec9e0d21bb12b6fb1)
+Upstream main checked: 656c391b60c93f2cb052967f7e9c66a8d678900d (fetched 2026-12-18T18:31:59Z)
+
+[A] New value type              click-a-duration-paramtype             NOVEL (2 items, 0 conflicts, 0 keyword hits) using primary
+[B] Cross-option constraint     click-b-option-requires-excludes       NOVEL (4 items, 0 conflicts, 0 keyword hits) using primary
+[C] Flag-gated behaviour change click-c-group-prefix-matching          NOVEL (2 items, 0 conflicts, 2 keyword hits) using primary
+[D] Help rendering              click-d-command-examples-section       NOVEL (2 items, 0 conflicts, 2 keyword hits) using primary
+[E] Stateful testing utility    click-e-result-prompts-log             NOVEL (2 items, 0 conflicts, 0 keyword hits) using primary
+
+all novel: True   distinct axes: True
+[17:01:48] cleanroom: /usr/local/bin/python -m crucible all  (log: all.log)
+[17:01:49] === axis A: click-a-duration-paramtype
+[17:01:49] click-a-duration-paramtype: spec
+[17:01:50]   9 requirements, 0 technique models
+[17:01:50] click-a-duration-paramtype: solution (engineer sees instruction.md + repo only)
+[17:01:51]   patch: 161 lines
+[17:01:51] click-a-duration-paramtype: tests (examiner sees instruction.md + API signatures only)
+[17:01:51]   1 feature test modules
+[17:01:51] click-a-duration-paramtype: docker verify
+[17:02:02]   verify ok=True {'feature': 90, 'fail_to_pass': 90, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:02:02] click-a-duration-paramtype: package
+[17:02:02] click-a-duration-paramtype: gauntlet round 0
+[17:02:05]   static: PASS []
+[17:02:10]   novelty: PASS introduced={'click.Duration': True, 'click.types.Duration': True}
+[17:02:10]   traceability: 9/9 REQs, 24/24 tests mapped
+[17:02:10]   technique coverage: 21/21 missing=[]
+[17:02:10]   sufficiency: 24/24 fair
+[17:02:28]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[17:04:30]   mutation: 98/99 killed, 1 equivalent, kill rate 1.0 (threshold 0.85), survivors [('m073', 'equivalent')]
+[17:04:30] click-a-duration-paramtype: harbor nop
+[17:07:15]   nop rewards=[0.0]
+[17:07:15] click-a-duration-paramtype: harbor oracle x3
+[17:10:25]   oracle rewards=[1.0, 1.0, 1.0]
+[17:10:25] click-a-duration-paramtype: harbor cross-check of 2 mutants
+[17:18:30]   cross-check: [('m001', 0.28888888888888886, True), ('m073', 1.0, True)]
+[17:18:31] click-a-duration-paramtype: SHIPPED - all 10 gates passed
+[17:18:31] === axis A: click-a-duration-paramtype: shipped
+[17:18:31] === axis B: click-b-option-requires-excludes
+[17:18:31] click-b-option-requires-excludes: spec
+[17:18:31]   9 requirements, 1 technique models
+[17:18:31] click-b-option-requires-excludes: solution (engineer sees instruction.md + repo only)
+[17:18:34]   solution attempt 1 rejected: ['the package no longer imports after your edits:\nTraceback (most recent call last):\n  File "<string>", line 1, in <module>\n  File "<repo>/src/click/__init__.py", line 10, in <module>\n    from .core import Argument as Argument\n  File "<repo>/src/click/core.py", line 157, in <module>\n    ParameterSource.COMMANDLINE,\n    ^^^^^^^^^^^^^^^\nNameError: name \'ParameterSource\' is not defined']
+[17:18:37]   patch: 204 lines
+[17:18:37] click-b-option-requires-excludes: tests (examiner sees instruction.md + API signatures only)
+[17:18:37]   2 feature test modules
+[17:18:37] click-b-option-requires-excludes: docker verify
+[17:18:51]   verify ok=True {'feature': 44, 'fail_to_pass': 44, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:18:51] click-b-option-requires-excludes: package
+[17:18:53] click-b-option-requires-excludes: gauntlet round 0
+[17:18:57]   static: PASS []
+[17:19:12]   novelty: PASS introduced={'click.core.Option.requires': True, 'click.core.Option.excludes': True, 'click.core.Option.__init__:requires': True, 'click.core.Option.__init__:excludes': True}
+[17:19:12]   traceability: 9/9 REQs, 34/34 tests mapped
+[17:19:13]   technique coverage: 17/17 missing=[]
+[17:19:13]   sufficiency: 34/34 fair
+[17:19:38]   decoys: misread requirement->accepted, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[17:23:50]   mutation: 79/89 killed, 3 equivalent, kill rate 0.9186 (threshold 0.85), survivors [('m008', 'equivalent'), ('m040', 'real gap'), ('m041', 'equivalent'), ('m051', 'equivalent'), ('m073', 'real gap'), ('m074', 'real gap'), ('m075', 'real gap'), ('m076', 'real gap'), ('m077', 'unspecified'), ('m078', 'unspecified')]
+[17:23:50] click-b-option-requires-excludes: repair round 1: {"REQ-8": ["a wrong implementation passed every test (reward 1.0). Its flaw: For each declaring option, the `excludes` entries are checked before the `requires` entries. When one option violates both, the \"cannot be used together\" message is reported instead of the \"requires\" message."], "REQ-4": ["a behaviour change went undetected; a test must check: The cycle message must list the stack slice from the revisited option to the current option. Without the pop, finished options stay on the stack and appear in the message. For example, a requires [b, c], c requires a, and b has no requiremen
+[17:23:50]   blame -> tests: The spec is clear on REQ-2, REQ-4 and REQ-8, and the reference solution is not reported as wrong. The failures are mutants that passed because the hidden tests do not cover these cases. The tests need
+[17:23:51] click-b-option-requires-excludes: docker verify
+[17:24:04]   verify ok=False {'feature': 49, 'fail_to_pass': 48, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[17:24:04] click-b-option-requires-excludes: repair round 2: {"general": ["test tests/test_crucible_click_b_option_requires_excludes.py::test_req9_unused_feature_behaves_normally fails with the reference solution: def test_req9_unused_feature_behaves_normally():\n        \"\"\"REQ-9; technique: property\"\"\"\n        rng = random.Random(1234)\n        r = CliRunner()\n        assert not hasattr(click, \"requires\")\n        assert not hasattr(click, \"excludes\")\n        for _ in range(100):\n            n = rng.randint(1, "]}
+[17:24:04]   blame -> tests: The failing test is the REQ-9 property test, and it fails against the reference solution. REQ-9 is clear: with no `requires` or `excludes`, behaviour is unchanged from stock click. The reference solut
+[17:24:05] click-b-option-requires-excludes: docker verify
+[17:24:20]   verify ok=True {'feature': 101, 'fail_to_pass': 101, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:24:20] click-b-option-requires-excludes: package
+[17:24:21] click-b-option-requires-excludes: gauntlet round 2
+[17:24:32]   static: PASS []
+[17:24:52]   novelty: PASS introduced={'click.core.Option.requires': True, 'click.core.Option.excludes': True, 'click.core.Option.__init__:requires': True, 'click.core.Option.__init__:excludes': True}
+[17:24:52]   traceability: 9/9 REQs, 54/54 tests mapped
+[17:24:52]   technique coverage: 17/17 missing=[]
+[17:24:53]   sufficiency: 54/54 fair
+[17:25:17]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[17:30:03]   mutation: 84/89 killed, 5 equivalent, kill rate 1.0 (threshold 0.85), survivors [('m008', 'equivalent'), ('m041', 'equivalent'), ('m051', 'equivalent'), ('m077', 'equivalent'), ('m078', 'equivalent')]
+[17:30:03] click-b-option-requires-excludes: harbor nop
+[17:33:48]   nop rewards=[0.0]
+[17:33:48] click-b-option-requires-excludes: harbor oracle x3
+[17:37:33]   oracle rewards=[1.0, 1.0, 1.0]
+[17:37:33] click-b-option-requires-excludes: harbor cross-check of 2 mutants
+[17:46:12]   cross-check: [('m001', 0.8613861386138614, True), ('m008', 1.0, True)]
+[17:46:12] click-b-option-requires-excludes: SHIPPED - all 10 gates passed
+[17:46:12] === axis B: click-b-option-requires-excludes: shipped
+[17:46:12] === axis C: click-c-group-prefix-matching
+[17:46:12] click-c-group-prefix-matching: spec
+[17:46:14]   8 requirements, 0 technique models
+[17:46:14] click-c-group-prefix-matching: solution (engineer sees instruction.md + repo only)
+[17:46:17]   patch: 71 lines
+[17:46:17] click-c-group-prefix-matching: tests (examiner sees instruction.md + API signatures only)
+[17:46:17]   1 feature test modules
+[17:46:17] click-c-group-prefix-matching: docker verify
+[17:46:29]   verify ok=True {'feature': 49, 'fail_to_pass': 49, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:46:29] click-c-group-prefix-matching: package
+[17:46:30] click-c-group-prefix-matching: gauntlet round 0
+[17:46:37]   static: PASS []
+[17:46:43]   novelty: PASS introduced={'click.core.Group.prefix_matching': True, 'click.core.Group.__init__:prefix_matching': True}
+[17:46:43]   traceability: 8/8 REQs, 35/35 tests mapped
+[17:46:43]   technique coverage: 16/16 missing=[]
+[17:46:44]   sufficiency: 35/35 fair
+[17:47:04]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[17:48:14]   mutation: 29/31 killed, 1 equivalent, kill rate 0.9667 (threshold 0.85), survivors [('m005', 'real gap'), ('m021', 'equivalent')]
+[17:48:14] click-c-group-prefix-matching: repair round 1: {"REQ-4": ["a behaviour change went undetected; a test must check: REQ-4 says prefix lookup is attempted when the lookup token is non-empty and its first character is alphanumeric. The mutant tests the first two characters, so a token like 'd-' or 'db-' with a second non-alphanumeric character is no longer prefix-matched."]}
+[17:48:15]   blame -> tests: The spec is clear: REQ-4 requires only that the first character of the lookup token be alphanumeric. A mutant that also checks the second character passes the hidden tests, so they are too weak. The t
+[17:48:15] click-c-group-prefix-matching: docker verify
+[17:48:27]   verify ok=False {'feature': 42, 'fail_to_pass': 41, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature']
+[17:48:27] click-c-group-prefix-matching: repair round 2: {"general": ["test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_prefix_is_no_such_command already passes without the feature (it must fail at the base commit)"]}
+[17:48:27]   blame -> tests: The requirement document and reference solution are consistent. The test test_req2_default_prefix_is_no_such_command checks only the unchanged default behaviour (a prefix yields NoSuchCommand without 
+[17:48:27] click-c-group-prefix-matching: docker verify
+[17:48:40]   verify ok=False {'feature': 42, 'fail_to_pass': 38, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['3 feature tests already pass without the feature', '1 feature tests fail with the solution']
+[17:48:40] click-c-group-prefix-matching: repair round 3: {"general": ["test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_exact_resolution_unchanged already passes without the feature (it must fail at the base commit)", "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_resolve_command_raises_no_such_command already passes without the feature (it must fail at the base commit)", "test tests/test_crucible_click_c_group_prefix_matching.py::test_req2_default_unique_prefix_still_fails already passes without the feature (it must fail at the base commit)", "test tests/test_crucible_click_c_group_prefix_m
+[17:48:40]   blame -> tests: The requirement document is consistent. The failures point to the hidden tests. Three REQ-2 tests pass at the base commit, so they never touch the new feature and cannot tell a correct implementation 
+[17:48:41] click-c-group-prefix-matching: docker verify
+[17:48:53]   verify ok=False {'feature': 42, 'fail_to_pass': 41, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[17:48:58] click-c-group-prefix-matching: REJECTED (failed gates: ['static', 'matrix', 'flakiness', 'mutation', 'decoys', 'novelty', 'traceability', 'sufficiency', 'technique_coverage']); moved to output/rejected/click-c-group-prefix-matching
+[17:48:58] === axis C: click-c-group-prefix-matching: gauntlet rejected: static, matrix, flakiness, mutation, decoys, novelty, traceability, sufficiency, technique_coverage
+[17:48:58] === axis C: trying backup seed click-c-group-command-aliases
+[17:48:58] click-c-group-command-aliases: spec
+[17:49:00]   9 requirements, 0 technique models
+[17:49:00] click-c-group-command-aliases: solution (engineer sees instruction.md + repo only)
+[17:54:29]   patch: 125 lines
+[17:54:29] click-c-group-command-aliases: tests (examiner sees instruction.md + API signatures only)
+[17:54:29]   1 feature test modules
+[17:54:29] click-c-group-command-aliases: docker verify
+[17:54:57]   verify ok=False {'feature': 57, 'fail_to_pass': 55, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature', '1 feature tests fail with the solution']
+[17:54:57] click-c-group-command-aliases: verify repair round 1: blame -> tests: The spec is precise, and the two failures point at the tests rather than the document or the solution. The REQ-9 no-alias test passes at the base commit, so it can't tell a correct implementation from
+[17:54:57] click-c-group-command-aliases: docker verify
+[17:55:16]   verify ok=False {'feature': 80, 'fail_to_pass': 79, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[17:55:16] click-c-group-command-aliases: verify repair round 2: blame -> tests: The failing test is test_req5_short_help_limit_accounts_for_alias_width, and it fails against the reference solution. The document says only that the short-help width limit is computed from the first-
+[17:55:17] click-c-group-command-aliases: docker verify
+[17:55:37]   verify ok=False {'feature': 61, 'fail_to_pass': 60, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[17:55:37] click-c-group-command-aliases: verify repair round 3: blame -> tests: The failing case expects `  list (ls)    List all items.\n`, with four spaces after `list (ls)`. The four spaces look copied from the no-alias case. There, the column is padded to the width of the lon
+[17:55:38] click-c-group-command-aliases: docker verify
+[17:55:57]   verify ok=True {'feature': 48, 'fail_to_pass': 48, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:55:57] click-c-group-command-aliases: package
+[17:55:59] click-c-group-command-aliases: gauntlet round 0
+[17:56:09]   static: PASS []
+[17:56:31]   novelty: PASS introduced={'click.core.Group.command_aliases': True, 'click.core.Group.__init__:command_aliases': True}
+[17:56:31]   traceability: 9/9 REQs, 37/37 tests mapped
+[17:56:31]   technique coverage: 20/20 missing=[]
+[17:56:32]   sufficiency: 37/37 fair
+[17:57:09]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[17:58:45] === axis C: click-c-group-command-aliases: error: CacheMiss('REPLAY=1 cache miss: role=survivor_judge model=claude-sonnet-5-5 key=43212233e1c901bcfd6282cd048ad36eca9eb8c124db6cc7ac08be829e951c42 (expected cache/llm/43/43212233e1c901bcfd6282cd048ad36eca9eb8c124db6cc7ac08be829e951c42.json)')
+[17:58:45] === axis D: click-d-command-examples-section
+[17:58:45] click-d-command-examples-section: spec
+[17:58:46]   8 requirements, 0 technique models
+[17:58:46] click-d-command-examples-section: solution (engineer sees instruction.md + repo only)
+[17:58:49]   patch: 123 lines
+[17:58:49] click-d-command-examples-section: tests (examiner sees instruction.md + API signatures only)
+[17:58:50]   1 feature test modules
+[17:58:50] click-d-command-examples-section: docker verify
+[17:59:08]   verify ok=False {'feature': 58, 'fail_to_pass': 57, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests fail with the solution']
+[17:59:08] === axis D: click-d-command-examples-section: error: CacheMiss('REPLAY=1 cache miss: role=repair_blame model=claude-sonnet-5-5 key=90c348117c431115522d5064d5af45c56beeb3ca2662dbb649f1b43c89833477 (expected cache/llm/90/90c348117c431115522d5064d5af45c56beeb3ca2662dbb649f1b43c89833477.json)')
+Traceback (most recent call last):
+  File "/run/deskto
+[17:59:08] === axis D: trying backup seed click-d-command-see-also-section
+[17:59:09] click-d-command-see-also-section: spec
+[17:59:10]   7 requirements, 0 technique models
+[17:59:10] click-d-command-see-also-section: solution (engineer sees instruction.md + repo only)
+[17:59:13]   patch: 107 lines
+[17:59:13] click-d-command-see-also-section: tests (examiner sees instruction.md + API signatures only)
+[17:59:13]   1 feature test modules
+[17:59:13] click-d-command-see-also-section: docker verify
+[17:59:31]   verify ok=True {'feature': 31, 'fail_to_pass': 31, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[17:59:31] click-d-command-see-also-section: package
+[17:59:33] click-d-command-see-also-section: gauntlet round 0
+[17:59:38]   static: PASS []
+[17:59:45]   novelty: PASS introduced={'click.core.Command.see_also': True, 'click.core.Command.__init__:see_also': True}
+[17:59:46]   traceability: 7/7 REQs, 31/31 tests mapped
+[17:59:46]   technique coverage: 18/18 missing=[]
+[17:59:46]   sufficiency: 31/31 fair
+[18:00:20]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[18:01:27]   mutation: 37/37 killed, 0 equivalent, kill rate 1.0 (threshold 0.85), survivors []
+[18:01:27] click-d-command-see-also-section: harbor nop
+[18:03:19]   nop rewards=[0.0]
+[18:03:19] click-d-command-see-also-section: harbor oracle x3
+[18:06:55]   oracle rewards=[1.0, 1.0, 1.0]
+[18:06:55] click-d-command-see-also-section: harbor cross-check of 2 mutants
+[18:16:14]   cross-check: [('m001', 0.0, True), ('m002', 0.9032258064516129, True)]
+[18:16:16] click-d-command-see-also-section: SHIPPED - all 10 gates passed
+[18:16:16] === axis D: click-d-command-see-also-section: shipped
+[18:16:16] === axis E: click-e-result-prompts-log
+[18:16:16] click-e-result-prompts-log: spec
+[18:16:17]   7 requirements, 0 technique models
+[18:16:17] click-e-result-prompts-log: solution (engineer sees instruction.md + repo only)
+[18:16:19]   solution attempt 1 rejected: ["search block for src/click/testing.py matched 0 times (must be exactly 1); first line: 'finally:'"]
+[18:16:21]   patch: 311 lines
+[18:16:21] click-e-result-prompts-log: tests (examiner sees instruction.md + API signatures only)
+[18:16:22]   1 feature test modules
+[18:16:22] click-e-result-prompts-log: docker verify
+[18:16:40]   verify ok=False {'feature': 44, 'fail_to_pass': 40, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['3 feature tests already pass without the feature', '1 feature tests fail with the solution']
+[18:16:41] === axis E: click-e-result-prompts-log: error: CacheMiss('REPLAY=1 cache miss: role=repair_blame model=claude-sonnet-5-5 key=7c4db711288a7a2ef66778ec323b015419b20f120d004766d9122d84ffc45edd (expected cache/llm/7c/7c4db711288a7a2ef66778ec323b015419b20f120d004766d9122d84ffc45edd.json)')
+Traceback (most recent call last):
+  File "/run/deskto
+[18:16:41] === axis E: trying backup seed click-e-result-launch-log
+[18:16:41] click-e-result-launch-log: spec
+[18:16:43]   8 requirements, 0 technique models
+[18:16:43] click-e-result-launch-log: solution (engineer sees instruction.md + repo only)
+[18:16:45]   patch: 122 lines
+[18:16:45] click-e-result-launch-log: tests (examiner sees instruction.md + API signatures only)
+[18:16:45]   1 feature test modules
+[18:16:45] click-e-result-launch-log: docker verify
+[18:17:03]   verify ok=False {'feature': 50, 'fail_to_pass': 49, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature']
+[18:17:03] click-e-result-launch-log: verify repair round 1: blame -> tests: test_req8_isolation_does_not_intercept checks that using CliRunner.isolation() directly leaves click.launch un-intercepted. That is also the behaviour at the base commit, so the test passes without th
+[18:17:04] click-e-result-launch-log: docker verify
+[18:17:22]   verify ok=False {'feature': 28, 'fail_to_pass': 27, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=['1 feature tests already pass without the feature']
+[18:17:22] click-e-result-launch-log: verify repair round 2: blame -> tests: The failing test only checks that click.launch outside invoke still delegates to open_url, which is unchanged behaviour and so passes at the base commit. The spec (REQ-8) and the solution are fine. Th
+[18:17:23] click-e-result-launch-log: docker verify
+[18:17:41]   verify ok=True {'feature': 24, 'fail_to_pass': 24, 'pass_to_pass': 2434, 'existing_at_base': 2459} problems=[]
+[18:17:41] click-e-result-launch-log: package
+[18:17:42] click-e-result-launch-log: gauntlet round 0
+[18:17:51]   static: PASS []
+[18:18:04]   novelty: PASS introduced={'click.testing.Result.launches': True, 'click.testing.Result.__init__:launches': True}
+[18:18:04]   traceability: 8/8 REQs, 24/24 tests mapped
+[18:18:04]   technique coverage: 17/17 missing=[]
+[18:18:05]   sufficiency: 24/24 fair
+[18:18:40]   decoys: misread requirement->rejected_right_reason, missed edge case->rejected_right_reason, happy path only->rejected_right_reason
+[18:19:19]   mutation: 15/15 killed, 0 equivalent, kill rate 1.0 (threshold 0.85), survivors []
+[18:19:19] click-e-result-launch-log: harbor nop
+[18:22:55]   nop rewards=[0.0]
+[18:22:55] click-e-result-launch-log: harbor oracle x3
+[18:27:16]   oracle rewards=[1.0, 1.0, 1.0]
+[18:27:16] click-e-result-launch-log: harbor cross-check of 2 mutants
+[18:35:21]   cross-check: [('m001', 0.25, True), ('m002', 0.25, True)]
+[18:35:23] click-e-result-launch-log: SHIPPED - all 10 gates passed
+[18:35:23] === axis E: click-e-result-launch-log: shipped
+{
+ "A": [
+  {
+   "task_id": "click-a-duration-paramtype",
+   "shipped": true,
+   "detail": "shipped"
+  }
+ ],
+ "B": [
+  {
+   "task_id": "click-b-option-requires-excludes",
+   "shipped": true,
+   "detail": "shipped"
+  }
+ ],
+ "C": [
+  {
+   "task_id": "click-c-group-prefix-matching",
+   "shipped": false,
+   "detail": "gauntlet rejected: static, matrix, flakiness, mutation, decoys, novelty, traceability, sufficiency, technique_coverage"
+  },
+  {
+   "task_id": "click-c-group-command-aliases",
+   "shipped": false,
+   "detail": "error: CacheMiss('REPLAY=1 cache miss: role=survivor_judge model=claude-sonnet-5-5 key=43212233e1c901bcfd6282cd048ad36eca9eb8c124db6cc7ac08be829e951c42 (expected cache/llm/43/43212233e1c901bcfd6282cd048ad36eca9eb8c124db6cc7ac08be829e951c42.json)')"
+  }
+ ],
+ "D": [
+  {
+   "task_id": "click-d-command-examples-section",
+   "shipped": false,
+   "detail": "error: CacheMiss('REPLAY=1 cache miss: role=repair_blame model=claude-sonnet-5-5 key=90c348117c431115522d5064d5af45c56beeb3ca2662dbb649f1b43c89833477 (expected cache/llm/90/90c348117c431115522d5064d5af45c56beeb3ca2662dbb649f1b43c89833477.json)')\nTraceback (most recent call last):\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/factory.py\", line 69, in run_all\n    ok, why = attempt(cfg, task_id)\n              ^^^^^^^^^^^^^^^^^^^^^\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/factory.py\", line 30, in attempt\n    build_task(cfg, task_id, matrix=False)\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/pipeline.py\", line 228, in build_task\n    decision = repair.blame_text(llm, spec.instruction, {\"general\": details})\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/repair.py\", line 68, in blame_text\n    res = llm.call(\"repair_blame\", prompt, max_tokens=4000)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/llm.py\", line 172, in call\n    raise CacheMiss(f\"REPLAY=1 cache miss: role={role} model={model} key={key} \"\ncrucible.llm.CacheMiss: REPLAY=1 cache miss: role=repair_blame model=claude-sonnet-5-5 key=90c348117c431115522d5064d5af45c56beeb3ca2662dbb649f1b43c89833477 (expected cache/llm/90/90c348117c431115522d5064d5af45c56beeb3ca2662dbb649f1b43c89833477.json)\n"
+  },
+  {
+   "task_id": "click-d-command-see-also-section",
+   "shipped": true,
+   "detail": "shipped"
+  }
+ ],
+ "E": [
+  {
+   "task_id": "click-e-result-prompts-log",
+   "shipped": false,
+   "detail": "error: CacheMiss('REPLAY=1 cache miss: role=repair_blame model=claude-sonnet-5-5 key=7c4db711288a7a2ef66778ec323b015419b20f120d004766d9122d84ffc45edd (expected cache/llm/7c/7c4db711288a7a2ef66778ec323b015419b20f120d004766d9122d84ffc45edd.json)')\nTraceback (most recent call last):\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/factory.py\", line 69, in run_all\n    ok, why = attempt(cfg, task_id)\n              ^^^^^^^^^^^^^^^^^^^^^\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/factory.py\", line 30, in attempt\n    build_task(cfg, task_id, matrix=False)\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/pipeline.py\", line 228, in build_task\n    decision = repair.blame_text(llm, spec.instruction, {\"general\": details})\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/repair.py\", line 68, in blame_text\n    res = llm.call(\"repair_blame\", prompt, max_tokens=4000)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/run/desktop/mnt/host/c/DATAS/Hackathon/crucible/.work/cleanroom/crucible/crucible/llm.py\", line 172, in call\n    raise CacheMiss(f\"REPLAY=1 cache miss: role={role} model={model} key={key} \"\ncrucible.llm.CacheMiss: REPLAY=1 cache miss: role=repair_blame model=claude-sonnet-5-5 key=7c4db711288a7a2ef66778ec323b015419b20f120d004766d9122d84ffc45edd (expected cache/llm/7c/7c4db711288a7a2ef66778ec323b015419b20f120d004766d9122d84ffc45edd.json)\n"
+  },
+  {
+   "task_id": "click-e-result-launch-log",
+   "shipped": true,
+   "detail": "shipped"
+  }
+ ]
+}
+[18:35:25] cleanroom: click-a-duration-paramtype: byte-identical (11 files)
+[18:35:30] cleanroom: click-b-option-requires-excludes: byte-identical (12 files)
+[18:35:34] cleanroom: click-c-group-command-aliases: 2 file(s) differ (11 files)
+[18:35:39] cleanroom: click-d-command-see-also-section: byte-identical (11 files)
+[18:35:43] cleanroom: click-e-result-launch-log: byte-identical (11 files)
+[18:35:43] cleanroom: LLM calls: 0 live, 64 served from the replay cache
+[18:44:26] cleanroom: click-a-duration-paramtype: nop=0.0 oracle=1.0 PASS
+[18:54:08] cleanroom: click-b-option-requires-excludes: nop=0.0 oracle=1.0 PASS
+[19:03:23] cleanroom: click-c-group-command-aliases: nop=0.0 oracle=1.0 PASS
+[19:12:51] cleanroom: click-d-command-see-also-section: nop=0.0 oracle=1.0 PASS
+[19:20:41] cleanroom: click-e-result-launch-log: nop=0.0 oracle=1.0 PASS
+[19:20:41] cleanroom: byte-identical 4/5 · matrix 5/5 · live LLM calls 0 · FAIL (152.6 min) -> output/runs/cleanroom/cleanroom.json
+make: *** [Makefile:23: cleanroom] Error 1

@@ -1,0 +1,226 @@
+{
+ "fair": 31,
+ "judged": 31,
+ "passed": true,
+ "unfair": 0,
+ "unfair_tests": [],
+ "verdicts": [
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "accepts a new keyword parameter `see_also: collections.abc.Iterable[str] | None = None`... This attribute is always a new `list[str]`: It is `[]` when the parameter is `None` or omitted",
+   "test": "test_req1_accepts_iterable_kinds",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "Entries are stored verbatim. They are not stripped or normalised.",
+   "test": "test_req1_entries_stored_verbatim",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "Because `click.Group` and `click.CommandCollection` forward extra keyword arguments to `Command`, they also accept it. The decorators ... accept `see_also=` and pass it through to the class.",
+   "test": "test_req1_decorators_and_subclasses_pass_through",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "This attribute is always a new `list[str]`",
+   "test": "test_req1_attribute_is_new_list",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "Otherwise it contains the given names in their original order, with later duplicates removed and the first occurrence kept.",
+   "test": "test_req1_boundary_sizes_and_dedup",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-1",
+   "source": "contains the given names in their original order, with later duplicates removed and the first occurrence kept",
+   "test": "test_req1_order_permutation",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "raise `TypeError` with the message `'see_also' must be a list of command names, not a string.` ... Example 4: validation errors.",
+   "test": "test_req2_exact_error_messages",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "`<typename>` is `type(entry).__name__`.",
+   "test": "test_req2_typename_in_message",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "The decorators ... accept `see_also=` and pass it through to the class. The value is validated in `__init__`.",
+   "test": "test_req2_decorator_raises",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "Checks run in this order, and the first failure raises: 1. If `see_also` is a `str`... 2. Entries are then checked one by one",
+   "test": "test_req2_decision_table",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-2",
+   "source": "Entries are then checked one by one, in iteration order. Validation stops at the first offending entry.",
+   "test": "test_req2_first_offending_entry_wins_in_any_order",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "`Command.format_help` calls the following methods in this order: format_usage, format_help_text, format_arguments, format_options, format_see_also, format_epilog",
+   "test": "test_req3_format_help_call_order",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "The value is stored on the instance as the public attribute `see_also`; help rendering per REQ-4/5",
+   "test": "test_req3_repeated_help_render_stable",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "The \"See also:\" section therefore appears after \"Commands:\" and before the epilog.",
+   "test": "test_req3_group_section_after_commands_before_epilog",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "Example 3: the \"See also:\" section is placed before the epilog.",
+   "test": "test_req3_example3_before_epilog",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-3",
+   "source": "`Command` gains a public method `format_see_also(self, ctx, formatter)` that writes the section... Names are indented by 2 spaces.",
+   "test": "test_req3_format_see_also_direct_call",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Example 1 expected output",
+   "test": "test_req4_example1_exact_output",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Example 2 expected output; \"A row with an empty description is just the indented name, with no trailing spaces.\"",
+   "test": "test_req4_example2_name_only_rows",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "Descriptions are aligned in a column 2 spaces after the longest name. When `see_also` is empty, nothing at all is written",
+   "test": "test_req4_boundary_empty_one_many",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "When `see_also` is empty, nothing at all is written: no heading and no blank line.",
+   "test": "test_req4_empty_writes_nothing",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-4",
+   "source": "one row `(name, description)` per entry, in the order of the `see_also` attribute.",
+   "test": "test_req4_rows_follow_attribute_order",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "If `ctx.parent` is not `None` and `ctx.parent.command` is an instance of `click.Group`, look the name up... In all other cases the description is the empty string",
+   "test": "test_req5_decision_table",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "uses `short_help` if set, and otherwise is derived from `help`; includes the `(DEPRECATED)` label; is empty for a sibling with no help. Hidden siblings are still resolved and shown. A name equal to the command's own name resolves to the command itself.",
+   "test": "test_req5_description_kinds",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "The lookup is exact. `token_normalize_func` is not applied. Only the immediate parent group is consulted. Grandparent groups are never searched.",
+   "test": "test_req5_only_immediate_parent_and_exact_lookup",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "`ctx.parent.command` is an instance of `click.Group` ... look the name up with `ctx.parent.command.get_command(ctx.parent, name)`; CommandCollection is a Group subclass",
+   "test": "test_req5_command_collection_parent_resolves",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-5",
+   "source": "`limit = formatter.width - 6 - max(len(n) for n in see_also)`, the same rule used for the \"Commands:\" listing.",
+   "test": "test_req5_limit_boundary",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "It does not change parsing, invocation, exit codes, usage lines, error messages, shell completion, or the \"Commands:\" listing of the parent group. `Command.to_info_dict` is unchanged",
+   "test": "test_req6_property_behaviour_unchanged",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "Names in `see_also` do not need to exist. No error is raised for unknown names, either at construction or at render time.",
+   "test": "test_req6_unknown_names_raise_no_error",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-6",
+   "source": "It does not change parsing, invocation, exit codes, usage lines, error messages",
+   "test": "test_req6_error_messages_and_exit_codes_unchanged",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "When `see_also` is not given, or is empty, the help output and all other behaviour of every command and group stays byte-for-byte identical",
+   "test": "test_req7_property_help_identical_when_unused",
+   "verdict": "fair"
+  },
+  {
+   "reason": "",
+   "req": "REQ-7",
+   "source": "It is `[]` when the parameter is `None` or omitted, or when an empty iterable is given. ... byte-for-byte identical",
+   "test": "test_req7_boundary_empty_values",
+   "verdict": "fair"
+  }
+ ]
+}

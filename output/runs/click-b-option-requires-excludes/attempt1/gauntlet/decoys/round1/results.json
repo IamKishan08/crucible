@@ -1,0 +1,61 @@
+{
+ "decoy0": {
+  "failure_details": {
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req8_reported_violation_independent_of_token_order": "def test_req8_reported_violation_independent_of_token_order():\n        \"\"\"REQ-8; technique: order / permutation\"\"\"\n    \n        @click.command()\n        @click.option(\"--a\", requires=\"x\", excludes=\"y\")\n        @click.option(\"--b\", excludes=\"a\")\n        @click.option(\"--x\")\n        @click.option(\"--y\")\n        def cli(a, b, x, y):\n            click.echo(\"ok\")\n    \n        tokens = [[\"--a\", \"1\"], [\"--b\", \"2\"], [\"--y\", \"3\"]]\n        for perm in itertools.permutations(tokens):\n            args = [t for pair in perm for t in pair]\n            res = CliRunner().invoke(cli, args)\n            assert r"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req8_reported_violation_independent_of_token_order"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9857142857142858,
+   "reward_below_1": true
+  },
+  "id": "decoy0",
+  "outcomes_count": 2529
+ },
+ "decoy1": {
+  "failure_details": {
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_boundary_sizes": "def test_req1_boundary_sizes():\n        \"\"\"REQ-1; technique: boundary values\"\"\"\n        # empty\n        assert click.Option([\"--a\"], requires=[]).requires == ()\n        assert click.Option([\"--a\"], excludes=[]).excludes == ()\n        assert click.Option([\"--a\"], requires=()).requires == ()\n        assert click.Option([\"--a\"], excludes=()).excludes == ()\n        # one\n        assert click.Option([\"--a\"], requires=[\"b\"]).requires == (\"b\",)\n        assert click.Option([\"--a\"], excludes=[\"b\"]).excludes == (\"b\",)\n        # many, order kept\n        many = [f\"n{i}\" for i in range(20)]\n        assert ",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_normalization_equivalence_classes": "def test_req1_normalization_equivalence_classes():\n        \"\"\"REQ-1; technique: equivalence partitioning\"\"\"\n        # None / omitted\n        assert click.Option([\"--a\"]).requires == ()\n        assert click.Option([\"--a\"]).excludes == ()\n        assert click.Option([\"--a\"], requires=None).requires == ()\n        assert click.Option([\"--a\"], excludes=None).excludes == ()\n        # single string\n        assert click.Option([\"--a\"], requires=\"x\").requires == (\"x\",)\n        assert click.Option([\"--a\"], excludes=\"x\").excludes == (\"x\",)\n        # list with duplicates\n>       assert click.Option([\"--a\""
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_boundary_sizes",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req1_normalization_equivalence_classes"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9714285714285714,
+   "reward_below_1": true
+  },
+  "id": "decoy1",
+  "outcomes_count": 2529
+ },
+ "decoy2": {
+  "failure_details": {
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles": "def test_req4_boundaries_chains_diamonds_and_long_cycles():\n        \"\"\"REQ-4; technique: boundary values\"\"\"\n        # no edges\n        click.Command(\"c\", params=[click.Option([\"--a\"])])\n        # single edge\n        click.Command(\n            \"c\", params=[click.Option([\"--a\"], requires=\"b\"), click.Option([\"--b\"])]\n        )\n        # chain a -> b -> c\n        click.Command(\n            \"c\",\n            params=[\n                click.Option([\"--a\"], requires=\"b\"),\n                click.Option([\"--b\"], requires=\"c\"),\n                click.Option([\"--c\"]),\n            ],\n        )\n        # diamo",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names": "def test_req4_cycle_via_decorator_uses_display_names():\n        \"\"\"REQ-4; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as exc:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:359: Failed",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle": "def test_req4_tail_into_cycle():\n        \"\"\"REQ-4; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as exc:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:331: Failed",
+   "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle": "def test_req4_two_cycle():\n        \"\"\"REQ-4; technique: negative / error cases\"\"\"\n>       with pytest.raises(ValueError) as exc:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntests/test_crucible_click_b_option_requires_excludes.py:318: Failed"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle",
+    "tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9428571428571428,
+   "reward_below_1": true
+  },
+  "id": "decoy2",
+  "outcomes_count": 2529
+ }
+}

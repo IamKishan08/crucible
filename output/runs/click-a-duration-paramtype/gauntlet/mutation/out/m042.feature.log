@@ -1,0 +1,37 @@
+........................................................................ [ 80%]
+F.................                                                       [100%]
+=================================== FAILURES ===================================
+__________________________ test_req7_boundary_values ___________________________
+
+    def test_req7_boundary_values():
+        """REQ-7; technique: boundary values"""
+        # zero and min == max are allowed
+>       click.Duration(min=td(0), max=td(0))
+
+tests/test_crucible_click_a_duration_paramtype.py:365: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Duration' object has no attribute 'min'") raised in repr()] Duration object at 0x78b228748da0>
+min = datetime.timedelta(0), max = datetime.timedelta(0)
+
+    def __init__(
+        self, min: timedelta | None = None, max: timedelta | None = None
+    ) -> None:
+        for bound in (min, max):
+            if bound is not None and not isinstance(bound, timedelta):
+                raise TypeError("Duration bounds must be datetime.timedelta or None.")
+    
+        for bound in (min, max):
+            if bound is not None and (
+                bound < timedelta(0) or bound.microseconds != 0
+            ):
+                raise ValueError("Duration bounds must be non-negative whole seconds.")
+    
+        if min is not None and max is not None and (min >= max):
+>           raise ValueError("min must not be greater than max.")
+E           ValueError: min must not be greater than max.
+
+src/click/types.py:651: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+1 failed, 89 passed in 0.20s

@@ -1,0 +1,63 @@
+{
+ "decoy0": {
+  "failure_details": {
+   "tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values": "def test_req5_boundary_values():\n        \"\"\"REQ-5; technique: boundary values\"\"\"\n        lo = click.Duration(min=td(minutes=1))\n        assert lo.convert(\"60s\", None, None) == td(seconds=60)\n        assert lo.convert(\"1m\", None, None) == td(minutes=1)\n        assert lo.convert(\"61s\", None, None) == td(seconds=61)\n        assert _msg(lo, \"59s\") == \"59s is not in the range x>=1m.\"\n    \n        hi = click.Duration(max=td(hours=1))\n        assert hi.convert(\"3600s\", None, None) == td(hours=1)\n        assert hi.convert(\"3599s\", None, None) == td(seconds=3599)\n>       assert _msg(hi, \"3601s\") == \"1h",
+   "tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages": "def test_req5_out_of_range_exact_messages():\n        \"\"\"REQ-5; technique: negative / error cases\"\"\"\n        r = click.Duration(min=td(minutes=1), max=td(hours=2))\n        with pytest.raises(click.BadParameter) as excinfo:\n            r.convert(\"30s\", None, None)\n        assert excinfo.value.message == \"30s is not in the range 1m<=x<=2h.\"\n        hi = click.Duration(max=td(hours=1))\n>       assert _msg(hi, \"90m\") == \"1h30m is not in the range x<=1h.\"\nE       AssertionError: assert '90m is not i... range x<=1h.' == '1h30m is not... range x<=1h.'\nE         \nE         - 1h30m is not in the range x",
+   "tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values": "def test_req7_boundary_values():\n        \"\"\"REQ-7; technique: boundary values\"\"\"\n        # zero and min == max are allowed\n        click.Duration(min=td(0), max=td(0))\n        d = click.Duration(min=td(hours=1), max=td(hours=1))\n        assert d.convert(\"1h\", None, None) == td(hours=1)\n>       assert _msg(d, \"3599s\") == \"59m59s is not in the range 1h<=x<=1h.\"\nE       AssertionError: assert '3599s is not...ge 1h<=x<=1h.' == '59m59s is no...ge 1h<=x<=1h.'\nE         \nE         - 59m59s is not in the range 1h<=x<=1h.\nE         ?   --\nE         + 3599s is not in the range 1h<=x<=1h.\nE         ? +\n\n",
+   "tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors": "def test_req9_cli_errors():\n        \"\"\"REQ-9; technique: negative / error cases\"\"\"\n        runner = CliRunner()\n        cli = _timeout_cli()\n        r = runner.invoke(cli, [\"--timeout\", \"1x\"])\n        assert r.exit_code == 2\n        assert \"Error: Invalid value for '--timeout': '1x' is not a valid duration.\" in r.output\n    \n        r = runner.invoke(cli, [], env={\"APP_TIMEOUT\": \"bad\"})\n        assert r.exit_code == 2\n        assert \"'bad' is not a valid duration.\" in r.output\n    \n        bounded = _timeout_cli(max=td(hours=1))\n        r = runner.invoke(bounded, [\"--timeout\", \"90m\"])\n        "
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values",
+    "tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages",
+    "tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values",
+    "tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9555555555555556,
+   "reward_below_1": true
+  },
+  "id": "decoy0",
+  "outcomes_count": 2549
+ },
+ "decoy1": {
+  "failure_details": {
+   "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\\n]": "text = '1h\\n'\n\n    @pytest.mark.parametrize(\n        \"text\",\n        [\n            \"\",\n            \"90\",\n            \"1x\",\n            \"1H\",\n            \"-1h\",\n            \"+1h\",\n            \"1.5h\",\n            \" 1h\",\n            \"1h \",\n            \"1h 30m\",\n            \"1h\\n\",\n            \"\\t1h\",\n            \"1h2h\",\n            \"30m1h\",\n            \"h\",\n            \"1hm\",\n            \"1000000000d\",\n        ],\n    )\n    def test_req3_malformed_classes(text):\n        \"\"\"REQ-3; technique: equivalence partitioning\"\"\"\n>       assert _msg(click.Duration(), text) == f\"{text!r} is not a valid duratio"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\\n]"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9888888888888889,
+   "reward_below_1": true
+  },
+  "id": "decoy1",
+  "outcomes_count": 2549
+ },
+ "decoy2": {
+  "failure_details": {
+   "tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values": "def test_req7_boundary_values():\n        \"\"\"REQ-7; technique: boundary values\"\"\"\n        # zero and min == max are allowed\n        click.Duration(min=td(0), max=td(0))\n        d = click.Duration(min=td(hours=1), max=td(hours=1))\n        assert d.convert(\"1h\", None, None) == td(hours=1)\n        assert _msg(d, \"3599s\") == \"59m59s is not in the range 1h<=x<=1h.\"\n        assert _msg(d, \"3601s\") == \"1h1s is not in the range 1h<=x<=1h.\"\n        with pytest.raises(ValueError) as e:\n            click.Duration(min=td(microseconds=-1))\n        assert str(e.value) == \"Duration bounds must be non-negative",
+   "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs5-ValueError-min must not be greater than max.]": "kwargs = {'max': datetime.timedelta(seconds=3600), 'min': datetime.timedelta(seconds=7200)}\nexc = <class 'ValueError'>, msg = 'min must not be greater than max.'\n\n    @pytest.mark.parametrize(\n        (\"kwargs\", \"exc\", \"msg\"),\n        [\n            (\n                {\"min\": 5, \"max\": td(seconds=-1)},\n                TypeError,\n                \"Duration bounds must be datetime.timedelta or None.\",\n            ),\n            (\n                {\"min\": td(seconds=-1), \"max\": \"x\"},\n                TypeError,\n                \"Duration bounds must be datetime.timedelta or None.\",\n            ),\n     ",
+   "tests/test_crucible_click_a_duration_paramtype.py::test_req7_invalid_bounds_errors": "def test_req7_invalid_bounds_errors():\n        \"\"\"REQ-7; technique: negative / error cases\"\"\"\n        type_msg = \"Duration bounds must be datetime.timedelta or None.\"\n        value_msg = \"Duration bounds must be non-negative whole seconds.\"\n        with pytest.raises(TypeError) as e:\n            click.Duration(min=5)\n        assert str(e.value) == type_msg\n        with pytest.raises(TypeError) as e:\n            click.Duration(max=\"1h\")\n        assert str(e.value) == type_msg\n        with pytest.raises(ValueError) as e:\n            click.Duration(min=td(seconds=-1))\n        assert str(e.value) "
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values",
+    "tests/test_crucible_click_a_duration_paramtype.py::test_req7_check_order_decision_table[kwargs5-ValueError-min must not be greater than max.]",
+    "tests/test_crucible_click_a_duration_paramtype.py::test_req7_invalid_bounds_errors"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9666666666666667,
+   "reward_below_1": true
+  },
+  "id": "decoy2",
+  "outcomes_count": 2549
+ }
+}

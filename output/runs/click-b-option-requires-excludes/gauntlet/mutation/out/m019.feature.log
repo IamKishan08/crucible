@@ -1,0 +1,190 @@
+.....................F.F.FFFF....F...................................... [ 71%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+___________________ test_req3_unknown_name_and_argument_name ___________________
+
+    def test_req3_unknown_name_and_argument_name():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+>           click.Command("c", params=[click.Option(["--a"], requires=["zzz"])])
+
+tests/test_crucible_click_b_option_requires_excludes.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1145: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+>           target = by_name[name]
+                     ^^^^^^^^^^^^^
+E           KeyError: 'zzz'
+
+src/click/core.py:1128: KeyError
+___________________ test_req3_decorators_and_group_validate ____________________
+
+    def test_req3_decorators_and_group_validate():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+    
+>           @click.command()
+             ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1145: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option a>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+>           target = by_name[name]
+                     ^^^^^^^^^^^^^
+E           KeyError: 'zzz'
+
+src/click/core.py:1128: KeyError
+__________________ test_req3_requires_checked_before_excludes __________________
+
+    def test_req3_requires_checked_before_excludes():
+        """REQ-3; technique: order / permutation"""
+        with pytest.raises(ValueError) as e:
+            click.Command("c", params=[click.Option(["--a"], requires=["zzz"], excludes=["a"])])
+>       assert str(e.value) == "Option '--a' refers to unknown option 'zzz'."
+E       assert "Option '--a'...clude itself." == "Option '--a'...option 'zzz'."
+E         
+E         - Option '--a' refers to unknown option 'zzz'.
+E         + Option '--a' cannot require or exclude itself.
+
+tests/test_crucible_click_b_option_requires_excludes.py:269: AssertionError
+____________________ test_req3_listed_order_within_requires ____________________
+
+    def test_req3_listed_order_within_requires():
+        """REQ-3; technique: order / permutation"""
+        with pytest.raises(ValueError) as e:
+            click.Command("c", params=[click.Option(["--a"], requires=["zzz", "a"])])
+>       assert str(e.value) == "Option '--a' refers to unknown option 'zzz'."
+E       assert "Option '--a'...clude itself." == "Option '--a'...option 'zzz'."
+E         
+E         - Option '--a' refers to unknown option 'zzz'.
+E         + Option '--a' cannot require or exclude itself.
+
+tests/test_crucible_click_b_option_requires_excludes.py:279: AssertionError
+_____________________ test_req3_declaration_order_decides ______________________
+
+    def test_req3_declaration_order_decides():
+        """REQ-3; technique: order / permutation"""
+    
+        def x():
+            return click.Option(["--x"], requires=["nope1"])
+    
+        def y():
+            return click.Option(["--y"], requires=["nope2"])
+    
+        with pytest.raises(ValueError) as e:
+>           click.Command("c", params=[x(), y()])
+
+tests/test_crucible_click_b_option_requires_excludes.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+src/click/core.py:1145: in _validate_option_constraints
+    visit(o)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+o = <Option x>
+
+    def visit(o: Option) -> None:
+        state[id(o)] = 1
+        stack.append(o)
+    
+        for name in getattr(o, "requires", ()):
+>           target = by_name[name]
+                     ^^^^^^^^^^^^^
+E           KeyError: 'nope1'
+
+src/click/core.py:1128: KeyError
+____________ test_req3_name_checks_before_overlap_and_overlap_order ____________
+
+    def test_req3_name_checks_before_overlap_and_overlap_order():
+        """REQ-3; technique: order / permutation"""
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"], excludes=["b", "zzz"]),
+                    click.Option(["--b"]),
+                ],
+            )
+>       assert str(e.value) == "Option '--a' refers to unknown option 'zzz'."
+E       assert "Option '--a'...option '--b'." == "Option '--a'...option 'zzz'."
+E         
+E         - Option '--a' refers to unknown option 'zzz'.
+E         + Option '--a' cannot both require and exclude option '--b'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:323: AssertionError
+_______________ test_req4_decorator_order_and_name_checks_first ________________
+
+    def test_req4_decorator_order_and_name_checks_first():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as e:
+    
+            @click.command()
+            @click.option("--a", requires=["b"])
+            @click.option("--b", requires=["a"])
+            def cli1(a, b):
+                pass
+    
+        assert str(e.value) == "Cycle detected in 'requires': '--a' -> '--b' -> '--a'."
+    
+        with pytest.raises(ValueError) as e:
+    
+            @click.command()
+            @click.option("--b", requires=["a"])
+            @click.option("--a", requires=["b"])
+            def cli2(a, b):
+                pass
+    
+        assert str(e.value) == "Cycle detected in 'requires': '--b' -> '--a' -> '--b'."
+    
+        with pytest.raises(ValueError) as e:
+            click.Command(
+                "c",
+                params=[
+                    click.Option(["--a"], requires=["b"]),
+                    click.Option(["--b"], requires=["a"]),
+                    click.Option(["--c"], requires=["zzz"]),
+                ],
+            )
+>       assert str(e.value) == "Option '--c' refers to unknown option 'zzz'."
+E       assert "Cycle detect...-b' -> '--a'." == "Option '--c'...option 'zzz'."
+E         
+E         - Option '--c' refers to unknown option 'zzz'.
+E         + Cycle detected in 'requires': '--a' -> '--b' -> '--a'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:433: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name_and_argument_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_decorators_and_group_validate
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_requires_checked_before_excludes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_listed_order_within_requires
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_declaration_order_decides
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_name_checks_before_overlap_and_overlap_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first
+7 failed, 94 passed in 0.55s

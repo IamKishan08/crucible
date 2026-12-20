@@ -1,0 +1,61 @@
+{
+ "decoy0": {
+  "failure_details": {
+   "tests/test_crucible_click_d_command_see_also_section.py::test_req5_description_kinds": "def test_req5_description_kinds():\n        \"\"\"REQ-5; technique: equivalence partitioning\"\"\"\n    \n        @click.group()\n        def cli():\n            pass\n    \n        @cli.command(see_also=[\"shorth\", \"derived\", \"dep\", \"nohelp\", \"hid\", \"me\"])\n        def me():\n            \"\"\"Me command.\"\"\"\n    \n        @cli.command(short_help=\"Short one.\")\n        def shorth():\n            \"\"\"Long help that is not shown.\"\"\"\n    \n        @cli.command()\n        def derived():\n            \"\"\"Derived text.\"\"\"\n    \n        @cli.command(deprecated=True)\n        def dep():\n            \"\"\"Old thing.\"\"\"\n    \n        @"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_d_command_see_also_section.py::test_req5_description_kinds"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.967741935483871,
+   "reward_below_1": true
+  },
+  "id": "decoy0",
+  "outcomes_count": 2490
+ },
+ "decoy1": {
+  "failure_details": {
+   "tests/test_crucible_click_d_command_see_also_section.py::test_req1_boundary_sizes_and_dedup": "def test_req1_boundary_sizes_and_dedup():\n        \"\"\"REQ-1; technique: boundary values\"\"\"\n        assert click.Command(\"x\", see_also=[]).see_also == []\n        assert click.Command(\"x\", see_also=()).see_also == []\n        assert click.Command(\"x\", see_also=[\"a\"]).see_also == [\"a\"]\n        many = [f\"cmd{i}\" for i in range(50)]\n        assert click.Command(\"x\", see_also=many).see_also == many\n>       assert click.Command(\"x\", see_also=[\"a\", \"a\"]).see_also == [\"a\"]\nE       AssertionError: assert ['a', 'a'] == ['a']\nE         \nE         Left contains one more item: 'a'\nE         Use -v to get more",
+   "tests/test_crucible_click_d_command_see_also_section.py::test_req1_order_permutation": "def test_req1_order_permutation():\n        \"\"\"REQ-1; technique: order / permutation\"\"\"\n        for perm in itertools.permutations([\"a\", \"b\", \"c\"]):\n            assert click.Command(\"x\", see_also=perm).see_also == list(perm)\n        for perm in itertools.permutations([\"a\", \"b\", \"a\", \"c\"]):\n            expected = list(dict.fromkeys(perm))\n>           assert click.Command(\"x\", see_also=perm).see_also == expected\nE           AssertionError: assert ['a', 'b', 'a', 'c'] == ['a', 'b', 'c']\nE             \nE             At index 2 diff: 'a' != 'c'\nE             Left contains one more item: 'c'\nE       ",
+   "tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output": "def test_req4_example1_exact_output():\n        \"\"\"REQ-4; technique: equivalence partitioning\"\"\"\n        cli, status = _vcs([\"log\", \"push\", \"docs\", \"log\"])\n>       assert status.see_also == [\"log\", \"push\", \"docs\"]\nE       AssertionError: assert ['log', 'push', 'docs', 'log'] == ['log', 'push', 'docs']\nE         \nE         Left contains one more item: 'log'\nE         Use -v to get more diff\n\ntests/test_crucible_click_d_command_see_also_section.py:346: AssertionError"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_d_command_see_also_section.py::test_req1_boundary_sizes_and_dedup",
+    "tests/test_crucible_click_d_command_see_also_section.py::test_req1_order_permutation",
+    "tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9032258064516129,
+   "reward_below_1": true
+  },
+  "id": "decoy1",
+  "outcomes_count": 2490
+ },
+ "decoy2": {
+  "failure_details": {
+   "tests/test_crucible_click_d_command_see_also_section.py::test_req2_decision_table": "def test_req2_decision_table():\n        \"\"\"REQ-2; technique: decision table\"\"\"\n        str_msg = \"'see_also' must be a list of command names, not a string.\"\n        int_msg = \"'see_also' entries must be strings, got int.\"\n        empty_msg = \"'see_also' entries must not be empty.\"\n        table = [\n            (\"log\", TypeError, str_msg),\n            (\"\", TypeError, str_msg),\n            ([\"a\"], None, None),\n            ([3], TypeError, int_msg),\n            ([\"\"], ValueError, empty_msg),\n            ([\"\", 3], ValueError, empty_msg),\n            ([3, \"\"], TypeError, int_msg),\n            ([\"a\"",
+   "tests/test_crucible_click_d_command_see_also_section.py::test_req2_decorator_raises": "def test_req2_decorator_raises():\n        \"\"\"REQ-2; technique: negative / error cases\"\"\"\n>       with pytest.raises(TypeError, match=re.escape(\"'see_also' must be a list of command names, not a string.\")):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'TypeError'>\n\ntests/test_crucible_click_d_command_see_also_section.py:173: Failed",
+   "tests/test_crucible_click_d_command_see_also_section.py::test_req2_exact_error_messages": "def test_req2_exact_error_messages():\n        \"\"\"REQ-2; technique: negative / error cases\"\"\"\n>       with pytest.raises(TypeError) as exc:\n             ^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'TypeError'>\n\ntests/test_crucible_click_d_command_see_also_section.py:150: Failed"
+  },
+  "full_exit": 1,
+  "grading": {
+   "feature_failed": [
+    "tests/test_crucible_click_d_command_see_also_section.py::test_req2_decision_table",
+    "tests/test_crucible_click_d_command_see_also_section.py::test_req2_decorator_raises",
+    "tests/test_crucible_click_d_command_see_also_section.py::test_req2_exact_error_messages"
+   ],
+   "regression_failed": [],
+   "regressions_checked": true,
+   "reward": 0.9032258064516129,
+   "reward_below_1": true
+  },
+  "id": "decoy2",
+  "outcomes_count": 2490
+ }
+}

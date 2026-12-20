@@ -1,95 +1,142 @@
-# Crucible variation taxonomy: five orthogonal axes, one shipped task per axis.
-# Each axis requires a different *kind* of change to Click. Seeds are tried in
-# order; a seed is skipped if the novelty check finds it upstream or if it fails
-# the gauntlet after the maximum number of repair rounds.
+# Variation axes (G5). Each axis is a distinct *kind* of change; each has a primary seed and one backup.
+# The pipeline's AI steps write the actual spec, solution and tests from these seeds.
+#
+# novelty: the public surface the seed intends to add. The planner proves each item is absent from
+# click at the base commit AND on upstream main (G8).
+#   symbols:    dotted names that must not exist (module attribute, class or function)
+#   params:     "<module>.<Class>.<method>:<param>" parameters that must not exist
+#   attributes: "<module>.<Class>.<attr>" attributes/properties that must not exist
+#   keywords:   regexes searched in upstream source + CHANGES; hits are reported as warnings to review
+
 axes:
-  - id: A
-    name: New value type (parsing + validation)
-    components: [click.types]
-    kind: Add a new ParamType subclass with its own parsing grammar, bounds and error messages.
-    seeds:
-      - slug: duration-paramtype
-        idea: >-
-          Add `click.Duration` (exported from `click` and defined in `click.types`), a ParamType that parses
-          compact duration strings such as `90s`, `1h30m`, `2d`, `1w2d` into `datetime.timedelta`.
-          Supported units: w, d, h, m, s. Optional `min` / `max` bounds (timedelta), clear error messages
-          for empty strings, unknown units, repeated units, and out-of-range values. A timedelta passed
-          through unchanged. Type name "duration".
-        key_terms: [Duration, timedelta, "class Duration"]
-      - slug: bytesize-paramtype
-        idea: >-
-          Add `click.ByteSize`, a ParamType that parses human sizes such as `512`, `10K`, `1.5MiB`, `2GB`
-          into an int number of bytes, with SI (1000) and IEC (1024) units, optional min/max, clear errors.
-        key_terms: [ByteSize, "class ByteSize"]
-  - id: B
-    name: Cross-parameter constraint (rules between options)
-    components: [click.core.Option, click.core.Command.parse_args]
-    kind: Add declarative relationships between options that are validated after all parameters are processed.
-    seeds:
-      - slug: option-requires-excludes
-        idea: >-
-          Add two new keyword arguments to `click.Option`: `requires` (list of other parameter names that must
-          also be provided when this option is provided) and `excludes` (list of parameter names that must NOT
-          be provided together with this option). "Provided" means the value came from the command line or an
-          environment variable, not from a default. Violations raise `click.UsageError` whose message names both
-          options using their primary command-line flag (e.g. `--user`). Checked after all params are parsed.
-        key_terms: [requires=, excludes=, exclusive_with, mutually_exclusive]
-      - slug: option-group-at-least-one
-        idea: >-
-          Add `@click.require_one_of("a", "b", ...)` decorator: the command fails with a UsageError unless at
-          least one of the named options is provided on the command line or via envvar.
-        key_terms: [require_one_of, at_least_one]
-  - id: C
-    name: Change to existing behaviour behind an opt-in flag
-    components: [click.core.Group, click.core.Group.resolve_command]
-    kind: Modify existing command resolution behaviour, only when a new opt-in flag is enabled.
-    seeds:
-      - slug: group-prefix-matching
-        idea: >-
-          Add an opt-in `prefix_matching: bool = False` parameter to `click.Group` (and therefore to `@click.group`).
-          When enabled, a subcommand can be invoked by any unambiguous prefix of its name (e.g. `cli st` runs
-          `status` if no other command starts with `st`). An exact name match always wins. An ambiguous prefix
-          fails with a UsageError listing the matching command names sorted alphabetically. Default behaviour
-          is unchanged. Nested groups inherit nothing implicitly (each group opts in on its own).
-        key_terms: [prefix_matching, unique prefix, ambiguous]
-      - slug: group-case-insensitive
-        idea: >-
-          Add opt-in `case_insensitive: bool = False` to `click.Group`: subcommand names are matched
-          case-insensitively when enabled; exact-case match wins; default unchanged.
-        key_terms: [case_insensitive]
-  - id: D
-    name: Help / usage rendering
-    components: [click.formatting, click.core.Command.format_help]
-    kind: Add a new section to generated help output with precise formatting rules.
-    seeds:
-      - slug: command-examples-section
-        idea: >-
-          Add an `examples` parameter to `click.Command` (and `@click.command` / `@click.group`): a list of
-          (usage, description) tuples or plain strings. When non-empty, `--help` renders an "Examples:" section
-          after the options section and before the epilog; each example's command line is indented like other
-          sections, and an optional description is shown on the following line indented further and wrapped to
-          the formatter width. The section is omitted entirely when examples is empty or None.
-        key_terms: [examples=, "Examples:", format_examples]
-      - slug: option-help-groups
-        idea: >-
-          Add `help_group="Name"` to click.Option so options are rendered under separate named sections in
-          --help instead of a single "Options:" section, in first-seen order.
-        key_terms: [help_group]
-  - id: E
-    name: Runtime / testing utility (stateful interaction)
-    components: [click.testing.CliRunner, click.testing.Result, click.termui]
-    kind: Capture runtime interaction state during CliRunner.invoke and expose it on the Result.
-    seeds:
-      - slug: result-prompts-log
-        idea: >-
-          Add `Result.prompts` to `click.testing.Result`: a list of the prompt texts shown during
-          `CliRunner.invoke` via `click.prompt` and `click.confirm`, in order, exactly as rendered to the user
-          (including the default value in brackets, the `[y/N]` style suffix for confirm, and the prompt
-          suffix), without the user's typed input. Hidden-input prompts are included. Empty list when no
-          prompts were shown. Repeated prompts (e.g. after an invalid value) appear each time they are shown.
-        key_terms: [prompts, prompt_log]
-      - slug: runner-env-snapshot
-        idea: >-
-          Add `Result.env_changes`: a dict of environment variables that the invoked command set or removed
-          during CliRunner.invoke.
-        key_terms: [env_changes]
+  - axis: A
+    kind: New value type
+    primary:
+      id: click-a-duration-paramtype
+      title: Duration parameter type
+      seed: >-
+        Add a click.Duration parameter type that parses strings such as "1h30m", "90s" and "2d" into
+        datetime.timedelta, with optional min/max bounds and exact error messages for malformed or
+        out-of-range values.
+      target_files: [src/click/types.py, src/click/__init__.py]
+      novelty:
+        symbols: [click.Duration, click.types.Duration]
+        keywords: ['\bDuration\b', 'timedelta']
+    backup:
+      id: click-a-bytesize-paramtype
+      title: Byte-size parameter type
+      seed: >-
+        Add a click.ByteSize parameter type that parses strings such as "512", "10KB" and "1.5GiB" into an
+        integer number of bytes (decimal and binary units), with optional min/max bounds and exact error
+        messages.
+      target_files: [src/click/types.py, src/click/__init__.py]
+      novelty:
+        symbols: [click.ByteSize, click.types.ByteSize]
+        keywords: ['\bByteSize\b', '\bGiB\b']
+
+  - axis: B
+    kind: Cross-option constraint
+    primary:
+      id: click-b-option-requires-excludes
+      title: Option requires / excludes constraints
+      seed: >-
+        Add Option(requires=[...], excludes=[...]). Constraints are checked against parameter sources:
+        only values the user actually supplied (command line, environment variable or prompt) count,
+        never defaults. Violations raise UsageError with exact messages. Cycles among "requires"
+        declarations are detected when the command is defined.
+      target_files: [src/click/core.py]
+      novelty:
+        params: ["click.core.Option.__init__:requires", "click.core.Option.__init__:excludes"]
+        attributes: [click.core.Option.requires, click.core.Option.excludes]
+        keywords: ['mutually.exclusive', '\brequires=', '\bexcludes=']
+    backup:
+      id: click-b-option-required-if
+      title: Conditionally required option
+      seed: >-
+        Add Option(required_if={"other_option": value, ...}): the option becomes required only when the
+        named options were supplied by the user with the given values. Defaults never trigger the rule.
+        Violations raise UsageError with exact messages.
+      target_files: [src/click/core.py]
+      novelty:
+        params: ["click.core.Option.__init__:required_if"]
+        attributes: [click.core.Option.required_if]
+        keywords: ['required_if']
+
+  - axis: C
+    kind: Flag-gated behaviour change
+    primary:
+      id: click-c-group-prefix-matching
+      title: Unambiguous subcommand prefixes
+      seed: >-
+        Add Group(prefix_matching=False). When True, a subcommand may be invoked by any unambiguous
+        prefix of its name; an exact name always wins; an ambiguous prefix raises a UsageError listing
+        the candidate commands in sorted order. Default behaviour is unchanged.
+      target_files: [src/click/core.py]
+      novelty:
+        params: ["click.core.Group.__init__:prefix_matching"]
+        attributes: [click.core.Group.prefix_matching]
+        keywords: ['prefix_match', 'ambiguous']
+    backup:
+      id: click-c-group-command-aliases
+      title: Subcommand aliases
+      seed: >-
+        Add Group(command_aliases={"ls": "list", ...}) so alternative names resolve to registered
+        subcommands, are hidden from the command list but shown next to the real name in --help, and
+        conflicting or dangling aliases are rejected with exact errors.
+      target_files: [src/click/core.py]
+      novelty:
+        params: ["click.core.Group.__init__:command_aliases"]
+        attributes: [click.core.Group.command_aliases]
+        keywords: ['command_aliases', '\baliases\b']
+
+  - axis: D
+    kind: Help rendering
+    primary:
+      id: click-d-command-examples-section
+      title: Examples section in help
+      seed: >-
+        Add Command(examples=[...]) where each example is a command line string or a (command line,
+        description) pair. --help renders an "Examples:" section after the options, using the program
+        name and click's help formatter indentation and wrapping. No section when there are no examples.
+      target_files: [src/click/core.py, src/click/decorators.py]
+      novelty:
+        params: ["click.core.Command.__init__:examples"]
+        attributes: [click.core.Command.examples]
+        keywords: ['Examples:', 'format_examples']
+    backup:
+      id: click-d-command-see-also-section
+      title: See-also section in help
+      seed: >-
+        Add Command(see_also=[...]) naming related commands; --help renders a "See also:" section listing
+        them, resolving sibling subcommand names to their short help when the command is in a group.
+      target_files: [src/click/core.py]
+      novelty:
+        params: ["click.core.Command.__init__:see_also"]
+        attributes: [click.core.Command.see_also]
+        keywords: ['see_also', 'See also']
+
+  - axis: E
+    kind: Stateful testing utility
+    primary:
+      id: click-e-result-prompts-log
+      title: Prompt log on test results
+      seed: >-
+        Add Result.prompts to click.testing: during CliRunner.invoke every click.prompt and click.confirm
+        call is recorded in order (kind, prompt text as shown, the input consumed, and the value returned),
+        and exposed on the Result. Hidden input is recorded masked.
+      target_files: [src/click/testing.py, src/click/termui.py]
+      novelty:
+        attributes: [click.testing.Result.prompts]
+        params: ["click.testing.Result.__init__:prompts"]
+        keywords: ['\.prompts\b', 'prompt_log']
+    backup:
+      id: click-e-result-launch-log
+      title: Launch log on test results
+      seed: >-
+        During CliRunner.invoke, click.launch() is intercepted instead of opening anything; each call is
+        recorded in order (url, wait, locate) and exposed as Result.launches.
+      target_files: [src/click/testing.py, src/click/termui.py]
+      novelty:
+        attributes: [click.testing.Result.launches]
+        params: ["click.testing.Result.__init__:launches"]
+        keywords: ['\.launches\b']

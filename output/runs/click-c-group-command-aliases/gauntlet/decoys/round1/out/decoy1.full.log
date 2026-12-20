@@ -1,0 +1,398 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+.F......FF....F...FFFF.................................................. [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................sssssssssssssssssssss..................ss....... [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+...................................................................s.... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+__________ test_req2_chain_mode_with_normalizer_runs_targets_in_order __________
+
+    def test_req2_chain_mode_with_normalizer_runs_targets_in_order():
+        """REQ-2; technique: equivalence partitioning"""
+        seen = []
+        grp = click.Group(
+            "cli",
+            chain=True,
+            command_aliases={"ls": "list", "rm": "remove"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+    
+        @grp.command("list")
+        def list_():
+            seen.append(click.get_current_context().info_name)
+            click.echo("listing")
+    
+        @grp.command()
+        @click.argument("name")
+        def remove(name):
+            seen.append(click.get_current_context().info_name)
+            click.echo(f"removing {name}")
+    
+        res = CliRunner().invoke(grp, ["LS", "RM", "foo"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:179: AssertionError
+___________ test_req2_decision_table_resolution_steps[True-LS-list] ____________
+
+normalize = True, token = 'LS', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp, str.lower if normalize else None)
+>       name, cmd, rest = grp.resolve_command(ctx, [token, "x"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x747339e72c30>
+args = ['LS', 'x']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        if cmd is None and cmd_name in self.command_aliases:
+            target = self.command_aliases[cmd_name]
+            cmd = self.get_command(ctx, target)
+            if cmd is not None:
+                cmd_name = target
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'ls'.
+
+src/click/core.py:2140: NoSuchCommand
+___________ test_req2_decision_table_resolution_steps[True-Ls-list] ____________
+
+normalize = True, token = 'Ls', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp, str.lower if normalize else None)
+>       name, cmd, rest = grp.resolve_command(ctx, [token, "x"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x74733f782ab0>
+args = ['Ls', 'x']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        if cmd is None and cmd_name in self.command_aliases:
+            target = self.command_aliases[cmd_name]
+            cmd = self.get_command(ctx, target)
+            if cmd is not None:
+                cmd_name = target
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'ls'.
+
+src/click/core.py:2140: NoSuchCommand
+___________________ test_req2_decision_table_step_priorities ___________________
+
+    def test_req2_decision_table_step_priorities():
+        """REQ-2; technique: decision table"""
+        grp = click.Group("cli", command_aliases={"X": "a"})
+        grp.add_command(click.Command("a", callback=lambda: None))
+        grp.add_command(click.Command("x", callback=lambda: None))
+        ctx = _ctx(grp, str.lower)
+        # raw token "X" is an alias: step 2 wins over step 3 (normalized "x")
+        name, cmd, rest = grp.resolve_command(ctx, ["X"])
+        assert name == "a"
+        assert cmd is grp.get_command(ctx, "a")
+        assert rest == []
+    
+        # raw token neither command nor alias, normalized is alias -> step 4
+        grp2 = _build({"ls": "list"})
+        ctx2 = _ctx(grp2, str.lower)
+>       name, cmd, rest = grp2.resolve_command(ctx2, ["LS", "a", "b"])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:243: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x747339e72bd0>
+args = ['LS', 'a', 'b']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        if cmd is None and cmd_name in self.command_aliases:
+            target = self.command_aliases[cmd_name]
+            cmd = self.get_command(ctx, target)
+            if cmd is not None:
+                cmd_name = target
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'ls'.
+
+src/click/core.py:2140: NoSuchCommand
+_________________ test_req3_resolve_command_returns_real_name __________________
+
+    def test_req3_resolve_command_returns_real_name():
+        """REQ-3; technique: equivalence partitioning"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp)
+        name, cmd, rest = grp.resolve_command(ctx, ["ls", "x"])
+        assert name == "list"
+        assert cmd is grp.get_command(ctx, "list")
+        assert rest == ["x"]
+    
+        ctx2 = _ctx(grp, str.lower)
+>       result = grp.resolve_command(ctx2, ["LS", "x"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x747339998140>
+args = ['LS', 'x']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        if cmd is None and cmd_name in self.command_aliases:
+            target = self.command_aliases[cmd_name]
+            cmd = self.get_command(ctx, target)
+            if cmd is not None:
+                cmd_name = target
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+        # If we don't find the command we want to show an error message
+        # to the user that it was not provided.  However, there is
+        # something else we should do: if the first argument looks like
+        # an option we want to kick off parsing again for arguments to
+        # resolve things like --help which now should go to the main
+        # place.
+        if cmd is None and not ctx.resilient_parsing:
+            if _split_opt(cmd_name)[0]:
+                self.parse_args(ctx, args)
+>           raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+E           click.exceptions.NoSuchCommand: No such command 'ls'.
+
+src/click/core.py:2140: NoSuchCommand
+__________________ test_req3_invoked_subcommand_is_real_name ___________________
+
+    def test_req3_invoked_subcommand_is_real_name():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(
+            command_aliases={"ls": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+        @click.pass_context
+        def cli(ctx):
+            click.echo(f"sub={ctx.invoked_subcommand}")
+    
+        @cli.command("list")
+        def list_():
+            click.echo("listing")
+    
+        r = CliRunner()
+        for token in ["ls", "LS", "list", "LIST"]:
+            res = r.invoke(cli, [token])
+>           assert res.exit_code == 0
+E           assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:300: AssertionError
+___________________ test_req3_subcommand_info_name_and_usage ___________________
+
+    def test_req3_subcommand_info_name_and_usage():
+        """REQ-3; technique: equivalence partitioning"""
+        cli = _build({"ls": "list"})
+        res = CliRunner().invoke(cli, ["ls", "--help"])
+        assert res.exit_code == 0
+        assert res.output == (
+            "Usage: cli list [OPTIONS]\n\n"
+            "  List all items.\n\n"
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+        )
+    
+        cli2 = _build(
+            {"ls": "list"}, context_settings={"token_normalize_func": str.lower}
+        )
+        res = CliRunner().invoke(cli2, ["LS", "--help"])
+>       assert res.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:320: AssertionError
+___________________ test_req3_info_name_seen_inside_command ____________________
+
+    def test_req3_info_name_seen_inside_command():
+        """REQ-3; technique: equivalence partitioning"""
+    
+        @click.group(
+            command_aliases={"ls": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+        def cli():
+            pass
+    
+        @cli.command("list")
+        def list_():
+            click.echo(click.get_current_context().info_name)
+    
+        r = CliRunner()
+        assert r.invoke(cli, ["ls"]).output == "list\n"
+>       assert r.invoke(cli, ["LS"]).output == "list\n"
+E       assert "Usage: cli [...ean 'list'?\n" == 'list\n'
+E         
+E         - list
+E         + Usage: cli [OPTIONS] COMMAND [ARGS]...
+E         + Try 'cli --help' for help.
+E         + 
+E         + Error: No such command 'ls'. Did you mean 'list'?
+
+tests/test_crucible_click_c_group_command_aliases.py:342: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_with_normalizer_runs_targets_in_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LS-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-Ls-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_step_priorities
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_resolve_command_returns_real_name
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_invoked_subcommand_is_real_name
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_subcommand_info_name_and_usage
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_info_name_seen_inside_command
+8 failed, 2486 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.13s

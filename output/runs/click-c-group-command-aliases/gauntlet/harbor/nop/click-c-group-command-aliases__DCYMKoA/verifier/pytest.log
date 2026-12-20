@@ -1,0 +1,2662 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+...............................................................FFFFFFFFF [ 22%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..................... [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................sssssssssssssssssssss..................ss....... [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+...................................................................s.... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+_____________________ test_req1_attribute_is_new_dict_copy _____________________
+
+    def test_req1_attribute_is_new_dict_copy():
+        """REQ-1; technique: equivalence partitioning"""
+        original = {"ls": "list", "rm": "remove"}
+>       grp = click.Group("cli", command_aliases=original)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x78197288e540>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list', 'rm': 'remove'}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________________ test_req1_none_and_omitted_give_empty_dict __________________
+
+    def test_req1_none_and_omitted_give_empty_dict():
+        """REQ-1; technique: equivalence partitioning"""
+>       assert click.Group("cli").command_aliases == {}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Group' object has no attribute 'command_aliases'. Did you mean: 'command_class'?
+
+tests/test_crucible_click_c_group_command_aliases.py:64: AttributeError
+__________ test_req1_later_mutation_of_original_does_not_affect_group __________
+
+    def test_req1_later_mutation_of_original_does_not_affect_group():
+        """REQ-1; technique: equivalence partitioning"""
+        original = {"ls": "list"}
+>       grp = click.Group("cli", command_aliases=original)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x78197288ff20>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'command_aliases': {'ls': 'list'}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+____________ test_req1_decorators_and_collection_forward_parameter _____________
+
+    def test_req1_decorators_and_collection_forward_parameter():
+        """REQ-1; technique: equivalence partitioning"""
+    
+>       @click.group(command_aliases={"ls": "list"})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x78197288ff80>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req1_decorators_and_collection_forward_parameter.<locals>.cli at 0x7819723a4ea0>, 'command_aliases': {'ls': 'list'}, 'help': None, 'params': []}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________ test_req1_empty_one_many_keep_insertion_order[mapping0] ____________
+
+mapping = {}
+
+    @pytest.mark.parametrize(
+        "mapping",
+        [
+            {},
+            {"ls": "list"},
+            {"z": "list", "a": "remove", "m": "list", "b": "x", "y": "q"},
+        ],
+    )
+    def test_req1_empty_one_many_keep_insertion_order(mapping):
+        """REQ-1; technique: boundary values"""
+>       grp = click.Group("cli", command_aliases=mapping)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fde360>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'command_aliases': {}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________ test_req1_empty_one_many_keep_insertion_order[mapping1] ____________
+
+mapping = {'ls': 'list'}
+
+    @pytest.mark.parametrize(
+        "mapping",
+        [
+            {},
+            {"ls": "list"},
+            {"z": "list", "a": "remove", "m": "list", "b": "x", "y": "q"},
+        ],
+    )
+    def test_req1_empty_one_many_keep_insertion_order(mapping):
+        """REQ-1; technique: boundary values"""
+>       grp = click.Group("cli", command_aliases=mapping)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd9b50>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'command_aliases': {'ls': 'list'}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________ test_req1_empty_one_many_keep_insertion_order[mapping2] ____________
+
+mapping = {'a': 'remove', 'b': 'x', 'm': 'list', 'y': 'q', ...}
+
+    @pytest.mark.parametrize(
+        "mapping",
+        [
+            {},
+            {"ls": "list"},
+            {"z": "list", "a": "remove", "m": "list", "b": "x", "y": "q"},
+        ],
+    )
+    def test_req1_empty_one_many_keep_insertion_order(mapping):
+        """REQ-1; technique: boundary values"""
+>       grp = click.Group("cli", command_aliases=mapping)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd92b0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'a': 'remove', 'b': 'x', 'm': 'list', 'y': 'q', ...}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+______________ test_req2_alias_runs_target_with_remaining_tokens _______________
+
+    def test_req2_alias_runs_target_with_remaining_tokens():
+        """REQ-2; technique: equivalence partitioning"""
+>       cli = _build({"ls": "list", "rm": "remove"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd8ad0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list', 'rm': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________________ test_req2_alias_to_hidden_command_resolves __________________
+
+    def test_req2_alias_to_hidden_command_resolves():
+        """REQ-2; technique: equivalence partitioning"""
+>       cli = _build({"s": "secret"})
+              ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd86e0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'s': 'secret'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_________________ test_req2_chain_mode_each_token_may_be_alias _________________
+
+    def test_req2_chain_mode_each_token_may_be_alias():
+        """REQ-2; technique: equivalence partitioning"""
+>       cli = _build({"ls": "list", "rm": "remove"}, chain=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fdc3b0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = True
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list', 'rm': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req2_chain_mode_with_normalizer_runs_targets_in_order __________
+
+    def test_req2_chain_mode_with_normalizer_runs_targets_in_order():
+        """REQ-2; technique: equivalence partitioning"""
+        seen = []
+>       grp = click.Group(
+            "cli",
+            chain=True,
+            command_aliases={"ls": "list", "rm": "remove"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+
+tests/test_crucible_click_c_group_command_aliases.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd8350>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = True
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list', 'rm': 'remove'}, 'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req2_decision_table_resolution_steps[False-list-list] __________
+
+normalize = False, token = 'list', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd8c50>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req2_decision_table_resolution_steps[True-list-list] ___________
+
+normalize = True, token = 'list', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd9190>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________ test_req2_decision_table_resolution_steps[False-ls-list] ___________
+
+normalize = False, token = 'ls', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd0440>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________ test_req2_decision_table_resolution_steps[True-ls-list] ____________
+
+normalize = True, token = 'ls', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd29f0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req2_decision_table_resolution_steps[True-LIST-list] ___________
+
+normalize = True, token = 'LIST', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd82f0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req2_decision_table_resolution_steps[True-LiSt-list] ___________
+
+normalize = True, token = 'LiSt', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fdbaa0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________ test_req2_decision_table_resolution_steps[True-LS-list] ____________
+
+normalize = True, token = 'LS', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd3f80>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________ test_req2_decision_table_resolution_steps[True-Ls-list] ____________
+
+normalize = True, token = 'Ls', expected = 'list'
+
+    @pytest.mark.parametrize(
+        "normalize, token, expected",
+        [
+            # step 1: raw token is a command
+            (False, "list", "list"),
+            (True, "list", "list"),
+            # step 2: raw token is an alias
+            (False, "ls", "list"),
+            (True, "ls", "list"),
+            # step 3: normalized token is a command
+            (True, "LIST", "list"),
+            (True, "LiSt", "list"),
+            # step 4: normalized token is an alias
+            (True, "LS", "list"),
+            (True, "Ls", "list"),
+        ],
+    )
+    def test_req2_decision_table_resolution_steps(normalize, token, expected):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd16d0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_________ test_req2_decision_table_unresolved_tokens_fail[False-LIST] __________
+
+normalize = False, token = 'LIST'
+
+    @pytest.mark.parametrize(
+        "normalize, token",
+        [
+            (False, "LIST"),  # no normalizer: step 3 not available
+            (False, "LS"),  # no normalizer: step 4 not available
+            (False, "nope"),
+            (True, "NOPE"),
+        ],
+    )
+    def test_req2_decision_table_unresolved_tokens_fail(normalize, token):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd3f20>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req2_decision_table_unresolved_tokens_fail[False-LS] ___________
+
+normalize = False, token = 'LS'
+
+    @pytest.mark.parametrize(
+        "normalize, token",
+        [
+            (False, "LIST"),  # no normalizer: step 3 not available
+            (False, "LS"),  # no normalizer: step 4 not available
+            (False, "nope"),
+            (True, "NOPE"),
+        ],
+    )
+    def test_req2_decision_table_unresolved_tokens_fail(normalize, token):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd3530>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_________ test_req2_decision_table_unresolved_tokens_fail[False-nope] __________
+
+normalize = False, token = 'nope'
+
+    @pytest.mark.parametrize(
+        "normalize, token",
+        [
+            (False, "LIST"),  # no normalizer: step 3 not available
+            (False, "LS"),  # no normalizer: step 4 not available
+            (False, "nope"),
+            (True, "NOPE"),
+        ],
+    )
+    def test_req2_decision_table_unresolved_tokens_fail(normalize, token):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fda450>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req2_decision_table_unresolved_tokens_fail[True-NOPE] __________
+
+normalize = True, token = 'NOPE'
+
+    @pytest.mark.parametrize(
+        "normalize, token",
+        [
+            (False, "LIST"),  # no normalizer: step 3 not available
+            (False, "LS"),  # no normalizer: step 4 not available
+            (False, "nope"),
+            (True, "NOPE"),
+        ],
+    )
+    def test_req2_decision_table_unresolved_tokens_fail(normalize, token):
+        """REQ-2; technique: decision table"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd20c0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________________ test_req2_decision_table_step_priorities ___________________
+
+    def test_req2_decision_table_step_priorities():
+        """REQ-2; technique: decision table"""
+>       grp = click.Group("cli", command_aliases={"X": "a"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd3d10>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'command_aliases': {'X': 'a'}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+____________________ test_req2_many_aliases_same_target[0] _____________________
+
+count = 0
+
+    @pytest.mark.parametrize("count", [0, 1, 10])
+    def test_req2_many_aliases_same_target(count):
+        """REQ-2; technique: boundary values"""
+        aliases = {f"a{i}": "list" for i in range(count)}
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd2720>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+____________________ test_req2_many_aliases_same_target[1] _____________________
+
+count = 1
+
+    @pytest.mark.parametrize("count", [0, 1, 10])
+    def test_req2_many_aliases_same_target(count):
+        """REQ-2; technique: boundary values"""
+        aliases = {f"a{i}": "list" for i in range(count)}
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819730c0f80>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'a0': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+____________________ test_req2_many_aliases_same_target[10] ____________________
+
+count = 10
+
+    @pytest.mark.parametrize("count", [0, 1, 10])
+    def test_req2_many_aliases_same_target(count):
+        """REQ-2; technique: boundary values"""
+        aliases = {f"a{i}": "list" for i in range(count)}
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819730c1610>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'a0': 'list', 'a1': 'list', 'a2': 'list', 'a3': 'list', ...}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_________________ test_req3_resolve_command_returns_real_name __________________
+
+    def test_req3_resolve_command_returns_real_name():
+        """REQ-3; technique: equivalence partitioning"""
+>       grp = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819730c1070>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________________ test_req3_invoked_subcommand_is_real_name ___________________
+
+    def test_req3_invoked_subcommand_is_real_name():
+        """REQ-3; technique: equivalence partitioning"""
+    
+>       @click.group(
+            command_aliases={"ls": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+
+tests/test_crucible_click_c_group_command_aliases.py:285: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd04a0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req3_invoked_subcommand_is_real_name.<locals>.cli at 0x7819725a4040>, 'command_aliases': {'ls': 'list'}, 'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}, 'help': None, ...}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________________ test_req3_subcommand_info_name_and_usage ___________________
+
+    def test_req3_subcommand_info_name_and_usage():
+        """REQ-3; technique: equivalence partitioning"""
+>       cli = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd8ad0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________________ test_req3_info_name_seen_inside_command ____________________
+
+    def test_req3_info_name_seen_inside_command():
+        """REQ-3; technique: equivalence partitioning"""
+    
+>       @click.group(
+            command_aliases={"ls": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+
+tests/test_crucible_click_c_group_command_aliases.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x78197288d9a0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req3_info_name_seen_inside_command.<locals>.cli at 0x7819725a4720>, 'command_aliases': {'ls': 'list'}, 'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}, 'help': None, ...}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+________________ test_req4_list_and_get_command_ignore_aliases _________________
+
+    def test_req4_list_and_get_command_ignore_aliases():
+        """REQ-4; technique: equivalence partitioning"""
+>       grp = _build({"ls": "list", "rm": "remove", "l": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:350: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b3890>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'l': 'list', 'ls': 'list', 'rm': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_______________________ test_req4_to_info_dict_unchanged _______________________
+
+    def test_req4_to_info_dict_unchanged():
+        """REQ-4; technique: equivalence partitioning"""
+        plain = _build()
+>       aliased = _build({"ls": "list", "rm": "remove"})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x78197288c590>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list', 'rm': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_________________ test_req4_completion_does_not_offer_aliases __________________
+
+    def test_req4_completion_does_not_offer_aliases():
+        """REQ-4; technique: equivalence partitioning"""
+>       grp = _build({"ls": "list", "l": "list", "rmx": "remove"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd3a40>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'l': 'list', 'ls': 'list', 'rmx': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________________ test_req4_unknown_token_no_such_command ____________________
+
+    def test_req4_unknown_token_no_such_command():
+        """REQ-4; technique: negative / error cases"""
+>       cli = _build({"frobnicatx": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:377: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b3110>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'frobnicatx': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_______ test_req4_unknown_token_with_normalizer_suggests_real_names_only _______
+
+    def test_req4_unknown_token_with_normalizer_suggests_real_names_only():
+        """REQ-4; technique: negative / error cases"""
+>       cli = _build(
+            {"frobnicatx": "list", "lisstx": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+
+tests/test_crucible_click_c_group_command_aliases.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b29c0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'frobnicatx': 'list', 'lisstx': 'list'}, 'context_settings': {'token_normalize_func': <method 'lower' of 'str' objects>}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________________ test_req5_help_matches_documented_example ___________________
+
+    def test_req5_help_matches_documented_example():
+        """REQ-5; technique: equivalence partitioning"""
+>       cli = _build({"ls": "list", "rm": "remove", "l": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:409: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b0830>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'l': 'list', 'ls': 'list', 'rm': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_______________ test_req5_hidden_command_and_its_aliases_omitted _______________
+
+    def test_req5_hidden_command_and_its_aliases_omitted():
+        """REQ-5; technique: equivalence partitioning"""
+>       cli = _build({"sx": "secret", "ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:425: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b10d0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list', 'sx': 'secret'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+________________ test_req5_zero_one_many_aliases[aliases0-None] ________________
+
+aliases = {}, expected_first_col = None
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:449: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fd3bc0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_____________ test_req5_zero_one_many_aliases[aliases1-list (ls)] ______________
+
+aliases = {'ls': 'list'}, expected_first_col = 'list (ls)'
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:449: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b2660>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________ test_req5_zero_one_many_aliases[aliases2-list (a, b, c)] ___________
+
+aliases = {'a': 'list', 'b': 'list', 'c': 'list'}
+expected_first_col = 'list (a, b, c)'
+
+    @pytest.mark.parametrize(
+        "aliases, expected_first_col",
+        [
+            ({}, None),
+            ({"ls": "list"}, "list (ls)"),
+            ({"a": "list", "b": "list", "c": "list"}, "list (a, b, c)"),
+        ],
+    )
+    def test_req5_zero_one_many_aliases(aliases, expected_first_col):
+        """REQ-5; technique: boundary values"""
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:449: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b1b50>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'a': 'list', 'b': 'list', 'c': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+________________ test_req5_alias_order_follows_insertion_order _________________
+
+    def test_req5_alias_order_follows_insertion_order():
+        """REQ-5; technique: order / permutation"""
+        items = [("ls", "list"), ("rm", "remove"), ("l", "list")]
+        for perm in itertools.permutations(items):
+>           cli = _build(dict(perm))
+                  ^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:469: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b03e0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'l': 'list', 'ls': 'list', 'rm': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+________ test_req5_same_help_regardless_of_registration_or_interleaving ________
+
+    def test_req5_same_help_regardless_of_registration_or_interleaving():
+        """REQ-5; technique: order / permutation"""
+        outputs = set()
+        # interleave aliases of other targets while keeping relative order for "list"
+        variants = [
+            {"ls": "list", "l": "list", "rm": "remove"},
+            {"ls": "list", "rm": "remove", "l": "list"},
+            {"rm": "remove", "ls": "list", "l": "list"},
+        ]
+        for aliases in variants:
+>           outputs.add(CliRunner().invoke(_build(aliases), ["--help"]).output)
+                                           ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b1100>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'l': 'list', 'ls': 'list', 'rm': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_________________ test_req6_conflict_raises_exact_value_error __________________
+
+    def test_req6_conflict_raises_exact_value_error():
+        """REQ-6; technique: negative / error cases"""
+>       cli = _build({"ls": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b7980>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_________ test_req6_conflict_via_runner_exit_code_and_no_error_prefix __________
+
+    def test_req6_conflict_via_runner_exit_code_and_no_error_prefix():
+        """REQ-6; technique: negative / error cases"""
+>       cli = _build({"list": "remove"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:536: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b02f0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'list': 'remove'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req6_conflict_with_hidden_command_and_repr_formatting __________
+
+    def test_req6_conflict_with_hidden_command_and_repr_formatting():
+        """REQ-6; technique: negative / error cases"""
+>       cli = _build({"it's": "list"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:548: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b1970>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {"it's": 'list'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+____________________ test_req7_dangling_documented_example _____________________
+
+    def test_req7_dangling_documented_example():
+        """REQ-7; technique: negative / error cases"""
+    
+>       @click.group(command_aliases={"ls": "lst"})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:565: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x781972fdba40>
+name = 'bad', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req7_dangling_documented_example.<locals>.bad at 0x7819725a5940>, 'command_aliases': {'ls': 'lst'}, 'help': None, 'params': []}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_ test_req7_dangling_classes[aliases0-Alias 'ls' points to 'lst', which is not a registered command.] _
+
+aliases = {'ls': 'lst'}
+message = "Alias 'ls' points to 'lst', which is not a registered command."
+
+    @pytest.mark.parametrize(
+        "aliases, message",
+        [
+            (
+                {"ls": "lst"},
+                "Alias 'ls' points to 'lst', which is not a registered command.",
+            ),
+            (
+                {"a": "list", "b": "a"},
+                "Alias 'b' points to 'a', which is not a registered command.",
+            ),
+            (
+                {"x": "x"},
+                "Alias 'x' points to 'x', which is not a registered command.",
+            ),
+        ],
+    )
+    def test_req7_dangling_classes(aliases, message):
+        """REQ-7; technique: equivalence partitioning"""
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:601: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b62d0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'lst'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_ test_req7_dangling_classes[aliases1-Alias 'b' points to 'a', which is not a registered command.] _
+
+aliases = {'a': 'list', 'b': 'a'}
+message = "Alias 'b' points to 'a', which is not a registered command."
+
+    @pytest.mark.parametrize(
+        "aliases, message",
+        [
+            (
+                {"ls": "lst"},
+                "Alias 'ls' points to 'lst', which is not a registered command.",
+            ),
+            (
+                {"a": "list", "b": "a"},
+                "Alias 'b' points to 'a', which is not a registered command.",
+            ),
+            (
+                {"x": "x"},
+                "Alias 'x' points to 'x', which is not a registered command.",
+            ),
+        ],
+    )
+    def test_req7_dangling_classes(aliases, message):
+        """REQ-7; technique: equivalence partitioning"""
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:601: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b73b0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'a': 'list', 'b': 'a'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_ test_req7_dangling_classes[aliases2-Alias 'x' points to 'x', which is not a registered command.] _
+
+aliases = {'x': 'x'}
+message = "Alias 'x' points to 'x', which is not a registered command."
+
+    @pytest.mark.parametrize(
+        "aliases, message",
+        [
+            (
+                {"ls": "lst"},
+                "Alias 'ls' points to 'lst', which is not a registered command.",
+            ),
+            (
+                {"a": "list", "b": "a"},
+                "Alias 'b' points to 'a', which is not a registered command.",
+            ),
+            (
+                {"x": "x"},
+                "Alias 'x' points to 'x', which is not a registered command.",
+            ),
+        ],
+    )
+    def test_req7_dangling_classes(aliases, message):
+        """REQ-7; technique: equivalence partitioning"""
+>       cli = _build(aliases)
+              ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:601: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b5ca0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'x': 'x'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_______________ test_req7_command_collection_dangling_and_valid ________________
+
+    def test_req7_command_collection_dangling_and_valid():
+        """REQ-7; technique: equivalence partitioning"""
+>       ok = click.CommandCollection(
+            name="cc", sources=[_build()], command_aliases={"ls": "list"}
+        )
+
+tests/test_crucible_click_c_group_command_aliases.py:609: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:2165: in __init__
+    super().__init__(name, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'CommandCollection' object has no attribute 'name'") raised in repr()] CommandCollection object at 0x7819728b12e0>
+name = 'cc', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'command_aliases': {'ls': 'list'}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_________________ test_req8_first_violation_in_insertion_order _________________
+
+    def test_req8_first_violation_in_insertion_order():
+        """REQ-8; technique: order / permutation"""
+        conflict = "Alias 'list' conflicts with a registered command of the same name."
+        dangling = "Alias 'x' points to 'nope', which is not a registered command."
+>       cli1 = _build({"list": "remove", "x": "nope"})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:634: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b4fb0>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'list': 'remove', 'x': 'nope'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+____________ test_req8_conflict_reported_before_dangling_same_alias ____________
+
+    def test_req8_conflict_reported_before_dangling_same_alias():
+        """REQ-8; technique: order / permutation"""
+>       cli = _build({"list": "nope"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:642: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b4d70>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'list': 'nope'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+___________________ test_req8_validation_runs_on_every_call ____________________
+
+    def test_req8_validation_runs_on_every_call():
+        """REQ-8; technique: state / sequence"""
+>       grp = click.Group("cli", command_aliases={"ls": "list"})  # no raise
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:652: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b5c40>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None, kwargs = {'command_aliases': {'ls': 'list'}}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_____________ test_req8_nested_group_validated_only_when_it_parses _____________
+
+    def test_req8_nested_group_validated_only_when_it_parses():
+        """REQ-8; technique: state / sequence"""
+    
+        @click.group()
+        def outer():
+            pass
+    
+        @outer.command()
+        def other():
+            click.echo("other ran")
+    
+>       @outer.group(command_aliases={"x": "missing"})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:684: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1905: in decorator
+    cmd: Group = group(*args, **kwargs)(f)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819725de960>
+name = 'inner', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'callback': <function test_req8_nested_group_validated_only_when_it_parses.<locals>.inner at 0x7819725a68e0>, 'command_aliases': {'x': 'missing'}, 'help': None, 'params': []}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req8_validation_precedes_help_no_args_and_resolution ___________
+
+    def test_req8_validation_precedes_help_no_args_and_resolution():
+        """REQ-8; technique: negative / error cases"""
+        msg = "Alias 'ls' points to 'lst', which is not a registered command."
+>       cli = _build({"ls": "lst"})
+              ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:708: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b6870>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'lst'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+__________ test_req8_resilient_parsing_and_standalone_false_propagate __________
+
+    def test_req8_resilient_parsing_and_standalone_false_propagate():
+        """REQ-8; technique: negative / error cases"""
+        msg = "Alias 'ls' points to 'lst', which is not a registered command."
+>       cli = _build({"ls": "lst"})
+              ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:723: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819728b2e70>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {'ls': 'lst'}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+____________________ test_req8_empty_one_many_and_last_bad _____________________
+
+    def test_req8_empty_one_many_and_last_bad():
+        """REQ-8; technique: boundary values"""
+        r = CliRunner()
+        # empty never raises
+>       res = r.invoke(_build({}), ["--help"])
+                       ^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:736: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819725dc530>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': {}, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+____________________ test_req9_omitted_none_empty_identical ____________________
+
+    def test_req9_omitted_none_empty_identical():
+        """REQ-9; technique: equivalence partitioning"""
+>       variants = [_build(), _build(None), _build({})]
+                              ^^^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:759: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:18: in _build
+    grp = click.Group("cli", help="Manage items.", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819725dd940>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = False
+result_callback = None
+kwargs = {'command_aliases': None, 'help': 'Manage items.'}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+_____________ test_req9_property_random_groups_behave_identically ______________
+
+    def test_req9_property_random_groups_behave_identically():
+        """REQ-9; technique: property"""
+        rng = random.Random(1234)
+        letters = "abcdeXYZ"
+        r = CliRunner()
+        for _ in range(60):
+            names = sorted(
+                {
+                    "".join(rng.choice(letters) for _ in range(rng.randint(1, 4)))
+                    for _ in range(rng.randint(1, 4))
+                }
+            )
+            normalize = rng.choice([None, str.lower])
+            chain = rng.choice([False, True])
+            tokens = [
+                rng.choice(names + ["".join(rng.choice(letters) for _ in range(3))])
+                for _ in range(rng.randint(0, 3))
+            ]
+            if rng.random() < 0.2:
+                tokens.append("--help")
+    
+            def make(mode):
+                kwargs = {"chain": chain}
+                if normalize is not None:
+                    kwargs["context_settings"] = {"token_normalize_func": normalize}
+                if mode == "none":
+                    kwargs["command_aliases"] = None
+                elif mode == "empty":
+                    kwargs["command_aliases"] = {}
+                grp = click.Group("cli", **kwargs)
+                for n in names:
+                    grp.add_command(
+                        click.Command(n, callback=lambda n=n: click.echo(n), help=f"Do {n}.")
+                    )
+                return grp
+    
+            outcomes = set()
+            for mode in ("omitted", "none", "empty"):
+>               res = r.invoke(make(mode), tokens)
+                               ^^^^^^^^^^
+
+tests/test_crucible_click_c_group_command_aliases.py:808: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_c_group_command_aliases.py:799: in make
+    grp = click.Group("cli", **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Group' object has no attribute 'name'") raised in repr()] Group object at 0x7819725dfe00>
+name = 'cli', commands = None, invoke_without_command = False
+no_args_is_help = None, subcommand_metavar = None, chain = True
+result_callback = None, kwargs = {'command_aliases': None}
+
+    def __init__(
+        self,
+        name: str | None = None,
+        commands: cabc.MutableMapping[str, Command]
+        | cabc.Sequence[Command]
+        | None = None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+>       super().__init__(name, **kwargs)
+E       TypeError: Command.__init__() got an unexpected keyword argument 'command_aliases'
+
+src/click/core.py:1743: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req1_attribute_is_new_dict_copy
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req1_none_and_omitted_give_empty_dict
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req1_later_mutation_of_original_does_not_affect_group
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req1_decorators_and_collection_forward_parameter
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping0]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping1]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req1_empty_one_many_keep_insertion_order[mapping2]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_runs_target_with_remaining_tokens
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_alias_to_hidden_command_resolves
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_each_token_may_be_alias
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_chain_mode_with_normalizer_runs_targets_in_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[False-list-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-list-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[False-ls-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-ls-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LIST-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LiSt-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-LS-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_resolution_steps[True-Ls-list]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-LIST]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-LS]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[False-nope]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[True-NOPE]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_step_priorities
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[0]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[1]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_many_aliases_same_target[10]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_resolve_command_returns_real_name
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_invoked_subcommand_is_real_name
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_subcommand_info_name_and_usage
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req3_info_name_seen_inside_command
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req4_list_and_get_command_ignore_aliases
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req4_to_info_dict_unchanged
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req4_completion_does_not_offer_aliases
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_no_such_command
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_with_normalizer_suggests_real_names_only
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_help_matches_documented_example
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_hidden_command_and_its_aliases_omitted
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases0-None]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases1-list (ls)]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_zero_one_many_aliases[aliases2-list (a, b, c)]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_alias_order_follows_insertion_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req5_same_help_regardless_of_registration_or_interleaving
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_raises_exact_value_error
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_via_runner_exit_code_and_no_error_prefix
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req6_conflict_with_hidden_command_and_repr_formatting
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_documented_example
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases0-Alias 'ls' points to 'lst', which is not a registered command.]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases1-Alias 'b' points to 'a', which is not a registered command.]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_dangling_classes[aliases2-Alias 'x' points to 'x', which is not a registered command.]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req7_command_collection_dangling_and_valid
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_first_violation_in_insertion_order
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_conflict_reported_before_dangling_same_alias
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_runs_on_every_call
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_nested_group_validated_only_when_it_parses
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_validation_precedes_help_no_args_and_resolution
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_resilient_parsing_and_standalone_false_propagate
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req8_empty_one_many_and_last_bad
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req9_omitted_none_empty_identical
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req9_property_random_groups_behave_identically
+60 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.63s

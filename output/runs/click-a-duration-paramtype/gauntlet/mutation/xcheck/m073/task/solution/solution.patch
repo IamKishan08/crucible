@@ -1,0 +1,161 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..12956d6 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -590,6 +592,130 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++class DurationInfoDict(ParamTypeInfoDict):
++    min: timedelta | None
++    max: timedelta | None
++
++
++_DURATION_RE = re.compile(
++    r"(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?", re.ASCII
++)
++_DURATION_UNITS = (("d", 86400), ("h", 3600), ("m", 60), ("s", 1))
++
++
++def _format_duration(value: timedelta) -> str:
++    """Format a timedelta in the canonical ``1d2h3m4s`` form."""
++    remaining = value.days * 86400 + value.seconds
++    parts = []
++
++    for unit, seconds in _DURATION_UNITS:
++        count, remaining = divmod(remaining, seconds)
++
++        if count:
++            parts.append(f"{count}{unit}")
++
++    return "".join(parts) or "0s"
++
++
++class Duration(ParamType[timedelta]):
++    """Convert compact duration strings such as ``1h30m``, ``90s`` or
++    ``2d`` into :class:`datetime.timedelta` objects.
++
++    A duration is a sequence of components, each a number followed by
++    one of the units ``d``, ``h``, ``m`` or ``s``, in that order, with
++    each unit appearing at most once.
++
++    :param min: Inclusive minimum accepted duration, or ``None``.
++    :param max: Inclusive maximum accepted duration, or ``None``.
++    """
++
++    name = "duration"
++
++    min: timedelta | None
++    max: timedelta | None
++
++    def __init__(
++        self, min: timedelta | None = None, max: timedelta | None = None
++    ) -> None:
++        for bound in (min, max):
++            if bound is not None and not isinstance(bound, timedelta):
++                raise TypeError("Duration bounds must be datetime.timedelta or None.")
++
++        for bound in (min, max):
++            if bound is not None and (
++                bound < timedelta(0) or bound.microseconds != 0
++            ):
++                raise ValueError("Duration bounds must be non-negative whole seconds.")
++
++        if min is not None and max is not None and min > max:
++            raise ValueError("min must not be greater than max.")
++
++        self.min = min
++        self.max = max
++
++    def to_info_dict(self) -> DurationInfoDict:
++        return {"min": self.min, "max": self.max, **super().to_info_dict()}
++
++    def _describe_range(self) -> str:
++        """Describe the range for use in messages."""
++        if self.min is None:
++            return f"x<={_format_duration(t.cast(timedelta, self.max))}"
++
++        if self.max is None:
++            return f"x>={_format_duration(self.min)}"
++
++        return f"{_format_duration(self.min)}<=x<={_format_duration(self.max)}"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return value
++
++        text = value if isinstance(value, str) else str(value)
++        match = _DURATION_RE.fullmatch(text)
++        rv: timedelta | None = None
++
++        if text and match is not None:
++            try:
++                total = sum(
++                    int(group) * seconds
++                    for group, (_unit, seconds) in zip(
++                        match.groups(), _DURATION_UNITS, strict=False
++                    )
++                    if group is not None
++                )
++                rv = timedelta(seconds=total)
++            except (OverflowError, ValueError):
++                rv = None
++
++        if rv is None:
++            self.fail(
++                _("{value!r} is not a valid duration.").format(value=value),
++                param,
++                ctx,
++            )
++
++        if (self.min is not None and rv < self.min) or (
++            self.max is not None and rv > self.max
++        ):
++            self.fail(
++                _("{value} is not in the range {range}.").format(
++                    value=_format_duration(rv), range=self._describe_range()
++                ),
++                param,
++                ctx,
++            )
++
++        return rv
++
++    def __repr__(self) -> str:
++        if self.min is None and self.max is None:
++            return "Duration"
++
++        return f"<Duration {self._describe_range()}>"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):

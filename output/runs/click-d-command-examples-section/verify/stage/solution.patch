@@ -1,0 +1,123 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..9e98e02 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -984,6 +984,9 @@ class Command:
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+                         by using a string as the value.
++    :param examples: Usage examples shown in an "Examples" section of the
++        help page. Each item is a command line string, or a
++        ``(command line, description)`` pair of strings.
+ 
+     .. versionchanged:: 8.2
+         This is the base class for all commands, not ``BaseCommand``.
+@@ -1032,6 +1035,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    examples: list[tuple[str, str | None]]
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1051,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        examples: cabc.Sequence[str | tuple[str, str]] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1081,44 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        #: Normalized usage examples as ``(command line, description)``
++        #: tuples. The description is ``None`` if not given.
++        self.examples = self._normalize_examples(examples)
++
++    @staticmethod
++    def _normalize_examples(
++        examples: cabc.Sequence[str | tuple[str, str]] | None,
++    ) -> list[tuple[str, str | None]]:
++        """Validate the ``examples`` argument and convert it to a list of
++        ``(command line, description)`` tuples.
++        """
++        if examples is None:
++            return []
++
++        if isinstance(examples, str) or not isinstance(examples, (list, tuple)):
++            raise TypeError(_("'examples' must be a list or tuple of examples."))
++
++        rv: list[tuple[str, str | None]] = []
++
++        for item in examples:
++            if isinstance(item, str):
++                rv.append((item, None))
++            elif (
++                isinstance(item, (list, tuple))
++                and len(item) == 2
++                and isinstance(item[0], str)
++                and isinstance(item[1], str)
++            ):
++                rv.append((item[0], item[1]))
++            else:
++                raise TypeError(
++                    _(
++                        "Invalid example {item!r}: expected a string or a"
++                        " (command line, description) pair of strings."
++                    ).format(item=item)
++                )
++
++        return rv
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1267,12 +1310,14 @@ class Command:
+         -   :meth:`format_help_text`
+         -   :meth:`format_arguments`
+         -   :meth:`format_options`
++        -   :meth:`format_examples`
+         -   :meth:`format_epilog`
+         """
+         self.format_usage(ctx, formatter)
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_examples(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1318,6 +1363,32 @@ class Command:
+             with formatter.section(_("Positional arguments")):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
++    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the usage examples into the formatter if there are any.
++
++        Command lines are prefixed with the command path and never wrapped.
++        Descriptions are indented one more level and wrapped.
++        """
++        if not self.examples:
++            return
++
++        with formatter.section(_("Examples")):
++            for command_line, description in self.examples:
++                command_line = command_line.strip()
++                line = ctx.command_path
++
++                if command_line:
++                    line = f"{line} {command_line}"
++
++                formatter.write(f"{'':>{formatter.current_indent}}{line}\n")
++
++                if description is not None:
++                    text = inspect.cleandoc(description)
++
++                    if text:
++                        with formatter.indentation():
++                            formatter.write_text(text)
++
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+         if self.epilog:

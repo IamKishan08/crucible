@@ -1,0 +1,68 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..a59bae9 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1738,10 +1738,15 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        command_aliases: cabc.Mapping[str, str] | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+ 
++        self.command_aliases: dict[str, str] = (
++            dict(command_aliases) if command_aliases is not None else {}
++        )
++
+         if commands is None:
+             commands = {}
+         elif isinstance(commands, abc.Sequence):
+@@ -1988,7 +1993,9 @@ class Group(Command):
+             if cmd.hidden:
+                 continue
+ 
+-            commands.append((subcommand, cmd))
++            aliases = [a for a, tgt in self.command_aliases.items() if tgt == subcommand]
++            label = f"{subcommand} ({', '.join(aliases)})" if aliases else subcommand
++            commands.append((label, cmd))
+ 
+         # allow for 3 times the default spacing
+         if len(commands):
+@@ -2003,7 +2010,23 @@ class Group(Command):
+                 with formatter.section(_("Commands")):
+                     formatter.write_dl(rows)
+ 
++    def _validate_command_aliases(self, ctx: Context) -> None:
++        names = self.list_commands(ctx)
++        for alias, target in self.command_aliases.items():
++            if alias in names:
++                raise ValueError(
++                    f"Alias {alias!r} conflicts with a registered command of"
++                    " the same name."
++                )
++            if target not in names:
++                raise ValueError(
++                    f"Alias {alias!r} points to {target!r}, which is not a"
++                    " registered command."
++                )
++
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
++        self._validate_command_aliases(ctx)
++
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+             raise NoArgsIsHelpError(ctx)
+ 
+@@ -2093,6 +2116,12 @@ class Group(Command):
+         # Get the command
+         cmd = self.get_command(ctx, cmd_name)
+ 
++        if cmd is None and cmd_name in self.command_aliases:
++            target = self.command_aliases[cmd_name]
++            cmd = self.get_command(ctx, target)
++            if cmd is not None:
++                cmd_name = target
++
+         # If we can't find the command but there is a normalization
+         # function available, we try with that one.
+         if cmd is None and ctx.token_normalize_func is not None:

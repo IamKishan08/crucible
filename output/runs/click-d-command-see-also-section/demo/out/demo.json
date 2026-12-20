@@ -1,0 +1,76 @@
+{
+ "before": [
+  {
+   "title": "See also section with resolved and unresolved names",
+   "argv": [
+    "python",
+    "demo.py",
+    "status",
+    "--help"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 9, in <module>\n    @cli.command(see_also=[\"log\", \"push\", \"docs\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 1853, in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 248, in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Command.__init__() got an unexpected keyword argument 'see_also'\n"
+  },
+  {
+   "title": "See also section placed before the epilog",
+   "argv": [
+    "python",
+    "demo.py",
+    "log",
+    "--help"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 9, in <module>\n    @cli.command(see_also=[\"log\", \"push\", \"docs\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 1853, in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 248, in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Command.__init__() got an unexpected keyword argument 'see_also'\n"
+  },
+  {
+   "title": "Group help is unchanged",
+   "argv": [
+    "python",
+    "demo.py",
+    "--help"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Traceback (most recent call last):\n  File \"/tmp/crucible-demo/demo.py\", line 9, in <module>\n    @cli.command(see_also=[\"log\", \"push\", \"docs\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/core.py\", line 1853, in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/src/click/decorators.py\", line 248, in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Command.__init__() got an unexpected keyword argument 'see_also'\n"
+  }
+ ],
+ "after": [
+  {
+   "title": "See also section with resolved and unresolved names",
+   "argv": [
+    "python",
+    "demo.py",
+    "status",
+    "--help"
+   ],
+   "exit": 0,
+   "stdout": "Usage: demo.py status [OPTIONS]\n\n  Show the working tree status.\n\nOptions:\n  --help  Show this message and exit.\n\nSee also:\n  log   Show commit logs.\n  push  Upload local commits.\n  docs\n",
+   "stderr": ""
+  },
+  {
+   "title": "See also section placed before the epilog",
+   "argv": [
+    "python",
+    "demo.py",
+    "log",
+    "--help"
+   ],
+   "exit": 0,
+   "stdout": "Usage: demo.py log [OPTIONS]\n\n  Show commit logs.\n\nOptions:\n  --help  Show this message and exit.\n\nSee also:\n  status  Show the working tree status.\n\n  Run with care.\n",
+   "stderr": ""
+  },
+  {
+   "title": "Group help is unchanged",
+   "argv": [
+    "python",
+    "demo.py",
+    "--help"
+   ],
+   "exit": 0,
+   "stdout": "Usage: demo.py [OPTIONS] COMMAND [ARGS]...\n\n  Version control tool.\n\nOptions:\n  --help  Show this message and exit.\n\nCommands:\n  log     Show commit logs.\n  push    Upload local commits.\n  status  Show the working tree status.\n",
+   "stderr": ""
+  }
+ ]
+}

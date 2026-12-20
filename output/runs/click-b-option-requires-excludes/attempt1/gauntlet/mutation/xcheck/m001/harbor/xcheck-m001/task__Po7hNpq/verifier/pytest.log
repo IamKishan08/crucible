@@ -1,0 +1,223 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+......................................................................FF [ 22%]
+FFFFF.F.FFFFF........................................................... [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+..................................sssssssssssssssssssss................. [ 65%]
+.ss..................................................................... [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+.....s.................................................................. [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+____________ test_req2_shared_name_first_declared_provides_display _____________
+
+    def test_req2_shared_name_first_declared_provides_display():
+        """REQ-2; technique: equivalence partitioning"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:155: Failed
+____________________________ test_req3_unknown_name ____________________________
+
+    def test_req3_unknown_name():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:174: Failed
+__________________ test_req3_argument_name_counts_as_unknown ___________________
+
+    def test_req3_argument_name_counts_as_unknown():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:185: Failed
+___________________________ test_req3_self_reference ___________________________
+
+    def test_req3_self_reference():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:195: Failed
+______________________ test_req3_both_require_and_exclude ______________________
+
+    def test_req3_both_require_and_exclude():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:211: Failed
+_____________________ test_req3_check_order_within_option ______________________
+
+    def test_req3_check_order_within_option():
+        """REQ-3; technique: negative / error cases"""
+        # requires names are checked before excludes names
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:237: Failed
+____________________ test_req3_group_construction_validates ____________________
+
+    def test_req3_group_construction_validates():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:259: Failed
+_____________ test_req3_first_invalid_option_in_declaration_order ______________
+
+    def test_req3_first_invalid_option_in_declaration_order():
+        """REQ-3; technique: order / permutation"""
+        makers = {
+            "p": lambda: click.Option(["--p"], requires=["zzz"]),
+            "q": lambda: click.Option(["--q"], excludes=["q"]),
+            "r": lambda: click.Option(["--r"]),
+        }
+        expected = {
+            "p": "Option '--p' refers to unknown option 'zzz'.",
+            "q": "Option '--q' cannot require or exclude itself.",
+        }
+        for perm in itertools.permutations("pqr"):
+            first_bad = next(k for k in perm if k in expected)
+>           with pytest.raises(ValueError) as exc:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:292: Failed
+_____________________________ test_req4_two_cycle ______________________________
+
+    def test_req4_two_cycle():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:318: Failed
+__________________________ test_req4_tail_into_cycle ___________________________
+
+    def test_req4_tail_into_cycle():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:331: Failed
+_________________ test_req4_cycle_check_after_name_validation __________________
+
+    def test_req4_cycle_check_after_name_validation():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:345: Failed
+_______________ test_req4_cycle_via_decorator_uses_display_names _______________
+
+    def test_req4_cycle_via_decorator_uses_display_names():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:359: Failed
+_____________ test_req4_boundaries_chains_diamonds_and_long_cycles _____________
+
+    def test_req4_boundaries_chains_diamonds_and_long_cycles():
+        """REQ-4; technique: boundary values"""
+        # no edges
+        click.Command("c", params=[click.Option(["--a"])])
+        # single edge
+        click.Command(
+            "c", params=[click.Option(["--a"], requires="b"), click.Option(["--b"])]
+        )
+        # chain a -> b -> c
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires="b"),
+                click.Option(["--b"], requires="c"),
+                click.Option(["--c"]),
+            ],
+        )
+        # diamond
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], requires=["b", "c"]),
+                click.Option(["--b"], requires="d"),
+                click.Option(["--c"], requires="d"),
+                click.Option(["--d"]),
+            ],
+        )
+        # mutual excludes is not a cycle
+        click.Command(
+            "c",
+            params=[
+                click.Option(["--a"], excludes="b"),
+                click.Option(["--b"], excludes="a"),
+            ],
+        )
+        # long chain of 10 is fine
+        n = 10
+        chain = [
+            click.Option([f"--o{i}"], requires=[f"o{i + 1}"] if i < n - 1 else None)
+            for i in range(n)
+        ]
+        click.Command("c", params=chain)
+        # closing the long chain gives a cycle through all of them
+        ring = [click.Option([f"--o{i}"], requires=[f"o{(i + 1) % n}"]) for i in range(n)]
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:414: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_shared_name_first_declared_provides_display
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_argument_name_counts_as_unknown
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_both_require_and_exclude
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_check_order_within_option
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_group_construction_validates
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_first_invalid_option_in_declaration_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_tail_into_cycle
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_check_after_name_validation
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_boundaries_chains_diamonds_and_long_cycles
+13 failed, 2491 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.58s

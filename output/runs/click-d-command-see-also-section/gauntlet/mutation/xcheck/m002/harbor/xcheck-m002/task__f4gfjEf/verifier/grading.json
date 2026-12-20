@@ -1,0 +1,12 @@
+{
+ "reward": 0.9032258064516129,
+ "feature_total": 31,
+ "feature_passed": 28,
+ "feature_failed": [
+  "tests/test_crucible_click_d_command_see_also_section.py::test_req2_decision_table",
+  "tests/test_crucible_click_d_command_see_also_section.py::test_req2_decorator_raises",
+  "tests/test_crucible_click_d_command_see_also_section.py::test_req2_exact_error_messages"
+ ],
+ "regression_total": 2434,
+ "regression_failed": []
+}

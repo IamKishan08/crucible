@@ -1,0 +1,157 @@
+....................FFFF.FFFFFFFFFF..................................... [ 71%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+___________________________ test_req3_self_reference ___________________________
+
+    def test_req3_self_reference():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:190: Failed
+___________________ test_req3_unknown_name_and_argument_name ___________________
+
+    def test_req3_unknown_name_and_argument_name():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:200: Failed
+______________________ test_req3_require_and_exclude_same ______________________
+
+    def test_req3_require_and_exclude_same():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:213: Failed
+___________________ test_req3_decorators_and_group_validate ____________________
+
+    def test_req3_decorators_and_group_validate():
+        """REQ-3; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:226: Failed
+__________________ test_req3_requires_checked_before_excludes __________________
+
+    def test_req3_requires_checked_before_excludes():
+        """REQ-3; technique: order / permutation"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:267: Failed
+____________________ test_req3_listed_order_within_requires ____________________
+
+    def test_req3_listed_order_within_requires():
+        """REQ-3; technique: order / permutation"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:277: Failed
+_____________________ test_req3_declaration_order_decides ______________________
+
+    def test_req3_declaration_order_decides():
+        """REQ-3; technique: order / permutation"""
+    
+        def x():
+            return click.Option(["--x"], requires=["nope1"])
+    
+        def y():
+            return click.Option(["--y"], requires=["nope2"])
+    
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:294: Failed
+____________ test_req3_name_checks_before_overlap_and_overlap_order ____________
+
+    def test_req3_name_checks_before_overlap_and_overlap_order():
+        """REQ-3; technique: order / permutation"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:315: Failed
+_______________________ test_req4_two_cycle_doc_example ________________________
+
+    def test_req4_two_cycle_doc_example():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:348: Failed
+__________________________ test_req4_stack_slice_only __________________________
+
+    def test_req4_stack_slice_only():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:361: Failed
+____________________ test_req4_finished_branch_not_in_path _____________________
+
+    def test_req4_finished_branch_not_in_path():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:375: Failed
+____________________ test_req4_cycle_found_from_later_root _____________________
+
+    def test_req4_cycle_found_from_later_root():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:389: Failed
+_______________ test_req4_decorator_order_and_name_checks_first ________________
+
+    def test_req4_decorator_order_and_name_checks_first():
+        """REQ-4; technique: negative / error cases"""
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:404: Failed
+_____________________________ test_req4_long_cycle _____________________________
+
+    def test_req4_long_cycle():
+        """REQ-4; technique: boundary values"""
+        names = ["a", "b", "c", "d", "e"]
+        params = [
+            click.Option([f"--{n}"], requires=[names[(i + 1) % len(names)]])
+            for i, n in enumerate(names)
+        ]
+>       with pytest.raises(ValueError) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:443: Failed
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name_and_argument_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_require_and_exclude_same
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_decorators_and_group_validate
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_requires_checked_before_excludes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_listed_order_within_requires
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_declaration_order_decides
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_name_checks_before_overlap_and_overlap_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_two_cycle_doc_example
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_stack_slice_only
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_finished_branch_not_in_path
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_found_from_later_root
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_decorator_order_and_name_checks_first
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_long_cycle
+14 failed, 87 passed in 0.49s

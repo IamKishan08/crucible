@@ -1,0 +1,355 @@
+............F.F.F.F.FFFFFFFF...                                          [100%]
+=================================== FAILURES ===================================
+____________________ test_req3_repeated_help_render_stable _____________________
+
+    def test_req3_repeated_help_render_stable():
+        """REQ-3; technique: state / sequence"""
+        cli, status = _vcs(["log", "push", "docs"])
+        runner = CliRunner()
+        first = runner.invoke(cli, ["status", "--help"])
+        second = runner.invoke(cli, ["status", "--help"])
+        third = runner.invoke(cli, ["status", "--help"])
+>       assert first.exit_code == second.exit_code == third.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'NoneType' object has no attribute 'get_short_help_str'")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:287: AssertionError
+_______________________ test_req3_example3_before_epilog _______________________
+
+    def test_req3_example3_before_epilog():
+        """REQ-3; technique: equivalence partitioning"""
+        cli, _ = _vcs([])
+    
+        @cli.command(see_also=["log"], epilog="Run with care.")
+        def reset():
+            """Reset state."""
+    
+        result = CliRunner().invoke(cli, ["reset", "--help"])
+        assert result.exit_code == 0
+>       assert result.output.endswith(
+            "Options:\n"
+            "  --help  Show this message and exit.\n"
+            "\n"
+            "See also:\n"
+            "  log  Show commit logs.\n"
+            "\n"
+            "  Run with care.\n"
+        )
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x788f034339f0>('Options:\n  --help  Show this message and exit.\n\nSee also:\n  log  Show commit logs.\n\n  Run with care.\n')
+E        +    where <built-in method endswith of str object at 0x788f034339f0> = 'Usage: cli reset [OPTIONS]\n\n  Reset state.\n\nOptions:\n  --help  Show this message and exit.\n\nSee also:\n  log\n\n  Run with care.\n'.endswith
+E        +      where 'Usage: cli reset [OPTIONS]\n\n  Reset state.\n\nOptions:\n  --help  Show this message and exit.\n\nSee also:\n  log\n\n  Run with care.\n' = <Result okay>.output
+
+tests/test_crucible_click_d_command_see_also_section.py:320: AssertionError
+_______________________ test_req4_example1_exact_output ________________________
+
+    def test_req4_example1_exact_output():
+        """REQ-4; technique: equivalence partitioning"""
+        cli, status = _vcs(["log", "push", "docs", "log"])
+        assert status.see_also == ["log", "push", "docs"]
+        result = CliRunner().invoke(cli, ["status", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'NoneType' object has no attribute 'get_short_help_str'")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:348: AssertionError
+______________________ test_req4_boundary_empty_one_many _______________________
+
+    def test_req4_boundary_empty_one_many():
+        """REQ-4; technique: boundary values"""
+        runner = CliRunner()
+    
+        cli_none, _ = _vcs([])
+        out_empty = runner.invoke(cli_none, ["status", "--help"]).output
+        assert "See also" not in out_empty
+        assert out_empty.endswith("  --help  Show this message and exit.\n")
+    
+        cli_one, _ = _vcs(["log"])
+        out_one = runner.invoke(cli_one, ["status", "--help"]).output
+>       assert _see_also_lines(out_one) == ["  log  Show commit logs."]
+E       AssertionError: assert ['  log'] == ['  log  Show commit logs.']
+E         
+E         At index 0 diff: '  log' != '  log  Show commit logs.'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:400: AssertionError
+____________________ test_req4_rows_follow_attribute_order _____________________
+
+    def test_req4_rows_follow_attribute_order():
+        """REQ-4; technique: order / permutation"""
+        expected_line = {
+            "log": "  log   Show commit logs.",
+            "push": "  push  Upload local commits.",
+            "docs": "  docs",
+        }
+        for perm in itertools.permutations(["log", "push", "docs"]):
+            cli, status = _vcs(list(perm))
+            result = CliRunner().invoke(cli, ["status", "--help"])
+>           assert result.exit_code == 0
+E           assert 1 == 0
+E            +  where 1 = <Result AttributeError("'NoneType' object has no attribute 'get_short_help_str'")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:451: AssertionError
+___________________________ test_req5_decision_table ___________________________
+
+    def test_req5_decision_table():
+        """REQ-5; technique: decision table"""
+        grp = click.Group("grp")
+        sib = click.Command("sib", help="Sibling help.")
+        grp.add_command(sib)
+    
+        # no parent context
+        cmd = click.Command("x", see_also=["sib"])
+        text, _ = _direct_render(cmd)
+        assert _see_also_lines(text) == ["  sib"]
+    
+        # parent command is not a Group
+        pctx = click.Context(click.Command("p", help="P."), info_name="p")
+        text, _ = _direct_render(cmd, parent_ctx=pctx)
+        assert _see_also_lines(text) == ["  sib"]
+    
+        # parent is a Group, lookup returns None
+        gctx = click.Context(grp, info_name="grp")
+        cmd_missing = click.Command("x", see_also=["nope"])
+>       text, _ = _direct_render(cmd_missing, parent_ctx=gctx)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_d_command_see_also_section.py:480: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_d_command_see_also_section.py:58: in _direct_render
+    cmd.format_see_also(ctx, formatter)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command x>, ctx = <click.core.Context object at 0x788f033a5610>
+formatter = <click.formatting.HelpFormatter object at 0x788f033a6ae0>
+
+    def format_see_also(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the "See also" section into the formatter if
+        :attr:`see_also` is not empty. Names matching a sibling command in
+        the parent group are shown with that command's short help.
+        """
+        if not self.see_also:
+            return
+    
+        parent_group: Group | None = None
+    
+        if ctx.parent is not None and isinstance(ctx.parent.command, Group):
+            parent_group = ctx.parent.command
+    
+        limit = formatter.width - 6 - max(len(name) for name in self.see_also)
+        rows = []
+    
+        for name in self.see_also:
+            help = ""
+    
+            if parent_group is not None:
+                assert ctx.parent is not None
+                cmd = parent_group.get_command(ctx.parent, name)
+    
+                if not (cmd is not None):
+>                   help = cmd.get_short_help_str(limit)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+E                   AttributeError: 'NoneType' object has no attribute 'get_short_help_str'
+
+src/click/core.py:1331: AttributeError
+_________________________ test_req5_description_kinds __________________________
+
+    def test_req5_description_kinds():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def cli():
+            pass
+    
+        @cli.command(see_also=["shorth", "derived", "dep", "nohelp", "hid", "me"])
+        def me():
+            """Me command."""
+    
+        @cli.command(short_help="Short one.")
+        def shorth():
+            """Long help that is not shown."""
+    
+        @cli.command()
+        def derived():
+            """Derived text."""
+    
+        @cli.command(deprecated=True)
+        def dep():
+            """Old thing."""
+    
+        @cli.command()
+        def nohelp():
+            pass
+    
+        @cli.command(hidden=True)
+        def hid():
+            """Secret."""
+    
+        result = CliRunner().invoke(cli, ["me", "--help"])
+        assert result.exit_code == 0
+        rows = _see_also_lines(result.output)
+        desc = _rows_to_dict(rows)
+        assert list(desc) == ["shorth", "derived", "dep", "nohelp", "hid", "me"]
+>       assert desc["shorth"] == "Short one."
+E       AssertionError: assert '' == 'Short one.'
+E         
+E         - Short one.
+
+tests/test_crucible_click_d_command_see_also_section.py:526: AssertionError
+_______________ test_req5_only_immediate_parent_and_exact_lookup _______________
+
+    def test_req5_only_immediate_parent_and_exact_lookup():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group(context_settings={"token_normalize_func": str.lower})
+        def top():
+            pass
+    
+        @top.command()
+        def toplevel():
+            """Top level command."""
+    
+        @top.group()
+        def sub():
+            pass
+    
+        @sub.command()
+        def sib():
+            """Sibling."""
+    
+        @sub.command(see_also=["toplevel", "sib", "SIB"])
+        def x():
+            pass
+    
+        result = CliRunner().invoke(top, ["sub", "x", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'NoneType' object has no attribute 'get_short_help_str'")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:561: AssertionError
+_________________ test_req5_command_collection_parent_resolves _________________
+
+    def test_req5_command_collection_parent_resolves():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.group()
+        def src():
+            pass
+    
+        @src.command()
+        def sib():
+            """Sibling help."""
+    
+        @src.command(see_also=["sib"])
+        def x():
+            pass
+    
+        cc = click.CommandCollection(sources=[src])
+        result = CliRunner().invoke(cc, ["x", "--help"])
+        assert result.exit_code == 0
+>       assert _see_also_lines(result.output) == ["  sib  Sibling help."]
+E       AssertionError: assert ['  sib'] == ['  sib  Sibling help.']
+E         
+E         At index 0 diff: '  sib' != '  sib  Sibling help.'
+E         Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:587: AssertionError
+___________________________ test_req5_limit_boundary ___________________________
+
+    def test_req5_limit_boundary():
+        """REQ-5; technique: boundary values"""
+        width = 60
+        unit = "abcd "
+        pattern = unit * 30
+        limit = width - 6 - len("sib")  # 51
+    
+        for n, full_expected in [(limit, True), (limit + 1, False)]:
+            text_help = pattern[:n]
+            assert len(text_help) == n and not text_help.endswith(" ")
+            grp = click.Group("grp")
+            sib = click.Command("sib", help=text_help)
+            grp.add_command(sib)
+            cmd = click.Command("x", see_also=["sib"])
+            gctx = click.Context(grp, info_name="grp")
+            out, fmt = _direct_render(cmd, parent_ctx=gctx, width=width)
+            assert fmt.width == width
+            rows = _see_also_lines(out)
+>           assert rows == ["  sib  " + sib.get_short_help_str(limit)]
+E           AssertionError: assert ['  sib'] == ['  sib  abcd... abcd abcd a']
+E             
+E             At index 0 diff: '  sib' != '  sib  abcd abcd abcd abcd abcd abcd abcd abcd abcd abcd a'
+E             Use -v to get more diff
+
+tests/test_crucible_click_d_command_see_also_section.py:608: AssertionError
+____________________ test_req6_property_behaviour_unchanged ____________________
+
+    def test_req6_property_behaviour_unchanged():
+        """REQ-6; technique: property"""
+        rng = random.Random(1234)
+        runner = CliRunner()
+        base_cli, base_run = _req6_build(None)
+        base_results = {}
+        arg_sets = [
+            ["run", "--n", "3", "thing"],
+            ["run", "--bogus"],
+            ["run"],
+            ["--help"],
+            ["nosuch"],
+            ["run", "--n", "x", "y"],
+        ]
+        for args in arg_sets:
+            r = runner.invoke(base_cli, args)
+            base_results[tuple(args)] = (r.output, r.exit_code)
+        base_usage = runner.invoke(base_cli, ["run", "--help"]).output.splitlines()[0]
+        base_info = base_cli.to_info_dict(click.Context(base_cli, info_name="cli"))
+        base_run_info = base_run.to_info_dict(click.Context(base_run, info_name="run"))
+        bctx = click.Context(base_cli, info_name="cli")
+        base_complete = [(c.value, c.help) for c in base_cli.shell_complete(bctx, "")]
+        base_run_complete = [
+            c.value
+            for c in base_run.shell_complete(click.Context(base_run, parent=bctx, info_name="run"), "--")
+        ]
+    
+        for _ in range(40):
+            names = _random_names(rng)
+            cli, run = _req6_build(names)
+            for args in arg_sets:
+                r = runner.invoke(cli, args)
+                assert (r.output, r.exit_code) == base_results[tuple(args)]
+>           assert runner.invoke(cli, ["run", "--help"]).output.splitlines()[0] == base_usage
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+tests/test_crucible_click_d_command_see_also_section.py:697: IndexError
+____________________ test_req6_unknown_names_raise_no_error ____________________
+
+    def test_req6_unknown_names_raise_no_error():
+        """REQ-6; technique: negative / error cases"""
+        cmd = click.Command("x", see_also=["does-not-exist", "nor-this"])
+        assert cmd.see_also == ["does-not-exist", "nor-this"]
+        result = CliRunner().invoke(cmd, ["--help"])
+        assert result.exit_code == 0
+        assert result.exception is None
+        assert _see_also_lines(result.output) == ["  does-not-exist", "  nor-this"]
+    
+        cli, _ = _req6_build(["missing"])
+        result = CliRunner().invoke(cli, ["run", "--help"])
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'NoneType' object has no attribute 'get_short_help_str'")>.exit_code
+
+tests/test_crucible_click_d_command_see_also_section.py:722: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_repeated_help_render_stable
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req3_example3_before_epilog
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_example1_exact_output
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_boundary_empty_one_many
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req4_rows_follow_attribute_order
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_decision_table
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_description_kinds
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_only_immediate_parent_and_exact_lookup
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_command_collection_parent_resolves
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req5_limit_boundary
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_property_behaviour_unchanged
+FAILED tests/test_crucible_click_d_command_see_also_section.py::test_req6_unknown_names_raise_no_error
+12 failed, 19 passed in 0.42s

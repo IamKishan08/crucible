@@ -1,0 +1,472 @@
+me():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+            click.Command("c", params=[click.Option(["--a"], requires=["zzz"])])
+        assert str(exc.value) == "Option '--a' refers to unknown option 'zzz'."
+    
+        with pytest.raises(ValueError) as exc:
+            click.Command("c", params=[click.Option(["--a"], excludes="zzz")])
+>       assert str(exc.value) == "Option '--a' refers to unknown option 'zzz'."
+E       assert "Option '--a'...n option 'z'." == "Option '--a'...option 'zzz'."
+E         
+E         - Option '--a' refers to unknown option 'zzz'.
+E         ?                                        --
+E         + Option '--a' refers to unknown option 'z'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:180: AssertionError
+___________________________ test_req3_self_reference ___________________________
+
+    def test_req3_self_reference():
+        """REQ-3; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+            click.Command("c", params=[click.Option(["--a"], excludes=["a"])])
+        assert str(exc.value) == "Option '--a' cannot require or exclude itself."
+    
+        with pytest.raises(ValueError) as exc:
+    
+            @click.command()
+            @click.option("--dry-run", is_flag=True, requires="dry_run")
+            def cli(dry_run):
+                pass
+    
+>       assert str(exc.value) == "Option '--dry-run' cannot require or exclude itself."
+E       assert "Option '--dr...n option 'd'." == "Option '--dr...clude itself."
+E         
+E         - Option '--dry-run' cannot require or exclude itself.
+E         + Option '--dry-run' refers to unknown option 'd'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:206: AssertionError
+_______________ test_req4_cycle_via_decorator_uses_display_names _______________
+
+    def test_req4_cycle_via_decorator_uses_display_names():
+        """REQ-4; technique: negative / error cases"""
+        with pytest.raises(ValueError) as exc:
+    
+            @click.command()
+            @click.option("-x", "--xx", requires="yy")
+            @click.option("-y", "--yy", requires="xx")
+            def cli(xx, yy):
+                pass
+    
+>       assert str(exc.value) == "Cycle detected in 'requires': '-x' -> '-y' -> '-x'."
+E       assert "Option '-x' ...n option 'y'." == "Cycle detect...'-y' -> '-x'."
+E         
+E         - Cycle detected in 'requires': '-x' -> '-y' -> '-x'.
+E         + Option '-x' refers to unknown option 'y'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:367: AssertionError
+____________________ test_req5_sources_equivalence_classes _____________________
+
+    def test_req5_sources_equivalence_classes():
+        """REQ-5; technique: equivalence partitioning"""
+        r = CliRunner()
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:428: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+>                   raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+E                   ValueError: Option '--token' refers to unknown option 'p'.
+
+src/click/core.py:1116: ValueError
+________________________ test_req5_negative_flag_counts ________________________
+
+    def test_req5_negative_flag_counts():
+        """REQ-5; technique: equivalence partitioning"""
+    
+>       @click.command()
+         ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+>                   raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+E                   ValueError: Option '--loud' refers to unknown option 's'.
+
+src/click/core.py:1116: ValueError
+__________________ test_req6_standalone_output_and_exit_code ___________________
+
+    def test_req6_standalone_output_and_exit_code():
+        """REQ-6; technique: negative / error cases"""
+>       res = CliRunner().invoke(_demo_cli(), ["--password", "x"])
+                                 ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:543: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+>                   raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+E                   ValueError: Option '--token' refers to unknown option 'p'.
+
+src/click/core.py:1116: ValueError
+_________________________ test_req6_raises_usage_error _________________________
+
+    def test_req6_raises_usage_error():
+        """REQ-6; technique: negative / error cases"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:553: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+>                   raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+E                   ValueError: Option '--token' refers to unknown option 'p'.
+
+src/click/core.py:1116: ValueError
+_____________________ test_req7_excludes_violation_output ______________________
+
+    def test_req7_excludes_violation_output():
+        """REQ-7; technique: negative / error cases"""
+>       res = CliRunner().invoke(_demo_cli(), ["--user", "u", "--token", "t", "--password", "p"])
+                                 ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:605: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+>                   raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+E                   ValueError: Option '--token' refers to unknown option 'p'.
+
+src/click/core.py:1116: ValueError
+________________ test_req8_sequence_of_invocations_independent _________________
+
+    def test_req8_sequence_of_invocations_independent():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:681: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+>                   raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+E                   ValueError: Option '--token' refers to unknown option 'p'.
+
+src/click/core.py:1116: ValueError
+___________________ test_req8_resilient_parsing_skips_checks ___________________
+
+    def test_req8_resilient_parsing_skips_checks():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:699: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+>                   raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+E                   ValueError: Option '--token' refers to unknown option 'p'.
+
+src/click/core.py:1116: ValueError
+_______________ test_req8_constraint_reported_before_extra_args ________________
+
+    def test_req8_constraint_reported_before_extra_args():
+        """REQ-8; technique: state / sequence"""
+>       cli = _demo_cli()
+              ^^^^^^^^^^^
+
+tests/test_crucible_click_b_option_requires_excludes.py:742: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_b_option_requires_excludes.py:15: in _demo_cli
+    @click.command()
+     ^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1079: in __init__
+    self._validate_option_constraints()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Command cli>
+
+    def _validate_option_constraints(self) -> None:
+        """Validate the ``requires`` and ``excludes`` declarations of the
+        command's options, and detect cycles in ``requires``.
+        """
+        options, by_name = self._constrained_options()
+    
+        if not any(
+            getattr(o, "requires", ()) or getattr(o, "excludes", ()) for o in options
+        ):
+            return
+    
+        for option in options:
+            display = _option_display_name(option)
+            requires = getattr(option, "requires", ())
+            excludes = getattr(option, "excludes", ())
+    
+            for name in (*requires, *excludes):
+                if name == option.name:
+                    raise ValueError(
+                        f"Option '{display}' cannot require or exclude itself."
+                    )
+    
+                if name not in by_name:
+>                   raise ValueError(
+                        f"Option '{display}' refers to unknown option '{name}'."
+                    )
+E                   ValueError: Option '--token' refers to unknown option 'p'.
+
+src/click/core.py:1116: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req1_decorator_pass_through
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_long_and_dashed_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_bool_flag_with_secondary_uses_first_opt
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_unknown_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_self_reference
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req4_cycle_via_decorator_uses_display_names
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_sources_equivalence_classes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_negative_flag_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_raises_usage_error
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req7_excludes_violation_output
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_sequence_of_invocations_independent
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_constraint_reported_before_extra_args
+14 failed, 56 passed in 1.37s

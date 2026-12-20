@@ -1,0 +1,326 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "5c8a01be-400a-4ec8-8e4b-fd6f7332a401",
+  "agent": {
+    "name": "claude-code",
+    "version": "2.1.353",
+    "model_name": "claude-sonnet-5-5",
+    "extra": {
+      "cwds": [
+        "/app",
+        "/app/src/click"
+      ],
+      "git_branches": [
+        "HEAD"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-19T05:35:42.957Z",
+      "source": "user",
+      "message": "# Record `click.launch()` calls made during `CliRunner.invoke`\n\nWhen a command calls `click.launch()` while it runs under `CliRunner.invoke`, nothing should be opened. No browser, file manager, or viewer should start. Instead, each call is recorded in order and made available on the returned `Result` as `Result.launches`. This lets developers check which URLs or files their command would have opened, and with which options, without any side effects on the host machine.\n\n## Requirements\n\n**REQ-1: `LaunchCall` record type.**\n\n- A new class `LaunchCall` is defined in `click.testing`.\n- It is **not** exported from the top-level `click` package.\n- It is a `typing.NamedTuple` subclass with exactly three fields, in this order:\n  - `url`, annotated `str`, with no default;\n  - `wait`, annotated `bool`, default `False`;\n  - `locate`, annotated `bool`, default `False`.\n- Because it is a named tuple, these hold:\n  - `LaunchCall(\"x\") == (\"x\", False, False)` is `True`.\n  - `repr(LaunchCall(\"x\"))` is `LaunchCall(url='x', wait=False, locate=False)`.\n  - Instances are immutable.\n\n**REQ-2: `Result.launches`.**\n\n- `click.testing.Result.__init__` gains one new trailing parameter `launches: list[LaunchCall] | None = None`, placed after `exc_info`.\n- The value is stored as the attribute `Result.launches`, which is always a `list`:\n  - If `None` or omitted, it is a new empty list `[]`.\n  - Otherwise it is a new list containing the given items in the same order.\n- Constructing a `Result` without `launches` works exactly as before. All existing attributes are unchanged.\n\n**REQ-3: Interception during `invoke`.**\n\n- While the command runs inside `CliRunner.invoke(...)`, every call to `click.launch(...)` does not open anything. In particular it does not call `click._termui_impl.open_url`.\n- Each intercepted call returns the integer `0`.\n- An intercepted call writes nothing to stdout or stderr, so `Result.output`, `Result.stdout` and `Result.stderr` are unaffected.\n- Interception applies however the function is reached: `click.launch`, `click.termui.launch`, or a name bound earlier with `from click import launch`.\n\n**REQ-4: What is recorded.**\n\n- Each intercepted call appends exactly one `LaunchCall(url, wait, locate)` to that invocation's `Result.launches`.\n- The values are those the caller passed, positionally or by keyword, stored as given without conversion or validation. For example, `click.launch(\"a\", 1)` records `LaunchCall(url=\"a\", wait=1, locate=False)`.\n- Arguments not passed take `launch`'s defaults (`wait=False`, `locate=False`).\n- Any `url` value is accepted and recorded as given, including the empty string `\"\"` and non-string values. This never raises.\n\n**REQ-5: Ordering.**\n\n- `Result.launches` lists the calls in the exact order they were made during the invocation.\n- Repeated identical calls each produce their own entry; nothing is de-duplicated.\n- Calls made from a group callback, its subcommands, chained commands, or result callbacks all go into the same list, in call order.\n\n**REQ-6: Empty and per-invocation state.**\n\n- If the command never calls `click.launch`, `Result.launches == []`.\n- Each `invoke` call starts with a fresh, empty record. Calling `invoke` several times on the same `CliRunner` gives each `Result` only the calls made during that invocation.\n- Two `Result` objects never share the same list object.\n\n**REQ-7: Failing commands.**\n\n- Calls made before the command ends are recorded, whatever way it ends:\n  - normal return;\n  - `ctx.exit(n)` / `SystemExit`;\n  - a `click.UsageError` (exit code 2);\n  - `click.Abort`;\n  - an unexpected exception caught by the runner (exit code 1).\n- These calls appear in `Result.launches`.\n- Recording does not change `exit_code`, `exception`, `return_value` or output.\n- If `catch_exceptions=False` and the exception propagates out of `invoke`, no `Result` is produced. Interception still ends before the exception leaves `invoke`.\n\n**REQ-8: Scope and unchanged behaviour.**\n\n- Interception is active only while `CliRunner.invoke` runs.\n- After `invoke` returns or raises, `click.launch(url, wait=..., locate=...)` again delegates to `click._termui_impl.open_url(url, wait=wait, locate=locate)` and returns its result, exactly as before.\n- Using the `CliRunner.isolation()` context manager directly, without `invoke`, does not intercept `click.launch`.\n- When the feature is not used, all existing behaviour of click is unchanged. This covers `click.launch`, `CliRunner`, `CliRunner.isolation`, and `Result`.\n\n## Examples\n\n```python\nimport click\nfrom click.testing import CliRunner, LaunchCall\n\n@click.command()\ndef cli():\n    rc = click.launch(\"https://example.com\")\n    click.launch(\"/tmp/report.txt\", locate=True)\n    click.launch(\"https://example.com\", True)\n    click.echo(f\"rc={rc}\")\n\nresult = CliRunner().invoke(cli)\nprint(result.output, end=\"\")\nfor call in result.launches:\n    print(call)\nprint(result.launches[1] == (\"/tmp/report.txt\", False, True))\n```\n\nOutput:\n\n```\nrc=0\nLaunchCall(url='https://example.com', wait=False, locate=False)\nLaunchCall(url='/tmp/report.txt', wait=False, locate=True)\nLaunchCall(url='https://example.com', wait=True, locate=False)\nTrue\n```\n\nA command that launches nothing, and a command that fails after launching:\n\n```python\n@click.command()\ndef quiet():\n    click.echo(\"hi\")\n\n@click.command()\ndef failing():\n    click.launch(\"a.html\", wait=True)\n    raise click.UsageError(\"nope\")\n\nrunner = CliRunner()\nprint(runner.invoke(quiet).launches)\nr = runner.invoke(failing)\nprint(r.exit_code, r.launches)\n```\n\nOutput:\n\n```\n[]\n2 [LaunchCall(url='a.html', wait=True, locate=False)]\n```\n\nConstructing a `Result` directly:\n\n```python\nfrom click.testing import Result\nr = Result(CliRunner(), b\"\", b\"\", b\"\", None, 0, None)\nprint(r.launches)\n```\n\nOutput:\n\n```\n[]\n```\n",
+      "extra": {
+        "is_sidechain": false
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-19T05:35:46.296Z",
+      "source": "agent",
+      "model_name": "claude-sonnet-5-5",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "toolu_018n13du3DbWUNjG7ukRVcCT",
+          "function_name": "Bash",
+          "arguments": {
+            "command": "cd /app/src/click && grep -n \"def launch\" -B3 -A3 termui.py | head -30; grep -n \"class Result\" -A60 testing.py | grep -n \"exc_info\\|def __init__\" ; grep -n \"def invoke\" -A100 testing.py | grep -n \"isolation\\|try\\|finally\\|return Result\\|Result(\" ; sed -n 1,30p testing.py"
+          },
+          "extra": {
+            "raw_arguments": {
+              "command": "cd /app/src/click && grep -n \"def launch\" -B3 -A3 termui.py | head -30; grep -n \"class Result\" -A60 testing.py | grep -n \"exc_info\\|def __init__\" ; grep -n \"def invoke\" -A100 testing.py | grep -n \"isolation\\|try\\|finally\\|return Result\\|Result(\" ; sed -n 1,30p testing.py"
+            },
+            "tool_use_name": "Bash"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "toolu_018n13du3DbWUNjG7ukRVcCT",
+            "content": "920-    return None\n921-\n922-\n923:def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n924-    \"\"\"This function launches the given URL (or filename) in the default\n925-    viewer application for this file type.  If this is an executable, it\n926-    might launch the executable in a new session.  The return value is\n12:242-    :param exc_info: Exception information (exception type, exception instance,\n30:260-    exc_info: ExceptionInfo | None\n32:262-    def __init__(\n41:271-        exc_info: ExceptionInfo | None = None,\n50:280-        self.exc_info = exc_info\n58:652-        # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n65:659-            try:\n71:665-        with self.isolation(input=input, env=env, color=color) as outstreams:\n86:680-            try:\n91:685-            try:\nfrom __future__ import annotations\n\nimport collections.abc as cabc\nimport contextlib\nimport io\nimport os\nimport pdb\nimport shlex\nimport sys\nimport tempfile\nimport typing as t\nfrom types import TracebackType\n\nfrom . import _compat\nfrom . import formatting\nfrom . import termui\nfrom . import utils\nfrom ._compat import _find_binary_reader\n\nif t.TYPE_CHECKING:\n    from _typeshed import ReadableBuffer\n\n    from .core import Command\n\nif sys.platform == \"win32\":\n    CaptureMode: t.TypeAlias = t.Literal[\"sys\"]  # pyright: ignore[reportRedeclaration]\nelse:\n    CaptureMode: t.TypeAlias = t.Literal[\"sys\", \"fd\"]  # pyright: ignore[reportRedeclaration]\nExceptionInfo: t.TypeAlias = tuple[type[BaseException], BaseException, TracebackType]\n\n[stdout]\n920-    return None\n921-\n922-\n923:def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n924-    \"\"\"This function launches the given URL (or filename) in the default\n925-    viewer application for this file type.  If this is an executable, it\n926-    might launch the executable in a new session.  The return value is\n12:242-    :param exc_info: Exception information (exception type, exception instance,\n30:260-    exc_info: ExceptionInfo | None\n32:262-    def __init__(\n41:271-        exc_info: ExceptionInfo | None = None,\n50:280-        self.exc_info = exc_info\n58:652-        # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n65:659-            try:\n71:665-        with self.isolation(input=input, env=env, color=color) as outstreams:\n86:680-            try:\n91:685-            try:\nfrom __future__ import annotations\n\nimport collections.abc as cabc\nimport contextlib\nimport io\nimport os\nimport pdb\nimport shlex\nimport sys\nimport tempfile\nimport typing as t\nfrom types import TracebackType\n\nfrom . import _compat\nfrom . import formatting\nfrom . import termui\nfrom . import utils\nfrom ._compat import _find_binary_reader\n\nif t.TYPE_CHECKING:\n    from _typeshed import ReadableBuffer\n\n    from .core import Command\n\nif sys.platform == \"win32\":\n    CaptureMode: t.TypeAlias = t.Literal[\"sys\"]  # pyright: ignore[reportRedeclaration]\nelse:\n    CaptureMode: t.TypeAlias = t.Literal[\"sys\", \"fd\"]  # pyright: ignore[reportRedeclaration]\nExceptionInfo: t.TypeAlias = tuple[type[BaseException], BaseException, TracebackType]\n[metadata] {\"noOutputExpected\": false}",
+            "extra": {
+              "tool_result_metadata": {
+                "tool_use_result": {
+                  "stdout": "920-    return None\n921-\n922-\n923:def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n924-    \"\"\"This function launches the given URL (or filename) in the default\n925-    viewer application for this file type.  If this is an executable, it\n926-    might launch the executable in a new session.  The return value is\n12:242-    :param exc_info: Exception information (exception type, exception instance,\n30:260-    exc_info: ExceptionInfo | None\n32:262-    def __init__(\n41:271-        exc_info: ExceptionInfo | None = None,\n50:280-        self.exc_info = exc_info\n58:652-        # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n65:659-            try:\n71:665-        with self.isolation(input=input, env=env, color=color) as outstreams:\n86:680-            try:\n91:685-            try:\nfrom __future__ import annotations\n\nimport collections.abc as cabc\nimport contextlib\nimport io\nimport os\nimport pdb\nimport shlex\nimport sys\nimport tempfile\nimport typing as t\nfrom types import TracebackType\n\nfrom . import _compat\nfrom . import formatting\nfrom . import termui\nfrom . import utils\nfrom ._compat import _find_binary_reader\n\nif t.TYPE_CHECKING:\n    from _typeshed import ReadableBuffer\n\n    from .core import Command\n\nif sys.platform == \"win32\":\n    CaptureMode: t.TypeAlias = t.Literal[\"sys\"]  # pyright: ignore[reportRedeclaration]\nelse:\n    CaptureMode: t.TypeAlias = t.Literal[\"sys\", \"fd\"]  # pyright: ignore[reportRedeclaration]\nExceptionInfo: t.TypeAlias = tuple[type[BaseException], BaseException, TracebackType]",
+                  "stderr": "",
+                  "interrupted": false,
+                  "isImage": false,
+                  "noOutputExpected": false
+                },
+                "raw_tool_result": {
+                  "tool_use_id": "toolu_018n13du3DbWUNjG7ukRVcCT",
+                  "type": "tool_result",
+                  "content": "920-    return None\n921-\n922-\n923:def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n924-    \"\"\"This function launches the given URL (or filename) in the default\n925-    viewer application for this file type.  If this is an executable, it\n926-    might launch the executable in a new session.  The return value is\n12:242-    :param exc_info: Exception information (exception type, exception instance,\n30:260-    exc_info: ExceptionInfo | None\n32:262-    def __init__(\n41:271-        exc_info: ExceptionInfo | None = None,\n50:280-        self.exc_info = exc_info\n58:652-        # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n65:659-            try:\n71:665-        with self.isolation(input=input, env=env, color=color) as outstreams:\n86:680-            try:\n91:685-            try:\nfrom __future__ import annotations\n\nimport collections.abc as cabc\nimport contextlib\nimport io\nimport os\nimport pdb\nimport shlex\nimport sys\nimport tempfile\nimport typing as t\nfrom types import TracebackType\n\nfrom . import _compat\nfrom . import formatting\nfrom . import termui\nfrom . import utils\nfrom ._compat import _find_binary_reader\n\nif t.TYPE_CHECKING:\n    from _typeshed import ReadableBuffer\n\n    from .core import Command\n\nif sys.platform == \"win32\":\n    CaptureMode: t.TypeAlias = t.Literal[\"sys\"]  # pyright: ignore[reportRedeclaration]\nelse:\n    CaptureMode: t.TypeAlias = t.Literal[\"sys\", \"fd\"]  # pyright: ignore[reportRedeclaration]\nExceptionInfo: t.TypeAlias = tuple[type[BaseException], BaseException, TracebackType]",
+                  "is_error": false
+                }
+              },
+              "tool_result_is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19609,
+        "completion_tokens": 177,
+        "cached_tokens": 12026,
+        "cost_usd": 0.0219291,
+        "extra": {
+          "cache_creation_input_tokens": 7581,
+          "cache_read_input_tokens": 12026,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 7581
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null,
+          "cost_source": "litellm_estimate"
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "stop_reason": "tool_use",
+        "is_sidechain": false,
+        "cwd": "/app"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-19T05:35:48.733Z",
+      "source": "agent",
+      "model_name": "claude-sonnet-5-5",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "toolu_01SS7EwDcbMDq6fe8nxvXz5K",
+          "function_name": "Bash",
+          "arguments": {
+            "command": "sed -n 923,960p termui.py; sed -n 255,285p testing.py; sed -n 640,760p testing.py; grep -n \"^import\\|^from\" termui.py | head -30"
+          },
+          "extra": {
+            "raw_arguments": {
+              "command": "sed -n 923,960p termui.py; sed -n 255,285p testing.py; sed -n 640,760p testing.py; grep -n \"^import\\|^from\" termui.py | head -30"
+            },
+            "tool_use_name": "Bash"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "toolu_01SS7EwDcbMDq6fe8nxvXz5K",
+            "content": "def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n    \"\"\"This function launches the given URL (or filename) in the default\n    viewer application for this file type.  If this is an executable, it\n    might launch the executable in a new session.  The return value is\n    the exit code of the launched application.  Usually, ``0`` indicates\n    success.\n\n    Examples::\n\n        click.launch('https://click.palletsprojects.com/')\n        click.launch('/my/downloaded/file', locate=True)\n\n    .. versionadded:: 2.0\n\n    :param url: URL or filename of the thing to launch.\n    :param wait: Wait for the program to exit before returning. This\n        only works if the launched program blocks. In particular,\n        ``xdg-open`` on Linux does not block.\n    :param locate: if this is set to `True` then instead of launching the\n                   application associated with the URL it will attempt to\n                   launch a file manager with the file located.  This\n                   might have weird effects if the URL does not point to\n                   the filesystem.\n    \"\"\"\n    from ._termui_impl import open_url\n\n    return open_url(url, wait=wait, locate=locate)\n\n\n# If this is provided, getchar() calls into this instead.  This is used\n# for unittesting purposes.\n_getchar: t.Callable[[bool], str] | None = None\n\n\ndef getchar(echo: bool = False) -> str:\n    \"\"\"Fetches a single character from the terminal and returns it.  This\n    will always return a unicode character and under certain rare\n    circumstances this might return more than one character.  The\n    stderr_bytes: bytes\n    output_bytes: bytes\n    return_value: t.Any\n    exit_code: int\n    exception: BaseException | None\n    exc_info: ExceptionInfo | None\n\n    def __init__(\n        self,\n        runner: CliRunner,\n        stdout_bytes: bytes,\n        stderr_bytes: bytes,\n        output_bytes: bytes,\n        return_value: t.Any,\n        exit_code: int,\n        exception: BaseException | None,\n        exc_info: ExceptionInfo | None = None,\n    ) -> None:\n        self.runner = runner\n        self.stdout_bytes = stdout_bytes\n        self.stderr_bytes = stderr_bytes\n        self.output_bytes = output_bytes\n        self.return_value = return_value\n        self.exit_code = exit_code\n        self.exception = exception\n        self.exc_info = exc_info\n\n    @property\n    def output(self) -> str:\n        \"\"\"The terminal output as unicode string, as the user would see it.\n\n\n        .. versionchanged:: 3.0\n            Added the ``catch_exceptions`` parameter.\n\n        .. versionchanged:: 3.0\n            The result object has the ``exc_info`` attribute with the\n            traceback if available.\n        \"\"\"\n        exc_info = None\n        if catch_exceptions is None:\n            catch_exceptions = self.catch_exceptions\n\n        # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n        cap_out: _FDCapture | None = None\n        cap_err: _FDCapture | None = None\n\n        if self.capture == \"fd\":\n            cap_out = _FDCapture(1)\n            cap_err = _FDCapture(2)\n            try:\n                cap_out.start()\n                cap_err.start()\n            except OSError:\n                cap_out = cap_err = None\n\n        with self.isolation(input=input, env=env, color=color) as outstreams:\n            # Point the captured streams' fileno() at the saved (original)\n            # fd so that C-level consumers like faulthandler keep working\n            # while fd 1/2 are redirected to the capture tmpfile.\n            if cap_out is not None and cap_err is not None:\n                sys.stdout._original_fd = cap_out.saved_fd  # type: ignore[union-attr]\n                sys.stderr._original_fd = cap_err.saved_fd  # type: ignore[union-attr]\n\n            return_value = None\n            exception: BaseException | None = None\n            exit_code = 0\n\n            if isinstance(args, str):\n                args = shlex.split(args)\n\n            try:\n                prog_name = extra.pop(\"prog_name\")\n            except KeyError:\n                prog_name = self.get_default_prog_name(cli)\n\n            try:\n                return_value = cli.main(args=args or (), prog_name=prog_name, **extra)\n            except SystemExit as e:\n                exc_info = sys.exc_info()\n                e_code = t.cast(\"int | t.Any | None\", e.code)\n\n                if e_code is None:\n                    e_code = 0\n\n                if e_code != 0:\n                    exception = e\n\n                if not isinstance(e_code, int):\n                    sys.stdout.write(str(e_code))\n                    sys.stdout.write(\"\\n\")\n                    e_code = 1\n\n                exit_code = e_code\n\n            except Exception as e:\n                if not catch_exceptions:\n                    raise\n                exception = e\n                exit_code = 1\n                exc_info = sys.exc_info()\n            finally:\n                sys.stdout.flush()\n                sys.stderr.flush()\n\n                # Stop fd capture and merge the captured bytes into\n                # the stdout/stderr BytesIO streams. BytesIOCopy mirrors\n                # those writes into outstreams[2] automatically.\n                if cap_out is not None and cap_err is not None:\n                    fd_out = cap_out.stop()\n                    fd_err = cap_err.stop()\n                    if fd_out:\n                        outstreams[0].write(fd_out)\n                    if fd_err:\n                        outstreams[1].write(fd_err)\n\n                stdout = outstreams[0].getvalue()\n                stderr = outstreams[1].getvalue()\n                output = outstreams[2].getvalue()\n\n        return Result(\n            runner=self,\n            stdout_bytes=stdout,\n            stderr_bytes=stderr,\n            output_bytes=output,\n            return_value=return_value,\n            exit_code=exit_code,\n            exception=exception,\n            exc_info=exc_info,  # type: ignore\n        )\n\n    @contextlib.contextmanager\n    def isolated_filesystem(\n        self, temp_dir: str | os.PathLike[str] | None = None\n    ) -> cabc.Generator[str]:\n        \"\"\"A context manager that creates a temporary directory and\n        changes the current working directory to it. This isolates tests\n        that affect the contents of the CWD to prevent them from\n        interfering with each other.\n\n        .. warning::\n            This helper predates Python 3 and modern pytest, and is not thread-safe: it\n            relies on :func:`os.chdir`, which mutates process-global state, and\n            :meth:`invoke` swaps the process-global standard streams too. Parallelize\n            tests with processes (``pytest-xdist``), not threads. Locking the runner was\n            declined: a lock leaves the global-state mutation in place, and serializing\n            thread-unsafe tests is the job of the test framework. A ``set_filesystem()``\n            API was declined as unneeded: pytest's ``tmp_path`` and\n            ``monkeypatch.chdir()`` cover that case.\n\n        :param temp_dir: Create the temporary directory under this\n            directory. If given, the created directory is not removed\n1:from __future__ import annotations\n3:import collections.abc as cabc\n4:import inspect\n5:import io\n6:import itertools\n7:import os\n8:import re\n9:import sys\n10:import typing as t\n11:from contextlib import AbstractContextManager\n12:from contextlib import redirect_stdout\n13:from gettext import gettext as _\n15:from . import _compat\n16:from ._compat import isatty\n17:from ._compat import strip_ansi\n18:from .exceptions import Abort\n19:from .exceptions import UsageError\n20:from .globals import resolve_color_default\n21:from .types import Choice\n22:from .types import convert_type\n23:from .types import ParamType\n24:from .utils import _LazyFile\n25:from .utils import echo\n\n[stdout]\ndef launch(url: str, wait: bool = False, locate: bool = False) -> int:\n    \"\"\"This function launches the given URL (or filename) in the default\n    viewer application for this file type.  If this is an executable, it\n    might launch the executable in a new session.  The return value is\n    the exit code of the launched application.  Usually, ``0`` indicates\n    success.\n\n    Examples::\n\n        click.launch('https://click.palletsprojects.com/')\n        click.launch('/my/downloaded/file', locate=True)\n\n    .. versionadded:: 2.0\n\n    :param url: URL or filename of the thing to launch.\n    :param wait: Wait for the program to exit before returning. This\n        only works if the launched program blocks. In particular,\n        ``xdg-open`` on Linux does not block.\n    :param locate: if this is set to `True` then instead of launching the\n                   application associated with the URL it will attempt to\n                   launch a file manager with the file located.  This\n                   might have weird effects if the URL does not point to\n                   the filesystem.\n    \"\"\"\n    from ._termui_impl import open_url\n\n    return open_url(url, wait=wait, locate=locate)\n\n\n# If this is provided, getchar() calls into this instead.  This is used\n# for unittesting purposes.\n_getchar: t.Callable[[bool], str] | None = None\n\n\ndef getchar(echo: bool = False) -> str:\n    \"\"\"Fetches a single character from the terminal and returns it.  This\n    will always return a unicode character and under certain rare\n    circumstances this might return more than one character.  The\n    stderr_bytes: bytes\n    output_bytes: bytes\n    return_value: t.Any\n    exit_code: int\n    exception: BaseException | None\n    exc_info: ExceptionInfo | None\n\n    def __init__(\n        self,\n        runner: CliRunner,\n        stdout_bytes: bytes,\n        stderr_bytes: bytes,\n        output_bytes: bytes,\n        return_value: t.Any,\n        exit_code: int,\n        exception: BaseException | None,\n        exc_info: ExceptionInfo | None = None,\n    ) -> None:\n        self.runner = runner\n        self.stdout_bytes = stdout_bytes\n        self.stderr_bytes = stderr_bytes\n        self.output_bytes = output_bytes\n        self.return_value = return_value\n        self.exit_code = exit_code\n        self.exception = exception\n        self.exc_info = exc_info\n\n    @property\n    def output(self) -> str:\n        \"\"\"The terminal output as unicode string, as the user would see it.\n\n\n        .. versionchanged:: 3.0\n            Added the ``catch_exceptions`` parameter.\n\n        .. versionchanged:: 3.0\n            The result object has the ``exc_info`` attribute with the\n            traceback if available.\n        \"\"\"\n        exc_info = None\n        if catch_exceptions is None:\n            catch_exceptions = self.catch_exceptions\n\n        # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n        cap_out: _FDCapture | None = None\n        cap_err: _FDCapture | None = None\n\n        if self.capture == \"fd\":\n            cap_out = _FDCapture(1)\n            cap_err = _FDCapture(2)\n            try:\n                cap_out.start()\n                cap_err.start()\n            except OSError:\n                cap_out = cap_err = None\n\n        with self.isolation(input=input, env=env, color=color) as outstreams:\n            # Point the captured streams' fileno() at the saved (original)\n            # fd so that C-level consumers like faulthandler keep working\n            # while fd 1/2 are redirected to the capture tmpfile.\n            if cap_out is not None and cap_err is not None:\n                sys.stdout._original_fd = cap_out.saved_fd  # type: ignore[union-attr]\n                sys.stderr._original_fd = cap_err.saved_fd  # type: ignore[union-attr]\n\n            return_value = None\n            exception: BaseException | None = None\n            exit_code = 0\n\n            if isinstance(args, str):\n                args = shlex.split(args)\n\n            try:\n                prog_name = extra.pop(\"prog_name\")\n            except KeyError:\n                prog_name = self.get_default_prog_name(cli)\n\n            try:\n                return_value = cli.main(args=args or (), prog_name=prog_name, **extra)\n            except SystemExit as e:\n                exc_info = sys.exc_info()\n                e_code = t.cast(\"int | t.Any | None\", e.code)\n\n                if e_code is None:\n                    e_code = 0\n\n                if e_code != 0:\n                    exception = e\n\n                if not isinstance(e_code, int):\n                    sys.stdout.write(str(e_code))\n                    sys.stdout.write(\"\\n\")\n                    e_code = 1\n\n                exit_code = e_code\n\n            except Exception as e:\n                if not catch_exceptions:\n                    raise\n                exception = e\n                exit_code = 1\n                exc_info = sys.exc_info()\n            finally:\n                sys.stdout.flush()\n                sys.stderr.flush()\n\n                # Stop fd capture and merge the captured bytes into\n                # the stdout/stderr BytesIO streams. BytesIOCopy mirrors\n                # those writes into outstreams[2] automatically.\n                if cap_out is not None and cap_err is not None:\n                    fd_out = cap_out.stop()\n                    fd_err = cap_err.stop()\n                    if fd_out:\n                        outstreams[0].write(fd_out)\n                    if fd_err:\n                        outstreams[1].write(fd_err)\n\n                stdout = outstreams[0].getvalue()\n                stderr = outstreams[1].getvalue()\n                output = outstreams[2].getvalue()\n\n        return Result(\n            runner=self,\n            stdout_bytes=stdout,\n            stderr_bytes=stderr,\n            output_bytes=output,\n            return_value=return_value,\n            exit_code=exit_code,\n            exception=exception,\n            exc_info=exc_info,  # type: ignore\n        )\n\n    @contextlib.contextmanager\n    def isolated_filesystem(\n        self, temp_dir: str | os.PathLike[str] | None = None\n    ) -> cabc.Generator[str]:\n        \"\"\"A context manager that creates a temporary directory and\n        changes the current working directory to it. This isolates tests\n        that affect the contents of the CWD to prevent them from\n        interfering with each other.\n\n        .. warning::\n            This helper predates Python 3 and modern pytest, and is not thread-safe: it\n            relies on :func:`os.chdir`, which mutates process-global state, and\n            :meth:`invoke` swaps the process-global standard streams too. Parallelize\n            tests with processes (``pytest-xdist``), not threads. Locking the runner was\n            declined: a lock leaves the global-state mutation in place, and serializing\n            thread-unsafe tests is the job of the test framework. A ``set_filesystem()``\n            API was declined as unneeded: pytest's ``tmp_path`` and\n            ``monkeypatch.chdir()`` cover that case.\n\n        :param temp_dir: Create the temporary directory under this\n            directory. If given, the created directory is not removed\n1:from __future__ import annotations\n3:import collections.abc as cabc\n4:import inspect\n5:import io\n6:import itertools\n7:import os\n8:import re\n9:import sys\n10:import typing as t\n11:from contextlib import AbstractContextManager\n12:from contextlib import redirect_stdout\n13:from gettext import gettext as _\n15:from . import _compat\n16:from ._compat import isatty\n17:from ._compat import strip_ansi\n18:from .exceptions import Abort\n19:from .exceptions import UsageError\n20:from .globals import resolve_color_default\n21:from .types import Choice\n22:from .types import convert_type\n23:from .types import ParamType\n24:from .utils import _LazyFile\n25:from .utils import echo\n[metadata] {\"noOutputExpected\": false}",
+            "extra": {
+              "tool_result_metadata": {
+                "tool_use_result": {
+                  "stdout": "def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n    \"\"\"This function launches the given URL (or filename) in the default\n    viewer application for this file type.  If this is an executable, it\n    might launch the executable in a new session.  The return value is\n    the exit code of the launched application.  Usually, ``0`` indicates\n    success.\n\n    Examples::\n\n        click.launch('https://click.palletsprojects.com/')\n        click.launch('/my/downloaded/file', locate=True)\n\n    .. versionadded:: 2.0\n\n    :param url: URL or filename of the thing to launch.\n    :param wait: Wait for the program to exit before returning. This\n        only works if the launched program blocks. In particular,\n        ``xdg-open`` on Linux does not block.\n    :param locate: if this is set to `True` then instead of launching the\n                   application associated with the URL it will attempt to\n                   launch a file manager with the file located.  This\n                   might have weird effects if the URL does not point to\n                   the filesystem.\n    \"\"\"\n    from ._termui_impl import open_url\n\n    return open_url(url, wait=wait, locate=locate)\n\n\n# If this is provided, getchar() calls into this instead.  This is used\n# for unittesting purposes.\n_getchar: t.Callable[[bool], str] | None = None\n\n\ndef getchar(echo: bool = False) -> str:\n    \"\"\"Fetches a single character from the terminal and returns it.  This\n    will always return a unicode character and under certain rare\n    circumstances this might return more than one character.  The\n    stderr_bytes: bytes\n    output_bytes: bytes\n    return_value: t.Any\n    exit_code: int\n    exception: BaseException | None\n    exc_info: ExceptionInfo | None\n\n    def __init__(\n        self,\n        runner: CliRunner,\n        stdout_bytes: bytes,\n        stderr_bytes: bytes,\n        output_bytes: bytes,\n        return_value: t.Any,\n        exit_code: int,\n        exception: BaseException | None,\n        exc_info: ExceptionInfo | None = None,\n    ) -> None:\n        self.runner = runner\n        self.stdout_bytes = stdout_bytes\n        self.stderr_bytes = stderr_bytes\n        self.output_bytes = output_bytes\n        self.return_value = return_value\n        self.exit_code = exit_code\n        self.exception = exception\n        self.exc_info = exc_info\n\n    @property\n    def output(self) -> str:\n        \"\"\"The terminal output as unicode string, as the user would see it.\n\n\n        .. versionchanged:: 3.0\n            Added the ``catch_exceptions`` parameter.\n\n        .. versionchanged:: 3.0\n            The result object has the ``exc_info`` attribute with the\n            traceback if available.\n        \"\"\"\n        exc_info = None\n        if catch_exceptions is None:\n            catch_exceptions = self.catch_exceptions\n\n        # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n        cap_out: _FDCapture | None = None\n        cap_err: _FDCapture | None = None\n\n        if self.capture == \"fd\":\n            cap_out = _FDCapture(1)\n            cap_err = _FDCapture(2)\n            try:\n                cap_out.start()\n                cap_err.start()\n            except OSError:\n                cap_out = cap_err = None\n\n        with self.isolation(input=input, env=env, color=color) as outstreams:\n            # Point the captured streams' fileno() at the saved (original)\n            # fd so that C-level consumers like faulthandler keep working\n            # while fd 1/2 are redirected to the capture tmpfile.\n            if cap_out is not None and cap_err is not None:\n                sys.stdout._original_fd = cap_out.saved_fd  # type: ignore[union-attr]\n                sys.stderr._original_fd = cap_err.saved_fd  # type: ignore[union-attr]\n\n            return_value = None\n            exception: BaseException | None = None\n            exit_code = 0\n\n            if isinstance(args, str):\n                args = shlex.split(args)\n\n            try:\n                prog_name = extra.pop(\"prog_name\")\n            except KeyError:\n                prog_name = self.get_default_prog_name(cli)\n\n            try:\n                return_value = cli.main(args=args or (), prog_name=prog_name, **extra)\n            except SystemExit as e:\n                exc_info = sys.exc_info()\n                e_code = t.cast(\"int | t.Any | None\", e.code)\n\n                if e_code is None:\n                    e_code = 0\n\n                if e_code != 0:\n                    exception = e\n\n                if not isinstance(e_code, int):\n                    sys.stdout.write(str(e_code))\n                    sys.stdout.write(\"\\n\")\n                    e_code = 1\n\n                exit_code = e_code\n\n            except Exception as e:\n                if not catch_exceptions:\n                    raise\n                exception = e\n                exit_code = 1\n                exc_info = sys.exc_info()\n            finally:\n                sys.stdout.flush()\n                sys.stderr.flush()\n\n                # Stop fd capture and merge the captured bytes into\n                # the stdout/stderr BytesIO streams. BytesIOCopy mirrors\n                # those writes into outstreams[2] automatically.\n                if cap_out is not None and cap_err is not None:\n                    fd_out = cap_out.stop()\n                    fd_err = cap_err.stop()\n                    if fd_out:\n                        outstreams[0].write(fd_out)\n                    if fd_err:\n                        outstreams[1].write(fd_err)\n\n                stdout = outstreams[0].getvalue()\n                stderr = outstreams[1].getvalue()\n                output = outstreams[2].getvalue()\n\n        return Result(\n            runner=self,\n            stdout_bytes=stdout,\n            stderr_bytes=stderr,\n            output_bytes=output,\n            return_value=return_value,\n            exit_code=exit_code,\n            exception=exception,\n            exc_info=exc_info,  # type: ignore\n        )\n\n    @contextlib.contextmanager\n    def isolated_filesystem(\n        self, temp_dir: str | os.PathLike[str] | None = None\n    ) -> cabc.Generator[str]:\n        \"\"\"A context manager that creates a temporary directory and\n        changes the current working directory to it. This isolates tests\n        that affect the contents of the CWD to prevent them from\n        interfering with each other.\n\n        .. warning::\n            This helper predates Python 3 and modern pytest, and is not thread-safe: it\n            relies on :func:`os.chdir`, which mutates process-global state, and\n            :meth:`invoke` swaps the process-global standard streams too. Parallelize\n            tests with processes (``pytest-xdist``), not threads. Locking the runner was\n            declined: a lock leaves the global-state mutation in place, and serializing\n            thread-unsafe tests is the job of the test framework. A ``set_filesystem()``\n            API was declined as unneeded: pytest's ``tmp_path`` and\n            ``monkeypatch.chdir()`` cover that case.\n\n        :param temp_dir: Create the temporary directory under this\n            directory. If given, the created directory is not removed\n1:from __future__ import annotations\n3:import collections.abc as cabc\n4:import inspect\n5:import io\n6:import itertools\n7:import os\n8:import re\n9:import sys\n10:import typing as t\n11:from contextlib import AbstractContextManager\n12:from contextlib import redirect_stdout\n13:from gettext import gettext as _\n15:from . import _compat\n16:from ._compat import isatty\n17:from ._compat import strip_ansi\n18:from .exceptions import Abort\n19:from .exceptions import UsageError\n20:from .globals import resolve_color_default\n21:from .types import Choice\n22:from .types import convert_type\n23:from .types import ParamType\n24:from .utils import _LazyFile\n25:from .utils import echo",
+                  "stderr": "",
+                  "interrupted": false,
+                  "isImage": false,
+                  "noOutputExpected": false
+                },
+                "raw_tool_result": {
+                  "tool_use_id": "toolu_01SS7EwDcbMDq6fe8nxvXz5K",
+                  "type": "tool_result",
+                  "content": "def launch(url: str, wait: bool = False, locate: bool = False) -> int:\n    \"\"\"This function launches the given URL (or filename) in the default\n    viewer application for this file type.  If this is an executable, it\n    might launch the executable in a new session.  The return value is\n    the exit code of the launched application.  Usually, ``0`` indicates\n    success.\n\n    Examples::\n\n        click.launch('https://click.palletsprojects.com/')\n        click.launch('/my/downloaded/file', locate=True)\n\n    .. versionadded:: 2.0\n\n    :param url: URL or filename of the thing to launch.\n    :param wait: Wait for the program to exit before returning. This\n        only works if the launched program blocks. In particular,\n        ``xdg-open`` on Linux does not block.\n    :param locate: if this is set to `True` then instead of launching the\n                   application associated with the URL it will attempt to\n                   launch a file manager with the file located.  This\n                   might have weird effects if the URL does not point to\n                   the filesystem.\n    \"\"\"\n    from ._termui_impl import open_url\n\n    return open_url(url, wait=wait, locate=locate)\n\n\n# If this is provided, getchar() calls into this instead.  This is used\n# for unittesting purposes.\n_getchar: t.Callable[[bool], str] | None = None\n\n\ndef getchar(echo: bool = False) -> str:\n    \"\"\"Fetches a single character from the terminal and returns it.  This\n    will always return a unicode character and under certain rare\n    circumstances this might return more than one character.  The\n    stderr_bytes: bytes\n    output_bytes: bytes\n    return_value: t.Any\n    exit_code: int\n    exception: BaseException | None\n    exc_info: ExceptionInfo | None\n\n    def __init__(\n        self,\n        runner: CliRunner,\n        stdout_bytes: bytes,\n        stderr_bytes: bytes,\n        output_bytes: bytes,\n        return_value: t.Any,\n        exit_code: int,\n        exception: BaseException | None,\n        exc_info: ExceptionInfo | None = None,\n    ) -> None:\n        self.runner = runner\n        self.stdout_bytes = stdout_bytes\n        self.stderr_bytes = stderr_bytes\n        self.output_bytes = output_bytes\n        self.return_value = return_value\n        self.exit_code = exit_code\n        self.exception = exception\n        self.exc_info = exc_info\n\n    @property\n    def output(self) -> str:\n        \"\"\"The terminal output as unicode string, as the user would see it.\n\n\n        .. versionchanged:: 3.0\n            Added the ``catch_exceptions`` parameter.\n\n        .. versionchanged:: 3.0\n            The result object has the ``exc_info`` attribute with the\n            traceback if available.\n        \"\"\"\n        exc_info = None\n        if catch_exceptions is None:\n            catch_exceptions = self.catch_exceptions\n\n        # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n        cap_out: _FDCapture | None = None\n        cap_err: _FDCapture | None = None\n\n        if self.capture == \"fd\":\n            cap_out = _FDCapture(1)\n            cap_err = _FDCapture(2)\n            try:\n                cap_out.start()\n                cap_err.start()\n            except OSError:\n                cap_out = cap_err = None\n\n        with self.isolation(input=input, env=env, color=color) as outstreams:\n            # Point the captured streams' fileno() at the saved (original)\n            # fd so that C-level consumers like faulthandler keep working\n            # while fd 1/2 are redirected to the capture tmpfile.\n            if cap_out is not None and cap_err is not None:\n                sys.stdout._original_fd = cap_out.saved_fd  # type: ignore[union-attr]\n                sys.stderr._original_fd = cap_err.saved_fd  # type: ignore[union-attr]\n\n            return_value = None\n            exception: BaseException | None = None\n            exit_code = 0\n\n            if isinstance(args, str):\n                args = shlex.split(args)\n\n            try:\n                prog_name = extra.pop(\"prog_name\")\n            except KeyError:\n                prog_name = self.get_default_prog_name(cli)\n\n            try:\n                return_value = cli.main(args=args or (), prog_name=prog_name, **extra)\n            except SystemExit as e:\n                exc_info = sys.exc_info()\n                e_code = t.cast(\"int | t.Any | None\", e.code)\n\n                if e_code is None:\n                    e_code = 0\n\n                if e_code != 0:\n                    exception = e\n\n                if not isinstance(e_code, int):\n                    sys.stdout.write(str(e_code))\n                    sys.stdout.write(\"\\n\")\n                    e_code = 1\n\n                exit_code = e_code\n\n            except Exception as e:\n                if not catch_exceptions:\n                    raise\n                exception = e\n                exit_code = 1\n                exc_info = sys.exc_info()\n            finally:\n                sys.stdout.flush()\n                sys.stderr.flush()\n\n                # Stop fd capture and merge the captured bytes into\n                # the stdout/stderr BytesIO streams. BytesIOCopy mirrors\n                # those writes into outstreams[2] automatically.\n                if cap_out is not None and cap_err is not None:\n                    fd_out = cap_out.stop()\n                    fd_err = cap_err.stop()\n                    if fd_out:\n                        outstreams[0].write(fd_out)\n                    if fd_err:\n                        outstreams[1].write(fd_err)\n\n                stdout = outstreams[0].getvalue()\n                stderr = outstreams[1].getvalue()\n                output = outstreams[2].getvalue()\n\n        return Result(\n            runner=self,\n            stdout_bytes=stdout,\n            stderr_bytes=stderr,\n            output_bytes=output,\n            return_value=return_value,\n            exit_code=exit_code,\n            exception=exception,\n            exc_info=exc_info,  # type: ignore\n        )\n\n    @contextlib.contextmanager\n    def isolated_filesystem(\n        self, temp_dir: str | os.PathLike[str] | None = None\n    ) -> cabc.Generator[str]:\n        \"\"\"A context manager that creates a temporary directory and\n        changes the current working directory to it. This isolates tests\n        that affect the contents of the CWD to prevent them from\n        interfering with each other.\n\n        .. warning::\n            This helper predates Python 3 and modern pytest, and is not thread-safe: it\n            relies on :func:`os.chdir`, which mutates process-global state, and\n            :meth:`invoke` swaps the process-global standard streams too. Parallelize\n            tests with processes (``pytest-xdist``), not threads. Locking the runner was\n            declined: a lock leaves the global-state mutation in place, and serializing\n            thread-unsafe tests is the job of the test framework. A ``set_filesystem()``\n            API was declined as unneeded: pytest's ``tmp_path`` and\n            ``monkeypatch.chdir()`` cover that case.\n\n        :param temp_dir: Create the temporary directory under this\n            directory. If given, the created directory is not removed\n1:from __future__ import annotations\n3:import collections.abc as cabc\n4:import inspect\n5:import io\n6:import itertools\n7:import os\n8:import re\n9:import sys\n10:import typing as t\n11:from contextlib import AbstractContextManager\n12:from contextlib import redirect_stdout\n13:from gettext import gettext as _\n15:from . import _compat\n16:from ._compat import isatty\n17:from ._compat import strip_ansi\n18:from .exceptions import Abort\n19:from .exceptions import UsageError\n20:from .globals import resolve_color_default\n21:from .types import Choice\n22:from .types import convert_type\n23:from .types import ParamType\n24:from .utils import _LazyFile\n25:from .utils import echo",
+                  "is_error": false
+                }
+              },
+              "tool_result_is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 20445,
+        "completion_tokens": 204,
+        "cached_tokens": 19607,
+        "cost_usd": 0.006094700000000001,
+        "extra": {
+          "cache_creation_input_tokens": 836,
+          "cache_read_input_tokens": 19607,
+          "output_tokens_details": {
+            "thinking_tokens": 86
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 836
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null,
+          "cost_source": "litellm_estimate"
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "stop_reason": "tool_use",
+        "is_sidechain": false,
+        "cwd": "/app/src/click"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-19T05:35:53.030Z",
+      "source": "agent",
+      "model_name": "claude-sonnet-5-5",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "toolu_01QHfDGmYUZ4kHgRWmo43JUE",
+          "function_name": "Bash",
+          "arguments": {
+            "command": "python - <<'E'\np='termui.py'\ns=open(p).read()\ns=s.replace('''    from ._termui_impl import open_url\n\n    return open_url(url''','''    if _launch_hook is not None:\n        return _launch_hook(url, wait, locate)\n\n    from ._termui_impl import open_url\n\n    return open_url(url''')\ns=s.replace('''def launch(url: str, wait''','''# Set by CliRunner.invoke to record launches instead of performing them.\n_launch_hook: t.Callable[[t.Any, t.Any, t.Any], int] | None = None\n\n\ndef launch(url: str, wait''',1)\nopen(p,'w').write(s)\np='testing.py'\ns=open(p).read()\ns=s.replace('''ExceptionInfo: t.TypeAlias''','''\n\nclass LaunchCall(t.NamedTuple):\n    \"\"\"A recorded call to :func:`click.launch` made during\n    :meth:`CliRunner.invoke`.\"\"\"\n\n    url: str\n    wait: bool = False\n    locate: bool = False\n\n\nExceptionInfo: t.TypeAlias''',1)\ns=s.replace('''        exc_info: ExceptionInfo | None = None,\n    ) -> None:''','''        exc_info: ExceptionInfo | None = None,\n        launches: list[LaunchCall] | None = None,\n    ) -> None:''',1)\ns=s.replace('''        self.exc_info = exc_info\n''','''        self.exc_info = exc_info\n        self.launches: list[LaunchCall] = list(launches) if launches else []\n''',1)\ns=s.replace('''        with self.isolation(input=input, env=env, color=color) as outstreams:\n            # Point''','''        launches: list[LaunchCall] = []\n\n        @contextlib.contextmanager\n        def _record_launches() -> cabc.Generator[None]:\n            previous = termui._launch_hook\n\n            def hook(url: t.Any, wait: t.Any, locate: t.Any) -> int:\n                launches.append(LaunchCall(url, wait, locate))\n                return 0\n\n            termui._launch_hook = hook\n            try:\n                yield\n            finally:\n                termui._launch_hook = previous\n\n        with (\n            _record_launches(),\n            self.isolation(input=input, env=env, color=color) as outstreams,\n        ):\n            # Point''',1)\ns=s.replace('''            exc_info=exc_info,  # type: ignore\n        )''','''            exc_info=exc_info,  # type: ignore\n            launches=launches,\n        )''',1)\nopen(p,'w').write(s)\nE\ncd /app && python - <<'E'\nimport click\nfrom click.testing import CliRunner\n@click.command()\ndef f():\n    click.launch(\"a.html\", True); raise click.UsageError(\"x\")\nr=CliRunner().invoke(f);print(r.exit_code,r.launches)\nE\npython -m pytest -q tests/test_testing.py 2>&1|tail -3"
+          },
+          "extra": {
+            "raw_arguments": {
+              "command": "python - <<'E'\np='termui.py'\ns=open(p).read()\ns=s.replace('''    from ._termui_impl import open_url\n\n    return open_url(url''','''    if _launch_hook is not None:\n        return _launch_hook(url, wait, locate)\n\n    from ._termui_impl import open_url\n\n    return open_url(url''')\ns=s.replace('''def launch(url: str, wait''','''# Set by CliRunner.invoke to record launches instead of performing them.\n_launch_hook: t.Callable[[t.Any, t.Any, t.Any], int] | None = None\n\n\ndef launch(url: str, wait''',1)\nopen(p,'w').write(s)\np='testing.py'\ns=open(p).read()\ns=s.replace('''ExceptionInfo: t.TypeAlias''','''\n\nclass LaunchCall(t.NamedTuple):\n    \"\"\"A recorded call to :func:`click.launch` made during\n    :meth:`CliRunner.invoke`.\"\"\"\n\n    url: str\n    wait: bool = False\n    locate: bool = False\n\n\nExceptionInfo: t.TypeAlias''',1)\ns=s.replace('''        exc_info: ExceptionInfo | None = None,\n    ) -> None:''','''        exc_info: ExceptionInfo | None = None,\n        launches: list[LaunchCall] | None = None,\n    ) -> None:''',1)\ns=s.replace('''        self.exc_info = exc_info\n''','''        self.exc_info = exc_info\n        self.launches: list[LaunchCall] = list(launches) if launches else []\n''',1)\ns=s.replace('''        with self.isolation(input=input, env=env, color=color) as outstreams:\n            # Point''','''        launches: list[LaunchCall] = []\n\n        @contextlib.contextmanager\n        def _record_launches() -> cabc.Generator[None]:\n            previous = termui._launch_hook\n\n            def hook(url: t.Any, wait: t.Any, locate: t.Any) -> int:\n                launches.append(LaunchCall(url, wait, locate))\n                return 0\n\n            termui._launch_hook = hook\n            try:\n                yield\n            finally:\n                termui._launch_hook = previous\n\n        with (\n            _record_launches(),\n            self.isolation(input=input, env=env, color=color) as outstreams,\n        ):\n            # Point''',1)\ns=s.replace('''            exc_info=exc_info,  # type: ignore\n        )''','''            exc_info=exc_info,  # type: ignore\n            launches=launches,\n        )''',1)\nopen(p,'w').write(s)\nE\ncd /app && python - <<'E'\nimport click\nfrom click.testing import CliRunner\n@click.command()\ndef f():\n    click.launch(\"a.html\", True); raise click.UsageError(\"x\")\nr=CliRunner().invoke(f);print(r.exit_code,r.launches)\nE\npython -m pytest -q tests/test_testing.py 2>&1|tail -3"
+            },
+            "tool_use_name": "Bash"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "toolu_01QHfDGmYUZ4kHgRWmo43JUE",
+            "content": "2 [LaunchCall(url='a.html', wait=True, locate=False)]\n.................................s...........                            [100%]\n44 passed, 1 skipped in 0.15s\n\n[stdout]\n2 [LaunchCall(url='a.html', wait=True, locate=False)]\n.................................s...........                            [100%]\n44 passed, 1 skipped in 0.15s\n[metadata] {\"noOutputExpected\": false}",
+            "extra": {
+              "tool_result_metadata": {
+                "tool_use_result": {
+                  "stdout": "2 [LaunchCall(url='a.html', wait=True, locate=False)]\n.................................s...........                            [100%]\n44 passed, 1 skipped in 0.15s",
+                  "stderr": "",
+                  "interrupted": false,
+                  "isImage": false,
+                  "noOutputExpected": false
+                },
+                "raw_tool_result": {
+                  "tool_use_id": "toolu_01QHfDGmYUZ4kHgRWmo43JUE",
+                  "type": "tool_result",
+                  "content": "2 [LaunchCall(url='a.html', wait=True, locate=False)]\n.................................s...........                            [100%]\n44 passed, 1 skipped in 0.15s",
+                  "is_error": false
+                }
+              },
+              "tool_result_is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 23320,
+        "completion_tokens": 1283,
+        "cached_tokens": 20443,
+        "cost_usd": 0.022065800000000003,
+        "extra": {
+          "cache_creation_input_tokens": 2875,
+          "cache_read_input_tokens": 20443,
+          "output_tokens_details": {
+            "thinking_tokens": 243
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2875
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null,
+          "cost_source": "litellm_estimate"
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "stop_reason": "tool_use",
+        "is_sidechain": false,
+        "cwd": "/app/src/click"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-19T05:36:03.535Z",
+      "source": "agent",
+      "model_name": "claude-sonnet-5-5",
+      "message": "`CliRunner.invoke` now records `click.launch()` calls on `Result.launches` and doesn't open anything. I checked it with your failing-command example, which gave `2 [LaunchCall(url='a.html', wait=True, locate=False)]`. `tests/test_testing.py` also still passes (44 passed, 1 skipped). I didn't add new tests, and I only ran the two cases above, not the other examples or cases in your spec.\n\n- **`src/click/testing.py`:**\n  - `LaunchCall` is a `NamedTuple` with `url`, `wait=False` and `locate=False`.\n  - `Result` takes a new trailing `launches` argument. It always stores a new list.\n  - `invoke` swaps in a recording hook for the duration of the call and restores the previous hook afterwards, even if an exception propagates. Each intercepted call returns `0`.\n- **`src/click/termui.py`:** `launch()` now checks a module-level `_launch_hook` before calling `open_url`. I put the check inside `launch` itself, so `from click import launch` imports bound earlier are intercepted too.\n\n`CliRunner.isolation()` used on its own doesn't set the hook, so it doesn't intercept anything.\n\nThe hook is a module global, so it isn't thread-safe. `invoke` already swaps the process-global streams, so I left it that way.",
+      "metrics": {
+        "prompt_tokens": 24725,
+        "completion_tokens": 450,
+        "cached_tokens": 23318,
+        "cost_usd": 0.010348300000000001,
+        "extra": {
+          "cache_creation_input_tokens": 1405,
+          "cache_read_input_tokens": 23318,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 1405
+          },
+          "inference_geo": "global",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null,
+          "cost_source": "litellm_estimate"
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "stop_reason": "end_turn",
+        "is_sidechain": false,
+        "cwd": "/app"
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 88099,
+    "total_completion_tokens": 2114,
+    "total_cached_tokens": 75394,
+    "total_cost_usd": 0.0604379,
+    "total_steps": 5,
+    "extra": {
+      "service_tiers": [
+        "standard"
+      ],
+      "total_cache_creation_input_tokens": 12697,
+      "total_cache_read_input_tokens": 75394
+    }
+  }
+}

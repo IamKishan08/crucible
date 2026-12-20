@@ -1,0 +1,113 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..4286a08 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -8,7 +8,9 @@ import stat
+ import sys
+ import typing as t
+ import uuid
++import re as _re
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -1308,6 +1310,86 @@ class Tuple(CompositeParamType[tuple[t.Any, ...]]):
+         )
+ 
+ 
++_DURATION_RE = _re.compile(r"(?:([0-9]+)d)?(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?")
++
++
++def _format_duration(td: timedelta) -> str:
++    total = td.days * 86400 + td.seconds
++    days, rem = divmod(total, 86400)
++    hours, rem = divmod(rem, 3600)
++    minutes, seconds = divmod(rem, 60)
++    out = ""
++    for n, u in ((days, "d"), (hours, "h"), (minutes, "m"), (seconds, "s")):
++        if n:
++            out += f"{n}{u}"
++    return out or "0s"
++
++
++class Duration(ParamType[timedelta]):
++    """Parse compact duration strings such as ``1h30m`` into timedeltas."""
++
++    name = "duration"
++
++    def __init__(self, min: timedelta | None = None, max: timedelta | None = None):
++        for b in (min, max):
++            if b is not None and not isinstance(b, timedelta):
++                raise TypeError("Duration bounds must be datetime.timedelta or None.")
++        for b in (min, max):
++            if b is not None and (b < timedelta(0) or b.microseconds != 0):
++                raise ValueError("Duration bounds must be non-negative whole seconds.")
++        self.min = min
++        self.max = max
++
++    def to_info_dict(self) -> t.Any:
++        return {
++            "param_type": "Duration",
++            "name": "duration",
++            "min": self.min,
++            "max": self.max,
++        }
++
++    def _describe_range(self) -> str:
++        if self.min is None:
++            return f"x<={_format_duration(self.max)}"
++        if self.max is None:
++            return f"x>={_format_duration(self.min)}"
++        return f"{_format_duration(self.min)}<=x<={_format_duration(self.max)}"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return value
++
++        text = value if isinstance(value, str) else str(value)
++        m = _DURATION_RE.fullmatch(text)
++        td = None
++        if m is not None and any(g is not None for g in m.groups()):
++            d, h, mi, s = (int(g) if g is not None else 0 for g in m.groups())
++            try:
++                td = timedelta(days=d, hours=h, minutes=mi, seconds=s)
++            except (OverflowError, ValueError):
++                td = None
++        if td is None:
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        if (self.min is not None and td < self.min) or (
++            self.max is not None and td > self.max
++        ):
++            self.fail(
++                f"{_format_duration(td)} is not in the range "
++                f"{self._describe_range()}.",
++                param,
++                ctx,
++            )
++        return td
++
++    def __repr__(self) -> str:
++        if self.min is None and self.max is None:
++            return "Duration"
++        return f"<Duration {self._describe_range()}>"
++
++
+ def _guess_type(
+     ty: type[t.Any] | ParamType[t.Any] | None,
+     default: t.Any | None,

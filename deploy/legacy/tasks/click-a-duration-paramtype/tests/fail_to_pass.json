@@ -1,0 +1,10 @@
+[
+  "tests/test_crucible_duration_paramtype.py::test_req1_constructor_export_and_validation",
+  "tests/test_crucible_duration_paramtype.py::test_req2_parses_valid_strings",
+  "tests/test_crucible_duration_paramtype.py::test_req3_empty_and_format_errors",
+  "tests/test_crucible_duration_paramtype.py::test_req4_unit_errors_order_and_overflow",
+  "tests/test_crucible_duration_paramtype.py::test_req5_non_string_input",
+  "tests/test_crucible_duration_paramtype.py::test_req6_bounds_messages_and_inclusive",
+  "tests/test_crucible_duration_paramtype.py::test_req7_cli_integration_default_envvar_help_prompt_errors",
+  "tests/test_crucible_duration_paramtype.py::test_req7_info_dict_and_convert_type"
+]

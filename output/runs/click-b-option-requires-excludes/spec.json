@@ -1,0 +1,191 @@
+{
+ "_context_modules": [
+  "click.core"
+ ],
+ "_llm_key": "dfd0c1d4e5df230228c8a2d35c322b358278ad12e09b907b2a14406204b9cd8f",
+ "demo": {
+  "commands": [
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--password",
+     "x"
+    ],
+    "title": "requires violated (default does not count)"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--user",
+     "bob",
+     "--password",
+     "x"
+    ],
+    "title": "requires satisfied"
+   },
+   {
+    "argv": [
+     "python",
+     "demo.py",
+     "--user",
+     "bob",
+     "--token",
+     "t",
+     "--password",
+     "x"
+    ],
+    "title": "excludes violated"
+   }
+  ],
+  "files": {
+   "demo.py": "import click\n\n\n@click.command()\n@click.option(\"--user\", envvar=\"DEMO_USER\", default=\"admin\")\n@click.option(\"--password\", requires=[\"user\"])\n@click.option(\"--token\", excludes=\"password\")\ndef cli(user, password, token):\n    click.echo(\"ok\")\n\n\nif __name__ == \"__main__\":\n    cli()\n"
+  }
+ },
+ "public_api": [
+  "click.core.Option.__init__(..., requires: str | Sequence[str] | None = None, excludes: str | Sequence[str] | None = None, ...)",
+  "click.core.Option.requires: tuple[str, ...]",
+  "click.core.Option.excludes: tuple[str, ...]",
+  "click.option(*param_decls, requires=..., excludes=..., **attrs)",
+  "click.core.Command.__init__ raises ValueError for invalid requires/excludes declarations and requires cycles",
+  "click.core.Command.parse_args raises click.UsageError for requires/excludes violations"
+ ],
+ "reqs": [
+  {
+   "id": "REQ-1",
+   "techniques": [
+    "equivalence partitioning",
+    "boundary values"
+   ],
+   "title": "Option requires/excludes keyword arguments and normalized tuple attributes"
+  },
+  {
+   "id": "REQ-2",
+   "techniques": [
+    "equivalence partitioning"
+   ],
+   "title": "Display name of options in messages"
+  },
+  {
+   "id": "REQ-3",
+   "techniques": [
+    "negative / error cases",
+    "order / permutation"
+   ],
+   "title": "Definition-time validation of self, unknown and overlapping names"
+  },
+  {
+   "id": "REQ-4",
+   "techniques": [
+    "negative / error cases",
+    "boundary values"
+   ],
+   "title": "Cycle detection among requires at command definition"
+  },
+  {
+   "id": "REQ-5",
+   "techniques": [
+    "equivalence partitioning",
+    "decision table"
+   ],
+   "title": "Only command line, environment and prompt sources count as supplied"
+  },
+  {
+   "id": "REQ-6",
+   "techniques": [
+    "negative / error cases",
+    "decision table"
+   ],
+   "title": "requires violation raises UsageError with exact message, exit 2"
+  },
+  {
+   "id": "REQ-7",
+   "techniques": [
+    "negative / error cases",
+    "decision table"
+   ],
+   "title": "excludes violation raises UsageError with exact message, exit 2"
+  },
+  {
+   "id": "REQ-8",
+   "techniques": [
+    "decision table",
+    "order / permutation",
+    "state / sequence"
+   ],
+   "title": "Check timing, reporting precedence, token order independence, resilient parsing"
+  },
+  {
+   "id": "REQ-9",
+   "techniques": [
+    "property"
+   ],
+   "title": "No behaviour change when unused"
+  }
+ ],
+ "technique_models": [
+  {
+   "command_source": "import click\n\n@click.command()\n@click.option(\"--a\", requires=[\"b\"], excludes=[\"c\"])\n@click.option(\"--b\")\n@click.option(\"--c\", excludes=[\"b\"])\ndef cli(a, b, c):\n    click.echo(\"ok\")\n",
+   "decision_table_req": "REQ-8",
+   "error_exit_code": 2,
+   "inputs": {
+    "a": [
+     "--a",
+     "1"
+    ],
+    "b": [
+     "--b",
+     "2"
+    ],
+    "c": [
+     "--c",
+     "3"
+    ]
+   },
+   "kind": "supplied_rules",
+   "name": "requires_excludes_abc",
+   "permutation_cases": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "a",
+     "c"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "a",
+     "b",
+     "c"
+    ]
+   ],
+   "permutation_req": "REQ-8",
+   "rules": [
+    {
+     "if": "a",
+     "message": "Option '--a' requires option '--b'.",
+     "then": "b",
+     "type": "requires"
+    },
+    {
+     "if": "a",
+     "message": "Option '--a' cannot be used together with option '--c'.",
+     "then": "c",
+     "type": "excludes"
+    },
+    {
+     "if": "c",
+     "message": "Option '--c' cannot be used together with option '--b'.",
+     "then": "b",
+     "type": "excludes"
+    }
+   ],
+   "success_output": "ok"
+  }
+ ]
+}

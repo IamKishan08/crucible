@@ -1,0 +1,75 @@
+......................F............F........................             [100%]
+=================================== FAILURES ===================================
+__________ test_req2_decision_table_unresolved_tokens_fail[True-NOPE] __________
+
+normalize = True, token = 'NOPE'
+
+    @pytest.mark.parametrize(
+        "normalize, token",
+        [
+            (False, "LIST"),  # no normalizer: step 3 not available
+            (False, "LS"),  # no normalizer: step 4 not available
+            (False, "nope"),
+            (True, "NOPE"),
+        ],
+    )
+    def test_req2_decision_table_unresolved_tokens_fail(normalize, token):
+        """REQ-2; technique: decision table"""
+        grp = _build({"ls": "list"})
+        ctx = _ctx(grp, str.lower if normalize else None)
+        with pytest.raises(click.UsageError):
+>           grp.resolve_command(ctx, [token])
+
+tests/test_crucible_click_c_group_command_aliases.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Group cli>, ctx = <click.core.Context object at 0x73d78f57e570>
+args = ['NOPE']
+
+    def resolve_command(
+        self, ctx: Context, args: list[str]
+    ) -> tuple[str | None, Command | None, list[str]]:
+        cmd_name = make_str(args[0])
+    
+        # Get the command
+        cmd = self.get_command(ctx, cmd_name)
+    
+        # Try an alias for the given name.
+        if cmd is None and cmd_name in self.command_aliases:
+            target = self.command_aliases[cmd_name]
+            cmd = self.get_command(ctx, target)
+    
+            if cmd is not None:
+                cmd_name = target
+    
+        # If we can't find the command but there is a normalization
+        # function available, we try with that one.
+        if cmd is None and ctx.token_normalize_func is not None:
+            cmd_name = ctx.token_normalize_func(cmd_name)
+            cmd = self.get_command(ctx, cmd_name)
+    
+            if (cmd is None or cmd_name in self.command_aliases):
+>               target = self.command_aliases[cmd_name]
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               KeyError: 'nope'
+
+src/click/core.py:2157: KeyError
+_______ test_req4_unknown_token_with_normalizer_suggests_real_names_only _______
+
+    def test_req4_unknown_token_with_normalizer_suggests_real_names_only():
+        """REQ-4; technique: negative / error cases"""
+        cli = _build(
+            {"frobnicatx": "list", "lisstx": "list"},
+            context_settings={"token_normalize_func": str.lower},
+        )
+        r = CliRunner()
+        res = r.invoke(cli, ["FROBNICATE"])
+>       assert res.exit_code == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = <Result KeyError('frobnicate')>.exit_code
+
+tests/test_crucible_click_c_group_command_aliases.py:393: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req2_decision_table_unresolved_tokens_fail[True-NOPE]
+FAILED tests/test_crucible_click_c_group_command_aliases.py::test_req4_unknown_token_with_normalizer_suggests_real_names_only
+2 failed, 58 passed in 0.23s

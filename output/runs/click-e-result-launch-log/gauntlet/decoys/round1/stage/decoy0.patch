@@ -1,0 +1,85 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..8da9d0f 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -920,6 +920,9 @@ def edit(
+     return None
+ 
+ 
++_launch_recorder: t.Callable[[t.Any, t.Any, t.Any], int] | None = None
++
++
+ def launch(url: str, wait: bool = False, locate: bool = False) -> int:
+     """This function launches the given URL (or filename) in the default
+     viewer application for this file type.  If this is an executable, it
+@@ -944,6 +947,9 @@ def launch(url: str, wait: bool = False, locate: bool = False) -> int:
+                    might have weird effects if the URL does not point to
+                    the filesystem.
+     """
++    if _launch_recorder is not None:
++        return _launch_recorder(url, wait, locate)
++
+     from ._termui_impl import open_url
+ 
+     return open_url(url, wait=wait, locate=locate)
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..fefff6e 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -228,6 +228,12 @@ def make_input_stream(
+     return io.BytesIO(input)
+ 
+ 
++class LaunchCall(t.NamedTuple):
++    url: str
++    wait: bool = False
++    locate: bool = False
++
++
+ class Result:
+     """Holds the captured result of an invoked CLI script.
+ 
+@@ -269,7 +275,9 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        launches: list[LaunchCall] | None = None,
+     ) -> None:
++        self.launches: list[LaunchCall] = list(launches) if launches else []
+         self.runner = runner
+         self.stdout_bytes = stdout_bytes
+         self.stderr_bytes = stderr_bytes
+@@ -682,6 +690,17 @@ class CliRunner:
+             except KeyError:
+                 prog_name = self.get_default_prog_name(cli)
+ 
++            launches: list[LaunchCall] = []
++
++            def _record_launch(
++                url: t.Any, wait: t.Any = False, locate: t.Any = False
++            ) -> int:
++                launches.append(LaunchCall(str(url), wait, locate))
++                return 0
++
++            old_launch_recorder = termui._launch_recorder
++            termui._launch_recorder = _record_launch
++
+             try:
+                 return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+             except SystemExit as e:
+@@ -708,6 +727,7 @@ class CliRunner:
+                 exit_code = 1
+                 exc_info = sys.exc_info()
+             finally:
++                termui._launch_recorder = old_launch_recorder
+                 sys.stdout.flush()
+                 sys.stderr.flush()
+ 
+@@ -735,6 +755,7 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            launches=launches,
+         )
+ 
+     @contextlib.contextmanager

@@ -1,0 +1,311 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..41bbcca 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -57,6 +57,14 @@ _ansi_reset_all = "\033[0m"
+ 
+ _HIDDEN_INPUT_MASK = "'***'"
+ 
++# Set by ``CliRunner.invoke`` to record each finished ``prompt`` and
++# ``confirm`` call. Called with ``(kind, text, inputs, value, hidden,
++# aborted)``. ``None`` outside of ``invoke``, in which case nothing is
++# recorded.
++_prompt_recorder: (
++    t.Callable[[str, str, tuple[str, ...], t.Any, bool, bool], None] | None
++) = None
++
+ 
+ def _mask_hidden_input(message: str, value: str) -> str:
+     """Replace occurrences of ``value`` in ``message`` with a fixed mask.
+@@ -232,10 +240,13 @@ def prompt(
+ 
+     """
+ 
++    recorder = _prompt_recorder
++    inputs: list[str] = []
++
+     def prompt_func(text: str) -> str:
+         f = hidden_prompt_func if hide_input else visible_prompt_func
+         try:
+-            return _readline_prompt(f, text, err)
++            line = _readline_prompt(f, text, err)
+         except (KeyboardInterrupt, EOFError):
+             # getpass doesn't print a newline if the user aborts input with ^C.
+             # Allegedly this behavior is inherited from getpass(3).
+@@ -243,47 +254,81 @@ def prompt(
+             if hide_input:
+                 echo(None, err=err)
+             raise Abort() from None
++        inputs.append(line)
++        return line
+ 
+     if value_proc is None:
+         value_proc = convert_type(type, default)
+ 
++    proc = value_proc
++
+     prompt = _build_prompt(
+         text, prompt_suffix, show_default, default, show_choices, type
+     )
+ 
++    confirm_text: str | None = None
++
+     if confirmation_prompt:
+         if confirmation_prompt is True:
+             confirmation_prompt = _("Repeat for confirmation")
+ 
+-        confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
++        confirm_text = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
+-    while True:
++    def ask() -> V:
+         while True:
+-            value = prompt_func(prompt)
+-            if value:
+-                break
+-            elif default is not None:
+-                # Defaults of any type are accepted and round trip through
+-                # value_proc like typed input, so the annotation is only
+-                # accurate for typed input.
+-                value = t.cast("str", default)
+-                break
+-        try:
+-            result = value_proc(value)
+-        except UsageError as e:
+-            message = _mask_hidden_input(e.message, value) if hide_input else e.message
+-            echo(_("Error: {message}").format(message=message), err=err)
+-            continue
+-        if not confirmation_prompt:
+-            return result
+-        while True:
+-            value2 = prompt_func(confirmation_prompt)
+-            is_empty = not value and not value2
+-            if value2 or is_empty:
+-                break
+-        if value == value2:
+-            return result
+-        echo(_("Error: The two entered values do not match."), err=err)
++            while True:
++                value = prompt_func(prompt)
++                if value:
++                    break
++                elif default is not None:
++                    # Defaults of any type are accepted and round trip through
++                    # value_proc like typed input, so the annotation is only
++                    # accurate for typed input.
++                    value = t.cast("str", default)
++                    break
++            try:
++                result = proc(value)
++            except UsageError as e:
++                message = (
++                    _mask_hidden_input(e.message, value) if hide_input else e.message
++                )
++                echo(_("Error: {message}").format(message=message), err=err)
++                continue
++            if confirm_text is None:
++                return result
++            while True:
++                value2 = prompt_func(confirm_text)
++                is_empty = not value and not value2
++                if value2 or is_empty:
++                    break
++            if value == value2:
++                return result
++            echo(_("Error: The two entered values do not match."), err=err)
++
++    if recorder is None:
++        return ask()
++
++    shown = strip_ansi(prompt)
++
++    def recorded_inputs() -> tuple[str, ...]:
++        if hide_input:
++            return ("***",) * len(inputs)
++        return tuple(inputs)
++
++    try:
++        rv = ask()
++    except BaseException:
++        recorder("prompt", shown, recorded_inputs(), None, hide_input, True)
++        raise
++    recorder(
++        "prompt",
++        shown,
++        recorded_inputs(),
++        "***" if hide_input else rv,
++        hide_input,
++        False,
++    )
++    return rv
+ 
+ 
+ def confirm(
+@@ -325,24 +370,43 @@ def confirm(
+         "y/n" if default is None else ("Y/n" if default else "y/N"),
+     )
+ 
+-    while True:
+-        try:
+-            value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+-        except (KeyboardInterrupt, EOFError):
+-            raise Abort() from None
+-        if value in ("y", "yes"):
+-            rv = True
+-        elif value in ("n", "no"):
+-            rv = False
+-        elif default is not None and value == "":
+-            rv = default
+-        else:
+-            echo(_("Error: invalid input"), err=err)
+-            continue
+-        break
+-    if abort and not rv:
+-        raise Abort()
+-    return rv
++    recorder = _prompt_recorder
++    inputs: list[str] = []
++
++    def ask() -> bool:
++        while True:
++            try:
++                line = _readline_prompt(visible_prompt_func, prompt, err)
++            except (KeyboardInterrupt, EOFError):
++                raise Abort() from None
++            inputs.append(line)
++            value = line.lower().strip()
++            if value in ("y", "yes"):
++                rv = True
++            elif value in ("n", "no"):
++                rv = False
++            elif default is not None and value == "":
++                rv = default
++            else:
++                echo(_("Error: invalid input"), err=err)
++                continue
++            break
++        if abort and not rv:
++            raise Abort()
++        return rv
++
++    if recorder is None:
++        return ask()
++
++    shown = strip_ansi(prompt)
++
++    try:
++        result = ask()
++    except BaseException:
++        recorder("confirm", shown, tuple(inputs), None, False, True)
++        raise
++    recorder("confirm", shown, tuple(inputs), result, False, False)
++    return result
+ 
+ 
+ def get_pager_file(
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..b04fdce 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -2,6 +2,7 @@ from __future__ import annotations
+ 
+ import collections.abc as cabc
+ import contextlib
++import dataclasses
+ import io
+ import os
+ import pdb
+@@ -228,6 +229,27 @@ def make_input_stream(
+     return io.BytesIO(input)
+ 
+ 
++@dataclasses.dataclass(frozen=True)
++class PromptRecord:
++    """A record of a single :func:`click.prompt` or :func:`click.confirm`
++    call made during :meth:`CliRunner.invoke`.
++
++    :param kind: ``"prompt"`` or ``"confirm"``.
++    :param text: The prompt text as shown, without ANSI styles.
++    :param inputs: The lines read, in order.
++    :param value: The returned value, or ``None`` if the call raised.
++    :param hidden: Whether input was hidden.
++    :param aborted: Whether the call raised instead of returning.
++    """
++
++    kind: str
++    text: str
++    inputs: tuple[str, ...]
++    value: t.Any
++    hidden: bool
++    aborted: bool
++
++
+ class Result:
+     """Holds the captured result of an invoked CLI script.
+ 
+@@ -258,6 +280,7 @@ class Result:
+     exit_code: int
+     exception: BaseException | None
+     exc_info: ExceptionInfo | None
++    prompts: tuple[PromptRecord, ...]
+ 
+     def __init__(
+         self,
+@@ -269,8 +292,10 @@ class Result:
+         exit_code: int,
+         exception: BaseException | None,
+         exc_info: ExceptionInfo | None = None,
++        prompts: cabc.Iterable[PromptRecord] | None = None,
+     ) -> None:
+         self.runner = runner
++        self.prompts = () if prompts is None else tuple(prompts)
+         self.stdout_bytes = stdout_bytes
+         self.stderr_bytes = stderr_bytes
+         self.output_bytes = output_bytes
+@@ -682,6 +707,30 @@ class CliRunner:
+             except KeyError:
+                 prog_name = self.get_default_prog_name(cli)
+ 
++            prompts: list[PromptRecord] = []
++
++            def record_prompt(
++                kind: str,
++                text: str,
++                inputs: tuple[str, ...],
++                value: t.Any,
++                hidden: bool,
++                aborted: bool,
++            ) -> None:
++                prompts.append(
++                    PromptRecord(
++                        kind=kind,
++                        text=text,
++                        inputs=inputs,
++                        value=value,
++                        hidden=hidden,
++                        aborted=aborted,
++                    )
++                )
++
++            old_prompt_recorder = termui._prompt_recorder
++            termui._prompt_recorder = record_prompt
++
+             try:
+                 return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
+             except SystemExit as e:
+@@ -708,6 +757,7 @@ class CliRunner:
+                 exit_code = 1
+                 exc_info = sys.exc_info()
+             finally:
++                termui._prompt_recorder = old_prompt_recorder
+                 sys.stdout.flush()
+                 sys.stderr.flush()
+ 
+@@ -735,6 +785,7 @@ class CliRunner:
+             exit_code=exit_code,
+             exception=exception,
+             exc_info=exc_info,  # type: ignore
++            prompts=prompts,
+         )
+ 
+     @contextlib.contextmanager

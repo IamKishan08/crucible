@@ -1,0 +1,36 @@
+..............................................F......................... [ 80%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+______________ test_req4_timedelta_passthrough_and_str_conversion ______________
+
+    def test_req4_timedelta_passthrough_and_str_conversion():
+        """REQ-4; technique: equivalence partitioning"""
+        d = click.Duration(max=td(hours=1))
+        value = td(hours=5)
+>       assert d.convert(value, None, None) is value
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:693: in convert
+    self.fail(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration x<=1h>
+message = 'datetime.timedelta(seconds=18000) is not a valid duration.'
+param = None, ctx = None
+
+    def fail(
+        self,
+        message: str,
+        param: Parameter | None = None,
+        ctx: Context | None = None,
+    ) -> t.NoReturn:
+        """Helper method to fail with an invalid value message."""
+>       raise BadParameter(message, ctx=ctx, param=param)
+E       click.exceptions.BadParameter: datetime.timedelta(seconds=18000) is not a valid duration.
+
+src/click/types.py:224: BadParameter
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_timedelta_passthrough_and_str_conversion
+1 failed, 89 passed in 0.17s

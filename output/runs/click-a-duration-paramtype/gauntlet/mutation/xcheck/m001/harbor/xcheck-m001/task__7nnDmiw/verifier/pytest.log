@@ -1,0 +1,2876 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+...................................................................FFFFF [ 22%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..............F........ [ 25%]
+FFFFFFFFF............................................................... [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+......................................................ssssssssssssssssss [ 64%]
+sss..................ss................................................. [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+.........................s.............................................. [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+_________________ test_req2_valid_syntax_classes[2d-expected0] _________________
+
+text = '2d', expected = datetime.timedelta(days=2)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '2d', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_________________ test_req2_valid_syntax_classes[3h-expected1] _________________
+
+text = '3h', expected = datetime.timedelta(seconds=10800)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '3h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_________________ test_req2_valid_syntax_classes[5m-expected2] _________________
+
+text = '5m', expected = datetime.timedelta(seconds=300)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '5m', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________ test_req2_valid_syntax_classes[90s-expected3] _________________
+
+text = '90s', expected = datetime.timedelta(seconds=90)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '90s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________ test_req2_valid_syntax_classes[1h30m-expected4] ________________
+
+text = '1h30m', expected = datetime.timedelta(seconds=5400)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1h30m', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________ test_req2_valid_syntax_classes[1d2h3m4s-expected5] ______________
+
+text = '1d2h3m4s', expected = datetime.timedelta(days=1, seconds=7384)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1d2h3m4s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________ test_req2_valid_syntax_classes[1d4s-expected6] ________________
+
+text = '1d4s', expected = datetime.timedelta(days=1, seconds=4)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1d4s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________ test_req2_valid_syntax_classes[2h7s-expected7] ________________
+
+text = '2h7s', expected = datetime.timedelta(seconds=7207)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '2h7s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________ test_req2_valid_syntax_classes[05m-expected8] _________________
+
+text = '05m', expected = datetime.timedelta(seconds=300)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '05m', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________ test_req2_valid_syntax_classes[90m-expected9] _________________
+
+text = '90m', expected = datetime.timedelta(seconds=5400)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '90m', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________ test_req2_valid_syntax_classes[25h-expected10] ________________
+
+text = '25h', expected = datetime.timedelta(days=1, seconds=3600)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '25h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________ test_req2_valid_syntax_classes[3600s-expected11] _______________
+
+text = '3600s', expected = datetime.timedelta(seconds=3600)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("2d", td(days=2)),
+            ("3h", td(hours=3)),
+            ("5m", td(minutes=5)),
+            ("90s", td(seconds=90)),
+            ("1h30m", td(seconds=5400)),
+            ("1d2h3m4s", td(days=1, hours=2, minutes=3, seconds=4)),
+            ("1d4s", td(days=1, seconds=4)),
+            ("2h7s", td(hours=2, seconds=7)),
+            ("05m", td(minutes=5)),
+            ("90m", td(minutes=90)),
+            ("25h", td(hours=25)),
+            ("3600s", td(seconds=3600)),
+        ],
+    )
+    def test_req2_valid_syntax_classes(text, expected):
+        """REQ-2; technique: equivalence partitioning"""
+>       result = click.Duration().convert(text, None, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '3600s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________________ test_req2_boundary_values[0s-expected0] ____________________
+
+text = '0s', expected = datetime.timedelta(0)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '0s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________ test_req2_boundary_values[0d0h0m0s-expected1] _________________
+
+text = '0d0h0m0s', expected = datetime.timedelta(0)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '0d0h0m0s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________________ test_req2_boundary_values[0d-expected2] ____________________
+
+text = '0d', expected = datetime.timedelta(0)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '0d', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________________ test_req2_boundary_values[1s-expected3] ____________________
+
+text = '1s', expected = datetime.timedelta(seconds=1)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+__________________ test_req2_boundary_values[000s-expected4] ___________________
+
+text = '000s', expected = datetime.timedelta(0)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '000s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________________ test_req2_boundary_values[59s-expected5] ___________________
+
+text = '59s', expected = datetime.timedelta(seconds=59)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '59s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________________ test_req2_boundary_values[60s-expected6] ___________________
+
+text = '60s', expected = datetime.timedelta(seconds=60)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '60s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________________ test_req2_boundary_values[24h-expected7] ___________________
+
+text = '24h', expected = datetime.timedelta(days=1)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '24h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________ test_req2_boundary_values[999999999d-expected8] ________________
+
+text = '999999999d', expected = datetime.timedelta(days=999999999)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '999999999d', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________ test_req2_boundary_values[999999999d23h59m59s-expected9] ___________
+
+text = '999999999d23h59m59s'
+expected = datetime.timedelta(days=999999999, seconds=86399)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("0s", td(0)),
+            ("0d0h0m0s", td(0)),
+            ("0d", td(0)),
+            ("1s", td(seconds=1)),
+            ("000s", td(0)),
+            ("59s", td(seconds=59)),
+            ("60s", td(seconds=60)),
+            ("24h", td(days=1)),
+            ("999999999d", td(days=999999999)),
+            ("999999999d23h59m59s", td(days=999999999, seconds=86399)),
+        ],
+    )
+    def test_req2_boundary_values(text, expected):
+        """REQ-2; technique: boundary values"""
+>       assert click.Duration().convert(text, None, None) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '999999999d23h59m59s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_____________________ test_req2_property_sum_of_components _____________________
+
+    def test_req2_property_sum_of_components():
+        """REQ-2; technique: property"""
+        rng = random.Random(1234)
+        d = click.Duration()
+        units = [("d", 86400), ("h", 3600), ("m", 60), ("s", 1)]
+        for _ in range(200):
+            chosen = [u for u in units if rng.random() < 0.5]
+            if not chosen:
+                chosen = [rng.choice(units)]
+            parts = []
+            total = 0
+            for letter, secs in chosen:
+                n = rng.randint(0, 10000)
+                digits = str(n)
+                if rng.random() < 0.2:
+                    digits = "0" * rng.randint(1, 3) + digits
+                parts.append(f"{digits}{letter}")
+                total += n * secs
+            text = "".join(parts)
+>           assert d.convert(text, None, None) == td(seconds=total), text
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '0009539h001375m', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________________ test_req3_malformed_classes[] _________________________
+
+text = ''
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________________ test_req3_malformed_classes[90] ________________________
+
+text = '90'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '90', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________________ test_req3_malformed_classes[1x] ________________________
+
+text = '1x'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1x', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________________ test_req3_malformed_classes[1H] ________________________
+
+text = '1H'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1H', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________________ test_req3_malformed_classes[-1h] _______________________
+
+text = '-1h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '-1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________________ test_req3_malformed_classes[+1h] _______________________
+
+text = '+1h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '+1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________________ test_req3_malformed_classes[1.5h] _______________________
+
+text = '1.5h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1.5h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________________ test_req3_malformed_classes[ 1h] _______________________
+
+text = ' 1h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = ' 1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________________ test_req3_malformed_classes[1h ] _______________________
+
+text = '1h '
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1h ', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_____________________ test_req3_malformed_classes[1h 30m] ______________________
+
+text = '1h 30m'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1h 30m', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________________ test_req3_malformed_classes[1h\n] _______________________
+
+text = '1h\n'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1h\n', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________________ test_req3_malformed_classes[\t1h] _______________________
+
+text = '\t1h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '\t1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________________ test_req3_malformed_classes[1h2h] _______________________
+
+text = '1h2h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1h2h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________________ test_req3_malformed_classes[30m1h] ______________________
+
+text = '30m1h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '30m1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________________ test_req3_malformed_classes[h] ________________________
+
+text = 'h'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = 'h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______________________ test_req3_malformed_classes[1hm] _______________________
+
+text = '1hm'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1hm', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________________ test_req3_malformed_classes[1000000000d] ___________________
+
+text = '1000000000d'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "",
+            "90",
+            "1x",
+            "1H",
+            "-1h",
+            "+1h",
+            "1.5h",
+            " 1h",
+            "1h ",
+            "1h 30m",
+            "1h\n",
+            "\t1h",
+            "1h2h",
+            "30m1h",
+            "h",
+            "1hm",
+            "1000000000d",
+        ],
+    )
+    def test_req3_malformed_classes(text):
+        """REQ-3; technique: equivalence partitioning"""
+>       assert _msg(click.Duration(), text) == f"{text!r} is not a valid duration."
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1000000000d', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+________________________ test_req3_exact_error_message _________________________
+
+    def test_req3_exact_error_message():
+        """REQ-3; technique: negative / error cases"""
+        d = click.Duration()
+        with pytest.raises(click.BadParameter) as excinfo:
+>           d.convert("1x", None, None)
+
+tests/test_crucible_click_a_duration_paramtype.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1x', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________________ test_req3_unit_order_permutations _______________________
+
+    def test_req3_unit_order_permutations():
+        """REQ-3; technique: order / permutation"""
+        d = click.Duration()
+        comps = ["1d", "2h", "3m", "4s"]
+        for perm in itertools.permutations(comps):
+            text = "".join(perm)
+            if list(perm) == comps:
+>               assert d.convert(text, None, None) == td(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    days=1, hours=2, minutes=3, seconds=4
+                )
+
+tests/test_crucible_click_a_duration_paramtype.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1d2h3m4s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________ test_req4_timedelta_passthrough_and_str_conversion ______________
+
+    def test_req4_timedelta_passthrough_and_str_conversion():
+        """REQ-4; technique: equivalence partitioning"""
+        d = click.Duration(max=td(hours=1))
+        value = td(hours=5)
+        assert d.convert(value, None, None) is value
+        value2 = td(microseconds=7)
+        assert click.Duration(min=td(hours=1)).convert(value2, None, None) is value2
+    
+        class Obj:
+            def __str__(self):
+                return "1h30m"
+    
+>       assert click.Duration().convert(Obj(), None, None) == td(seconds=5400)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration
+value = <test_crucible_click_a_duration_paramtype.test_req4_timedelta_passthrough_and_str_conversion.<locals>.Obj object at 0x73ed6d276c60>
+param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________ test_req4_non_string_malformed_uses_original_repr _______________
+
+    def test_req4_non_string_malformed_uses_original_repr():
+        """REQ-4; technique: negative / error cases"""
+        d = click.Duration()
+>       assert _msg(d, 90) == "90 is not a valid duration."
+               ^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = 90, param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+__________________________ test_req5_boundary_values ___________________________
+
+    def test_req5_boundary_values():
+        """REQ-5; technique: boundary values"""
+        lo = click.Duration(min=td(minutes=1))
+>       assert lo.convert("60s", None, None) == td(seconds=60)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration x>=1m>, value = '60s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+____________________ test_req5_out_of_range_exact_messages _____________________
+
+    def test_req5_out_of_range_exact_messages():
+        """REQ-5; technique: negative / error cases"""
+        r = click.Duration(min=td(minutes=1), max=td(hours=2))
+        with pytest.raises(click.BadParameter) as excinfo:
+>           r.convert("30s", None, None)
+
+tests/test_crucible_click_a_duration_paramtype.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '30s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+__________________ test_req5_decision_table[kwargs0-5d-None] ___________________
+
+kwargs = {}, text = '5d', error = None
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+>           assert isinstance(d.convert(text, None, None), td)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '5d', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_____ test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.] _____
+
+kwargs = {'min': datetime.timedelta(seconds=60)}, text = '30s'
+error = '30s is not in the range x>=1m.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration x>=1m>, value = '30s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+__________________ test_req5_decision_table[kwargs2-2m-None] ___________________
+
+kwargs = {'min': datetime.timedelta(seconds=60)}, text = '2m', error = None
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+>           assert isinstance(d.convert(text, None, None), td)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration x>=1m>, value = '2m', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______ test_req5_decision_table[kwargs3-3h-3h is not in the range x<=2h.] ______
+
+kwargs = {'max': datetime.timedelta(seconds=7200)}, text = '3h'
+error = '3h is not in the range x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration x<=2h>, value = '3h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+__________________ test_req5_decision_table[kwargs4-1h-None] ___________________
+
+kwargs = {'max': datetime.timedelta(seconds=7200)}, text = '1h', error = None
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+>           assert isinstance(d.convert(text, None, None), td)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration x<=2h>, value = '1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___ test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.] ___
+
+kwargs = {'max': datetime.timedelta(seconds=7200), 'min': datetime.timedelta(seconds=60)}
+text = '30s', error = '30s is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '30s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+____ test_req5_decision_table[kwargs6-3h-3h is not in the range 1m<=x<=2h.] ____
+
+kwargs = {'max': datetime.timedelta(seconds=7200), 'min': datetime.timedelta(seconds=60)}
+text = '3h', error = '3h is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == error
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '3h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+__________________ test_req5_decision_table[kwargs7-1h-None] ___________________
+
+kwargs = {'max': datetime.timedelta(seconds=7200), 'min': datetime.timedelta(seconds=60)}
+text = '1h', error = None
+
+    @pytest.mark.parametrize(
+        ("kwargs", "text", "error"),
+        [
+            ({}, "5d", None),
+            ({"min": td(minutes=1)}, "30s", "30s is not in the range x>=1m."),
+            ({"min": td(minutes=1)}, "2m", None),
+            ({"max": td(hours=2)}, "3h", "3h is not in the range x<=2h."),
+            ({"max": td(hours=2)}, "1h", None),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "30s",
+                "30s is not in the range 1m<=x<=2h.",
+            ),
+            (
+                {"min": td(minutes=1), "max": td(hours=2)},
+                "3h",
+                "3h is not in the range 1m<=x<=2h.",
+            ),
+            ({"min": td(minutes=1), "max": td(hours=2)}, "1h", None),
+        ],
+    )
+    def test_req5_decision_table(kwargs, text, error):
+        """REQ-5; technique: decision table"""
+        d = click.Duration(**kwargs)
+        if error is None:
+>           assert isinstance(d.convert(text, None, None), td)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+__________________________ test_req7_boundary_values ___________________________
+
+    def test_req7_boundary_values():
+        """REQ-7; technique: boundary values"""
+        # zero and min == max are allowed
+        click.Duration(min=td(0), max=td(0))
+        d = click.Duration(min=td(hours=1), max=td(hours=1))
+>       assert d.convert("1h", None, None) == td(hours=1)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1h<=x<=1h>, value = '1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______ test_req8_decision_table[False-1x-'1x' is not a valid duration.] _______
+
+bounded = False, text = '1x', expected = "'1x' is not a valid duration."
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '1x', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_______ test_req8_decision_table[True-1x-'1x' is not a valid duration.] ________
+
+bounded = True, text = '1x', expected = "'1x' is not a valid duration."
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '1x', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+___________________ test_req8_decision_table[False-3h-None] ____________________
+
+bounded = False, text = '3h', expected = None
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+>           assert isinstance(d.convert(text, None, None), td)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:451: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Duration, value = '3h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+_____ test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.] ______
+
+bounded = True, text = '3h', expected = '3h is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '3h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+____________________ test_req8_decision_table[True-1h-None] ____________________
+
+bounded = True, text = '1h', expected = None
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+>           assert isinstance(d.convert(text, None, None), td)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:451: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '1h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+____ test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.] _____
+
+bounded = True, text = '10s', expected = '10s is not in the range 1m<=x<=2h.'
+
+    @pytest.mark.parametrize(
+        ("bounded", "text", "expected"),
+        [
+            (False, "1x", "'1x' is not a valid duration."),
+            (True, "1x", "'1x' is not a valid duration."),
+            (False, "3h", None),
+            (True, "3h", "3h is not in the range 1m<=x<=2h."),
+            (True, "1h", None),
+            (True, "10s", "10s is not in the range 1m<=x<=2h."),
+        ],
+    )
+    def test_req8_decision_table(bounded, text, expected):
+        """REQ-8; technique: decision table"""
+        if bounded:
+            d = click.Duration(min=td(minutes=1), max=td(hours=2))
+        else:
+            d = click.Duration()
+        if expected is None:
+            assert isinstance(d.convert(text, None, None), td)
+        else:
+>           assert _msg(d, text) == expected
+                   ^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:453: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '10s', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+______________ test_req8_malformed_with_bounds_reports_malformed _______________
+
+    def test_req8_malformed_with_bounds_reports_malformed():
+        """REQ-8; technique: negative / error cases"""
+        r = click.Duration(min=td(minutes=1), max=td(hours=2))
+>       assert _msg(r, "1.5h") == "'1.5h' is not a valid duration."
+               ^^^^^^^^^^^^^^^
+
+tests/test_crucible_click_a_duration_paramtype.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_crucible_click_a_duration_paramtype.py:14: in _msg
+    dtype.convert(value, None, None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Duration 1m<=x<=2h>, value = '1.5h', param = None, ctx = None
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> timedelta:
+        if isinstance(value, timedelta):
+            return value
+    
+        text = value if isinstance(value, str) else str(value)
+>       match = _DURATION_RE.fullmatch(text)
+                ^^^^^^^^^^^^
+E       NameError: name '_DURATION_RE' is not defined
+
+src/click/types.py:674: NameError
+__________________________ test_req9_cli_valid_inputs __________________________
+
+    def test_req9_cli_valid_inputs():
+        """REQ-9; technique: equivalence partitioning"""
+        cli = _timeout_cli()
+        runner = CliRunner()
+        r = runner.invoke(cli, [])
+>       assert r.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result NameError("name '_DURATION_RE' is not defined")>.exit_code
+
+tests/test_crucible_click_a_duration_paramtype.py:487: AssertionError
+_____________________________ test_req9_cli_errors _____________________________
+
+    def test_req9_cli_errors():
+        """REQ-9; technique: negative / error cases"""
+        runner = CliRunner()
+        cli = _timeout_cli()
+        r = runner.invoke(cli, ["--timeout", "1x"])
+>       assert r.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result NameError("name '_DURATION_RE' is not defined")>.exit_code
+
+tests/test_crucible_click_a_duration_paramtype.py:511: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2d-expected0]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3h-expected1]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[5m-expected2]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90s-expected3]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1h30m-expected4]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d2h3m4s-expected5]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[1d4s-expected6]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[2h7s-expected7]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[05m-expected8]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[90m-expected9]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[25h-expected10]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_valid_syntax_classes[3600s-expected11]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0s-expected0]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d0h0m0s-expected1]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[0d-expected2]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[1s-expected3]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[000s-expected4]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[59s-expected5]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[60s-expected6]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[24h-expected7]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d-expected8]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_boundary_values[999999999d23h59m59s-expected9]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req2_property_sum_of_components
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[90]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1x]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1H]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[-1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[+1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1.5h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[ 1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h ]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h 30m]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h\n]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[\t1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1h2h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[30m1h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[h]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1hm]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_malformed_classes[1000000000d]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_exact_error_message
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req3_unit_order_permutations
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_timedelta_passthrough_and_str_conversion
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req4_non_string_malformed_uses_original_repr
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_out_of_range_exact_messages
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs0-5d-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs1-30s-30s is not in the range x>=1m.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs2-2m-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs3-3h-3h is not in the range x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs4-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs5-30s-30s is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs6-3h-3h is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req5_decision_table[kwargs7-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req7_boundary_values
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-1x-'1x' is not a valid duration.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1x-'1x' is not a valid duration.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[False-3h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-3h-3h is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-1h-None]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_decision_table[True-10s-10s is not in the range 1m<=x<=2h.]
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req8_malformed_with_bounds_reports_malformed
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_valid_inputs
+FAILED tests/test_crucible_click_a_duration_paramtype.py::test_req9_cli_errors
+64 failed, 2460 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.07s

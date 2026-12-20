@@ -1,0 +1,3 @@
+{
+ "tests/test_crucible_click_a_duration_paramtype.py::test_req1_repr": "def test_req1_repr():\n        \"\"\"REQ-1; technique: equivalence partitioning\"\"\"\n>       assert repr(click.Duration()) == \"Duration\"\nE       AssertionError: assert 'XXDuration' == 'Duration'\nE         \nE         - Duration\nE         + XXDuration\nE         ? ++\n\ntests/test_crucible_click_a_duration_paramtype.py:70: AssertionError"
+}

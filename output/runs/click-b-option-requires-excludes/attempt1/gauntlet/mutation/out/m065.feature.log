@@ -1,0 +1,474 @@
+=================================== FAILURES ===================================
+______________________ test_req2_short_first_display_name ______________________
+
+    def test_req2_short_first_display_name():
+        """REQ-2; technique: equivalence partitioning"""
+    
+        @click.command()
+        @click.option("-v", "--verbose", is_flag=True, requires=["user"])
+        @click.option("-u", "--user")
+        def cli(verbose, user):
+            click.echo("ok")
+    
+        res = CliRunner().invoke(cli, ["--verbose"])
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:121: AssertionError
+______________ test_req2_bool_flag_with_secondary_uses_first_opt _______________
+
+    def test_req2_bool_flag_with_secondary_uses_first_opt():
+        """REQ-2; technique: equivalence partitioning"""
+    
+        @click.command()
+        @click.option("--loud", is_flag=True, requires="shout")
+        @click.option("--shout/--no-shout", default=False)
+        def cli(loud, shout):
+            click.echo("ok")
+    
+        res = CliRunner().invoke(cli, ["--loud"])
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:149: AssertionError
+_____________ test_req3_valid_declarations_accepted_in_every_order _____________
+
+    def test_req3_valid_declarations_accepted_in_every_order():
+        """REQ-3; technique: order / permutation"""
+        makers = {
+            "a": lambda: click.Option(["--a"], requires=["b"]),
+            "b": lambda: click.Option(["--b"], requires="c"),
+            "c": lambda: click.Option(["--c"], excludes=["a"]),
+        }
+        for perm in itertools.permutations("abc"):
+            cmd = _make_command([makers[k]() for k in perm])
+            res = CliRunner().invoke(cmd, ["--a", "1"])
+>           assert res.exit_code == 2, perm
+E           AssertionError: ('a', 'b', 'c')
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:307: AssertionError
+____________________ test_req5_sources_equivalence_classes _____________________
+
+    def test_req5_sources_equivalence_classes():
+        """REQ-5; technique: equivalence partitioning"""
+        r = CliRunner()
+        cli = _demo_cli()
+        # default only -> not supplied
+        res = r.invoke(cli, ["--password", "x"])
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:431: AssertionError
+_____________________ test_req5_auto_envvar_prefix_counts ______________________
+
+    def test_req5_auto_envvar_prefix_counts():
+        """REQ-5; technique: equivalence partitioning"""
+    
+        @click.command()
+        @click.option("--user", default="admin")
+        @click.option("--password", requires=["user"])
+        def cli(user, password):
+            click.echo("ok")
+    
+        r = CliRunner()
+        res = r.invoke(cli, ["--password", "x"], auto_envvar_prefix="APP", env={"APP_USER": "bob"})
+        assert res.exit_code == 0
+        assert "ok" in res.output
+        res = r.invoke(cli, ["--password", "x"], auto_envvar_prefix="APP")
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:465: AssertionError
+_______________ test_req5_source_decision_table[none-True-True] ________________
+
+user_source = 'none', password_given = True, expect_error = True
+
+    @pytest.mark.parametrize(
+        "user_source, password_given, expect_error",
+        [
+            ("none", False, False),
+            ("none", True, True),
+            ("default_map", False, False),
+            ("default_map", True, True),
+            ("commandline", False, False),
+            ("commandline", True, False),
+            ("env", False, False),
+            ("env", True, False),
+        ],
+    )
+    def test_req5_source_decision_table(user_source, password_given, expect_error):
+        """REQ-5; technique: decision table"""
+    
+        @click.command()
+        @click.option("--user", envvar="DEMO_USER", default="admin")
+        @click.option("--password", requires=["user"])
+        def cli(user, password):
+            click.echo("ok")
+    
+        args = ["--password", "x"] if password_given else []
+        kwargs = {}
+        if user_source == "commandline":
+            args += ["--user", "bob"]
+        elif user_source == "env":
+            kwargs["env"] = {"DEMO_USER": "bob"}
+        elif user_source == "default_map":
+            kwargs["default_map"] = {"user": "bob"}
+        res = CliRunner().invoke(cli, args, **kwargs)
+        if expect_error:
+>           assert res.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:529: AssertionError
+____________ test_req5_source_decision_table[default_map-True-True] ____________
+
+user_source = 'default_map', password_given = True, expect_error = True
+
+    @pytest.mark.parametrize(
+        "user_source, password_given, expect_error",
+        [
+            ("none", False, False),
+            ("none", True, True),
+            ("default_map", False, False),
+            ("default_map", True, True),
+            ("commandline", False, False),
+            ("commandline", True, False),
+            ("env", False, False),
+            ("env", True, False),
+        ],
+    )
+    def test_req5_source_decision_table(user_source, password_given, expect_error):
+        """REQ-5; technique: decision table"""
+    
+        @click.command()
+        @click.option("--user", envvar="DEMO_USER", default="admin")
+        @click.option("--password", requires=["user"])
+        def cli(user, password):
+            click.echo("ok")
+    
+        args = ["--password", "x"] if password_given else []
+        kwargs = {}
+        if user_source == "commandline":
+            args += ["--user", "bob"]
+        elif user_source == "env":
+            kwargs["env"] = {"DEMO_USER": "bob"}
+        elif user_source == "default_map":
+            kwargs["default_map"] = {"user": "bob"}
+        res = CliRunner().invoke(cli, args, **kwargs)
+        if expect_error:
+>           assert res.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:529: AssertionError
+__________________ test_req6_standalone_output_and_exit_code ___________________
+
+    def test_req6_standalone_output_and_exit_code():
+        """REQ-6; technique: negative / error cases"""
+        res = CliRunner().invoke(_demo_cli(), ["--password", "x"])
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:544: AssertionError
+_________________________ test_req6_raises_usage_error _________________________
+
+    def test_req6_raises_usage_error():
+        """REQ-6; technique: negative / error cases"""
+        cli = _demo_cli()
+>       with pytest.raises(click.UsageError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.UsageError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:554: Failed
+----------------------------- Captured stdout call -----------------------------
+ok
+___________ test_req6_requires_decision_table[True-False-False---b] ____________
+
+a_given = True, b_given = False, c_given = False, expected = '--b'
+
+    @pytest.mark.parametrize(
+        "a_given, b_given, c_given, expected",
+        [
+            (False, False, False, None),
+            (False, True, False, None),
+            (False, False, True, None),
+            (False, True, True, None),
+            (True, False, False, "--b"),
+            (True, False, True, "--b"),
+            (True, True, False, "--c"),
+            (True, True, True, None),
+        ],
+    )
+    def test_req6_requires_decision_table(a_given, b_given, c_given, expected):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        @click.option("--a", requires=["b", "c"])
+        @click.option("--b")
+        @click.option("--c")
+        def cli(a, b, c):
+            click.echo("ok")
+    
+        args = []
+        if a_given:
+            args += ["--a", "1"]
+        if b_given:
+            args += ["--b", "1"]
+        if c_given:
+            args += ["--c", "1"]
+        res = CliRunner().invoke(cli, args)
+        if expected is None:
+            assert res.exit_code == 0
+            assert "ok" in res.output
+        else:
+>           assert res.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:594: AssertionError
+____________ test_req6_requires_decision_table[True-False-True---b] ____________
+
+a_given = True, b_given = False, c_given = True, expected = '--b'
+
+    @pytest.mark.parametrize(
+        "a_given, b_given, c_given, expected",
+        [
+            (False, False, False, None),
+            (False, True, False, None),
+            (False, False, True, None),
+            (False, True, True, None),
+            (True, False, False, "--b"),
+            (True, False, True, "--b"),
+            (True, True, False, "--c"),
+            (True, True, True, None),
+        ],
+    )
+    def test_req6_requires_decision_table(a_given, b_given, c_given, expected):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        @click.option("--a", requires=["b", "c"])
+        @click.option("--b")
+        @click.option("--c")
+        def cli(a, b, c):
+            click.echo("ok")
+    
+        args = []
+        if a_given:
+            args += ["--a", "1"]
+        if b_given:
+            args += ["--b", "1"]
+        if c_given:
+            args += ["--c", "1"]
+        res = CliRunner().invoke(cli, args)
+        if expected is None:
+            assert res.exit_code == 0
+            assert "ok" in res.output
+        else:
+>           assert res.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:594: AssertionError
+____________ test_req6_requires_decision_table[True-True-False---c] ____________
+
+a_given = True, b_given = True, c_given = False, expected = '--c'
+
+    @pytest.mark.parametrize(
+        "a_given, b_given, c_given, expected",
+        [
+            (False, False, False, None),
+            (False, True, False, None),
+            (False, False, True, None),
+            (False, True, True, None),
+            (True, False, False, "--b"),
+            (True, False, True, "--b"),
+            (True, True, False, "--c"),
+            (True, True, True, None),
+        ],
+    )
+    def test_req6_requires_decision_table(a_given, b_given, c_given, expected):
+        """REQ-6; technique: decision table"""
+    
+        @click.command()
+        @click.option("--a", requires=["b", "c"])
+        @click.option("--b")
+        @click.option("--c")
+        def cli(a, b, c):
+            click.echo("ok")
+    
+        args = []
+        if a_given:
+            args += ["--a", "1"]
+        if b_given:
+            args += ["--b", "1"]
+        if c_given:
+            args += ["--c", "1"]
+        res = CliRunner().invoke(cli, args)
+        if expected is None:
+            assert res.exit_code == 0
+            assert "ok" in res.output
+        else:
+>           assert res.exit_code == 2
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:594: AssertionError
+________________ test_req8_sequence_of_invocations_independent _________________
+
+    def test_req8_sequence_of_invocations_independent():
+        """REQ-8; technique: state / sequence"""
+        cli = _demo_cli()
+        r = CliRunner()
+        seq = [
+            (["--password", "x"], 2, _req_msg("--password", "--user")),
+            (["--password", "x", "--user", "u"], 0, "ok"),
+            (["--password", "x"], 2, _req_msg("--password", "--user")),
+            (["--token", "t"], 0, "ok"),
+            (["--token", "t", "--password", "p", "--user", "u"], 2, _excl_msg("--token", "--password")),
+            ([], 0, "ok"),
+        ]
+        for args, code, text in seq:
+            res = r.invoke(cli, args)
+>           assert res.exit_code == code, args
+E           AssertionError: ['--password', 'x']
+E           assert 0 == 2
+E            +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:693: AssertionError
+___________________ test_req8_resilient_parsing_skips_checks ___________________
+
+    def test_req8_resilient_parsing_skips_checks():
+        """REQ-8; technique: state / sequence"""
+        cli = _demo_cli()
+        ctx = cli.make_context("cli", ["--password", "x"], resilient_parsing=True)
+        assert ctx.params["password"] == "x"
+        ctx = cli.make_context(
+            "cli", ["--user", "u", "--token", "t", "--password", "p"], resilient_parsing=True
+        )
+        assert ctx.params["token"] == "t"
+        # afterwards a normal parse still checks
+>       with pytest.raises(click.UsageError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.UsageError'>
+
+tests/test_crucible_click_b_option_requires_excludes.py:707: Failed
+_______________ test_req8_constraint_reported_before_extra_args ________________
+
+    def test_req8_constraint_reported_before_extra_args():
+        """REQ-8; technique: state / sequence"""
+        cli = _demo_cli()
+        r = CliRunner()
+        res = r.invoke(cli, ["--password", "x", "extra"])
+        assert res.exit_code == 2
+>       assert _req_msg("--password", "--user") in res.output
+E       assert "Error: Option '--password' requires option '--user'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Got unexpected extra argument (extra)\n"
+E        +  where "Error: Option '--password' requires option '--user'." = _req_msg('--password', '--user')
+E        +  and   "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Got unexpected extra argument (extra)\n" = <Result SystemExit(2)>.output
+
+tests/test_crucible_click_b_option_requires_excludes.py:746: AssertionError
+___________ test_req8_reported_violation_independent_of_token_order ____________
+
+    def test_req8_reported_violation_independent_of_token_order():
+        """REQ-8; technique: order / permutation"""
+    
+        @click.command()
+        @click.option("--a", requires="x", excludes="y")
+        @click.option("--b", excludes="a")
+        @click.option("--x")
+        @click.option("--y")
+        def cli(a, b, x, y):
+            click.echo("ok")
+    
+        tokens = [["--a", "1"], ["--b", "2"], ["--y", "3"]]
+        for perm in itertools.permutations(tokens):
+            args = [t for pair in perm for t in pair]
+            res = CliRunner().invoke(cli, args)
+            assert res.exit_code == 2, args
+>           assert res.output.splitlines()[-1] == _req_msg("--a", "--x"), args
+E           AssertionError: ['--a', '1', '--b', '2', '--y', '3']
+E           assert "Error: Optio...option '--y'." == "Error: Optio...option '--x'."
+E             
+E             - Error: Option '--a' requires option '--x'.
+E             + Error: Option '--a' cannot be used together with option '--y'.
+
+tests/test_crucible_click_b_option_requires_excludes.py:770: AssertionError
+_____________ test_req8_group_and_subcommand_checked_independently _____________
+
+    def test_req8_group_and_subcommand_checked_independently():
+        """REQ-8; technique: state / sequence"""
+    
+        @click.group()
+        @click.option("--t")
+        def grp(t):
+            pass
+    
+        @grp.command()
+        @click.option("--s", requires="t")
+        @click.option("--t")
+        def sub(s, t):
+            click.echo("sub ok")
+    
+        r = CliRunner()
+        res = r.invoke(grp, ["--t", "1", "sub", "--s", "2"])
+>       assert res.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes.py:789: AssertionError
+______________ test_req8_decision_table_requires_excludes_abc[a] _______________
+
+argv = ['--a', '1'], exit_code = 2
+any_of = ["Option '--a' requires option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+success = False
+
+    @pytest.mark.parametrize("argv,exit_code,any_of,none_of,success", DECISION_TABLE_REQUIRES_EXCLUDES_ABC)
+    def test_req8_decision_table_requires_excludes_abc(argv, exit_code, any_of, none_of, success):
+        """REQ-8; technique: decision table"""
+        result = CliRunner().invoke(_make_cli_requires_excludes_abc(), argv)
+>       _check_requires_excludes_abc(result, exit_code, any_of, none_of, success)
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = <Result okay>, exit_code = 2
+any_of = ["Option '--a' requires option '--b'."]
+none_of = ["Option '--a' cannot be used together with option '--c'.", "Option '--c' cannot be used together with option '--b'."]
+success = False
+
+    def _check_requires_excludes_abc(result, exit_code, any_of, none_of, success):
+>       assert result.exit_code == exit_code, result.output
+E       AssertionError: ok
+E         
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py:24: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_short_first_display_name
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req2_bool_flag_with_secondary_uses_first_opt
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req3_valid_declarations_accepted_in_every_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_sources_equivalence_classes
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_auto_envvar_prefix_counts
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[none-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req5_source_decision_table[default_map-True-True]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_standalone_output_and_exit_code
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_raises_usage_error
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-False-False---b]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-False-True---b]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req6_requires_decision_table[True-True-False---c]
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_sequence_of_invocations_independent
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_resilient_parsing_skips_checks
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_constraint_reported_before_extra_args
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_reported_violation_independent_of_token_order
+FAILED tests/test_crucible_click_b_option_requires_excludes.py::test_req8_group_and_subcommand_checked_independently
+FAILED tests/test_crucible_click_b_option_requires_excludes_requires_excludes_abc_generated.py::test_req8_decision_table_requires_excludes_abc[a]
+18 failed, 52 passed in 0.78s
